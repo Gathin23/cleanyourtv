@@ -198,6 +198,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private int lunarOffset;
     private TextView stats;
     private List<RaceWeekend.Race> raceCalendar;
+    /** config.xml race_toast, overridable by a theme: a short toast per weekend phase instead of the panel. */
+    private boolean raceToast;
     private View racePanel;
     private TextView raceKicker, raceHeadline, raceSessions, raceWhen;
     /** game_day: each team's next game from an add-on, rotating in the race panel; null when the key is off. */
@@ -590,6 +592,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         shamsiDate = findViewById(R.id.shamsiDate);
         stats = findViewById(R.id.stats);
         raceCalendar = cfg.raceCalendar;
+        raceToast = cfg.raceToast;
         racePanel = findViewById(R.id.racePanel);
         raceKicker = findViewById(R.id.raceKicker);
         raceHeadline = findViewById(R.id.raceHeadline);
@@ -2889,6 +2892,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         }
         RaceWeekend.State f1 = raceCalendar.isEmpty() ? null : RaceWeekend.at(raceCalendar, java.time.Instant.ofEpochMilli(now));
+        if (raceToast && f1 != null) {
+            // The weekend is a toast then, not a turn: a turn that draws nothing would blank the panel.
+            toastRace(f1);
+            f1 = null;
+        }
         List<GameDay.Turn> turns = GameDay.merge(games, f1, now);
         if (turns.isEmpty()) {
             racePanel.setVisibility(View.GONE);
@@ -2964,26 +2972,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void updateRace() {        // an empty calendar (a theme without race_calendar, or a reset) hides a panel the last theme showed
         RaceWeekend.State s = raceCalendar.isEmpty() ? null : RaceWeekend.at(raceCalendar, java.time.Instant.now());
-        if (s == null) {
+        if (s == null || raceToast) {
             racePanel.setVisibility(View.GONE);
+            if (s != null) toastRace(s);
             return;
         }
         RaceWeekend.Race race = s.race;
-        raceKicker.setText(race.place.isEmpty()
-                ? getString(R.string.race_kicker_no_place, race.round, race.shortName())
-                : getString(R.string.race_kicker, race.round, race.shortName(), race.place));
-
-        if (s.live != null) {
-            SpannableString live = new SpannableString("\u25CF  " + getString(R.string.race_live, s.live.title(getResources())));
-            live.setSpan(new android.text.style.ForegroundColorSpan(RACE_RED), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            raceHeadline.setText(live);
-        } else if (s.next != null) {
-            String in = RaceWeekend.countdown(getResources(), s.untilNext);
-            raceHeadline.setText(s.next.isRace() ? getString(R.string.race_lights_out, in)
-                    : getString(R.string.race_next, s.next.title(getResources()), in));
-        } else {
-            raceHeadline.setText(R.string.race_finished);
-        }
+        raceKicker.setText(raceKickerText(race));
+        raceHeadline.setText(raceHeadlineText(s));
 
         // FP1 FRI 11:00 PM   FP2 SAT 2:30 AM ...: done sessions fade, the live one is red, the next one bright.
         java.time.format.DateTimeFormatter when = java.time.format.DateTimeFormatter.ofPattern(
@@ -3007,6 +3003,38 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         raceSessions.setText(row);
         racePanel.setVisibility(View.VISIBLE);
     }
+
+    private String raceKickerText(RaceWeekend.Race race) {
+        return race.place.isEmpty()
+                ? getString(R.string.race_kicker_no_place, race.round, race.shortName())
+                : getString(R.string.race_kicker, race.round, race.shortName(), race.place);
+    }
+
+    private CharSequence raceHeadlineText(RaceWeekend.State s) {
+        if (s.live != null) {
+            SpannableString live = new SpannableString("\u25CF  " + getString(R.string.race_live, s.live.title(getResources())));
+            live.setSpan(new android.text.style.ForegroundColorSpan(RACE_RED), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            return live;
+        }
+        if (s.next != null) {
+            String in = RaceWeekend.countdown(getResources(), s.untilNext);
+            return s.next.isRace() ? getString(R.string.race_lights_out, in)
+                    : getString(R.string.race_next, s.next.title(getResources()), in);
+        }
+        return getString(R.string.race_finished);
+    }
+
+    /** race_toast: the panel's two top lines as a toast, once per phase of the weekend (RaceWeekend.toastKey). */
+    private void toastRace(RaceWeekend.State s) {
+        String key = RaceWeekend.toastKey(s);
+        SharedPreferences prefs = getSharedPreferences(RACE_TOAST_PREFS, MODE_PRIVATE);
+        if (key.equals(prefs.getString(RACE_TOAST_LAST, ""))) return;
+        prefs.edit().putString(RACE_TOAST_LAST, key).apply();
+        Toast.makeText(this, raceKickerText(s.race) + "\n" + raceHeadlineText(s), Toast.LENGTH_LONG).show();
+    }
+
+    private static final String RACE_TOAST_PREFS = "race_toast";
+    private static final String RACE_TOAST_LAST = "last";
 
     private void refreshPillsAfterNextDraw() {
         root.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {

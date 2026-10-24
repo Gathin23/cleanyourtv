@@ -152,6 +152,15 @@ final class RaceWeekend {
     }
 
     /**
+     * With race_toast, one toast per phase of a weekend: before each session, while it is live, and once the race
+     * is over. The key names the phase, so a toast already shown for it is not shown again on the next Home.
+     */
+    static String toastKey(State s) {
+        String phase = s.live != null ? s.live.name + " LIVE" : s.next != null ? s.next.name : "FINISHED";
+        return s.race.round + " " + s.race.name + " " + phase;
+    }
+
+    /**
      * "42 min", "2h 14m", "1d 3h". Rounded up to the minute, so a session 20 seconds away still reads
      * "1 min" and the countdown never says 0 before the session is live.
      */

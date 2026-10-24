@@ -51,6 +51,21 @@ public class RaceWeekendTest {
     }
 
     @Test
+    public void toastKeyChangesOncePerPhaseOfTheWeekend() {
+        String beforeFp1 = RaceWeekend.toastKey(RaceWeekend.at(CALENDAR, Instant.parse("2026-10-23T05:30:00Z")));
+        String laterBeforeFp1 = RaceWeekend.toastKey(RaceWeekend.at(CALENDAR, Instant.parse("2026-10-23T16:00:00Z")));
+        String fp1Live = RaceWeekend.toastKey(RaceWeekend.at(CALENDAR, Instant.parse("2026-10-23T18:00:00Z")));
+        String raceLive = RaceWeekend.toastKey(RaceWeekend.at(CALENDAR, Instant.parse("2026-10-25T21:00:00Z")));
+        String finished = RaceWeekend.toastKey(RaceWeekend.at(CALENDAR, Instant.parse("2026-10-25T22:30:00Z")));
+        // The countdown moves on, the key does not: one toast before FP1, however often Home is shown.
+        assertEquals(beforeFp1, laterBeforeFp1);
+        assertEquals("18 United States Grand Prix FP1", beforeFp1);
+        assertEquals("18 United States Grand Prix FP1 LIVE", fp1Live);
+        assertEquals("18 United States Grand Prix RACE LIVE", raceLive);
+        assertEquals("18 United States Grand Prix FINISHED", finished);
+    }
+
+    @Test
     public void theRaceIsLiveForTwoHoursThenFinished() {
         RaceWeekend.State live = RaceWeekend.at(CALENDAR, Instant.parse("2026-10-25T21:59:00Z"));
         assertTrue(live.live.isRace());
