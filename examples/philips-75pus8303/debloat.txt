@@ -1,0 +1,104 @@
+# Philips 75PUS8303/12 (TP Vision TPM171E, device PH7M_EU_5596), Austria
+# Android TV 8.0.0 (API 26), build OC/4718, security patch 2021-01-05.
+# MediaTek MT5891, armeabi-v7a, 1.9 GB RAM, 1080p UI.
+# Fingerprint: Philips/PH7M_EU_5596/PH7M_EU_5596:8.0.0/OC/4718:user/release-keys
+#
+# Same platform and firmware build as examples/philips-65pus8102 and examples/philips-55pus7503, and as the
+# 49PUS8303/12 in docs/devices/philips-49pus8303.md (same 8303 series, which only had its launcher swapped).
+# This list is the 65PUS8102 list minus the NetTV apps this DACH unit does not carry, plus the NetTV web apps
+# it does carry and a few preloads. App labels were read from each APK with `aapt dump badging`.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/philips-75pus8303/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/philips-75pus8303/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# TV_INPUT_HARDWARE: org.droidtv.demome and org.droidtv.usagelogger request it, so tools/disable.sh skips both
+# unless TVINPUT_ALLOW=1 is set. On this unit both were disabled with it; Live TV started, HDMI picture and sound
+# from a satellite receiver were confirmed by the owner, and three reboots showed no crash. Run the list once
+# plainly, then once more with TVINPUT_ALLOW=1 if you want those two off as well.
+#
+# Stock launcher: com.google.android.tvlauncher (not in this list; launcher/build-and-install.sh disables it
+#                 after the new Home is running)
+# Live TV app:    org.droidtv.playtv
+# Launcher config: live_tv_package org.droidtv.playtv; hidden_apps org.droidtv.playtv, org.droidtv.eum and
+#                 org.droidtv.channels. power_on_home_always with HOME_KEY_SERVICE=1 lands on Home at power-on
+#                 (the firmware opens Live TV otherwise); Home key, held Home, volume repeat and the Source key
+#                 were checked on the real remote with HomeKeyService on.
+#
+# ADB: USB debugging alone opens TCP 5555; the RSA prompt appeared on the first connect.
+#
+# Kept on purpose, do NOT disable:
+#   org.droidtv.channels       Hosts SourcesDrawerActivity, the picker the remote's Source key opens. Its
+#                              "TV-Guide" tile can be hidden in the launcher instead.
+#   org.droidtv.playtv         Plays the HDMI inputs too, not only the tuner.
+#   org.droidtv.nettvbrowser   HbbTV handler (red button) and the engine the NetTV web apps run in.
+#   org.droidtv.xtv            JointSpace API on port 1926 (Home Assistant and the like); tools/philips-api.py
+#                              answered before and after this list.
+#   org.droidtv.eum            User manual; hidden instead of disabled (see examples/philips-65pus8102).
+#   Chromecast (com.google.android.apps.mediashell), Ambilight/Hue, Play Store, Play Services,
+#   com.easy.oad (USB firmware update), org.droidtv.factory and the Service Alignment Mode packages
+#   (org.droidtv.sam, org.droidtv.csm): not opened, not touched.
+#
+# Re-enabled during testing: a NetTV web app (org.droidtv.nettvapp1814, ARTE) needs
+# org.droidtv.nettvregistration for its OilProvider/StateProvider and quits at once without it. To keep a
+# NetTV app, comment out both lines. Here the Play Store ARTE app replaced it and both stayed disabled.
+
+# Google feedback, tutorials and recommendation rows (as philips-65pus8102)
+com.google.android.feedback                       # Market Feedback Agent
+com.google.android.tvtutorials                    # Android TV first-run tutorials
+com.google.android.tvrecommendations              # Android TV recommendations/content rows
+com.google.android.leanbacklauncher.recommendations
+
+# Philips promotion and telemetry
+org.droidtv.demome                                # Retail demo mode (TV_INPUT_HARDWARE, see header)
+org.droidtv.nettvrecommender                      # Philips NetTV / Top Picks recommendation row
+org.droidtv.usagelogger                           # Usage and keypress telemetry (TV_INPUT_HARDWARE, see header)
+org.droidtv.candeebug                             # "DAC" analytics uploader
+org.droidtv.gel                                   # "GEL" metrics collector, runs inside the candeebug process
+org.droidtv.tv.frameworklogger                    # Reboot reasons and firmware-install records for the Philips logger
+tv.inscape.tvclient.inscapeacr                    # "Inscape" ACR client: identifies what is on screen, HDMI included
+org.droidtv.sticker                               # Feature promo stickers and banners
+org.droidtv.twittershare                          # Twitter share sheet
+
+# Philips NetTV app store (Play Store replaces it)
+org.droidtv.nettv.market                          # NetTV app gallery ("Philips TV Collection" tile)
+org.droidtv.nettvapps                             # NetTV preload installer
+org.droidtv.nettv_launcherapp                     # NetTV app launcher entry
+org.droidtv.nettvregistration                     # Philips account registration for NetTV (NetTV apps need it)
+
+# Preinstalled NetTV web apps on this DACH unit (labels from the APKs; comment out any you use)
+org.droidtv.nettvapp1814                          # ARTE (the Play Store app tv.arte.plus7 replaces it)
+org.droidtv.nettvapp1984                          # Dailymotion
+org.droidtv.nettvapp3093                          # ARD Mediathek (Play Store app exists)
+org.droidtv.nettvapp3463                          # videociety
+org.droidtv.nettvapp3814                          # TV5Monde
+org.droidtv.nettvapp3983                          # Rakuten TV
+org.droidtv.nettvapp4105                          # NewMoove
+org.droidtv.nettvapp4470                          # Flimmit
+org.droidtv.nettvapp4546                          # Megogo HD
+org.droidtv.nettvapp4768                          # France24
+org.droidtv.nettvapp4771                          # Divan.TV
+org.droidtv.nettvapp4836                          # Social TV
+org.droidtv.nettvapp5225                          # Filmbox Live
+org.droidtv.nettvapp5326                          # Toon Goggles
+org.droidtv.nettvapp5512                          # Fishing TV
+
+# Preinstalled apps, off by choice (the user-data ones were installed by org.droidtv.nettvapps/nettv.market)
+com.gameloft.android.HEP.GloftANHP                # Gameloft game preload
+com.media.playcast.PHILIPS.MTK                    # GameFly Streaming
+com.mgmedia.androidApp                            # CHILI
+com.tellybean.kahuna.client                       # Tellybean video calls
+com.ted.android.tv                                # TED
+com.opera.sdk.example                             # Opera TV SDK sample app
+com.google.android.play.games                     # Google Play Games
+com.google.android.music                          # Google Play Music (service discontinued)
+com.google.android.videos                         # Google Play Movies & TV
+
+# Voice assistants, off by choice: the remote's microphone button does nothing afterwards
+com.google.android.katniss                        # Google Assistant / voice search
+com.google.android.speech.pumpkin                 # offline hotword and speech parser
+org.droidtv.amazonalexa                           # Alexa
+
+# Firmware updater: the owner turned it off (the last release for this platform came in December 2021), but
+# it stays commented out here, as updaters are better left on. Disabling it caused no problem over three reboots.
+# org.droidtv.oad                                 # Network firmware update (com.easy.oad, USB update, kept)
