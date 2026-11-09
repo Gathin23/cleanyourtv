@@ -17,6 +17,15 @@
         android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen"
         android:allowBackup="false">
 
+        <meta-data
+            android:name="com.gathin.tvhome.games"
+            android:value="com.majnioui.tv.prayer.feed" />
+
+        <provider
+            android:name=".PrayerProvider"
+            android:authorities="com.majnioui.tv.prayer.feed"
+            android:exported="true" />
+
         <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="landscape">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

@@ -32,6 +32,9 @@
         android:layout_height="match_parent"
         android:alpha="0" />
 
+    <!-- 5 Prayer Times card in the open space under the clock -->
+    <include layout="@layout/view_prayer_card" />
+
     <!-- Race-weekend panel (a theme's race_calendar, see RaceWeekend), mirrored: under the clock on the right. -->
     <LinearLayout
         android:id="@+id/racePanel"

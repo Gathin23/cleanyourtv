@@ -70,6 +70,11 @@ public class PrayerScheduler {
         }
         editor.apply();
 
+        try {
+            ctx.getContentResolver().notifyChange(PrayerProvider.CONTENT_URI, null);
+        } catch (Exception ignored) {
+        }
+
         if (ctx.getResources().getBoolean(R.bool.reminders)) {
             scheduleNext(ctx);
         } else {

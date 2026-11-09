@@ -559,4 +559,9 @@
     <!-- Tiles drawn from the app's icon and name instead of its banner (for banners that crop badly). -->
     <string-array name="icon_tiles" translatable="false">
     </string-array>
+    <!-- Offline built-in 5 prayer times card on home screen. Newcastle upon Tyne: 54.9783, -1.6178. -->
+    <bool name="show_prayer_card">true</bool>
+    <string name="prayer_latitude" translatable="false">54.9783</string>
+    <string name="prayer_longitude" translatable="false">-1.6178</string>
+    <string name="prayer_place" translatable="false">Newcastle upon Tyne</string>
 </resources>

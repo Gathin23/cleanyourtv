@@ -199,6 +199,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView stats;
     private List<RaceWeekend.Race> raceCalendar;
     private View racePanel;
+    private View prayerCard;
+    private boolean showPrayerCard;
+    private double prayerLatitude, prayerLongitude;
+    private String prayerPlace;
     private TextView raceKicker, raceHeadline, raceSessions;
     /** game_day: each team's next game from an add-on, rotating in the race panel; null when the key is off. */
     private GameDay gameDay;
@@ -581,6 +585,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         raceSessions = findViewById(R.id.raceSessions);
         raceBar = findViewById(R.id.raceBar);
         racePager = findViewById(R.id.racePager);
+        prayerCard = findViewById(R.id.prayerCard);
+        showPrayerCard = cfg.showPrayerCard;
+        prayerLatitude = cfg.prayerLatitude;
+        prayerLongitude = cfg.prayerLongitude;
+        prayerPlace = cfg.prayerPlace;
+        if (showPrayerCard) updatePrayerCard();
         gameDay = GameDay.create(this, cfg.gameDay, handler, this::updatePanel);
         // The rotation runs on the clock that never jumps: setting the TV's time must not stall or stretch a turn.
         rotationStart = SystemClock.elapsedRealtime();
@@ -765,18 +775,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         });
 
-        // game_day: the panel above the dock rides up with the cards instead of being covered by them, and fades
+        // game_day / prayer card: the panel above the dock rides up with the cards instead of being covered by them, and fades
         // out by the time it reaches the clock. The grid's own offset is read, so a jump (Home, a restored focus)
         // lands right too.
-        if (gameDay != null) {
+        if (gameDay != null || showPrayerCard) {
             View clockBlock = findViewById(R.id.leftBlock);
             grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
                 @Override
                 public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
                     int shift = rv.canScrollVertically(-1) ? rv.computeVerticalScrollOffset() : 0;
-                    racePanel.setTranslationY(-shift);
-                    int room = Math.max(1, racePanel.getTop() - clockBlock.getBottom());
-                    racePanel.setAlpha(Math.max(0f, 1f - shift / (float) room));
+                    if (racePanel != null) {
+                        racePanel.setTranslationY(-shift);
+                        int room = Math.max(1, racePanel.getTop() - clockBlock.getBottom());
+                        racePanel.setAlpha(Math.max(0f, 1f - shift / (float) room));
+                    }
+                    if (prayerCard != null && showPrayerCard) {
+                        prayerCard.setTranslationY(-shift);
+                        int room = Math.max(1, prayerCard.getTop() - clockBlock.getBottom());
+                        prayerCard.setAlpha(Math.max(0f, 1f - shift / (float) room));
+                    }
                 }
             });
         }
@@ -2767,6 +2784,90 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (shamsi) shamsiDate.setText(Shamsi.today(getResources()));
         if (lunar) lunarDate.setText(Lunar.today(getResources(), lunarOffset));
+        if (showPrayerCard) updatePrayerCard();
+    }
+
+    private void updatePrayerCard() {
+        if (prayerCard == null) return;
+        if (!showPrayerCard) {
+            prayerCard.setVisibility(View.GONE);
+            return;
+        }
+
+        Calendar now = Calendar.getInstance();
+        int[] times = PrayerTimesCalc.calculate(now, prayerLatitude, prayerLongitude);
+        // times: [Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha]
+        int[] prayerIndices = {0, 2, 3, 4, 5}; // Skip sunrise for the 5 prayers
+
+        int currentMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+        int nextPrayerIndex = -1;
+        int nextDiffMinutes = -1;
+        for (int idx : prayerIndices) {
+            if (times[idx] > currentMinutes) {
+                nextPrayerIndex = idx;
+                nextDiffMinutes = times[idx] - currentMinutes;
+                break;
+            }
+        }
+        if (nextPrayerIndex == -1) {
+            nextPrayerIndex = 0; // Next is tomorrow's Fajr
+            nextDiffMinutes = (24 * 60 - currentMinutes) + times[0];
+        }
+
+        TextView title = prayerCard.findViewById(R.id.prayerCardTitle);
+        if (title != null) title.setText(prayerPlace.toUpperCase(Locale.ROOT));
+
+        TextView nextBadge = prayerCard.findViewById(R.id.prayerNextBadge);
+        if (nextBadge != null) {
+            String nextName = PrayerTimesCalc.NAMES[nextPrayerIndex].toUpperCase(Locale.ROOT);
+            int diffH = nextDiffMinutes / 60;
+            int diffM = nextDiffMinutes % 60;
+            String countdownStr;
+            if (diffH > 0) {
+                countdownStr = String.format(Locale.ROOT, "NEXT: %s · IN %dh %dm", nextName, diffH, diffM);
+            } else {
+                countdownStr = String.format(Locale.ROOT, "NEXT: %s · IN %dm", nextName, diffM);
+            }
+            nextBadge.setText(countdownStr);
+        }
+
+        int[] colIds = {R.id.prayerCol0, R.id.prayerCol1, R.id.prayerCol2, R.id.prayerCol3, R.id.prayerCol4};
+        int[] nameIds = {R.id.prayerName0, R.id.prayerName1, R.id.prayerName2, R.id.prayerName3, R.id.prayerName4};
+        int[] timeIds = {R.id.prayerTime0, R.id.prayerTime1, R.id.prayerTime2, R.id.prayerTime3, R.id.prayerTime4};
+
+        for (int i = 0; i < 5; i++) {
+            int pIdx = prayerIndices[i];
+            View col = prayerCard.findViewById(colIds[i]);
+            TextView tvName = prayerCard.findViewById(nameIds[i]);
+            TextView tvTime = prayerCard.findViewById(timeIds[i]);
+            if (col == null || tvName == null || tvTime == null) continue;
+
+            String name = PrayerTimesCalc.NAMES[pIdx].toUpperCase(Locale.ROOT);
+            int m = times[pIdx];
+            int h = (m / 60) % 24;
+            int min = m % 60;
+            String timeStr = String.format(Locale.ROOT, "%02d:%02d", h, min);
+
+            tvName.setText(name);
+            tvTime.setText(timeStr);
+
+            boolean isNext = (pIdx == nextPrayerIndex);
+            if (isNext) {
+                GradientDrawable highlight = new GradientDrawable();
+                highlight.setCornerRadius(8f * density);
+                highlight.setColor(0x332BB673); // Translucent emerald fill
+                highlight.setStroke((int) (1.5f * density), 0xFF2BB673); // Crisp emerald border
+                col.setBackground(highlight);
+                tvName.setTextColor(0xFF4ADE80);
+                tvTime.setTextColor(0xFFFFFFFF);
+            } else {
+                col.setBackground(null);
+                tvName.setTextColor(0xFF64748B);
+                tvTime.setTextColor(0xFFE2E8F0);
+            }
+        }
+
+        prayerCard.setVisibility(View.VISIBLE);
     }
 
     // ---- race-weekend panel (a theme's race_calendar) -----------------------------------------------
