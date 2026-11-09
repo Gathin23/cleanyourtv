@@ -1,18 +1,26 @@
 package com.majnioui.tv.prayer;
 
 import android.app.Activity;
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
@@ -21,27 +29,39 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 public class PrayerAlertActivity extends Activity {
-    // Ultra-compact card dimensions: sleek, narrow, and unobtrusive for TV watching
-    private static final int CARD_WIDTH_DP = 285;
-    private static final int MARGIN_RIGHT_DP = 24;
-    private static final int MARGIN_TOP_DP = 20;
-    private static final int TIMEOUT_SECONDS = 10;
+    private static final String TAG = "PrayerAlertActivity";
+    private static final int CARD_WIDTH_DP = 400;
+    private static final int MARGIN_RIGHT_DP = 28;
+    private static final int MARGIN_TOP_DP = 24;
+    private static final int TIMEOUT_SECONDS_NOTIF = 12;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
-    private int secondsRemaining = TIMEOUT_SECONDS;
     private TextView timerView;
+    private MediaPlayer mediaPlayer;
+    private AudioManager audioManager;
+    private AudioFocusRequest focusRequest;
+    private boolean isAdhanMode = false;
+    private int secondsRemaining = TIMEOUT_SECONDS_NOTIF;
+
+    private final AudioManager.OnAudioFocusChangeListener focusChangeListener = focusChange -> {
+        if (focusChange == AudioManager.AUDIOFOCUS_LOSS) {
+            stopAdhanAndFinish();
+        }
+    };
 
     private final Runnable countdownRunnable = new Runnable() {
         @Override
         public void run() {
-            secondsRemaining--;
-            if (secondsRemaining <= 0) {
-                finish();
-            } else {
-                if (timerView != null) {
-                    timerView.setText(getString(R.string.prayer_alert_dismiss, secondsRemaining));
+            if (!isAdhanMode) {
+                secondsRemaining--;
+                if (secondsRemaining <= 0) {
+                    stopAdhanAndFinish();
+                } else {
+                    if (timerView != null) {
+                        timerView.setText(secondsRemaining + "s");
+                    }
+                    handler.postDelayed(this, 1000);
                 }
-                handler.postDelayed(this, 1000);
             }
         }
     };
@@ -58,6 +78,10 @@ public class PrayerAlertActivity extends Activity {
             window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         }
 
+        SharedPreferences prefs = getSharedPreferences("prayer_prefs", Context.MODE_PRIVATE);
+        boolean playAdhanConfig = getResources().getBoolean(R.bool.play_adhan);
+        isAdhanMode = prefs.getBoolean("play_adhan", playAdhanConfig);
+
         String rawName = getIntent().getStringExtra(PrayerScheduler.EXTRA_PRAYER_NAME);
         String time = getIntent().getStringExtra(PrayerScheduler.EXTRA_PRAYER_TIME);
         String place = getIntent().getStringExtra(PrayerScheduler.EXTRA_PLACE);
@@ -70,116 +94,175 @@ public class PrayerAlertActivity extends Activity {
         int iconRes = idx >= 0 ? PrayerScheduler.ICONS[idx] : R.drawable.icon;
         String arabicText = idx >= 0 ? PrayerScheduler.ARABIC[idx] : "";
 
-        Typeface font = getResources().getFont(R.font.outfit);
+        Typeface font = getResources().getFont(R.font.thmanyah);
         int accent = getColor(R.color.accent);
 
-        // Compact Slim Notification Card
+        // Card Container
         LinearLayout card = new LinearLayout(this);
+        card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         card.setOrientation(LinearLayout.HORIZONTAL);
         card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(dp(13), dp(10), dp(14), dp(10));
+        card.setPadding(dp(18), dp(16), dp(18), dp(16));
 
-        // Dark acrylic translucent background (frameless / borderless)
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xF212161A); // 95% opacity dark slate
-        bg.setCornerRadius(dp(14));
+        bg.setColor(0xF012171E); // 94% dark acrylic
+        bg.setCornerRadius(dp(16));
+        bg.setStroke(dp(1.2f), isAdhanMode ? 0x662BB673 : 0x33FFFFFF);
         card.setBackground(bg);
 
-        // 1. Mini Prayer Icon container (frameless)
+        // Icon Box
         LinearLayout iconBox = new LinearLayout(this);
         iconBox.setGravity(Gravity.CENTER);
-        int boxSize = dp(38);
+        int boxSize = dp(46);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(boxSize, boxSize);
-        blp.rightMargin = dp(11);
+        blp.setMarginEnd(dp(14));
         iconBox.setLayoutParams(blp);
         GradientDrawable iconBoxBg = new GradientDrawable();
-        iconBoxBg.setColor(0x282BB673);
-        iconBoxBg.setCornerRadius(dp(10));
+        iconBoxBg.setColor(isAdhanMode ? 0x332BB673 : 0x22FFFFFF);
+        iconBoxBg.setCornerRadius(dp(12));
         iconBox.setBackground(iconBoxBg);
 
         ImageView iconView = new ImageView(this);
         iconView.setImageResource(iconRes);
-        iconView.setImageTintList(ColorStateList.valueOf(accent));
-        iconBox.addView(iconView, new LinearLayout.LayoutParams(dp(22), dp(22)));
+        iconView.setImageTintList(ColorStateList.valueOf(isAdhanMode ? 0xFF4ADE80 : accent));
+        iconBox.addView(iconView, new LinearLayout.LayoutParams(dp(26), dp(26)));
         card.addView(iconBox);
 
-        // 2. Text Column (Title + Prayer Info)
+        // Text Column
         LinearLayout infoCol = new LinearLayout(this);
         infoCol.setOrientation(LinearLayout.VERTICAL);
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f);
         infoCol.setLayoutParams(clp);
 
-        // Row 1: Prayer Name + Arabic script
+        // Title row
         LinearLayout titleRow = new LinearLayout(this);
         titleRow.setOrientation(LinearLayout.HORIZONTAL);
         titleRow.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView nameView = new TextView(this);
-        nameView.setText(getString(R.string.prayer_alert_title, displayName));
-        nameView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        nameView.setTextColor(Color.WHITE);
-        nameView.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(font, 700, false) : font);
-        titleRow.addView(nameView);
-
-        if (!arabicText.isEmpty()) {
-            TextView arabicView = new TextView(this);
-            arabicView.setText(arabicText);
-            arabicView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-            arabicView.setTextColor(0xCC2BB673);
-            arabicView.setPadding(dp(6), 0, 0, 0);
-            titleRow.addView(arabicView);
-        }
-
+        TextView arabicView = new TextView(this);
+        arabicView.setText(arabicText.isEmpty() ? displayName : "حان الآن موعد صلاة " + arabicText);
+        arabicView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        arabicView.setTextColor(Color.WHITE);
+        arabicView.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(font, 700, false) : font);
+        titleRow.addView(arabicView);
         infoCol.addView(titleRow);
 
-        // Row 2: Time · Place
-        LinearLayout subRow = new LinearLayout(this);
-        subRow.setOrientation(LinearLayout.HORIZONTAL);
-        subRow.setGravity(Gravity.CENTER_VERTICAL);
-        subRow.setPadding(0, dp(1), 0, 0);
-
-        TextView timeView = new TextView(this);
-        timeView.setText(time);
-        timeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        timeView.setTextColor(0xFF4ADE80); // soft vibrant green
-        timeView.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(font, 600, false) : font);
-        subRow.addView(timeView);
-
-        TextView dot = new TextView(this);
-        dot.setText(" · ");
-        dot.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
-        dot.setTextColor(0x66FFFFFF);
-        subRow.addView(dot);
-
-        TextView placeView = new TextView(this);
-        placeView.setText(place);
-        placeView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
-        placeView.setTextColor(0xB3FFFFFF);
-        placeView.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(font, 400, false) : font);
-        subRow.addView(placeView);
-
-        infoCol.addView(subRow);
+        // Subtitle row (Makkah Adhan note or Place · Time)
+        TextView subView = new TextView(this);
+        if (isAdhanMode) {
+            subView.setText("أذان الحرم المكي الشريف · اضغط EXIT للإلغاء");
+            subView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            subView.setTextColor(0xFF4ADE80);
+        } else {
+            subView.setText(time + " · " + place);
+            subView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            subView.setTextColor(0xCCFFFFFF);
+        }
+        subView.setPadding(0, dp(2), 0, 0);
+        infoCol.addView(subView);
         card.addView(infoCol);
 
-        // 3. Mini Countdown Pill on the right
+        // Countdown or Exit badge
         timerView = new TextView(this);
-        timerView.setText(getString(R.string.prayer_alert_dismiss, secondsRemaining));
-        timerView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
-        timerView.setTextColor(0x80FFFFFF);
-        timerView.setTypeface(Build.VERSION.SDK_INT >= 28 ? Typeface.create(font, 400, false) : font);
-        timerView.setPadding(dp(8), 0, 0, 0);
+        if (isAdhanMode) {
+            timerView.setText("EXIT");
+            timerView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 10);
+            timerView.setTextColor(0xAAFFFFFF);
+            timerView.setBackground(new GradientDrawable() {{
+                setColor(0x28FFFFFF);
+                setCornerRadius(dp(6));
+            }});
+            timerView.setPadding(dp(7), dp(3), dp(7), dp(3));
+        } else {
+            timerView.setText(secondsRemaining + "s");
+            timerView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
+            timerView.setTextColor(0x80FFFFFF);
+            timerView.setPadding(dp(6), 0, 0, 0);
+        }
         card.addView(timerView);
 
         ViewGroup.LayoutParams vlp = new ViewGroup.LayoutParams(dp(CARD_WIDTH_DP), ViewGroup.LayoutParams.WRAP_CONTENT);
         setContentView(card, vlp);
 
         applyWindowPosition();
+
+        if (isAdhanMode) {
+            startAdhanWithAudioFocus();
+        } else {
+            handler.postDelayed(countdownRunnable, 1000);
+        }
+    }
+
+    private void startAdhanWithAudioFocus() {
+        audioManager = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+        if (audioManager != null) {
+            AudioAttributes playbackAttributes = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                    .build();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                focusRequest = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE)
+                        .setAudioAttributes(playbackAttributes)
+                        .setAcceptsDelayedFocusGain(true)
+                        .setOnAudioFocusChangeListener(focusChangeListener)
+                        .build();
+                audioManager.requestAudioFocus(focusRequest);
+            } else {
+                audioManager.requestAudioFocus(focusChangeListener, AudioManager.STREAM_ALARM, AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_EXCLUSIVE);
+            }
+
+            try {
+                mediaPlayer = MediaPlayer.create(this, R.raw.adhan_makkah);
+                if (mediaPlayer != null) {
+                    mediaPlayer.setAudioAttributes(playbackAttributes);
+                    mediaPlayer.setOnCompletionListener(mp -> stopAdhanAndFinish());
+                    mediaPlayer.setOnErrorListener((mp, what, extra) -> {
+                        stopAdhanAndFinish();
+                        return true;
+                    });
+                    mediaPlayer.start();
+                } else {
+                    Log.w(TAG, "Failed to initialize adhan MediaPlayer");
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "Adhan playback error", e);
+            }
+        }
+    }
+
+    private void stopAdhanAndFinish() {
+        if (mediaPlayer != null) {
+            try {
+                if (mediaPlayer.isPlaying()) {
+                    mediaPlayer.stop();
+                }
+                mediaPlayer.release();
+            } catch (Exception ignored) {
+            }
+            mediaPlayer = null;
+        }
+
+        if (audioManager != null) {
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && focusRequest != null) {
+                    audioManager.abandonAudioFocusRequest(focusRequest);
+                } else {
+                    audioManager.abandonAudioFocus(focusChangeListener);
+                }
+            } catch (Exception ignored) {
+            }
+            audioManager = null;
+        }
+
+        handler.removeCallbacks(countdownRunnable);
+        finish();
     }
 
     private void applyWindowPosition() {
         Window window = getWindow();
         if (window != null) {
-            window.setGravity(Gravity.TOP | Gravity.END);
+            window.setGravity(Gravity.TOP | Gravity.RIGHT);
             WindowManager.LayoutParams lp = window.getAttributes();
             lp.width = dp(CARD_WIDTH_DP);
             lp.height = WindowManager.LayoutParams.WRAP_CONTENT;
@@ -190,33 +273,16 @@ public class PrayerAlertActivity extends Activity {
     }
 
     @Override
-    public void onAttachedToWindow() {
-        super.onAttachedToWindow();
-        applyWindowPosition();
-    }
-
-    @Override
-    protected void onResume() {
-        super.onResume();
-        applyWindowPosition();
-        handler.removeCallbacks(countdownRunnable);
-        secondsRemaining = TIMEOUT_SECONDS;
-        if (timerView != null) {
-            timerView.setText(getString(R.string.prayer_alert_dismiss, secondsRemaining));
-        }
-        handler.postDelayed(countdownRunnable, 1000);
-    }
-
-    @Override
-    protected void onPause() {
-        super.onPause();
-        handler.removeCallbacks(countdownRunnable);
-    }
-
-    @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
-        finish();
-        return super.onKeyDown(keyCode, event);
+        // Any remote press (EXIT, BACK, OK, DPAD) immediately terminates the Adhan and dismisses
+        stopAdhanAndFinish();
+        return true;
+    }
+
+    @Override
+    protected void onDestroy() {
+        stopAdhanAndFinish();
+        super.onDestroy();
     }
 
     private int dp(float v) {

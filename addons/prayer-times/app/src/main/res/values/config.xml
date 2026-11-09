@@ -12,4 +12,7 @@
     <color name="accent">#2BB673</color>
     <!-- Show an on-screen alert card when a prayer time arrives. Off by default. -->
     <bool name="reminders">true</bool>
+    <!-- Play Full Adhan with supreme Audio Focus (pausing media) instead of just notification chime -->
+    <bool name="play_adhan">true</bool>
+    <string name="adhan_voice" translatable="false">makkah</string>
 </resources>

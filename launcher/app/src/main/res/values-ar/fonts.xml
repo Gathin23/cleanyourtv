@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ReferenceType">
+    <string name="font_body" translatable="false">@font/thmanyah_regular</string>
+    <string name="font_regular" translatable="false">@font/thmanyah_regular</string>
+    <string name="font_light" translatable="false">@font/thmanyah_light</string>
+    <string name="font_extralight" translatable="false">@font/thmanyah_light</string>
+    <string name="font_medium" translatable="false">@font/thmanyah_medium</string>
+    <string name="font_bold" translatable="false">@font/thmanyah_bold</string>
+</resources>

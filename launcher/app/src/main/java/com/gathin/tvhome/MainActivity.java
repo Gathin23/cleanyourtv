@@ -16,6 +16,7 @@ import android.content.pm.ApplicationInfo;
 import android.content.pm.ResolveInfo;
 import android.content.pm.ChangedPackages;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -67,6 +68,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.PopupWindow;
+import android.widget.TextClock;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -460,6 +462,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Locale arLocale = Locale.forLanguageTag("ar-u-nu-latn");
+        Locale.setDefault(arLocale);
+        Configuration conf = getResources().getConfiguration();
+        conf.setLocale(arLocale);
+        conf.setLayoutDirection(arLocale);
+        getResources().updateConfiguration(conf, getResources().getDisplayMetrics());
+
         setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
@@ -518,6 +527,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
         glass.setStyle(cfg.glassStyle);
+        if (glass.getLayoutParams() instanceof FrameLayout.LayoutParams) {
+            FrameLayout.LayoutParams glp = (FrameLayout.LayoutParams) glass.getLayoutParams();
+            glp.gravity = Gravity.TOP | Gravity.LEFT;
+            glass.setLayoutParams(glp);
+        }
+        glass.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         if (festive) glass.setAccent(festival.accentColor());
         ambient = findViewById(R.id.ambient);
         // The glow is one bitmap, so its alpha can be applied while drawing it. Otherwise every frame of
@@ -559,7 +574,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ((TextView) findViewById(R.id.date)).setTextColor(Color.WHITE);
             findViewById(R.id.clockDivider).setBackgroundColor(Color.WHITE);
         }
-        if (getResources().getBoolean(R.bool.rtl_menu_bar)) {
+        if (getResources().getBoolean(R.bool.rtl_menu_bar) && !cfg.showPrayerCard) {
             // Center Hebrew greetings over the numeric time, independent of a visible AM/PM label. The clock's row
             // is watched too: date_below_clock can move the whole row right under a wider date.
             View clock = findViewById(R.id.clock);
@@ -733,6 +748,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
+            if (showPrayerCard) {
+                View wc = findViewById(R.id.widgetsContainer);
+                int wcH = wc != null ? wc.getHeight() : 0;
+                if (wcH <= 0) wcH = (int) (310 * density);
+                want = Math.max(want, wcH + (int) (22 * density));
+            }
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                 // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
@@ -778,7 +799,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // game_day / prayer card: the panel above the dock rides up with the cards instead of being covered by them, and fades
         // out by the time it reaches the clock. The grid's own offset is read, so a jump (Home, a restored focus)
         // lands right too.
-        if (gameDay != null || showPrayerCard) {
+        if (gameDay != null) {
             View clockBlock = findViewById(R.id.leftBlock);
             grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
                 @Override
@@ -789,14 +810,37 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                         int room = Math.max(1, racePanel.getTop() - clockBlock.getBottom());
                         racePanel.setAlpha(Math.max(0f, 1f - shift / (float) room));
                     }
-                    if (prayerCard != null && showPrayerCard) {
-                        prayerCard.setTranslationY(-shift);
-                        int room = Math.max(1, prayerCard.getTop() - clockBlock.getBottom());
-                        prayerCard.setAlpha(Math.max(0f, 1f - shift / (float) room));
+                }
+            });
+        }
+
+        View widgetsContainer = findViewById(R.id.widgetsContainer);
+        if (widgetsContainer != null && showPrayerCard) {
+            widgetsContainer.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
+                int wcH = b - t;
+                if (wcH > 0) {
+                    int want = wcH + (int) (22 * density);
+                    if (grid.getPaddingTop() != want) {
+                        grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
+                        grid.post(this::refitGlass);
                     }
                 }
             });
         }
+        grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
+            @Override
+            public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                if (widgetsContainer != null && showPrayerCard) {
+                    int shift = rv.canScrollVertically(-1) ? rv.computeVerticalScrollOffset() : 0;
+                    widgetsContainer.setTranslationY(-shift);
+                    int wcH = widgetsContainer.getHeight();
+                    if (wcH > 0) {
+                        float progress = Math.min(1f, Math.max(0f, (float) shift / wcH));
+                        widgetsContainer.setAlpha(1f - progress);
+                    }
+                }
+            }
+        });
 
         // Liquid feel: soft springs on the highlight's position.
         springX = new SpringAnimation(glass, new FloatPropertyCompat<View>("glassContentX") {
@@ -835,6 +879,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
         btnInputs = findViewById(R.id.btnInputs);
         View btnSettings = findViewById(R.id.btnSettings);
+        View btnPrayerTimes = findViewById(R.id.btnPrayerTimes);
+        if (btnPrayerTimes != null) {
+            btnPrayerTimes.setVisibility(showPrayerCard ? View.VISIBLE : View.GONE);
+            btnPrayerTimes.setOnClickListener(v -> openPrayerApp());
+        }
         btnInputs.setOnClickListener(v -> showInputs());
         btnWifi.setOnClickListener(v -> openNetworkPill());
         btnVpn.setOnClickListener(v -> openVpnPill());
@@ -914,16 +963,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                if (showPrayerCard && prayerCard != null && prayerCard.getVisibility() == View.VISIBLE) {
+                    View target = prayerCard.findViewById(R.id.prayerCol0);
+                    if (target != null && target.requestFocus()) return true;
+                }
                 // Back to the dock tile Up came from, not wherever the focus finder lands.
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
             }
-            int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
+            int firstButton = (btnPrayerTimes != null && btnPrayerTimes.getVisibility() == View.VISIBLE) ? R.id.btnPrayerTimes
+                    : (btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId());
             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
         };
+        if (btnPrayerTimes != null) btnPrayerTimes.setOnKeyListener(pillKeys);
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
@@ -933,6 +988,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
         if (advancedEffects) {
             List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
+            if (btnPrayerTimes != null) pills.add(btnPrayerTimes);
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
@@ -1070,6 +1126,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
         if (gameDay != null && !stopped) gameDay.read();
         grid.scrollToPosition(0);
+        View wc = findViewById(R.id.widgetsContainer);
+        if (wc != null && showPrayerCard) {
+            wc.setTranslationY(0f);
+            wc.setAlpha(1f);
+        }
         lastFocused = 0;
         lastFocusedKey = adapter.getItemCount() > 0 ? adapter.keyAt(0) : null;
         if (stopped) {
@@ -2470,7 +2531,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     rtlAppGrid, keyCode == KeyEvent.KEYCODE_DPAD_LEFT);
         }
         if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
-            if (position < COLUMNS) return false;          // dock row: let focus move to the top bar
+            if (position < COLUMNS) {
+                if (showPrayerCard && prayerCard != null && prayerCard.getVisibility() == View.VISIBLE) {
+                    View hadith = prayerCard.findViewById(R.id.hadithCard);
+                    if (hadith != null && hadith.requestFocus()) {
+                        grid.playSoundEffect(SoundEffectConstants.NAVIGATION_UP);
+                        return true;
+                    }
+                }
+                return false;          // dock row: let focus move to the top bar
+            }
             target = position - COLUMNS;
         } else {
             int lastRowStart = ((count - 1) / COLUMNS) * COLUMNS;
@@ -2780,7 +2850,51 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (shamsi) shamsiDate.setText(Shamsi.today(getResources()));
         if (lunar) lunarDate.setText(Lunar.today(getResources(), lunarOffset));
-        if (showPrayerCard) updatePrayerCard();
+        if (showPrayerCard) {
+            Calendar now = Calendar.getInstance();
+            int dayOfWeek = now.get(Calendar.DAY_OF_WEEK) - 1;
+            String[] arabicDays = {"الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"};
+            String dayName = (dayOfWeek >= 0 && dayOfWeek < arabicDays.length) ? arabicDays[dayOfWeek] : "";
+            greeting.setText(dayName);
+            greeting.setTextColor(0xFFCBD5E1);
+            greeting.setVisibility(View.VISIBLE);
+            greeting.setTranslationX(0f);
+
+            TextView tvDate = findViewById(R.id.date);
+            if (tvDate != null) {
+                tvDate.setText(IslamicContent.getFullArabicDate(now));
+                tvDate.setVisibility(View.VISIBLE);
+            }
+            updatePrayerCard();
+        }
+    }
+
+    private void openPrayerApp() {
+        try {
+            Intent intent = new Intent();
+            intent.setClassName("com.majnioui.tv.prayer", "com.majnioui.tv.prayer.MainActivity");
+            startActivity(intent);
+        } catch (Exception e) {
+            Toast.makeText(this, "مواقيت الصلاة", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    private void applyInteractiveCard(View card, GradientDrawable normalBg, GradientDrawable focusedBg) {
+        card.setBackground(card.isFocused() ? focusedBg : normalBg);
+        card.setOnFocusChangeListener((v, focused) -> {
+            v.setBackground(focused ? focusedBg : normalBg);
+            v.animate()
+                    .scaleX(focused ? 1.05f : 1.0f)
+                    .scaleY(focused ? 1.05f : 1.0f)
+                    .setDuration(130)
+                    .start();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                v.setElevation(focused ? 10f * density : 0f);
+            }
+            if (focused && grid != null && grid.canScrollVertically(-1)) {
+                grid.smoothScrollToPosition(0);
+            }
+        });
     }
 
     private void updatePrayerCard() {
@@ -2794,6 +2908,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         int[] times = PrayerTimesCalc.calculate(now, prayerLatitude, prayerLongitude);
         // times: [Fajr, Sunrise, Dhuhr, Asr, Maghrib, Isha]
         int[] prayerIndices = {0, 2, 3, 4, 5}; // Skip sunrise for the 5 prayers
+        String[] arabicNames = {"الفجر", "الظهر", "العصر", "المغرب", "العشاء"};
 
         int currentMinutes = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
         int nextPrayerIndex = -1;
@@ -2810,58 +2925,224 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             nextDiffMinutes = (24 * 60 - currentMinutes) + times[0];
         }
 
-        TextView title = prayerCard.findViewById(R.id.prayerCardTitle);
-        if (title != null) title.setText(prayerPlace.toUpperCase(Locale.ROOT));
+        int diffH = nextDiffMinutes / 60;
+        int diffM = nextDiffMinutes % 60;
+        String countdownBadgeText;
+        if (diffH > 0) {
+            countdownBadgeText = String.format(Locale.ROOT, "بعد %d س و %d د", diffH, diffM);
+        } else {
+            countdownBadgeText = String.format(Locale.ROOT, "بعد %d دقيقة", diffM);
+        }
 
-        TextView nextBadge = prayerCard.findViewById(R.id.prayerNextBadge);
-        if (nextBadge != null) {
-            String nextName = PrayerTimesCalc.NAMES[nextPrayerIndex].toUpperCase(Locale.ROOT);
-            int diffH = nextDiffMinutes / 60;
-            int diffM = nextDiffMinutes % 60;
-            String countdownStr;
-            if (diffH > 0) {
-                countdownStr = String.format(Locale.ROOT, "NEXT: %s · IN %dh %dm", nextName, diffH, diffM);
-            } else {
-                countdownStr = String.format(Locale.ROOT, "NEXT: %s · IN %dm", nextName, diffM);
-            }
-            nextBadge.setText(countdownStr);
+        // Sunrise formatting
+        int sm = times[1];
+        int sh = (sm / 60) % 24;
+        int smin = sm % 60;
+        boolean sPm = (sh >= 12);
+        int sh12 = sh % 12; if (sh12 == 0) sh12 = 12;
+        String sunriseStr = String.format(Locale.ROOT, "الشروق %d:%02d %s", sh12, smin, sPm ? "م" : "ص");
+        TextView tvSunrise = prayerCard.findViewById(R.id.prayerSunriseSub);
+        if (tvSunrise != null) {
+            tvSunrise.setText(sunriseStr);
         }
 
         int[] colIds = {R.id.prayerCol0, R.id.prayerCol1, R.id.prayerCol2, R.id.prayerCol3, R.id.prayerCol4};
+        int[] badgeIds = {R.id.prayerNextBadge0, R.id.prayerNextBadge1, R.id.prayerNextBadge2, R.id.prayerNextBadge3, R.id.prayerNextBadge4};
         int[] nameIds = {R.id.prayerName0, R.id.prayerName1, R.id.prayerName2, R.id.prayerName3, R.id.prayerName4};
         int[] timeIds = {R.id.prayerTime0, R.id.prayerTime1, R.id.prayerTime2, R.id.prayerTime3, R.id.prayerTime4};
 
         for (int i = 0; i < 5; i++) {
+            final int colIndex = i;
             int pIdx = prayerIndices[i];
             View col = prayerCard.findViewById(colIds[i]);
+            TextView tvBadge = prayerCard.findViewById(badgeIds[i]);
             TextView tvName = prayerCard.findViewById(nameIds[i]);
             TextView tvTime = prayerCard.findViewById(timeIds[i]);
             if (col == null || tvName == null || tvTime == null) continue;
 
-            String name = PrayerTimesCalc.NAMES[pIdx].toUpperCase(Locale.ROOT);
+            String name = arabicNames[i];
             int m = times[pIdx];
             int h = (m / 60) % 24;
             int min = m % 60;
-            String timeStr = String.format(Locale.ROOT, "%02d:%02d", h, min);
+            boolean isPm = (h >= 12);
+            int h12 = h % 12; if (h12 == 0) h12 = 12;
+            String timeStr = String.format(Locale.ROOT, "%d:%02d %s", h12, min, isPm ? "م" : "ص");
 
             tvName.setText(name);
             tvTime.setText(timeStr);
 
             boolean isNext = (pIdx == nextPrayerIndex);
+            GradientDrawable normalCard = new GradientDrawable();
+            normalCard.setCornerRadius(14f * density);
+
+            GradientDrawable focusedCard = new GradientDrawable();
+            focusedCard.setCornerRadius(14f * density);
+
             if (isNext) {
-                GradientDrawable highlight = new GradientDrawable();
-                highlight.setCornerRadius(10f * density);
-                // Clean white glass pill matching nature-calm top buttons & dock focus
-                highlight.setColor(0x28FFFFFF);
-                highlight.setStroke((int) (1.2f * density), 0x55FFFFFF);
-                col.setBackground(highlight);
+                normalCard.setColor(0xD9105436); // Emerald dark green
+                normalCard.setStroke((int) (1.4f * density), 0xFF22C55E); // Green border
+
+                focusedCard.setColor(0xF2166534); // Brighter green on focus
+                focusedCard.setStroke((int) (2.5f * density), 0xFF4ADE80); // Neon mint glow on focus
+
+                if (tvBadge != null) {
+                    tvBadge.setVisibility(View.VISIBLE);
+                    GradientDrawable badgeBg = new GradientDrawable();
+                    badgeBg.setCornerRadius(6f * density);
+                    badgeBg.setColor(0x3322C55E);
+                    tvBadge.setBackground(badgeBg);
+                    tvBadge.setTextColor(0xFFE2E8F0);
+                    tvBadge.setText(countdownBadgeText);
+                }
                 tvName.setTextColor(0xFFFFFFFF);
                 tvTime.setTextColor(0xFFFFFFFF);
             } else {
-                col.setBackground(null);
-                tvName.setTextColor(0x99FFFFFF);
-                tvTime.setTextColor(0xCCFFFFFF);
+                normalCard.setColor(0x99101622); // Translucent acrylic card
+                normalCard.setStroke((int) (1f * density), 0x22FFFFFF);
+
+                focusedCard.setColor(0xCC1E293B); // Brighter slate acrylic on focus
+                focusedCard.setStroke((int) (2f * density), 0xFFFFFFFF); // Bright white border on focus
+
+                if (tvBadge != null) {
+                    tvBadge.setVisibility(View.GONE);
+                }
+                tvName.setTextColor(0xCCFFFFFF);
+                tvTime.setTextColor(0xFFFFFFFF);
             }
+
+            applyInteractiveCard(col, normalCard, focusedCard);
+            col.setOnClickListener(v -> openPrayerApp());
+
+            col.setOnKeyListener((v, keyCode, event) -> {
+                if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+                if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                    View topTarget = null;
+                    if (colIndex == 0) topTarget = findViewById(R.id.btnPrayerTimes);
+                    else if (colIndex == 1) topTarget = findViewById(R.id.btnInputs);
+                    else if (colIndex == 2) topTarget = findViewById(R.id.btnWifi);
+                    else topTarget = findViewById(R.id.btnSettings);
+                    if (topTarget != null && topTarget.getVisibility() == View.VISIBLE) {
+                        topTarget.requestFocus();
+                        return true;
+                    }
+                } else if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    View bottomTarget = prayerCard.findViewById(colIndex >= 3 ? R.id.ramadanCard : R.id.hadithCard);
+                    if (bottomTarget != null && bottomTarget.requestFocus()) return true;
+                } else if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                    if (colIndex + 1 < colIds.length) {
+                        View nextCol = prayerCard.findViewById(colIds[colIndex + 1]);
+                        if (nextCol != null && nextCol.requestFocus()) return true;
+                    }
+                    return true;
+                } else if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    if (colIndex - 1 >= 0) {
+                        View prevCol = prayerCard.findViewById(colIds[colIndex - 1]);
+                        if (prevCol != null && prevCol.requestFocus()) return true;
+                    }
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        // Bottom cards: Hadith / Quran Verse
+        View hadithCard = prayerCard.findViewById(R.id.hadithCard);
+        if (hadithCard != null) {
+            GradientDrawable hNormal = new GradientDrawable();
+            hNormal.setCornerRadius(14f * density);
+            hNormal.setColor(0x99101622);
+            hNormal.setStroke((int) (1f * density), 0x22FFFFFF);
+
+            GradientDrawable hFocused = new GradientDrawable();
+            hFocused.setCornerRadius(14f * density);
+            hFocused.setColor(0xCC1E293B);
+            hFocused.setStroke((int) (2f * density), 0xFFFFFFFF);
+
+            applyInteractiveCard(hadithCard, hNormal, hFocused);
+
+            IslamicContent.Entry entry = IslamicContent.getTodayEntry(now);
+            TextView cat = hadithCard.findViewById(R.id.hadithCategory);
+            TextView txt = hadithCard.findViewById(R.id.hadithText);
+            TextView src = hadithCard.findViewById(R.id.hadithSource);
+            if (cat != null) cat.setText(entry.category);
+            if (txt != null) txt.setText(entry.text);
+            if (src != null) src.setText(entry.source);
+
+            hadithCard.setOnClickListener(v -> {
+                IslamicContent.Entry next = IslamicContent.nextEntry(Calendar.getInstance());
+                hadithCard.animate().alpha(0.3f).setDuration(80).withEndAction(() -> {
+                    if (cat != null) cat.setText(next.category);
+                    if (txt != null) txt.setText(next.text);
+                    if (src != null) src.setText(next.source);
+                    hadithCard.animate().alpha(1.0f).setDuration(120).start();
+                }).start();
+            });
+
+            hadithCard.setOnKeyListener((v, keyCode, event) -> {
+                if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+                if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                    return true;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                    View p = prayerCard.findViewById(R.id.prayerCol1);
+                    if (p != null && p.requestFocus()) return true;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                    View ramadan = prayerCard.findViewById(R.id.ramadanCard);
+                    if (ramadan != null && ramadan.requestFocus()) return true;
+                    return true;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    return true;
+                }
+                return false;
+            });
+        }
+
+        // Bottom cards: Ramadan Countdown
+        View ramadanCard = prayerCard.findViewById(R.id.ramadanCard);
+        if (ramadanCard != null) {
+            GradientDrawable rNormal = new GradientDrawable();
+            rNormal.setCornerRadius(14f * density);
+            rNormal.setColor(0x99101622);
+            rNormal.setStroke((int) (1f * density), 0x22FFFFFF);
+
+            GradientDrawable rFocused = new GradientDrawable();
+            rFocused.setCornerRadius(14f * density);
+            rFocused.setColor(0xCC1E293B);
+            rFocused.setStroke((int) (2f * density), 0xFFFFFFFF);
+
+            applyInteractiveCard(ramadanCard, rNormal, rFocused);
+
+            IslamicContent.RamadanCountdown rCount = IslamicContent.calculateRamadanCountdown(now);
+            TextView days = ramadanCard.findViewById(R.id.ramadanDays);
+            TextView greg = ramadanCard.findViewById(R.id.ramadanGregorian);
+            if (days != null) days.setText(rCount.days + " يوماً");
+            if (greg != null) greg.setText(rCount.approxDate);
+
+            ramadanCard.setOnClickListener(v -> openPrayerApp());
+
+            ramadanCard.setOnKeyListener((v, keyCode, event) -> {
+                if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
+                if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
+                    focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
+                    return true;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_UP) {
+                    View p = prayerCard.findViewById(R.id.prayerCol4);
+                    if (p != null && p.requestFocus()) return true;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    View hadith = prayerCard.findViewById(R.id.hadithCard);
+                    if (hadith != null && hadith.requestFocus()) return true;
+                    return true;
+                }
+                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+                    return true;
+                }
+                return false;
+            });
         }
 
         prayerCard.setVisibility(View.VISIBLE);
@@ -3718,11 +3999,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** Drop in: fade and unfold from the top edge, hanging under the anchor pill. */
     private void dropIn(PopupWindow popup, View panel, View anchor, int gravity) {
+        boolean isRtl = getResources().getBoolean(R.bool.rtl_menu_bar);
+        panel.setLayoutDirection(isRtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         panel.setAlpha(0f);
         panel.setPivotY(0f);
         panel.setScaleY(0.92f);
         panel.setTranslationY(-8 * density);
-        popup.showAsDropDown(anchor, 0, (int) (10 * density), gravity);
+        int finalGravity = gravity;
+        if (isRtl && (anchor.getId() == R.id.btnSettings || anchor.getId() == R.id.btnInputs
+                || anchor.getId() == R.id.btnPrayerTimes || anchor.getId() == R.id.btnWifi
+                || anchor.getId() == R.id.btnReorder)) {
+            finalGravity = Gravity.LEFT;
+        }
+        popup.showAsDropDown(anchor, 0, (int) (10 * density), finalGravity);
         panel.animate().alpha(1f).scaleY(1f).translationY(0f).setDuration(reducedMotion ? Motion.REDUCED_MS : 220)
                 .setInterpolator(new android.view.animation.DecelerateInterpolator(1.6f)).start();
     }
@@ -3789,8 +4078,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     () -> open(systemIntent(Settings.ACTION_SETTINGS)));
         }
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        popup.setWidth(Math.max((int) (220 * density), Math.min(panel.getMeasuredWidth(), (int) (360 * density))));
-        dropIn(popup, panel, anchor, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.START : Gravity.END);
+        popup.setWidth(Math.max((int) (240 * density), Math.min(panel.getMeasuredWidth(), (int) (360 * density))));
+        dropIn(popup, panel, anchor, getResources().getBoolean(R.bool.rtl_menu_bar) ? Gravity.LEFT : Gravity.END);
         rows.getChildAt(0).requestFocus();
     }
 
@@ -3826,10 +4115,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
         if (HomeKeyService.canOpenPowerMenu()) addSettingsMenuRow(rows, popup, R.string.power_menu, HomeKeyService::openPowerMenu);
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
-        popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
-        // Hebrew puts Settings at the left of the header: grow the menu inward from it.
+        popup.setWidth(Math.max((int) (240 * density), panel.getMeasuredWidth()));
+        // Hebrew/Arabic puts Settings at the left of the header: grow the menu inward from it.
         dropIn(popup, panel, anchor, getResources().getBoolean(R.bool.rtl_menu_bar)
-                ? Gravity.START : Gravity.END);
+                ? Gravity.LEFT : Gravity.END);
         rows.getChildAt(0).requestFocus();
     }
 

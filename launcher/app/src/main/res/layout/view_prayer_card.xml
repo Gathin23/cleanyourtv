@@ -1,258 +1,466 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/prayerCard"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_gravity="top|left"
-    android:layout_marginStart="56dp"
-    android:layout_marginTop="110dp"
     android:orientation="vertical"
-    android:background="@drawable/glass_panel"
-    android:paddingStart="20dp"
-    android:paddingEnd="20dp"
-    android:paddingTop="16dp"
-    android:paddingBottom="16dp"
-    android:focusable="false"
-    android:importantForAccessibility="no"
+    android:layoutDirection="rtl"
+    android:layout_marginTop="6dp"
+    android:layout_marginBottom="6dp"
+    android:clipChildren="false"
+    android:clipToPadding="false"
     android:visibility="gone">
 
-    <!-- Top Status Bar: Next prayer countdown badge on the left, City on the right -->
-    <RelativeLayout
-        android:layout_width="450dp"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="12dp">
-
-        <!-- Natural glass countdown pill -->
-        <TextView
-            android:id="@+id/prayerNextBadge"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentStart="true"
-            android:layout_centerVertical="true"
-            android:background="@drawable/pill_bg"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:paddingTop="4dp"
-            android:paddingBottom="4dp"
-            android:text="NEXT: FAJR · IN 4h 56m"
-            android:textColor="#E6FFFFFF"
-            android:textSize="11sp"
-            android:fontFamily="@string/font_medium"
-            android:letterSpacing="0.08"
-            android:textAllCaps="true" />
-
-        <!-- City title -->
-        <TextView
-            android:id="@+id/prayerCardTitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentEnd="true"
-            android:layout_centerVertical="true"
-            android:text="NEWCASTLE UPON TYNE"
-            android:textColor="#80FFFFFF"
-            android:textSize="11sp"
-            android:fontFamily="@string/font_medium"
-            android:letterSpacing="0.14"
-            android:textAllCaps="true" />
-    </RelativeLayout>
-
-    <!-- Subtle horizontal divider -->
-    <View
-        android:layout_width="450dp"
-        android:layout_height="1dp"
-        android:background="#14FFFFFF"
-        android:layout_marginBottom="10dp" />
-
-    <!-- 5 Clean Prayer Slots -->
+    <!-- Row 1: The 5 Prayer Cards -->
     <LinearLayout
         android:id="@+id/prayerColumns"
-        android:layout_width="450dp"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:gravity="center_vertical"
+        android:layout_marginBottom="10dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
-        <!-- Fajr -->
-        <LinearLayout
+        <!-- Fajr (0) -->
+        <FrameLayout
             android:id="@+id/prayerCol0"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp">
-            <TextView
-                android:id="@+id/prayerName0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="FAJR"
-                android:textColor="#64748B"
-                android:textSize="11sp"
-                android:fontFamily="@string/font_medium"
-                android:letterSpacing="0.10" />
-            <TextView
-                android:id="@+id/prayerTime0"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="05:46"
-                android:textColor="#F1F5F9"
-                android:textSize="20sp"
-                android:fontFamily="@string/font_medium" />
-        </LinearLayout>
+            android:layout_height="94dp"
+            android:layout_marginEnd="8dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:nextFocusUp="@+id/btnPrayerTimes"
+            android:nextFocusDown="@+id/hadithCard">
 
-        <!-- Divider -->
-        <View
-            android:layout_width="1dp"
-            android:layout_height="24dp"
-            android:background="#0FFFFFFF" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center">
 
-        <!-- Dhuhr -->
-        <LinearLayout
+                <!-- Header row: Name + Countdown badge side-by-side -->
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:id="@+id/prayerName0"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="الفجر"
+                        android:textColor="#E2E8F0"
+                        android:textSize="15sp"
+                        android:fontFamily="@font/thmanyah_medium" />
+
+                    <TextView
+                        android:id="@+id/prayerNextBadge0"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="10sp"
+                        android:fontFamily="@font/thmanyah_regular"
+                        android:layout_marginStart="6dp"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/prayerTime0"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="4:51 ص"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:fontFamily="@font/thmanyah_bold" />
+
+                <TextView
+                    android:id="@+id/prayerSunriseSub"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="الشروق 6:06 ص"
+                    android:textColor="#94A3B8"
+                    android:textSize="10sp"
+                    android:fontFamily="@font/thmanyah_regular"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Dhuhr (1) -->
+        <FrameLayout
             android:id="@+id/prayerCol1"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp">
-            <TextView
-                android:id="@+id/prayerName1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="DHUHR"
-                android:textColor="#64748B"
-                android:textSize="11sp"
-                android:fontFamily="@string/font_medium"
-                android:letterSpacing="0.10" />
-            <TextView
-                android:id="@+id/prayerTime1"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="11:50"
-                android:textColor="#F1F5F9"
-                android:textSize="20sp"
-                android:fontFamily="@string/font_medium" />
-        </LinearLayout>
+            android:layout_height="94dp"
+            android:layout_marginEnd="8dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:nextFocusUp="@+id/btnPrayerTimes"
+            android:nextFocusDown="@+id/hadithCard">
 
-        <!-- Divider -->
-        <View
-            android:layout_width="1dp"
-            android:layout_height="24dp"
-            android:background="#0FFFFFFF" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center">
 
-        <!-- Asr -->
-        <LinearLayout
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:id="@+id/prayerName1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="الظهر"
+                        android:textColor="#E2E8F0"
+                        android:textSize="15sp"
+                        android:fontFamily="@font/thmanyah_medium" />
+
+                    <TextView
+                        android:id="@+id/prayerNextBadge1"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="10sp"
+                        android:fontFamily="@font/thmanyah_regular"
+                        android:layout_marginStart="6dp"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/prayerTime1"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="11:54 ص"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:fontFamily="@font/thmanyah_bold" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Asr (2) -->
+        <FrameLayout
             android:id="@+id/prayerCol2"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp">
-            <TextView
-                android:id="@+id/prayerName2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="ASR"
-                android:textColor="#64748B"
-                android:textSize="11sp"
-                android:fontFamily="@string/font_medium"
-                android:letterSpacing="0.10" />
-            <TextView
-                android:id="@+id/prayerTime2"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="13:49"
-                android:textColor="#F1F5F9"
-                android:textSize="20sp"
-                android:fontFamily="@string/font_medium" />
-        </LinearLayout>
+            android:layout_height="94dp"
+            android:layout_marginEnd="8dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:nextFocusUp="@+id/btnInputs"
+            android:nextFocusDown="@+id/hadithCard">
 
-        <!-- Divider -->
-        <View
-            android:layout_width="1dp"
-            android:layout_height="24dp"
-            android:background="#0FFFFFFF" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center">
 
-        <!-- Maghrib -->
-        <LinearLayout
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:id="@+id/prayerName2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="العصر"
+                        android:textColor="#E2E8F0"
+                        android:textSize="15sp"
+                        android:fontFamily="@font/thmanyah_medium" />
+
+                    <TextView
+                        android:id="@+id/prayerNextBadge2"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="10sp"
+                        android:fontFamily="@font/thmanyah_regular"
+                        android:layout_marginStart="6dp"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/prayerTime2"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="3:14 م"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:fontFamily="@font/thmanyah_bold" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Maghrib (3) -->
+        <FrameLayout
             android:id="@+id/prayerCol3"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp">
-            <TextView
-                android:id="@+id/prayerName3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="MAGHRIB"
-                android:textColor="#64748B"
-                android:textSize="11sp"
-                android:fontFamily="@string/font_medium"
-                android:letterSpacing="0.10" />
-            <TextView
-                android:id="@+id/prayerTime3"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="16:15"
-                android:textColor="#F1F5F9"
-                android:textSize="20sp"
-                android:fontFamily="@string/font_medium" />
-        </LinearLayout>
+            android:layout_height="94dp"
+            android:layout_marginEnd="8dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:nextFocusUp="@+id/btnWifi"
+            android:nextFocusDown="@+id/ramadanCard">
 
-        <!-- Divider -->
-        <View
-            android:layout_width="1dp"
-            android:layout_height="24dp"
-            android:background="#0FFFFFFF" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center">
 
-        <!-- Isha -->
-        <LinearLayout
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:id="@+id/prayerName3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="المغرب"
+                        android:textColor="#E2E8F0"
+                        android:textSize="15sp"
+                        android:fontFamily="@font/thmanyah_medium" />
+
+                    <TextView
+                        android:id="@+id/prayerNextBadge3"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="10sp"
+                        android:fontFamily="@font/thmanyah_regular"
+                        android:layout_marginStart="6dp"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/prayerTime3"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="5:42 م"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:fontFamily="@font/thmanyah_bold" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Isha (4) -->
+        <FrameLayout
             android:id="@+id/prayerCol4"
             android:layout_width="0dp"
             android:layout_weight="1"
-            android:layout_height="wrap_content"
+            android:layout_height="94dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:nextFocusUp="@+id/btnSettings"
+            android:nextFocusDown="@+id/ramadanCard">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:id="@+id/prayerName4"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="العشاء"
+                        android:textColor="#E2E8F0"
+                        android:textSize="15sp"
+                        android:fontFamily="@font/thmanyah_medium" />
+
+                    <TextView
+                        android:id="@+id/prayerNextBadge4"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="10sp"
+                        android:fontFamily="@font/thmanyah_regular"
+                        android:layout_marginStart="6dp"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp"
+                        android:visibility="gone" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/prayerTime4"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="7:12 م"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:fontFamily="@font/thmanyah_bold" />
+            </LinearLayout>
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- Row 2: Bottom Islamic Cards (Hadith & Ramadan) -->
+    <LinearLayout
+        android:id="@+id/extraCardsRow"
+        android:layout_width="match_parent"
+        android:layout_height="120dp"
+        android:orientation="horizontal"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <!-- Card: Hadith / Quran Verse (Large Card) -->
+        <LinearLayout
+            android:id="@+id/hadithCard"
+            android:layout_width="0dp"
+            android:layout_weight="2.2"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="10dp"
             android:orientation="vertical"
-            android:gravity="center_horizontal"
-            android:paddingTop="8dp"
-            android:paddingBottom="8dp"
-            android:paddingStart="4dp"
-            android:paddingEnd="4dp">
+            android:focusable="true"
+            android:clickable="true"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:nextFocusUp="@+id/prayerCol1"
+            android:nextFocusDown="@+id/grid"
+            android:nextFocusLeft="@+id/ramadanCard"
+            android:nextFocusRight="@+id/ramadanCard">
+
             <TextView
-                android:id="@+id/prayerName4"
+                android:id="@+id/hadithCategory"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="ISHA"
-                android:textColor="#64748B"
+                android:layout_gravity="center_horizontal"
+                android:text="— حديث قدسي —"
+                android:textColor="#F59E0B"
+                android:textSize="12sp"
+                android:fontFamily="@font/thmanyah_bold"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/hadithText"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:ellipsize="end"
+                android:maxLines="3"
+                android:lineSpacingExtra="3dp"
+                android:text="عَنْ أَبِي هُرَيْرَةَ رَضِيَ اللَّهُ عَنْهُ قَالَ: قَالَ رَسُولُ اللَّهِ ﷺ: قَالَ اللَّهُ: أَعْدَدْتُ لِعِبَادِي الصَّالِحِينَ مَا لَا عَيْنٌ رَأَتْ، وَلَا أُذُنٌ سَمِعَتْ، وَلَا خَطَرَ عَلَى قَلْبِ بَشَرٍ"
+                android:textColor="#F8FAFC"
+                android:textSize="15sp"
+                android:fontFamily="@font/thmanyah_regular"
+                android:layout_marginBottom="4dp" />
+
+            <TextView
+                android:id="@+id/hadithSource"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="رواه البخاري ومسلم - الأحاديث القدسية (37)"
+                android:textColor="#94A3B8"
                 android:textSize="11sp"
-                android:fontFamily="@string/font_medium"
-                android:letterSpacing="0.10" />
-            <TextView
-                android:id="@+id/prayerTime4"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="3dp"
-                android:text="17:48"
-                android:textColor="#F1F5F9"
-                android:textSize="20sp"
-                android:fontFamily="@string/font_medium" />
+                android:fontFamily="@font/thmanyah_light" />
         </LinearLayout>
+
+        <!-- Card: Ramadan Countdown -->
+        <RelativeLayout
+            android:id="@+id/ramadanCard"
+            android:layout_width="0dp"
+            android:layout_weight="1.2"
+            android:layout_height="match_parent"
+            android:focusable="true"
+            android:clickable="true"
+            android:paddingStart="18dp"
+            android:paddingEnd="18dp"
+            android:paddingTop="10dp"
+            android:paddingBottom="10dp"
+            android:nextFocusUp="@+id/prayerCol4"
+            android:nextFocusDown="@+id/grid"
+            android:nextFocusLeft="@+id/hadithCard"
+            android:nextFocusRight="@+id/hadithCard">
+
+            <!-- Texts on the RIGHT (alignParentStart in RTL) -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_alignParentStart="true"
+                android:layout_centerVertical="true"
+                android:layout_toStartOf="@+id/ramadanIcon"
+                android:layout_marginEnd="8dp"
+                android:gravity="start"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="باقٍ على رمضان"
+                    android:textColor="#CBD5E1"
+                    android:textSize="13sp"
+                    android:fontFamily="@font/thmanyah_medium"
+                    android:layout_marginBottom="2dp" />
+
+                <TextView
+                    android:id="@+id/ramadanDays"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="108 يوماً"
+                    android:textColor="#FFFFFF"
+                    android:textSize="26sp"
+                    android:fontFamily="@font/thmanyah_bold"
+                    android:layout_marginBottom="3dp" />
+
+                <TextView
+                    android:id="@+id/ramadanGregorian"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="يوافق الاثنين 8 فبراير تقريباً"
+                    android:textColor="#94A3B8"
+                    android:textSize="11sp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:fontFamily="@font/thmanyah_light" />
+            </LinearLayout>
+
+            <!-- Crescent Moon Icon on the LEFT (alignParentEnd in RTL) -->
+            <ImageView
+                android:id="@+id/ramadanIcon"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:src="@drawable/ic_isha"
+                android:tint="#F8FAFC" />
+        </RelativeLayout>
     </LinearLayout>
 </LinearLayout>

@@ -42,7 +42,7 @@
 
         <activity
             android:name=".PrayerAlertActivity"
-            android:exported="false"
+            android:exported="true"
             android:theme="@android:style/Theme.Material.Dialog.NoActionBar"
             android:launchMode="singleTop"
             android:taskAffinity=""
