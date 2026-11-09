@@ -847,11 +847,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ((TextView) btnSettings).setText(R.string.launcher_settings);
             ((TextView) btnSettings).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_home_settings_pill, 0, 0, 0);
         }
-        btnSettings.setOnClickListener(v -> {
-            if (launcherSettingsButton) startActivityForResult(
-                    new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
-            else open(systemIntent(Settings.ACTION_SETTINGS));
-        });
+        btnSettings.setOnClickListener(v -> showSettingsMenu());
         btnReorder = findViewById(R.id.btnReorder);
         btnReorder.setOnClickListener(v -> toggleReorder());
         btnReorder.setVisibility(cfg.reorderButton ? View.VISIBLE : View.GONE);
@@ -2854,16 +2850,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             boolean isNext = (pIdx == nextPrayerIndex);
             if (isNext) {
                 GradientDrawable highlight = new GradientDrawable();
-                highlight.setCornerRadius(8f * density);
-                highlight.setColor(0x332BB673); // Translucent emerald fill
-                highlight.setStroke((int) (1.5f * density), 0xFF2BB673); // Crisp emerald border
+                highlight.setCornerRadius(10f * density);
+                // Clean white glass pill matching nature-calm top buttons & dock focus
+                highlight.setColor(0x28FFFFFF);
+                highlight.setStroke((int) (1.2f * density), 0x55FFFFFF);
                 col.setBackground(highlight);
-                tvName.setTextColor(0xFF4ADE80);
+                tvName.setTextColor(0xFFFFFFFF);
                 tvTime.setTextColor(0xFFFFFFFF);
             } else {
                 col.setBackground(null);
-                tvName.setTextColor(0xFF64748B);
-                tvTime.setTextColor(0xFFE2E8F0);
+                tvName.setTextColor(0x99FFFFFF);
+                tvTime.setTextColor(0xCCFFFFFF);
             }
         }
 
@@ -3797,14 +3794,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         rows.getChildAt(0).requestFocus();
     }
 
-    /** The header opens launcher settings directly; hold OK keeps the extra home actions available. */
+    /** The header opens launcher settings dropdown directly; hold OK keeps the extra home actions available. */
     private void showSettingsMenu() {
+        if (openPopup != null && openPopup.isShowing()) {
+            openPopup.dismiss();
+            return;
+        }
         View anchor = findViewById(R.id.btnSettings);
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
-        if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
+        addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
+        addSettingsMenuRow(rows, popup, R.string.tv_settings, () -> {
+            Intent settings = settingsKeyPanel ? new Intent(this, QuickSettingsActivity.class)
+                    : systemIntent(Settings.ACTION_SETTINGS);
+            open(settings);
+        });
         // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the
         // vendor app holds pages the AOSP settings has no row for, such as Account & Security with
         // the ADB switch. Offered here only while one of them is installed.

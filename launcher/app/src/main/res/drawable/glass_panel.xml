@@ -1,30 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Translucent frosted glass panel with sheen and crisp border -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Outer glass slab with vertical lighting gradient -->
+    <!-- Frosted calm glass matching nature-calm dock_glass -->
     <item>
         <shape android:shape="rectangle">
-            <!-- 28% white sheen at top fading to 10% dark glass at bottom -->
-            <gradient
-                android:angle="270"
-                android:startColor="#3DFFFFFF"
-                android:centerColor="#1F15202B"
-                android:endColor="#140A0F14" />
-            <!-- Crisp translucent rim -->
-            <stroke android:width="1dp" android:color="#4DFFFFFF" />
-            <corners android:radius="18dp" />
-        </shape>
-    </item>
-    <!-- Inner top highlight sheen line -->
-    <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="80dp">
-        <shape android:shape="rectangle">
+            <!-- Calibrated translucent dark glass gradient -->
             <gradient
                 android:angle="270"
                 android:startColor="#26FFFFFF"
+                android:centerColor="#1F05070C"
+                android:endColor="#14020305" />
+            <!-- Soft translucent hairline border -->
+            <stroke android:width="1dp" android:color="#2EFFFFFF" />
+            <corners android:radius="20dp" />
+        </shape>
+    </item>
+    <!-- Top sheen highlight -->
+    <item android:top="1dp" android:left="1dp" android:right="1dp" android:bottom="85dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#1AFFFFFF"
                 android:endColor="#00FFFFFF" />
             <corners
-                android:topLeftRadius="17dp"
-                android:topRightRadius="17dp"
+                android:topLeftRadius="19dp"
+                android:topRightRadius="19dp"
                 android:bottomLeftRadius="0dp"
                 android:bottomRightRadius="0dp" />
         </shape>

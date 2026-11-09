@@ -22,7 +22,7 @@
         android:layout_height="wrap_content"
         android:layout_marginBottom="12dp">
 
-        <!-- Emerald countdown pill -->
+        <!-- Natural glass countdown pill -->
         <TextView
             android:id="@+id/prayerNextBadge"
             android:layout_width="wrap_content"
@@ -35,7 +35,7 @@
             android:paddingTop="4dp"
             android:paddingBottom="4dp"
             android:text="NEXT: FAJR · IN 4h 56m"
-            android:textColor="#FF4ADE80"
+            android:textColor="#E6FFFFFF"
             android:textSize="11sp"
             android:fontFamily="@string/font_medium"
             android:letterSpacing="0.08"
@@ -49,10 +49,10 @@
             android:layout_alignParentEnd="true"
             android:layout_centerVertical="true"
             android:text="NEWCASTLE UPON TYNE"
-            android:textColor="#FF64748B"
+            android:textColor="#80FFFFFF"
             android:textSize="11sp"
             android:fontFamily="@string/font_medium"
-            android:letterSpacing="0.12"
+            android:letterSpacing="0.14"
             android:textAllCaps="true" />
     </RelativeLayout>
 
