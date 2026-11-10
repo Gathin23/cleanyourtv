@@ -12,6 +12,7 @@ import android.media.AudioAttributes;
 import android.media.RingtoneManager;
 import android.net.Uri;
 import android.os.Build;
+import android.os.PowerManager;
 import android.util.Log;
 
 public class PrayerReceiver extends BroadcastReceiver {
@@ -31,88 +32,115 @@ public class PrayerReceiver extends BroadcastReceiver {
         Log.i(TAG, "onReceive: " + action);
 
         if (PrayerScheduler.ACTION_REFRESH_ALARM.equals(action)) {
-            PrayerScheduler.fetchTimingsAndSchedule(context);
+            final PendingResult pr = goAsync();
+            new Thread(() -> {
+                try {
+                    PrayerScheduler.fetchTimingsAndSchedule(context);
+                } finally {
+                    pr.finish();
+                }
+            }).start();
+            return;
+        }
+
+        if (PrayerScheduler.ACTION_RESCHEDULE.equals(action)) {
+            PrayerScheduler.scheduleNext(context);
             return;
         }
 
         if (PrayerScheduler.ACTION_PRAYER_ALARM.equals(action)) {
-            String name = intent.getStringExtra(PrayerScheduler.EXTRA_PRAYER_NAME);
-            String time = intent.getStringExtra(PrayerScheduler.EXTRA_PRAYER_TIME);
-            String place = intent.getStringExtra(PrayerScheduler.EXTRA_PLACE);
-            if (name == null) name = "Fajr";
-            if (time == null) time = "";
-            if (place == null) place = context.getString(R.string.place);
-
-            int idx = PrayerScheduler.getPrayerIndex(name);
-            String localizedName = idx >= 0 ? context.getString(PrayerScheduler.NAME_RES[idx]) : name;
-
-            // 1. Post High-Priority Notification (handles sound and tray indicator with fixed ID)
-            NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
-            if (nm != null) {
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    NotificationChannel ch = new NotificationChannel(
-                            CHANNEL_ID,
-                            context.getString(R.string.app_name),
-                            NotificationManager.IMPORTANCE_HIGH
-                    );
-                    ch.setDescription(context.getString(R.string.app_name));
-                    ch.enableLights(true);
-                    ch.setLightColor(Color.parseColor("#2BB673"));
-
-                    Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
-                    AudioAttributes audioAttributes = new AudioAttributes.Builder()
-                            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                            .setUsage(AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_INSTANT)
-                            .build();
-                    ch.setSound(soundUri, audioAttributes);
-                    nm.createNotificationChannel(ch);
-                }
-
-                Intent mainIntent = new Intent(context, MainActivity.class);
-                mainIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                PendingIntent contentPi = PendingIntent.getActivity(
-                        context,
-                        0,
-                        mainIntent,
-                        PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
-                );
-
-                Notification.Builder nb;
-                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                    nb = new Notification.Builder(context, CHANNEL_ID);
-                } else {
-                    nb = new Notification.Builder(context);
-                }
-
-                String title = context.getString(R.string.notification_title, localizedName);
-                String body = context.getString(R.string.notification_body, localizedName, time, place);
-
-                nb.setContentTitle(title)
-                        .setContentText(body)
-                        .setSmallIcon(R.drawable.icon)
-                        .setAutoCancel(true)
-                        .setContentIntent(contentPi)
-                        .setPriority(Notification.PRIORITY_MAX)
-                        .setCategory(Notification.CATEGORY_ALARM)
-                        .setColor(Color.parseColor("#2BB673"));
-
-                nm.notify(NOTIFICATION_ID, nb.build());
+            PowerManager pm = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
+            PowerManager.WakeLock wl = null;
+            if (pm != null) {
+                wl = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "PrayerReceiver:AlarmWakeLock");
+                wl.acquire(10000);
             }
 
-            // 2. Launch floating alert banner on screen (single launch path)
             try {
+                String name = intent.getStringExtra(PrayerScheduler.EXTRA_PRAYER_NAME);
+                String time = intent.getStringExtra(PrayerScheduler.EXTRA_PRAYER_TIME);
+                String place = intent.getStringExtra(PrayerScheduler.EXTRA_PLACE);
+                if (name == null) name = "Fajr";
+                if (time == null) time = "";
+                if (place == null) place = context.getString(R.string.place);
+
+                int idx = PrayerScheduler.getPrayerIndex(name);
+                String localizedName = idx >= 0 ? context.getString(PrayerScheduler.NAME_RES[idx]) : name;
+
                 Intent popup = new Intent(context, PrayerAlertActivity.class);
                 popup.putExtra(PrayerScheduler.EXTRA_PRAYER_NAME, name);
                 popup.putExtra(PrayerScheduler.EXTRA_PRAYER_TIME, time);
                 popup.putExtra(PrayerScheduler.EXTRA_PLACE, place);
                 popup.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                context.startActivity(popup);
-            } catch (Exception e) {
-                Log.w(TAG, "Launch alert activity error: " + e);
-            }
 
-            // 3. Schedule next prayer
-            PrayerScheduler.scheduleNext(context);
+                PendingIntent popupPi = PendingIntent.getActivity(
+                        context,
+                        1003,
+                        popup,
+                        PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
+                );
+
+                // 1. Post High-Priority Notification with full-screen intent so TV displays alert from background
+                NotificationManager nm = (NotificationManager) context.getSystemService(Context.NOTIFICATION_SERVICE);
+                if (nm != null) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        NotificationChannel ch = new NotificationChannel(
+                                CHANNEL_ID,
+                                context.getString(R.string.app_name),
+                                NotificationManager.IMPORTANCE_HIGH
+                        );
+                        ch.setDescription(context.getString(R.string.app_name));
+                        ch.enableLights(true);
+                        ch.setLightColor(Color.parseColor("#2BB673"));
+
+                        Uri soundUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                        AudioAttributes audioAttributes = new AudioAttributes.Builder()
+                                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                                .setUsage(AudioAttributes.USAGE_NOTIFICATION_COMMUNICATION_INSTANT)
+                                .build();
+                        ch.setSound(soundUri, audioAttributes);
+                        nm.createNotificationChannel(ch);
+                    }
+
+                    Notification.Builder nb;
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                        nb = new Notification.Builder(context, CHANNEL_ID);
+                    } else {
+                        nb = new Notification.Builder(context);
+                    }
+
+                    String title = context.getString(R.string.notification_title, localizedName);
+                    String body = context.getString(R.string.notification_body, localizedName, time, place);
+
+                    nb.setContentTitle(title)
+                            .setContentText(body)
+                            .setSmallIcon(R.drawable.icon)
+                            .setAutoCancel(true)
+                            .setContentIntent(popupPi)
+                            .setFullScreenIntent(popupPi, true)
+                            .setPriority(Notification.PRIORITY_MAX)
+                            .setCategory(Notification.CATEGORY_ALARM)
+                            .setColor(Color.parseColor("#2BB673"));
+
+                    nm.notify(NOTIFICATION_ID, nb.build());
+                }
+
+                // 2. Launch floating alert banner on screen
+                try {
+                    context.startActivity(popup);
+                } catch (Exception e) {
+                    Log.w(TAG, "Launch alert activity error: " + e);
+                }
+
+                // 3. Schedule next single prayer
+                PrayerScheduler.scheduleNext(context);
+            } finally {
+                if (wl != null && wl.isHeld()) {
+                    try {
+                        wl.release();
+                    } catch (Exception ignored) {}
+                }
+            }
         }
     }
 }

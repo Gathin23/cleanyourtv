@@ -2866,6 +2866,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 tvDate.setVisibility(View.VISIBLE);
             }
             updatePrayerCard();
+            try {
+                Intent sync = new Intent("com.majnioui.tv.prayer.ACTION_RESCHEDULE");
+                sync.setPackage("com.majnioui.tv.prayer");
+                sendBroadcast(sync);
+            } catch (Exception ignored) {
+            }
         }
     }
 

@@ -14,11 +14,17 @@ countdown to it, plus today's Gregorian and Hijri dates. Each prayer has its Ara
   5 Egyptian, 13 Turkey, 21 Morocco...). The default is Casablanca with the Morocco method.
 - **The Asr school** is `school`, Aladhan's juristic school for Asr: `0` Shafi (the default) or `1` Hanafi.
   Hanafi users see the later Asr time; leave it at `0` and nothing changes.
-- **Reminders switch**: In `app/src/main/res/values/config.xml`, `reminders` controls whether to schedule
-  on-screen alert cards and notifications when a prayer time arrives. It is `false` (off) by default. When
-  enabled (`true`), an unobtrusive, frameless compact card appears at the top-right corner of the screen
-  displaying the localized prayer name, Arabic script, time, and city, accompanied by a single notification chime.
-  It dismisses automatically after 10 seconds or immediately on any remote button press.
+- **Reminders and Full Adhan**: In `app/src/main/res/values/config.xml`, `reminders` controls whether to schedule
+  on-screen alert cards and notifications when a prayer time arrives. When enabled (`true`), a sleek floating card appears
+  at the top corner of the screen displaying the localized prayer name, Arabic script, time, and city.
+  Setting `play_adhan` to `true` plays the complete Adhan (Makkah voice) with supreme audio focus—pausing active media playback
+  and automatically resuming when the Adhan ends or when dismissed with the remote.
+- **Offline Astronomical Fallback**: If the TV is offline or sleeping during midnight, prayer times are calculated instantly
+  offline using pure astronomical formulas without dropping any alarms.
+- **Turn-On Reschedule**: Whenever the TV wakes up from standby or turns on, the scheduler automatically cancels any stale
+  alarms and schedules strictly the single next upcoming prayer.
+- **One-Command Setup**: Run `addons/prayer-times/setup.sh` (or `setup.ps1`) to automatically configure power exemptions,
+  auto-start permissions, and alarm registration across any Android TV (TCL, Xiaomi, Sony, Hisense, etc.).
 - It reads Aladhan when the page opens and again after midnight. The countdown updates every minute.
   Offline, the last times stay on screen.
 - 24-hour times, localized prayer names and strings for English, Indonesian (`values-in`), and Arabic (`values-ar`).
@@ -36,7 +42,22 @@ countdown to it, plus today's Gregorian and Hijri dates. Each prayer has its Ara
 That is all. What is sent: today's date, the latitude and longitude from `config.xml`, the method number and the
 Asr school number. No account, no telemetry, no ads, no background service, no location permission. Backups are off.
 
-## Build and install
+## Automated Setup (Recommended)
+
+To configure permissions, OEM background auto-start, Doze whitelisting, and initial alarm scheduling on any TV:
+
+```bash
+TV_HOST=<tv ip> addons/prayer-times/setup.sh
+```
+
+Or PowerShell:
+
+```powershell
+$env:TV_HOST = "<tv ip>"
+.\addons\prayer-times\setup.ps1
+```
+
+## Manual Build and install
 
 JDK 17 and Android SDK platform 34 with build-tools 34.0.0, as for the launcher:
 
