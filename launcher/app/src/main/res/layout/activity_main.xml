@@ -172,7 +172,203 @@
         android:nextFocusUp="@+id/hadithCard"
         android:descendantFocusability="afterDescendants" />
 
-    <!-- Top Container: Compact Header (Clock right, Day/Date beside it, Buttons left) + Islamic Widgets -->
+    <!-- Top Fixed Bar: Clock on the right, Day/Date stacked beside it, Action buttons on the left -->
+    <RelativeLayout
+        android:id="@+id/topBar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:paddingStart="56dp"
+        android:paddingEnd="56dp"
+        android:paddingTop="18dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <LinearLayout
+            android:id="@+id/leftBlock"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentStart="true"
+            android:layout_marginEnd="16dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical"
+            android:layoutDirection="rtl">
+
+            <!-- 1. The Clock (Time) on the right in RTL -->
+            <LinearLayout
+                android:id="@+id/clockRow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:baselineAligned="true"
+                android:gravity="center_vertical">
+
+                <TextClock
+                    android:id="@+id/clock"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:format12Hour="h:mm"
+                    android:format24Hour="HH:mm"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="46sp"
+                    android:fontFamily="@font/thmanyah_bold"
+                    android:letterSpacing="-0.04"
+                    android:includeFontPadding="false" />
+
+                <TextClock
+                    android:id="@+id/ampm"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_gravity="bottom"
+                    android:layout_marginBottom="6dp"
+                    android:format12Hour="a"
+                    android:format24Hour=""
+                    android:textColor="#B3FFFFFF"
+                    android:textSize="17sp"
+                    android:fontFamily="@font/thmanyah_medium"
+                    android:letterSpacing="0.08"
+                    android:textAllCaps="true" />
+            </LinearLayout>
+
+            <!-- Thin subtle vertical divider -->
+            <View
+                android:id="@+id/clockDivider"
+                android:layout_width="1dp"
+                android:layout_height="28dp"
+                android:layout_marginStart="12dp"
+                android:layout_marginEnd="12dp"
+                android:background="#33FFFFFF" />
+
+            <!-- 2. Day and Date stacked vertically beside the clock -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:gravity="start">
+
+                <!-- Day of week on top -->
+                <TextView
+                    android:id="@+id/greeting"
+                    android:gravity="start"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:singleLine="true"
+                    android:textColor="#FFFFFFFF"
+                    android:textSize="16sp"
+                    android:fontFamily="@font/thmanyah_bold"
+                    android:letterSpacing="0.02" />
+
+                <!-- Date underneath -->
+                <TextView
+                    android:id="@+id/date"
+                    android:gravity="start"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:singleLine="true"
+                    android:textColor="#CBD5E1"
+                    android:textSize="12sp"
+                    android:fontFamily="@font/thmanyah_regular"
+                    android:letterSpacing="0.02" />
+
+                <TextView
+                    android:id="@+id/shamsiDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/lunarDate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/stats"
+            android:layout_width="wrap_content"
+            android:layout_below="@id/leftBlock"
+            android:layout_alignStart="@id/leftBlock"
+            android:gravity="start"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:singleLine="true"
+            android:ellipsize="end"
+            android:textColor="#D9FFFFFF"
+            android:textSize="13sp"
+            android:fontFamily="@font/thmanyah_regular"
+            android:focusable="false"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/topButtons"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_alignParentEnd="true"
+            android:layout_centerVertical="true"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/btnPrayerTimes"
+                style="@style/TopButton"
+                android:text="@string/prayer_times"
+                android:drawableStart="@drawable/ic_isha"
+                android:nextFocusDown="@+id/prayerCol0" />
+
+            <TextView
+                android:id="@+id/btnInputs"
+                style="@style/TopButton"
+                android:text="@string/inputs"
+                android:drawableStart="@drawable/ic_input"
+                android:nextFocusDown="@+id/prayerCol1" />
+
+            <TextView
+                android:id="@+id/btnWifi"
+                style="@style/TopButton"
+                android:maxWidth="180dp"
+                android:singleLine="true"
+                android:ellipsize="end"
+                android:text="@string/wifi"
+                android:drawableStart="@drawable/ic_wifi"
+                android:nextFocusDown="@+id/prayerCol2" />
+
+            <TextView
+                android:id="@+id/btnVpn"
+                style="@style/TopButton"
+                android:visibility="gone"
+                android:singleLine="true"
+                android:text="@string/vpn"
+                android:nextFocusDown="@+id/prayerCol2" />
+
+            <TextView
+                android:id="@+id/btnReorder"
+                style="@style/TopButtonIcon"
+                android:contentDescription="@string/reorder"
+                android:drawableStart="@drawable/ic_swap_vert"
+                android:nextFocusDown="@+id/prayerCol3" />
+
+            <TextView
+                android:id="@+id/btnLibraryTop"
+                style="@style/TopButtonIcon"
+                android:visibility="gone"
+                android:contentDescription="@string/app_library"
+                android:drawableStart="@drawable/ic_apps_pill"
+                android:nextFocusDown="@+id/prayerCol3" />
+
+            <TextView
+                android:id="@+id/btnSettings"
+                style="@style/TopButton"
+                android:text="@string/settings"
+                android:drawableStart="@drawable/ic_settings"
+                android:nextFocusDown="@+id/prayerCol4" />
+        </LinearLayout>
+    </RelativeLayout>
+
+    <!-- Islamic Widgets Container (Prayer cards + Hadith & Ramadan): positioned under the fixed top bar -->
     <LinearLayout
         android:id="@+id/widgetsContainer"
         android:layout_width="match_parent"
@@ -181,200 +377,9 @@
         android:layout_gravity="top"
         android:paddingStart="56dp"
         android:paddingEnd="56dp"
-        android:paddingTop="18dp"
+        android:layout_marginTop="78dp"
         android:clipChildren="false"
         android:clipToPadding="false">
-
-        <!-- Top Header: Clock on the right, Day/Date stacked beside it, Action buttons on the left -->
-        <RelativeLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:clipChildren="false"
-            android:clipToPadding="false">
-
-            <LinearLayout
-                android:id="@+id/leftBlock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentStart="true"
-                android:layout_marginEnd="16dp"
-                android:orientation="horizontal"
-                android:gravity="center_vertical"
-                android:layoutDirection="rtl">
-
-                <!-- 1. The Clock (Time) on the right in RTL -->
-                <LinearLayout
-                    android:id="@+id/clockRow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:baselineAligned="true"
-                    android:gravity="center_vertical">
-
-                    <TextClock
-                        android:id="@+id/clock"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:format12Hour="h:mm"
-                        android:format24Hour="HH:mm"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="46sp"
-                        android:fontFamily="@font/thmanyah_bold"
-                        android:letterSpacing="-0.04"
-                        android:includeFontPadding="false" />
-
-                    <TextClock
-                        android:id="@+id/ampm"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_gravity="bottom"
-                        android:layout_marginBottom="6dp"
-                        android:format12Hour="a"
-                        android:format24Hour=""
-                        android:textColor="#B3FFFFFF"
-                        android:textSize="17sp"
-                        android:fontFamily="@font/thmanyah_medium"
-                        android:letterSpacing="0.08"
-                        android:textAllCaps="true" />
-                </LinearLayout>
-
-                <!-- Thin subtle vertical divider -->
-                <View
-                    android:id="@+id/clockDivider"
-                    android:layout_width="1dp"
-                    android:layout_height="28dp"
-                    android:layout_marginStart="12dp"
-                    android:layout_marginEnd="12dp"
-                    android:background="#33FFFFFF" />
-
-                <!-- 2. Day and Date stacked vertically beside the clock -->
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:gravity="start">
-
-                    <!-- Day of week on top -->
-                    <TextView
-                        android:id="@+id/greeting"
-                        android:gravity="start"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:singleLine="true"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="16sp"
-                        android:fontFamily="@font/thmanyah_bold"
-                        android:letterSpacing="0.02" />
-
-                    <!-- Date underneath -->
-                    <TextView
-                        android:id="@+id/date"
-                        android:gravity="start"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="2dp"
-                        android:singleLine="true"
-                        android:textColor="#CBD5E1"
-                        android:textSize="12sp"
-                        android:fontFamily="@font/thmanyah_regular"
-                        android:letterSpacing="0.02" />
-
-                    <TextView
-                        android:id="@+id/shamsiDate"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:visibility="gone" />
-
-                    <TextView
-                        android:id="@+id/lunarDate"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:visibility="gone" />
-                </LinearLayout>
-            </LinearLayout>
-
-            <TextView
-                android:id="@+id/stats"
-                android:layout_width="wrap_content"
-                android:layout_below="@id/leftBlock"
-                android:layout_alignStart="@id/leftBlock"
-                android:gravity="start"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:singleLine="true"
-                android:ellipsize="end"
-                android:textColor="#D9FFFFFF"
-                android:textSize="13sp"
-                android:fontFamily="@font/thmanyah_regular"
-                android:focusable="false"
-                android:visibility="gone" />
-
-            <LinearLayout
-                android:id="@+id/topButtons"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_alignParentEnd="true"
-                android:layout_centerVertical="true"
-                android:clipChildren="false"
-                android:clipToPadding="false"
-                android:orientation="horizontal">
-
-                <TextView
-                    android:id="@+id/btnPrayerTimes"
-                    style="@style/TopButton"
-                    android:text="@string/prayer_times"
-                    android:drawableStart="@drawable/ic_isha"
-                    android:nextFocusDown="@+id/prayerCol0" />
-
-                <TextView
-                    android:id="@+id/btnInputs"
-                    style="@style/TopButton"
-                    android:text="@string/inputs"
-                    android:drawableStart="@drawable/ic_input"
-                    android:nextFocusDown="@+id/prayerCol1" />
-
-                <TextView
-                    android:id="@+id/btnWifi"
-                    style="@style/TopButton"
-                    android:maxWidth="180dp"
-                    android:singleLine="true"
-                    android:ellipsize="end"
-                    android:text="@string/wifi"
-                    android:drawableStart="@drawable/ic_wifi"
-                    android:nextFocusDown="@+id/prayerCol2" />
-
-                <TextView
-                    android:id="@+id/btnVpn"
-                    style="@style/TopButton"
-                    android:visibility="gone"
-                    android:singleLine="true"
-                    android:text="@string/vpn"
-                    android:nextFocusDown="@+id/prayerCol2" />
-
-                <TextView
-                    android:id="@+id/btnReorder"
-                    style="@style/TopButtonIcon"
-                    android:contentDescription="@string/reorder"
-                    android:drawableStart="@drawable/ic_swap_vert"
-                    android:nextFocusDown="@+id/prayerCol3" />
-
-                <TextView
-                    android:id="@+id/btnLibraryTop"
-                    style="@style/TopButtonIcon"
-                    android:visibility="gone"
-                    android:contentDescription="@string/app_library"
-                    android:drawableStart="@drawable/ic_apps_pill"
-                    android:nextFocusDown="@+id/prayerCol3" />
-
-                <TextView
-                    android:id="@+id/btnSettings"
-                    style="@style/TopButton"
-                    android:text="@string/settings"
-                    android:drawableStart="@drawable/ic_settings"
-                    android:nextFocusDown="@+id/prayerCol4" />
-            </LinearLayout>
-        </RelativeLayout>
 
         <!-- 5 Prayer Times & Islamic Card in layout flow, avoiding any overlap -->
         <include layout="@layout/view_prayer_card" />

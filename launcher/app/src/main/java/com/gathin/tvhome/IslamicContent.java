@@ -1,6 +1,7 @@
 package com.gathin.tvhome;
 
 import java.util.Calendar;
+import java.util.Locale;
 
 public final class IslamicContent {
 
@@ -115,6 +116,113 @@ public final class IslamicContent {
             this.days = days;
             this.approxDate = approxDate;
         }
+    }
+
+    public static class RamadanInfo {
+        public enum State {
+            COUNTDOWN,
+            FASTING_DAY,
+            IFTAR_TIME,
+            SUHOOR_NIGHT,
+            EID_MUBARAK
+        }
+
+        public final State state;
+        public final String title;
+        public final String mainText;
+        public final String subText;
+        public final int iconRes;
+
+        public RamadanInfo(State state, String title, String mainText, String subText, int iconRes) {
+            this.state = state;
+            this.title = title;
+            this.mainText = mainText;
+            this.subText = subText;
+            this.iconRes = iconRes;
+        }
+    }
+
+    public static RamadanInfo getRamadanInfo(Calendar now, int fajrMinute, int maghribMinute) {
+        int hMonth = -1;
+        int hDay = -1;
+        try {
+            android.icu.util.IslamicCalendar hijri = new android.icu.util.IslamicCalendar();
+            hijri.setTime(now.getTime());
+            hMonth = hijri.get(android.icu.util.IslamicCalendar.MONTH);
+            hDay = hijri.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH);
+        } catch (Throwable ignored) {
+        }
+
+        int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+
+        // 1. Ramadan Month (hMonth == 8)
+        if (hMonth == 8) {
+            if (nowMin >= maghribMinute && nowMin < maghribMinute + 30) {
+                // Iftar moment! (Maghrib to Maghrib + 30m)
+                return new RamadanInfo(
+                        RamadanInfo.State.IFTAR_TIME,
+                        "حان موعد الإفطار",
+                        "هنيئاً لكم الصيام",
+                        "تقبّل الله صيامكم وطاعتكم",
+                        R.drawable.ic_maghrib
+                );
+            } else if (nowMin >= fajrMinute && nowMin < maghribMinute) {
+                // Daytime fasting: countdown to Iftar (Maghrib)
+                int diff = maghribMinute - nowMin;
+                int h = diff / 60;
+                int m = diff % 60;
+                String timeStr = (h > 0) ? String.format(Locale.ROOT, "بعد %d س و %d د", h, m)
+                        : String.format(Locale.ROOT, "بعد %d دقيقة", m);
+                return new RamadanInfo(
+                        RamadanInfo.State.FASTING_DAY,
+                        "موعد الإفطار (المغرب)",
+                        timeStr,
+                        "اليوم " + hDay + " من شهر رمضان المبارك",
+                        R.drawable.ic_maghrib
+                );
+            } else {
+                // Nighttime: countdown to Suhoor / Imsak (Fajr)
+                int diff;
+                if (nowMin < fajrMinute) {
+                    diff = fajrMinute - nowMin;
+                } else {
+                    diff = (1440 - nowMin) + fajrMinute;
+                }
+                int h = diff / 60;
+                int m = diff % 60;
+                String timeStr = (h > 0) ? String.format(Locale.ROOT, "بعد %d س و %d د", h, m)
+                        : String.format(Locale.ROOT, "بعد %d دقيقة", m);
+                int nextDay = (nowMin >= maghribMinute) ? (hDay + 1) : hDay;
+                return new RamadanInfo(
+                        RamadanInfo.State.SUHOOR_NIGHT,
+                        "موعد الإمساك (الفجر)",
+                        timeStr,
+                        "وقت السحور · ليلة " + nextDay + " رمضان",
+                        R.drawable.ic_fajr
+                );
+            }
+        }
+
+        // 2. Eid Al-Fitr (Shawwal 1 - 3, hMonth == 9)
+        if (hMonth == 9 && hDay <= 3) {
+            return new RamadanInfo(
+                    RamadanInfo.State.EID_MUBARAK,
+                    "عيد فطر مبارك",
+                    "تقبّل الله طاعتكم",
+                    "كل عام وأنتم بخير وصحة وسلامة",
+                    R.drawable.ic_isha
+            );
+        }
+
+        // 3. Regular days: Countdown to Ramadan
+        RamadanCountdown countdown = calculateRamadanCountdown(now);
+        return new RamadanInfo(
+                RamadanInfo.State.COUNTDOWN,
+                "باقٍ على رمضان",
+                countdown.days + " يوماً",
+                countdown.approxDate,
+                R.drawable.ic_isha
+        );
     }
 
     public static RamadanCountdown calculateRamadanCountdown(Calendar now) {

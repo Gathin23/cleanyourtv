@@ -751,8 +751,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (showPrayerCard) {
                 View wc = findViewById(R.id.widgetsContainer);
                 int wcH = wc != null ? wc.getHeight() : 0;
-                if (wcH <= 0) wcH = (int) (310 * density);
-                want = Math.max(want, wcH + (int) (22 * density));
+                if (wcH <= 0) wcH = (int) (240 * density);
+                want = Math.max(want, wcH + (int) (78 * density) + (int) (22 * density));
             }
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
@@ -815,11 +815,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
 
         View widgetsContainer = findViewById(R.id.widgetsContainer);
+        View topBar = findViewById(R.id.topBar);
         if (widgetsContainer != null && showPrayerCard) {
             widgetsContainer.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> {
                 int wcH = b - t;
                 if (wcH > 0) {
-                    int want = wcH + (int) (22 * density);
+                    int want = wcH + (int) (78 * density) + (int) (22 * density);
                     if (grid.getPaddingTop() != want) {
                         grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
                         grid.post(this::refitGlass);
@@ -830,14 +831,21 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
             public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+                int shift = rv.canScrollVertically(-1) ? rv.computeVerticalScrollOffset() : 0;
                 if (widgetsContainer != null && showPrayerCard) {
-                    int shift = rv.canScrollVertically(-1) ? rv.computeVerticalScrollOffset() : 0;
                     widgetsContainer.setTranslationY(-shift);
                     int wcH = widgetsContainer.getHeight();
                     if (wcH > 0) {
-                        float progress = Math.min(1f, Math.max(0f, (float) shift / wcH));
+                        float progress = Math.min(1f, Math.max(0f, (float) shift / (wcH * 0.75f)));
                         widgetsContainer.setAlpha(1f - progress);
                     }
+                }
+                if (topBar != null) {
+                    // Smoothly fade out top bar as soon as rows scroll up into its zone
+                    float fadeDistance = 120f * density;
+                    float progress = Math.min(1f, Math.max(0f, shift / fadeDistance));
+                    topBar.setAlpha(1f - progress);
+                    topBar.setTranslationY(-shift * 0.4f);
                 }
             }
         });
@@ -1130,6 +1138,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (wc != null && showPrayerCard) {
             wc.setTranslationY(0f);
             wc.setAlpha(1f);
+        }
+        View tb = findViewById(R.id.topBar);
+        if (tb != null) {
+            tb.setTranslationY(0f);
+            tb.setAlpha(1f);
         }
         lastFocused = 0;
         lastFocusedKey = adapter.getItemCount() > 0 ? adapter.keyAt(0) : null;
@@ -2940,6 +2953,57 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             countdownBadgeText = String.format(Locale.ROOT, "بعد %d دقيقة", diffM);
         }
 
+        // Dynamic Top-Bar Prayer Pill
+        TextView btnPrayerTimes = findViewById(R.id.btnPrayerTimes);
+        if (btnPrayerTimes != null) {
+            btnPrayerTimes.setVisibility(View.VISIBLE);
+
+            int livePrayerIdx = -1;
+            for (int idx : prayerIndices) {
+                if (currentMinutes >= times[idx] && currentMinutes < times[idx] + 20) {
+                    livePrayerIdx = idx;
+                    break;
+                }
+            }
+
+            int pillIcon;
+            String pillText;
+            int[] prayerDrawables = {
+                    R.drawable.ic_fajr,
+                    R.drawable.ic_sunrise,
+                    R.drawable.ic_dhuhr,
+                    R.drawable.ic_asr,
+                    R.drawable.ic_maghrib,
+                    R.drawable.ic_isha
+            };
+
+            if (livePrayerIdx != -1) {
+                int aIdx = 0;
+                for (int j = 0; j < prayerIndices.length; j++) {
+                    if (prayerIndices[j] == livePrayerIdx) { aIdx = j; break; }
+                }
+                pillText = "حان الآن: " + arabicNames[aIdx];
+                pillIcon = prayerDrawables[livePrayerIdx];
+            } else {
+                int aIdx = 0;
+                for (int j = 0; j < prayerIndices.length; j++) {
+                    if (prayerIndices[j] == nextPrayerIndex) { aIdx = j; break; }
+                }
+                int nm = times[nextPrayerIndex];
+                int nh = (nm / 60) % 24;
+                int nmin = nm % 60;
+                boolean nPm = (nh >= 12);
+                int nh12 = nh % 12; if (nh12 == 0) nh12 = 12;
+                String nextTimeStr = String.format(Locale.ROOT, "%d:%02d %s", nh12, nmin, nPm ? "م" : "ص");
+
+                pillText = arabicNames[aIdx] + " " + nextTimeStr + " · " + countdownBadgeText;
+                pillIcon = prayerDrawables[nextPrayerIndex];
+            }
+
+            btnPrayerTimes.setText(pillText);
+            btnPrayerTimes.setCompoundDrawablesRelativeWithIntrinsicBounds(pillIcon, 0, 0, 0);
+        }
+
         // Sunrise formatting
         int sm = times[1];
         int sh = (sm / 60) % 24;
@@ -3106,7 +3170,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             });
         }
 
-        // Bottom cards: Ramadan Countdown
+        // Bottom cards: Intelligent Ramadan / Live Iftar Tracker
         View ramadanCard = prayerCard.findViewById(R.id.ramadanCard);
         if (ramadanCard != null) {
             GradientDrawable rNormal = new GradientDrawable();
@@ -3119,13 +3183,28 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             rFocused.setColor(0xCC1E293B);
             rFocused.setStroke((int) (2f * density), 0xFFFFFFFF);
 
-            applyInteractiveCard(ramadanCard, rNormal, rFocused);
-
-            IslamicContent.RamadanCountdown rCount = IslamicContent.calculateRamadanCountdown(now);
+            IslamicContent.RamadanInfo rInfo = IslamicContent.getRamadanInfo(now, times[0], times[4]);
+            TextView title = ramadanCard.findViewById(R.id.ramadanTitle);
             TextView days = ramadanCard.findViewById(R.id.ramadanDays);
             TextView greg = ramadanCard.findViewById(R.id.ramadanGregorian);
-            if (days != null) days.setText(rCount.days + " يوماً");
-            if (greg != null) greg.setText(rCount.approxDate);
+            ImageView icon = ramadanCard.findViewById(R.id.ramadanIcon);
+
+            if (title != null) title.setText(rInfo.title);
+            if (days != null) days.setText(rInfo.mainText);
+            if (greg != null) greg.setText(rInfo.subText);
+            if (icon != null && rInfo.iconRes != 0) icon.setImageResource(rInfo.iconRes);
+
+            if (rInfo.state == IslamicContent.RamadanInfo.State.IFTAR_TIME) {
+                rNormal.setColor(0xD9664610); // Warm festive amber for Iftar
+                rNormal.setStroke((int) (1.5f * density), 0xFFF59E0B);
+                rFocused.setColor(0xF278350F);
+                rFocused.setStroke((int) (2.5f * density), 0xFFFBBF24);
+            } else if (rInfo.state == IslamicContent.RamadanInfo.State.FASTING_DAY) {
+                rNormal.setColor(0xB3101E2E); // Deep fasting twilight tone
+                rNormal.setStroke((int) (1.2f * density), 0x5538BDF8);
+            }
+
+            applyInteractiveCard(ramadanCard, rNormal, rFocused);
 
             ramadanCard.setOnClickListener(v -> openPrayerApp());
 
