@@ -92,15 +92,22 @@ public final class IslamicContent {
         int gYear = now.get(Calendar.YEAR);
         String gMonthName = (gMonth >= 0 && gMonth < GREGORIAN_MONTHS_AR.length) ? GREGORIAN_MONTHS_AR[gMonth] : "";
 
-        // Hijri computation via Android ICU (API 24+)
         int hDay = 29, hMonth = 3, hYear = 1448;
         try {
-            android.icu.util.IslamicCalendar hijri = new android.icu.util.IslamicCalendar();
-            hijri.setTime(now.getTime());
-            hYear = hijri.get(android.icu.util.IslamicCalendar.YEAR);
-            hMonth = hijri.get(android.icu.util.IslamicCalendar.MONTH);
-            hDay = hijri.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH);
-        } catch (Throwable ignored) {
+            java.time.LocalDate ld = java.time.LocalDate.of(gYear, gMonth + 1, gDay);
+            java.time.chrono.HijrahDate hDate = java.time.chrono.HijrahDate.from(ld);
+            hYear = hDate.get(java.time.temporal.ChronoField.YEAR);
+            hMonth = hDate.get(java.time.temporal.ChronoField.MONTH_OF_YEAR) - 1;
+            hDay = hDate.get(java.time.temporal.ChronoField.DAY_OF_MONTH);
+        } catch (Throwable t) {
+            try {
+                android.icu.util.IslamicCalendar hijri = new android.icu.util.IslamicCalendar();
+                hijri.setTime(now.getTime());
+                hYear = hijri.get(android.icu.util.IslamicCalendar.YEAR);
+                hMonth = hijri.get(android.icu.util.IslamicCalendar.MONTH);
+                hDay = hijri.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH);
+            } catch (Throwable ignored) {
+            }
         }
         String hMonthName = (hMonth >= 0 && hMonth < HIJRI_MONTHS.length) ? HIJRI_MONTHS[hMonth] : "";
 
@@ -143,20 +150,43 @@ public final class IslamicContent {
     }
 
     public static RamadanInfo getRamadanInfo(Calendar now, int fajrMinute, int maghribMinute) {
+        return getRamadanInfo(now, fajrMinute, maghribMinute, 0);
+    }
+
+    public static RamadanInfo getRamadanInfo(Calendar now, int fajrMinute, int maghribMinute, int observationOffsetDays) {
         int hMonth = -1;
         int hDay = -1;
         try {
-            android.icu.util.IslamicCalendar hijri = new android.icu.util.IslamicCalendar();
-            hijri.setTime(now.getTime());
-            hMonth = hijri.get(android.icu.util.IslamicCalendar.MONTH);
-            hDay = hijri.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH);
-        } catch (Throwable ignored) {
+            Calendar checkCal = (Calendar) now.clone();
+            if (observationOffsetDays != 0) {
+                checkCal.add(Calendar.DAY_OF_YEAR, observationOffsetDays);
+            }
+            java.time.LocalDate ld = java.time.LocalDate.of(
+                    checkCal.get(Calendar.YEAR),
+                    checkCal.get(Calendar.MONTH) + 1,
+                    checkCal.get(Calendar.DAY_OF_MONTH)
+            );
+            java.time.chrono.HijrahDate hDate = java.time.chrono.HijrahDate.from(ld);
+            hMonth = hDate.get(java.time.temporal.ChronoField.MONTH_OF_YEAR); // 9 for Ramadan, 10 for Shawwal
+            hDay = hDate.get(java.time.temporal.ChronoField.DAY_OF_MONTH);
+        } catch (Throwable t) {
+            try {
+                android.icu.util.IslamicCalendar hijri = new android.icu.util.IslamicCalendar();
+                Calendar checkCal = (Calendar) now.clone();
+                if (observationOffsetDays != 0) {
+                    checkCal.add(Calendar.DAY_OF_YEAR, observationOffsetDays);
+                }
+                hijri.setTime(checkCal.getTime());
+                hMonth = hijri.get(android.icu.util.IslamicCalendar.MONTH) + 1;
+                hDay = hijri.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH);
+            } catch (Throwable ignored) {
+            }
         }
 
         int nowMin = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
 
-        // 1. Ramadan Month (hMonth == 8)
-        if (hMonth == 8) {
+        // 1. Ramadan Month (hMonth == 9)
+        if (hMonth == 9) {
             if (nowMin >= maghribMinute && nowMin < maghribMinute + 30) {
                 // Iftar moment! (Maghrib to Maghrib + 30m)
                 return new RamadanInfo(
@@ -203,8 +233,8 @@ public final class IslamicContent {
             }
         }
 
-        // 2. Eid Al-Fitr (Shawwal 1 - 3, hMonth == 9)
-        if (hMonth == 9 && hDay <= 3) {
+        // 2. Eid Al-Fitr (Shawwal 1 - 3, hMonth == 10)
+        if (hMonth == 10 && hDay <= 3) {
             return new RamadanInfo(
                     RamadanInfo.State.EID_MUBARAK,
                     "عيد فطر مبارك",
@@ -215,7 +245,7 @@ public final class IslamicContent {
         }
 
         // 3. Regular days: Countdown to Ramadan
-        RamadanCountdown countdown = calculateRamadanCountdown(now);
+        RamadanCountdown countdown = calculateRamadanCountdown(now, observationOffsetDays);
         return new RamadanInfo(
                 RamadanInfo.State.COUNTDOWN,
                 "باقٍ على رمضان",
@@ -226,36 +256,61 @@ public final class IslamicContent {
     }
 
     public static RamadanCountdown calculateRamadanCountdown(Calendar now) {
-        int year = now.get(Calendar.YEAR);
-        Calendar target = Calendar.getInstance();
-        target.clear();
+        return calculateRamadanCountdown(now, 0);
+    }
 
-        if (year <= 2026) {
-            target.set(2027, Calendar.FEBRUARY, 8, 0, 0, 0);
-        } else if (year == 2027) {
-            Calendar ramadan2027 = Calendar.getInstance();
-            ramadan2027.set(2027, Calendar.FEBRUARY, 8, 0, 0, 0);
-            if (now.before(ramadan2027)) {
-                target = ramadan2027;
-            } else {
-                target.set(2028, Calendar.JANUARY, 28, 0, 0, 0);
+    public static RamadanCountdown calculateRamadanCountdown(Calendar now, int observationOffsetDays) {
+        Calendar cursor = (Calendar) now.clone();
+        cursor.set(Calendar.HOUR_OF_DAY, 0);
+        cursor.set(Calendar.MINUTE, 0);
+        cursor.set(Calendar.SECOND, 0);
+        cursor.set(Calendar.MILLISECOND, 0);
+        if (observationOffsetDays != 0) {
+            cursor.add(Calendar.DAY_OF_YEAR, observationOffsetDays);
+        }
+        for (int days = 1; days <= 370; days++) {
+            cursor.add(Calendar.DAY_OF_YEAR, 1);
+            boolean isRamadanOne = false;
+            try {
+                java.time.LocalDate ld = java.time.LocalDate.of(
+                        cursor.get(Calendar.YEAR),
+                        cursor.get(Calendar.MONTH) + 1,
+                        cursor.get(Calendar.DAY_OF_MONTH)
+                );
+                java.time.chrono.HijrahDate hDate = java.time.chrono.HijrahDate.from(ld);
+                if (hDate.get(java.time.temporal.ChronoField.MONTH_OF_YEAR) == 9
+                        && hDate.get(java.time.temporal.ChronoField.DAY_OF_MONTH) == 1) {
+                    isRamadanOne = true;
+                }
+            } catch (Throwable t) {
+                try {
+                    android.icu.util.IslamicCalendar hijri = new android.icu.util.IslamicCalendar();
+                    hijri.setTime(cursor.getTime());
+                    if (hijri.get(android.icu.util.IslamicCalendar.MONTH) == 8
+                            && hijri.get(android.icu.util.IslamicCalendar.DAY_OF_MONTH) == 1) {
+                        isRamadanOne = true;
+                    }
+                } catch (Throwable ignored) {
+                    break;
+                }
             }
-        } else {
-            target.set(year + 1, Calendar.JANUARY, 17, 0, 0, 0);
+            if (isRamadanOne) {
+                String[] arabicDays = {"الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"};
+                String[] arabicMonths = {
+                        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+                        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+                };
+                int dow = cursor.get(Calendar.DAY_OF_WEEK) - 1;
+                int dom = cursor.get(Calendar.DAY_OF_MONTH);
+                int mon = cursor.get(Calendar.MONTH);
+                String dayName = (dow >= 0 && dow < arabicDays.length) ? arabicDays[dow] : "";
+                String monthName = (mon >= 0 && mon < arabicMonths.length) ? arabicMonths[mon] : "";
+                String note = (observationOffsetDays != 0)
+                        ? String.format(Locale.ROOT, "يوافق %s %d %s تقريباً (تعديل الرؤية %d يوم)", dayName, dom, monthName, observationOffsetDays)
+                        : String.format(Locale.ROOT, "يوافق %s %d %s تقريباً · خاضع للرؤية المحلية", dayName, dom, monthName);
+                return new RamadanCountdown(days, note);
+            }
         }
-
-        long diffMs = target.getTimeInMillis() - now.getTimeInMillis();
-        long diffDays = Math.max(1, diffMs / (1000L * 60 * 60 * 24));
-
-        String dateStr;
-        if (target.get(Calendar.YEAR) == 2027) {
-            dateStr = "يوافق الاثنين 8 فبراير تقريباً";
-        } else if (target.get(Calendar.YEAR) == 2028) {
-            dateStr = "يوافق الجمعة 28 يناير تقريباً";
-        } else {
-            dateStr = "غرة شهر رمضان المبارك تقريباً";
-        }
-
-        return new RamadanCountdown((int) diffDays, dateStr);
+        return new RamadanCountdown(1, "غرة شهر رمضان المبارك تقريباً · خاضع للرؤية المحلية");
     }
 }

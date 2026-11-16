@@ -559,9 +559,28 @@
     <!-- Tiles drawn from the app's icon and name instead of its banner (for banners that crop badly). -->
     <string-array name="icon_tiles" translatable="false">
     </string-array>
-    <!-- Offline built-in 5 prayer times card on home screen. Newcastle upon Tyne: 54.9783, -1.6178. -->
-    <bool name="show_prayer_card">true</bool>
+    <!-- Offline built-in 5 prayer times card on home screen. Defaults off for the shared launcher;
+         can be enabled in a theme or config.json. Newcastle upon Tyne: 54.9783, -1.6178. -->
+    <bool name="show_prayer_card">false</bool>
     <string name="prayer_latitude" translatable="false">54.9783</string>
     <string name="prayer_longitude" translatable="false">-1.6178</string>
     <string name="prayer_place" translatable="false">Newcastle upon Tyne</string>
+    <!-- Calculation method: uk14, mwl, isna, egypt, makkah, karachi, tehran, uk -->
+    <string name="prayer_calc_method" translatable="false">uk14</string>
+    <!-- Madhhab for Asr shadow factor: shafi (standard shadow factor 1) or hanafi (shadow factor 2) -->
+    <string name="prayer_madhhab" translatable="false">shafi</string>
+    <!-- Small manual offset in minutes (-60 to 60) applied to calculated prayer times -->
+    <integer name="prayer_offset_minutes">0</integer>
+    <!-- Local observation / moon sighting adjustment in days (-2 to 2) for Hijri / Ramadan calculation -->
+    <integer name="prayer_observation_offset">0</integer>
+    <!-- Prayer dashboard: full preserves the existing five times plus two cards; compact displays
+         the next prayer, countdown, sunrise, and one verse/card; pill keeps only the top-bar next-prayer pill. -->
+    <string name="prayer_dashboard_mode" translatable="false">full</string>
+    <!-- true keeps a full or compact prayer dashboard visible while the app grid scrolls. Off preserves the
+         existing fade-and-lift transition; a theme can set prayer_dashboard_static. -->
+    <bool name="prayer_dashboard_static">false</bool>
+    <!-- Optional Prayer Times app integration. Defaults to com.majnioui.tv.prayer on TV. -->
+    <string name="prayer_app_package" translatable="false">com.majnioui.tv.prayer</string>
+    <string name="prayer_app_activity" translatable="false">com.majnioui.tv.prayer.MainActivity</string>
+    <string name="prayer_app_reschedule_action" translatable="false">com.majnioui.tv.prayer.ACTION_RESCHEDULE</string>
 </resources>

@@ -169,6 +169,18 @@ final class Config {
     final double prayerLatitude;
     final double prayerLongitude;
     final String prayerPlace;
+    final String prayerCalcMethod;
+    final String prayerMadhhab;
+    final int prayerOffsetMinutes;
+    final int prayerObservationOffset;
+    /** full, compact or pill: how much of the optional prayer feature sits above the app grid. */
+    final String prayerDashboardMode;
+    /** Keep the prayer dashboard fixed while the app grid scrolls; false retains the historical fade. */
+    final boolean prayerDashboardStatic;
+    /** Optional installed prayer app integration. Empty package or activity leaves cards informational. */
+    final String prayerAppPackage;
+    final String prayerAppActivity;
+    final String prayerAppRescheduleAction;
     /** Background colour behind everything, #RRGGBB; black unless a theme says otherwise. */
     final int backgroundColor;
     /** Time-of-day backdrop, 0 to 100 (config.xml, sky_intensity); 0 keeps the plain background. */
@@ -302,7 +314,10 @@ final class Config {
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
                    Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean homeIgnoreChannelKeys, boolean powerOnHome, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
                    int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap,
-                   boolean settingsKeyClearTask, boolean showPrayerCard, double prayerLatitude, double prayerLongitude, String prayerPlace) {
+                   boolean settingsKeyClearTask, boolean showPrayerCard, double prayerLatitude, double prayerLongitude, String prayerPlace,
+                   String prayerCalcMethod, String prayerMadhhab, int prayerOffsetMinutes, int prayerObservationOffset,
+                   String prayerDashboardMode, boolean prayerDashboardStatic, String prayerAppPackage, String prayerAppActivity,
+                   String prayerAppRescheduleAction) {
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -425,6 +440,15 @@ final class Config {
         this.prayerLatitude = prayerLatitude;
         this.prayerLongitude = prayerLongitude;
         this.prayerPlace = prayerPlace;
+        this.prayerCalcMethod = prayerCalcMethod(prayerCalcMethod);
+        this.prayerMadhhab = prayerMadhhab(prayerMadhhab);
+        this.prayerOffsetMinutes = prayerOffsetMinutes;
+        this.prayerObservationOffset = prayerObservationOffset;
+        this.prayerDashboardMode = prayerDashboardMode(prayerDashboardMode);
+        this.prayerDashboardStatic = prayerDashboardStatic;
+        this.prayerAppPackage = prayerAppPackage;
+        this.prayerAppActivity = prayerAppActivity;
+        this.prayerAppRescheduleAction = prayerAppRescheduleAction;
     }
 
     /** A known glow_style, or radial (the default) for anything else. */
@@ -438,6 +462,29 @@ final class Config {
         String v = value.trim();
         if (GLASS_RIM.equalsIgnoreCase(v)) return GLASS_RIM;
         return GLASS_HALO.equalsIgnoreCase(v) ? GLASS_HALO : GLASS_DEFAULT;
+    }
+
+    /** A known prayer_dashboard_mode, or full to preserve the established layout. */
+    static String prayerDashboardMode(String value) {
+        if (value == null) return "full";
+        String mode = value.trim().toLowerCase(java.util.Locale.ROOT);
+        return "compact".equals(mode) || "pill".equals(mode) ? mode : "full";
+    }
+
+    /** A known calculation method, or mwl as default. */
+    static String prayerCalcMethod(String value) {
+        if (value == null) return "mwl";
+        String v = value.trim().toLowerCase(java.util.Locale.ROOT);
+        return ("uk14".equals(v) || "unified".equals(v) || "isna".equals(v) || "egypt".equals(v)
+                || "makkah".equals(v) || "umm_al_qura".equals(v) || "karachi".equals(v) || "tehran".equals(v)
+                || "uk".equals(v) || "newcastle".equals(v) || "mwl".equals(v)) ? ("unified".equals(v) ? "uk14" : v) : "mwl";
+    }
+
+    /** A known madhhab for Asr shadow factor: shafi (default 1.0) or hanafi (2.0). */
+    static String prayerMadhhab(String value) {
+        if (value == null) return "shafi";
+        String v = value.trim().toLowerCase(java.util.Locale.ROOT);
+        return "hanafi".equals(v) ? "hanafi" : "shafi";
     }
 
     /** The folder the theme tools push into; null when external storage is unavailable. */
@@ -512,6 +559,15 @@ final class Config {
         double prayerLat = Double.parseDouble(res.getString(R.string.prayer_latitude));
         double prayerLon = Double.parseDouble(res.getString(R.string.prayer_longitude));
         String prayerPlace = res.getString(R.string.prayer_place);
+        String prayerCalcMethod = res.getString(R.string.prayer_calc_method);
+        String prayerMadhhab = res.getString(R.string.prayer_madhhab);
+        int prayerOffsetMinutes = res.getInteger(R.integer.prayer_offset_minutes);
+        int prayerObservationOffset = res.getInteger(R.integer.prayer_observation_offset);
+        String prayerDashboardMode = res.getString(R.string.prayer_dashboard_mode);
+        boolean prayerDashboardStatic = res.getBoolean(R.bool.prayer_dashboard_static);
+        String prayerAppPackage = res.getString(R.string.prayer_app_package).trim();
+        String prayerAppActivity = res.getString(R.string.prayer_app_activity).trim();
+        String prayerAppRescheduleAction = res.getString(R.string.prayer_app_reschedule_action).trim();
         int background = 0xFF000000;
         int skyIntensity = res.getInteger(R.integer.sky_intensity);
         int[] settingsKeycodes = res.getIntArray(R.array.settings_key_keycodes);
@@ -629,6 +685,18 @@ final class Config {
             libraryOkOpens = bool(json, "library_ok_opens", libraryOkOpens);
             uniformTiles = bool(json, "uniform_tiles", uniformTiles);
             showPrayerCard = bool(json, "show_prayer_card", showPrayerCard);
+            prayerLat = doubleVal(json, "prayer_latitude", prayerLat, -90.0, 90.0);
+            prayerLon = doubleVal(json, "prayer_longitude", prayerLon, -180.0, 180.0);
+            prayerPlace = string(json, "prayer_place", prayerPlace);
+            prayerCalcMethod = string(json, "prayer_calc_method", prayerCalcMethod);
+            prayerMadhhab = string(json, "prayer_madhhab", prayerMadhhab);
+            prayerOffsetMinutes = integer(json, "prayer_offset_minutes", prayerOffsetMinutes, -60, 60);
+            prayerObservationOffset = integer(json, "prayer_observation_offset", prayerObservationOffset, -2, 2);
+            prayerDashboardMode = string(json, "prayer_dashboard_mode", prayerDashboardMode);
+            prayerDashboardStatic = bool(json, "prayer_dashboard_static", prayerDashboardStatic);
+            prayerAppPackage = string(json, "prayer_app_package", prayerAppPackage).trim();
+            prayerAppActivity = string(json, "prayer_app_activity", prayerAppActivity).trim();
+            prayerAppRescheduleAction = string(json, "prayer_app_reschedule_action", prayerAppRescheduleAction).trim();
             background = color(json, "background_color", background);
             skyIntensity = integer(json, "sky_intensity", skyIntensity, 0, 100);
             settingsKeycodes = intArray(json, "settings_key_keycodes", settingsKeycodes);
@@ -692,6 +760,12 @@ final class Config {
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
         showPrayerCard = choices.getBoolean("show_prayer_card", showPrayerCard);
+        prayerDashboardMode = prayerDashboardMode(choices.getString("prayer_dashboard_mode", prayerDashboardMode));
+        prayerCalcMethod = prayerCalcMethod(choices.getString("prayer_calc_method", prayerCalcMethod));
+        prayerMadhhab = prayerMadhhab(choices.getString("prayer_madhhab", prayerMadhhab));
+        prayerOffsetMinutes = choices.getInt("prayer_offset_minutes", prayerOffsetMinutes);
+        prayerObservationOffset = choices.getInt("prayer_observation_offset", prayerObservationOffset);
+        prayerDashboardStatic = choices.getBoolean("prayer_dashboard_static", prayerDashboardStatic);
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.
@@ -742,7 +816,10 @@ final class Config {
                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
-                settingsKeyClearTask, showPrayerCard, prayerLat, prayerLon, prayerPlace);
+                settingsKeyClearTask, showPrayerCard, prayerLat, prayerLon, prayerPlace,
+                prayerCalcMethod, prayerMadhhab, prayerOffsetMinutes, prayerObservationOffset,
+                prayerDashboardMode, prayerDashboardStatic, prayerAppPackage, prayerAppActivity,
+                prayerAppRescheduleAction);
     }
 
     /**
@@ -903,6 +980,21 @@ final class Config {
         if (!(v instanceof Number)) return fallback;
         int i = ((Number) v).intValue();
         return i < min || i > max ? fallback : i;
+    }
+
+    private static double doubleVal(JSONObject o, String key, double fallback, double min, double max) {
+        Object v = o.opt(key);
+        if (v instanceof Number) {
+            double d = ((Number) v).doubleValue();
+            return d < min || d > max ? fallback : d;
+        } else if (v instanceof String) {
+            try {
+                double d = Double.parseDouble(((String) v).trim());
+                return d < min || d > max ? fallback : d;
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return fallback;
     }
 
     private static int color(JSONObject o, String key, int fallback) {

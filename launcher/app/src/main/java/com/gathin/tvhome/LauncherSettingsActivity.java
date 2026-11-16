@@ -35,6 +35,9 @@ public final class LauncherSettingsActivity extends Activity {
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView prayerCardChoice;
+    private TextView prayerCalcMethodChoice;
+    private TextView prayerMadhhabChoice;
+    private TextView prayerOffsetChoice;
     private TextView wallpaperChoice;
     private TextView animationsChoice;
     private TextView advancedChoice;
@@ -125,12 +128,13 @@ public final class LauncherSettingsActivity extends Activity {
             reverseRow(clockChoices);
         }
         prayerCardChoice = findViewById(R.id.prayerCardChoice);
-        prayerCardChoice.setOnClickListener(v -> {
-            boolean current = choices.getBoolean("show_prayer_card", config.showPrayerCard);
-            choices.edit().putBoolean("show_prayer_card", !current).apply();
-            changed();
-            refresh();
-        });
+        prayerCardChoice.setOnClickListener(v -> showPrayerModePicker());
+        prayerCalcMethodChoice = findViewById(R.id.prayerCalcMethodChoice);
+        prayerCalcMethodChoice.setOnClickListener(v -> showPrayerMethodPicker());
+        prayerMadhhabChoice = findViewById(R.id.prayerMadhhabChoice);
+        prayerMadhhabChoice.setOnClickListener(v -> showPrayerMadhhabPicker());
+        prayerOffsetChoice = findViewById(R.id.prayerOffsetChoice);
+        prayerOffsetChoice.setOnClickListener(v -> showPrayerOffsetPicker());
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
         animationsChoice = findViewById(R.id.animationsChoice);
@@ -166,7 +170,8 @@ public final class LauncherSettingsActivity extends Activity {
             choices.edit().remove("columns").remove(Config.ROWS_BELOW_DOCK_KEY).remove("animations")
                     .remove("advanced_effects").remove(Config.WALLPAPER_CHOICE_KEY)
                     .remove(Config.DOCK_OPACITY_KEY).remove(Config.CLOCK_FORMAT_KEY).remove(OpenOnStart.KEY)
-                    .remove("show_prayer_card").commit();
+                    .remove("show_prayer_card").remove("prayer_dashboard_mode").remove("prayer_calc_method")
+                    .remove("prayer_madhhab").remove("prayer_offset_minutes").commit();
             Config current = Config.load(this);
             columns = current.columns;
             rowsBelowDock = current.rowsBelowDock;
@@ -315,9 +320,43 @@ public final class LauncherSettingsActivity extends Activity {
             clockChoices[i].setSelected(CLOCK_FORMATS[i].equals(clockFormat));
         }
         if (prayerCardChoice != null) {
-            boolean current = choices.getBoolean("show_prayer_card", Config.load(this).showPrayerCard);
-            prayerCardChoice.setText(getString(R.string.prayer_card_setting_label,
-                    getString(current ? R.string.on : R.string.off)));
+            Config cfg = Config.load(this);
+            boolean enabled = choices.getBoolean("show_prayer_card", cfg.showPrayerCard);
+            String mode = choices.getString("prayer_dashboard_mode", cfg.prayerDashboardMode);
+            String modeLabel = !enabled ? getString(R.string.prayer_mode_off)
+                    : ("compact".equalsIgnoreCase(mode) ? getString(R.string.prayer_mode_compact)
+                    : ("pill".equalsIgnoreCase(mode) ? getString(R.string.prayer_mode_pill)
+                    : getString(R.string.prayer_mode_full)));
+            prayerCardChoice.setText(getString(R.string.prayer_card_setting_label, modeLabel));
+
+            if (prayerCalcMethodChoice != null) {
+                prayerCalcMethodChoice.setVisibility(enabled ? View.VISIBLE : View.GONE);
+                String method = choices.getString("prayer_calc_method", cfg.prayerCalcMethod);
+                String methodLabel = "uk14".equalsIgnoreCase(method) ? getString(R.string.prayer_method_uk14)
+                        : ("isna".equalsIgnoreCase(method) ? getString(R.string.prayer_method_isna)
+                        : ("uk".equalsIgnoreCase(method) ? getString(R.string.prayer_method_uk)
+                        : ("egypt".equalsIgnoreCase(method) ? getString(R.string.prayer_method_egypt)
+                        : ("makkah".equalsIgnoreCase(method) ? getString(R.string.prayer_method_makkah)
+                        : ("karachi".equalsIgnoreCase(method) ? getString(R.string.prayer_method_karachi)
+                        : ("tehran".equalsIgnoreCase(method) ? getString(R.string.prayer_method_tehran)
+                        : getString(R.string.prayer_method_mwl)))))));
+                prayerCalcMethodChoice.setText(getString(R.string.prayer_calc_method_label, methodLabel));
+            }
+            if (prayerMadhhabChoice != null) {
+                prayerMadhhabChoice.setVisibility(enabled ? View.VISIBLE : View.GONE);
+                String madhhab = choices.getString("prayer_madhhab", cfg.prayerMadhhab);
+                String madhhabLabel = "hanafi".equalsIgnoreCase(madhhab)
+                        ? getString(R.string.prayer_madhhab_hanafi)
+                        : getString(R.string.prayer_madhhab_shafi);
+                prayerMadhhabChoice.setText(getString(R.string.prayer_madhhab_label, madhhabLabel));
+            }
+            if (prayerOffsetChoice != null) {
+                prayerOffsetChoice.setVisibility(enabled ? View.VISIBLE : View.GONE);
+                int offset = choices.getInt("prayer_offset_minutes", cfg.prayerOffsetMinutes);
+                String offsetLabel = offset == 0 ? getString(R.string.prayer_offset_none)
+                        : getString(R.string.prayer_offset_format, offset);
+                prayerOffsetChoice.setText(getString(R.string.prayer_offset_label, offsetLabel));
+            }
         }
         animationsChoice.setText(getString(R.string.animations_state,
                 getString(animations ? R.string.on : R.string.off)));
@@ -334,12 +373,129 @@ public final class LauncherSettingsActivity extends Activity {
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
+    private void showPrayerModePicker() {
+        Config config = Config.load(this);
+        boolean enabled = choices.getBoolean("show_prayer_card", config.showPrayerCard);
+        String mode = choices.getString("prayer_dashboard_mode", config.prayerDashboardMode);
+        String[] labels = {
+            getString(R.string.prayer_mode_off),
+            getString(R.string.prayer_mode_full),
+            getString(R.string.prayer_mode_compact),
+            getString(R.string.prayer_mode_pill)
+        };
+        int current = !enabled ? 0 : ("compact".equalsIgnoreCase(mode) ? 2 : ("pill".equalsIgnoreCase(mode) ? 3 : 1));
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.prayer_times)
+                .setSingleChoiceItems(labels, current, (dialog, which) -> {
+                    dialog.dismiss();
+                    if (which == 0) {
+                        choices.edit().putBoolean("show_prayer_card", false).apply();
+                    } else if (which == 1) {
+                        choices.edit().putBoolean("show_prayer_card", true)
+                                .putString("prayer_dashboard_mode", "full").apply();
+                    } else if (which == 2) {
+                        choices.edit().putBoolean("show_prayer_card", true)
+                                .putString("prayer_dashboard_mode", "compact").apply();
+                    } else {
+                        choices.edit().putBoolean("show_prayer_card", true)
+                                .putString("prayer_dashboard_mode", "pill").apply();
+                    }
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static final String[] CALC_METHODS = {"uk14", "mwl", "isna", "uk", "egypt", "makkah", "karachi", "tehran"};
+    private void showPrayerMethodPicker() {
+        Config config = Config.load(this);
+        String currentMethod = choices.getString("prayer_calc_method", config.prayerCalcMethod);
+        int checked = 0;
+        for (int i = 0; i < CALC_METHODS.length; i++) {
+            if (CALC_METHODS[i].equalsIgnoreCase(currentMethod)) {
+                checked = i;
+                break;
+            }
+        }
+        String[] labels = {
+            getString(R.string.prayer_method_uk14),
+            getString(R.string.prayer_method_mwl),
+            getString(R.string.prayer_method_isna),
+            getString(R.string.prayer_method_uk),
+            getString(R.string.prayer_method_egypt),
+            getString(R.string.prayer_method_makkah),
+            getString(R.string.prayer_method_karachi),
+            getString(R.string.prayer_method_tehran)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.prayer_calc_method_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    choices.edit().putString("prayer_calc_method", CALC_METHODS[which]).apply();
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void showPrayerMadhhabPicker() {
+        Config config = Config.load(this);
+        String current = choices.getString("prayer_madhhab", config.prayerMadhhab);
+        int checked = "hanafi".equalsIgnoreCase(current) ? 1 : 0;
+        String[] labels = {
+            getString(R.string.prayer_madhhab_shafi),
+            getString(R.string.prayer_madhhab_hanafi)
+        };
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.prayer_madhhab_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    choices.edit().putString("prayer_madhhab", which == 1 ? "hanafi" : "shafi").apply();
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private static final int[] OFFSETS = {-30, -20, -15, -10, -5, 0, 5, 10, 15, 20, 28, 30};
+    private void showPrayerOffsetPicker() {
+        Config config = Config.load(this);
+        int currentOffset = choices.getInt("prayer_offset_minutes", config.prayerOffsetMinutes);
+        int checked = 5;
+        for (int i = 0; i < OFFSETS.length; i++) {
+            if (OFFSETS[i] == currentOffset) {
+                checked = i;
+                break;
+            }
+        }
+        String[] labels = new String[OFFSETS.length];
+        for (int i = 0; i < OFFSETS.length; i++) {
+            labels[i] = OFFSETS[i] == 0 ? getString(R.string.prayer_offset_none)
+                    : getString(R.string.prayer_offset_format, OFFSETS[i]);
+        }
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.prayer_offset_title)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    choices.edit().putInt("prayer_offset_minutes", OFFSETS[which]).apply();
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     private boolean hasOnTvChoices() {
         return choices.contains("columns") || choices.contains(Config.ROWS_BELOW_DOCK_KEY)
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY)
-                || choices.contains("show_prayer_card");
+                || choices.contains("show_prayer_card") || choices.contains("prayer_dashboard_mode")
+                || choices.contains("prayer_calc_method") || choices.contains("prayer_madhhab")
+                || choices.contains("prayer_offset_minutes");
     }
 
     private void open(Intent intent) {

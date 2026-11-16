@@ -464,4 +464,134 @@
                 android:tint="#F8FAFC" />
         </RelativeLayout>
     </LinearLayout>
+
+    <!-- Row for Compact Mode: Next Prayer card + Verse/Hadith card side-by-side -->
+    <LinearLayout
+        android:id="@+id/prayerCompactRow"
+        android:layout_width="match_parent"
+        android:layout_height="94dp"
+        android:orientation="horizontal"
+        android:clipChildren="false"
+        android:clipToPadding="false"
+        android:visibility="gone">
+
+        <!-- Next Prayer Card -->
+        <FrameLayout
+            android:id="@+id/compactPrayerCol"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="10dp"
+            android:focusable="true"
+            android:clickable="true"
+            android:nextFocusUp="@+id/btnPrayerTimes"
+            android:nextFocusDown="@+id/grid">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:orientation="vertical"
+                android:gravity="center">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:layout_marginBottom="4dp">
+
+                    <TextView
+                        android:id="@+id/compactPrayerName"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="الفجر"
+                        android:textColor="#E2E8F0"
+                        android:textSize="15sp"
+                        android:fontFamily="@font/thmanyah_medium" />
+
+                    <TextView
+                        android:id="@+id/compactPrayerNextBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:textSize="10sp"
+                        android:fontFamily="@font/thmanyah_regular"
+                        android:layout_marginStart="6dp"
+                        android:paddingStart="7dp"
+                        android:paddingEnd="7dp"
+                        android:paddingTop="1dp"
+                        android:paddingBottom="1dp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/compactPrayerTime"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="4:51 ص"
+                    android:textColor="#FFFFFF"
+                    android:textSize="21sp"
+                    android:fontFamily="@font/thmanyah_bold" />
+
+                <TextView
+                    android:id="@+id/compactPrayerSunrise"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="الشروق 6:06 ص"
+                    android:textColor="#94A3B8"
+                    android:textSize="10sp"
+                    android:fontFamily="@font/thmanyah_regular"
+                    android:layout_marginTop="2dp" />
+            </LinearLayout>
+        </FrameLayout>
+
+        <!-- Compact Verse / Hadith Card -->
+        <LinearLayout
+            android:id="@+id/compactHadithCard"
+            android:layout_width="0dp"
+            android:layout_weight="2.2"
+            android:layout_height="match_parent"
+            android:orientation="vertical"
+            android:focusable="true"
+            android:clickable="true"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp"
+            android:nextFocusUp="@+id/btnPrayerTimes"
+            android:nextFocusDown="@+id/grid">
+
+            <TextView
+                android:id="@+id/compactHadithCategory"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:text="— حديث قدسي —"
+                android:textColor="#F59E0B"
+                android:textSize="11sp"
+                android:fontFamily="@font/thmanyah_bold"
+                android:layout_marginBottom="2dp" />
+
+            <TextView
+                android:id="@+id/compactHadithText"
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:lineSpacingExtra="2dp"
+                android:textColor="#F8FAFC"
+                android:textSize="14sp"
+                android:fontFamily="@font/thmanyah_regular"
+                android:layout_marginBottom="2dp" />
+
+            <TextView
+                android:id="@+id/compactHadithSource"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:textColor="#94A3B8"
+                android:textSize="10sp"
+                android:fontFamily="@font/thmanyah_regular" />
+        </LinearLayout>
+    </LinearLayout>
 </LinearLayout>
