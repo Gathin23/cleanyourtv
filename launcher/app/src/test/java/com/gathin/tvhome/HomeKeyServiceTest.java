@@ -99,4 +99,22 @@ public class HomeKeyServiceTest {
         assertFalse(HomeKeyService.redirectAgain(false, true, 2));
         assertFalse(HomeKeyService.redirectAgain(false, false, 0));
     }
+
+    @Test public void voiceSearchResultsInTheStockHomeStay() {
+        String stock = "com.google.android.apps.tv.launcherx";
+        assertTrue(HomeKeyService.opensStockHome(HomeKeyService.ASSISTANT_PACKAGE, stock));
+        assertTrue(HomeKeyService.opensStockHome(stock, stock));
+        assertFalse(HomeKeyService.opensStockHome("com.google.android.youtube.tv", stock));
+        assertTrue(HomeKeyService.deepLinked(SOON, SOON + HomeKeyService.DEEP_LINK_WINDOW_MS));
+    }
+
+    @Test public void aStockHomeLongAfterADeepLinkIsSentBack() {
+        assertFalse(HomeKeyService.deepLinked(SOON + HomeKeyService.DEEP_LINK_WINDOW_MS, SOON + HomeKeyService.DEEP_LINK_WINDOW_MS));
+        assertFalse(HomeKeyService.deepLinked(SOON, 0));
+    }
+
+    @Test public void theBurstIsShorterThanTheDeepLinkWindow() {
+        assertTrue(HomeKeyService.DEEP_LINK_BURST_MS < HomeKeyService.DEEP_LINK_WINDOW_MS);
+        assertTrue(HomeKeyService.STOCK_HOME_DELAY_MS < 500);
+    }
 }
