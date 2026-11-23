@@ -199,7 +199,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private TextView stats;
     private List<RaceWeekend.Race> raceCalendar;
     private View racePanel;
-    private TextView raceKicker, raceHeadline, raceSessions;
+    private TextView raceKicker, raceHeadline, raceSessions, raceWhen;
     /** game_day: each team's next game from an add-on, rotating in the race panel; null when the key is off. */
     private GameDay gameDay;
     private View raceBar;
@@ -593,6 +593,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         raceKicker = findViewById(R.id.raceKicker);
         raceHeadline = findViewById(R.id.raceHeadline);
         raceSessions = findViewById(R.id.raceSessions);
+        raceWhen = findViewById(R.id.raceWhen);
         raceBar = findViewById(R.id.raceBar);
         racePager = findViewById(R.id.racePager);
         gameDay = GameDay.create(this, cfg.gameDay, handler, this::updatePanel);
@@ -2888,6 +2889,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         GameDay.Turn t = turns.get(on);
         if (t.f1) {
             raceBar.setBackgroundResource(R.drawable.race_bar);
+            setRaceBarHeight(Math.round(13 * density));
+            raceWhen.setVisibility(View.GONE);
             raceSessions.setVisibility(View.VISIBLE);
             updateRace();
         } else {
@@ -2904,12 +2907,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 String in = RaceWeekend.countdown(getResources(), GameDay.until(t, now));
                 raceHeadline.setText(t.word.isEmpty() ? in : getString(R.string.race_next, t.word, in));
             }
-            // No session times for a game: the line takes no room, so the dots sit under the countdown.
+            // The day and time the game starts, under its top line, with the bar beside both.
+            raceWhen.setText(GameDay.when(t.startMs, getString(R.string.date_format),
+                    ClockFormat.is24(this, clockFormat), Locale.getDefault(), java.time.ZoneId.systemDefault()));
+            raceWhen.setVisibility(View.VISIBLE);
+            setRaceBarHeight(ViewGroup.LayoutParams.MATCH_PARENT);
             raceSessions.setVisibility(View.GONE);
             racePanel.setVisibility(View.VISIBLE);
         }
         showPager(turns.size(), on);
         if (turns.size() > 1 && !stopped) handler.postDelayed(turnTick, GameDay.delayToNextTurn(since, seconds));
+    }
+
+    /** 13dp beside the F1 kicker; the full height of the top line and start time on a game turn. */
+    private void setRaceBarHeight(int height) {
+        ViewGroup.LayoutParams lp = raceBar.getLayoutParams();
+        if (lp.height == height) return;
+        lp.height = height;
+        raceBar.setLayoutParams(lp);
     }
 
     /** One dot per turn, the one on screen bright; none for a single turn. */
