@@ -297,7 +297,7 @@
                             android:ellipsize="none"
                             android:textAllCaps="true" />
 
-                        <TextClock
+                        <com.gathin.tvhome.CenteredColonClock
                             android:id="@+id/clock"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
