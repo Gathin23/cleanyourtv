@@ -533,6 +533,10 @@
          (OLED panels); they still move every minute. Ignored while clock_wallpaper shows a picture. Can also be set
          with "clock_glow" in a theme. -->
     <bool name="clock_glow">true</bool>
+    <!-- true holds the clock screensaver still in the exact centre of the screen, the clock and date centred on one
+         axis, instead of moving it every minute. For LCD panels: a still clock can mark an OLED. Can also be set
+         with "clock_still" in a theme. -->
+    <bool name="clock_still">false</bool>
     <!-- Shape of the glow behind the focused app, in its colour: radial (a soft glow, the default) or horizon (the
          colour washes down from the top edge and fades to black, brightest along the top). The cinematic shelf
          keeps its own glow. Can also be set with "glow_style": "horizon" in a theme's config.json. -->
