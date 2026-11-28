@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141415">
+<title>Tonal effect test</title>
+<style>
+:root{--bg:#141415;--card:#19191b;--raised:#232325;--line:rgba(237,237,237,.08);--text:#ededed;--text2:#a1a1a6;--muted:#85858b;--amber:#f2a541}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding:24px 16px;max-width:640px;margin:0 auto}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+h1{font-size:24px;font-weight:400;margin-bottom:8px}
+p{color:var(--text2);margin-bottom:24px}
+button{font:inherit;color:#141415;background:var(--text);border:0;border-radius:10px;height:44px;padding:0 20px}
+button:disabled{opacity:.4}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:24px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{color:var(--muted);font-weight:400;text-align:right;padding:6px 4px}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:6px 4px;border-top:1px solid var(--line)}
+.up{color:var(--amber)}
+#msg{margin-top:12px;color:var(--text2)}
+</style>
+</head>
+<body>
+<h1>Effect test</h1>
+<p>Hold the phone still near your seat. The TV plays noise for about 20 seconds and switches one effect at a time; the phone measures what changes. Numbers are dB against Flat</p>
+<button id="go">Start</button>
+<div id="msg"></div>
+<div class="card"><table class="mono" id="t"><thead><tr><th>step</th><th>bass</th><th>mid</th><th>voice</th><th>high</th><th>all</th></tr></thead><tbody></tbody></table></div>
+<script>
+const K = new URLSearchParams(location.search).get('k');
+const C = sessionStorage.c || (sessionStorage.c = Math.random().toString(36).slice(2, 12));
+const api = (p, q = {}) => fetch(p + '?' + new URLSearchParams({k: K, c: C, ...q})).then(r => r.json());
+const $ = id => document.getElementById(id);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let ac, rate, chunks = [], total = 0, recording = false;
+
+async function mic() {
+  const stream = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: false, autoGainControl: false}});
+  ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume(); rate = ac.sampleRate;
+  const src = ac.createMediaStreamSource(stream), proc = ac.createScriptProcessor(4096, 1, 1);
+  proc.onaudioprocess = e => { if (recording) { const d = e.inputBuffer.getChannelData(0); chunks.push(new Float32Array(d)); total += d.length; } };
+  src.connect(proc); proc.connect(ac.destination);
+}
+function fft(re, im) {
+  const n = re.length;
+  for (let i = 1, j = 0; i < n; i++) { let b = n >> 1; for (; j & b; b >>= 1) j ^= b; j ^= b; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+  for (let len = 2; len <= n; len <<= 1) {
+    const a = -2 * Math.PI / len, wr = Math.cos(a), wi = Math.sin(a);
+    for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+      for (let j = 0; j < len / 2; j++) {
+        const k = i + j + len / 2, vr = re[k] * cr - im[k] * ci, vi = re[k] * ci + im[k] * cr;
+        re[k] = re[i + j] - vr; im[k] = im[i + j] - vi; re[i + j] += vr; im[i + j] += vi;
+        const nr = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = nr; } } }
+}
+const EDGES = [40, 150, 1000, 4000, 12000];
+function groups(x, a, b, N = 8192) {
+  const win = new Float64Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / (N - 1));
+  const g = [0, 0, 0, 0, 0]; let segs = 0; const binHz = rate / N;
+  for (let s = a; s + N <= b; s += N / 2) {
+    const re = new Float64Array(N), im = new Float64Array(N);
+    for (let i = 0; i < N; i++) re[i] = x[s + i] * win[i];
+    fft(re, im); segs++;
+    for (let i = 1; i < N / 2; i++) { const f = i * binHz, p = re[i] * re[i] + im[i] * im[i];
+      if (f >= 40 && f < 12000) g[4] += p;
+      for (let k = 0; k < 4; k++) if (f >= EDGES[k] && f < EDGES[k + 1]) g[k] += p; }
+  }
+  return g.map(v => 10 * Math.log10(v / Math.max(1, segs) + 1e-20));
+}
+
+$('go').onclick = async () => {
+  $('go').disabled = true;
+  try { if (!ac) await mic(); } catch (e) { $('msg').textContent = 'Microphone: ' + e.name; $('go').disabled = false; return; }
+  chunks = []; total = 0; recording = true;
+  await sleep(300);
+  const req = total;
+  const plan = await api('/api/test/start');
+  if (!plan.ok) { $('msg').textContent = 'A test is already running'; recording = false; $('go').disabled = false; return; }
+  $('msg').textContent = 'Measuring';
+  await sleep(plan.lead + plan.steps.length * plan.step + 600);
+  recording = false;
+  const x = new Float32Array(total); let o = 0; for (const c of chunks) { x.set(c, o); o += c.length; }
+  const rows = plan.steps.map((name, s) => {
+    const a = req + Math.round((plan.lead + s * plan.step + 700) / 1000 * rate);
+    const b = req + Math.round((plan.lead + (s + 1) * plan.step - 150) / 1000 * rate);
+    return {name, g: groups(x, a, Math.min(b, x.length))};
+  });
+  const ref = rows.find(r => r.name === 'flat').g;
+  const tb = $('t').tBodies[0]; tb.innerHTML = '';
+  const report = [];
+  rows.forEach(r => {
+    const d = r.g.map((v, i) => v - ref[i]);
+    const tr = document.createElement('tr');
+    tr.innerHTML = '<td>' + r.name + '</td>' + d.map(v => '<td class="' + (Math.abs(v) >= 1.5 ? 'up' : '') + '">' + (v >= 0 ? '+' : '') + v.toFixed(1) + '</td>').join('');
+    tb.appendChild(tr);
+    report.push(r.name + ':' + d.map(v => v.toFixed(1)).join('/'));
+  });
+  api('/api/test/report', {r: report.join(' ')});
+  $('msg').textContent = 'Done';
+  $('go').disabled = false;
+};
+</script>
+</body>
+</html>

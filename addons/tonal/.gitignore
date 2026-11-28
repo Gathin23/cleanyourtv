@@ -1,0 +1,11 @@
+# Build output and machine-local files: nothing here belongs in git.
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+.idea/
+*.iml
+.DS_Store
+tools/i18n/__pycache__/

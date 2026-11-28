@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141415">
+<title>Tonal</title>
+<style>
+:root{--bg:#141415;--deep:#0f0f10;--card:#19191b;--raised:#232325;--line:rgba(237,237,237,.08);
+--text:#ededed;--text2:#a1a1a6;--muted:#85858b;--amber:#f2a541;--ease:cubic-bezier(.2,.7,.2,1)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+padding:24px 16px calc(32px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto}
+.mono{font-family:ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-variant-numeric:tabular-nums}
+header{display:flex;align-items:center;gap:12px;margin-bottom:24px}
+header .t{flex:1;min-width:0}
+h1{font-size:24px;font-weight:400}
+#status{color:var(--text2);font-size:13px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:10px;
+height:40px;padding:0 16px;cursor:pointer;transition:background-color .15s var(--ease),color .15s var(--ease),transform .1s var(--ease)}
+button:active{transform:scale(.98)}
+button:focus-visible{outline:2px solid rgba(237,237,237,.8);outline-offset:2px}
+#power.on{color:var(--amber)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+canvas{display:block;width:100%;height:180px}
+.sliders{display:grid;grid-template-columns:repeat(10,1fr);gap:4px;margin-top:12px}
+.band{display:flex;flex-direction:column;align-items:center;gap:8px}
+.band input{writing-mode:vertical-lr;direction:rtl;width:28px;height:128px;accent-color:var(--amber)}
+.band .v{font-size:11px;color:var(--text2)}
+.band .f{font-size:11px;color:var(--muted)}
+h2{font-size:13px;font-weight:400;color:var(--muted);margin:24px 0 8px 4px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.presets button{padding:0 8px;color:var(--text2);position:relative}
+.presets button.picked{background:var(--raised);color:var(--text)}
+.presets button.playing::after{content:"";position:absolute;top:8px;right:8px;width:6px;height:6px;border-radius:3px;background:var(--amber)}
+.rows{display:flex;flex-direction:column;gap:4px}
+.row{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 12px 0 16px;background:var(--card);
+border:1px solid var(--line);border-radius:10px}
+.row .l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw{height:32px;min-width:64px;padding:0 12px;color:var(--muted);background:var(--raised)}
+.sw.on{color:var(--text)}
+select{font:inherit;color:var(--text);background:var(--raised);border:1px solid var(--line);border-radius:8px;height:32px;padding:0 8px}
+.hours{display:flex;align-items:center;gap:8px;color:var(--text2)}
+.ab{display:block;width:100%;margin-top:16px;height:48px;background:var(--raised);touch-action:none;user-select:none;-webkit-user-select:none}
+.ab.down{color:var(--amber)}
+footer{color:var(--muted);font-size:12px;margin-top:24px;padding-left:4px}
+#gone{position:fixed;inset:0;background:rgba(15,15,16,.94);display:none;align-items:center;justify-content:center;padding:32px;text-align:center}
+#gone.show{display:flex}
+#gone h3{font-size:20px;font-weight:400;margin-bottom:8px}
+#gone p{color:var(--text2);max-width:320px;margin:0 auto}
+@media (max-width:380px){.presets{grid-template-columns:repeat(2,1fr)}.band input{height:112px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="t"><h1 data-t="app_name">Tonal</h1><div id="status" data-t="web_connecting">Connecting to the TV</div></div>
+  <button id="power"></button>
+</header>
+
+<div class="card">
+  <canvas id="eq" role="img" data-t-label="web_spectrum" aria-label="Spectrum"></canvas>
+  <div class="sliders" id="sliders"></div>
+  <button id="ab" class="ab" data-t="web_compare_hold">Hold to hear the original</button>
+</div>
+
+<h2 data-t="mode_label">Mode</h2>
+<div class="presets" id="presets"></div>
+
+<h2 data-t="web_automatic">Automatic</h2>
+<div class="rows">
+  <div class="row"><span class="l" data-t="toggle_level">Volume leveling</span><button class="sw" id="leveling"></button></div>
+  <div class="row"><span class="l" data-t="toggle_loudness">Loudness</span><button class="sw" id="loudness"></button></div>
+  <div class="row"><span class="l" data-t="toggle_voice">Clear voice</span><button class="sw" id="voice"></button></div>
+  <div class="row"><span class="l" data-t="toggle_punch">Bass punch</span><button class="sw" id="punch"></button></div>
+  <div class="row"><span class="l" data-t="web_night_schedule">Night by schedule</span>
+    <span class="hours"><select id="from"></select>–<select id="to"></select></span>
+    <button class="sw" id="night"></button></div>
+</div>
+
+<h2 data-t="web_cycle">Under the remote button</h2>
+<div class="presets" id="cycle"></div>
+
+<h2 data-t="room_title">Room calibration</h2>
+<div class="rows"><a class="row" id="mic" style="color:var(--text);text-decoration:none"><span class="l" data-t="room_link">Room calibration (HTTPS)</span><span class="mono" style="color:var(--muted)">8766</span></a></div>
+
+<footer data-t="note">Works in apps. HDMI inputs and Live TV bypass the effect</footer>
+<div id="gone"><div><h3 data-t="web_revoked_title">This code no longer works</h3><p data-t="web_revoked_body">A new code was made on the TV. Scan it again to keep control of the sound</p></div></div>
+
+<script>
+const K = new URLSearchParams(location.search).get('k');
+const C = sessionStorage.c || (sessionStorage.c = Math.random().toString(36).slice(2, 12));
+const T = key => (S && S.strings && S.strings[key]) || null;
+let translated = false;
+function translate() {
+  if (translated || !S) return; translated = true;
+  document.documentElement.lang = S.lang;
+  document.title = T('app_name') || document.title;
+  document.querySelectorAll('[data-t]').forEach(e => { const v = T(e.dataset.t); if (v) e.textContent = v; });
+  document.querySelectorAll('[data-t-label]').forEach(e => { const v = T(e.dataset.tLabel); if (v) e.setAttribute('aria-label', v); });
+}
+function revoked() { $('gone').classList.add('show'); try { es.close(); } catch (e) {} clearInterval(timer); }
+const $ = id => document.getElementById(id);
+let S = null, spectrum = new Array(32).fill(0), editing = -1;
+
+async function api(path, params = {}) {
+  const q = new URLSearchParams({k: K, c: C, ...params});
+  const r = await fetch(path + '?' + q);
+  if (r.status === 403) { revoked(); throw new Error('403'); }
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+async function set(params) { S = await api('/api/set', params); render(); }
+
+const fmtF = f => f >= 1000 ? (f / 1000) + 'k' : String(f);
+const fmtG = g => (g > 0 ? '+' : '') + g;
+const name = id => (S.presets.find(p => p.id === id) || {name: id}).name;
+const gainsOf = id => (S.presets.find(p => p.id === id) || S.presets[0]).gains;
+
+function render() {
+  if (!S) return;
+  translate();
+  const eff = S.effective;
+  $('power').textContent = T(S.enabled ? 'effects_on' : 'effects_off');
+  $('power').classList.toggle('on', S.enabled);
+  $('status').textContent = !S.enabled ? T('status_off')
+    : S.why === 'night' ? T('web_why_night').replace('%1$s', name(eff))
+    : name(eff);
+  $('status').textContent += '  ·  ' + S.outputName;
+
+  const pr = $('presets');
+  if (!pr.children.length) S.presets.forEach(p => {
+    const b = document.createElement('button');
+    b.textContent = p.name; b.dataset.id = p.id;
+    b.onclick = () => set({preset: p.id});
+    pr.appendChild(b);
+  });
+  [...pr.children].forEach(b => {
+    b.classList.toggle('picked', b.dataset.id === S.preset);
+    b.classList.toggle('playing', S.enabled && b.dataset.id === eff);
+  });
+
+  const sl = $('sliders');
+  if (!sl.children.length) S.centres.forEach((f, i) => {
+    const d = document.createElement('div'); d.className = 'band';
+    d.innerHTML = `<span class="v mono"></span><input type="range" min="-12" max="12" step="1" aria-label="${fmtF(f)} Hz"><span class="f mono">${fmtF(f)}</span>`;
+    const inp = d.querySelector('input');
+    inp.oninput = () => { editing = i; d.querySelector('.v').textContent = fmtG(+inp.value); draw(); };
+    inp.onchange = () => { editing = -1; set({band: i, gain: inp.value}); };
+    sl.appendChild(d);
+  });
+  const g = gainsOf(eff);
+  [...sl.children].forEach((d, i) => {
+    if (i !== editing) d.querySelector('input').value = g[i];
+    d.querySelector('.v').textContent = fmtG(+d.querySelector('input').value);
+  });
+
+  const lv = ['state_off', 'loud_light', 'loud_medium', 'loud_strong'];
+  $('loudness').textContent = T(lv[S.loudness]);
+  $('loudness').classList.toggle('on', S.loudness > 0);
+  for (const k of ['leveling', 'voice', 'punch', 'night']) {
+    $(k).textContent = T(S[k] ? 'state_on' : 'state_off');
+    $(k).classList.toggle('on', S[k]);
+  }
+  for (const k of ['from', 'to']) {
+    const s = $(k);
+    if (!s.children.length) for (let h = 0; h < 24; h++) s.add(new Option(h + ':00', h));
+    if (document.activeElement !== s) s.value = S[k];
+  }
+
+  const cy = $('cycle');
+  if (!cy.children.length) S.presets.forEach(p => {
+    const b = document.createElement('button');
+    b.textContent = p.name; b.dataset.id = p.id;
+    b.onclick = () => set({cycle: p.id, in: b.classList.contains('picked') ? 0 : 1});
+    cy.appendChild(b);
+  });
+  [...cy.children].forEach(b => {
+    const p = S.presets.find(x => x.id === b.dataset.id);
+    b.classList.toggle('picked', !!(p && p.cycle));
+  });
+  draw();
+}
+
+function draw() {
+  const c = $('eq'), dpr = devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== w * dpr) { c.width = w * dpr; c.height = h * dpr; }
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h);
+  const L = 28, R = w - 4, T = 12, B = h - 8, H = B - T, W = R - L;
+  const y = db => T + (12 - db) / 24 * H;
+  x.font = '11px ui-monospace,Menlo,Consolas,monospace'; x.textAlign = 'right';
+  for (let db = 12; db >= -12; db -= 6) {
+    x.strokeStyle = 'rgba(237,237,237,.08)'; x.beginPath(); x.moveTo(L, y(db)); x.lineTo(R, y(db)); x.stroke();
+    x.fillStyle = '#85858b'; x.fillText(fmtG(db), L - 6, y(db) + 4);
+  }
+  const slot = W / spectrum.length;
+  x.fillStyle = '#2e2e31';
+  spectrum.forEach((v, i) => { const bh = v / 100 * H; if (bh > 1) x.fillRect(L + i * slot + 1.5, B - bh, slot - 3, bh); });
+  if (!S) return;
+  const inputs = [...$('sliders').querySelectorAll('input')];
+  const g = inputs.length ? inputs.map(i => +i.value) : gainsOf(S.effective);
+  const step = W / 10;
+  x.strokeStyle = S.enabled ? '#f2a541' : '#85858b'; x.lineWidth = 2.5; x.lineJoin = x.lineCap = 'round';
+  x.beginPath();
+  g.forEach((v, i) => {
+    const px = L + step * (i + .5), py = y(v);
+    if (!i) x.moveTo(px, py);
+    else { const qx = L + step * (i - .5), qy = y(g[i - 1]), m = (qx + px) / 2; x.bezierCurveTo(m, qy, m, py, px, py); }
+  });
+  x.stroke();
+  x.fillStyle = S.enabled ? '#f2a541' : '#85858b';
+  g.forEach((v, i) => { x.beginPath(); x.arc(L + step * (i + .5), y(v), i === editing ? 6 : 3.5, 0, 7); x.fill(); });
+}
+
+$('mic').href = 'https://' + location.hostname + ':8766/room?k=' + encodeURIComponent(K);
+$('power').onclick = () => set({enabled: S.enabled ? 0 : 1});
+const ab = $('ab');
+const abDown = e => { e.preventDefault(); ab.classList.add('down'); set({bypass: 1}); };
+const abUp = () => { if (!ab.classList.contains('down')) return; ab.classList.remove('down'); set({bypass: 0}); };
+ab.addEventListener('pointerdown', abDown);
+['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => ab.addEventListener(ev, abUp));
+$('loudness').onclick = () => set({loudness: (S.loudness + 1) % 4});
+for (const k of ['leveling', 'voice', 'punch', 'night']) $(k).onclick = () => set({[k]: S[k] ? 0 : 1});
+$('from').onchange = $('to').onchange = () => set({from: $('from').value, to: $('to').value});
+
+async function poll() {
+  try { S = await api('/api/state'); render(); }
+  catch (e) { if (e.message !== '403') $('status').textContent = T('web_no_connection') || 'No connection to the TV'; }
+}
+poll(); const timer = setInterval(poll, 3000);
+
+const es = new EventSource('/api/spectrum?k=' + encodeURIComponent(K) + '&c=' + C);
+es.onmessage = e => { spectrum = e.data.split(',').map(Number); requestAnimationFrame(draw); };
+es.addEventListener('revoked', revoked);
+addEventListener('resize', draw);
+</script>
+</body>
+</html>
