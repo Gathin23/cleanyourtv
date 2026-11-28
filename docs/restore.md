@@ -85,6 +85,33 @@ that is the case where the fallback turns on packages you had disabled before cl
 at that address instead, or move the record to the name the run prints. If the other address is a
 second TV you cleaned with the same list, both records are right and nothing is wrong.
 
+## Seeing the plan before it is sent
+
+The undo prints each command with `$ ` as it sends it. The same batch can be printed with nothing sent:
+
+```bash
+TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/recovery.py --commands examples/<your tv>/debloat.txt
+```
+
+It prints the `pm enable` lines, the `cmd package set-home-activity` that puts Home back and the three
+animation scales. No TV and no ADB client are needed: the address in `TV_HOST` is only what names the
+record, so a run without it stops and says so instead of looking under a name it cannot know. This is
+also how to see the no-record fallback above before it runs: with no record at that address the batch
+enables every listed package, and the command prints it and says so instead of sending it.
+
+## What the run checks afterwards
+
+After the batch, `tools/restore.sh` reads the TV back and exits 1 when the restore is not there after
+all - a package the plan enabled that is still disabled for user 0 (`Still disabled after the restore,
+although the plan enables them`), or a Home that resolves to a component other than the one in the
+record (`Home did not go back`). Each of those lines ends with the `tools/tv.py` command that finishes
+that package or that Home by hand. A read that fails or names no component only says the check could
+not run (`Could not check Home`), which is not the same as a failed restore.
+
+Exit 2 is about the command line rather than the restore: a word that is not a debloat list plus the
+optional stock launcher package - a flag copied from another script, a second list, an extra word - and
+nothing was sent to the TV.
+
 ## What restore leaves alone
 
 It leaves the new launcher installed (remove it from the TV's Settings → Apps if you want it gone)
