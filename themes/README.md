@@ -169,6 +169,10 @@ A new key needs one there in the same pull request.
 | `wallpaper_rotation_minutes` | 0 to 1440 | Rotate images in the theme's `wallpapers/` folder at this interval; 0 keeps the single-image behaviour. A negative or non-numeric value is ignored, and 0 means "no rotation", not "every minute" |
 | `wallpaper_order` | `shuffle` or `sequential` | How a collection advances. `shuffle` (the default, and what launchers did before this key existed) avoids repeating the current picture; `sequential` walks the folder in filename order and wraps at the end. An unknown value falls back to `shuffle` |
 | `fx_volume` | 0 to 100 | Level of the theme's `fx/` sounds (see [Sound and sprite effects](#sound-and-sprite-effects)); 100 by default |
+| `visualizer` | bool | A music visualizer behind Home and in the clock screensaver, see [Music visualizer](#music-visualizer) (`false` by default) |
+| `visualizer_style` | `bars` or `ambience` | Spectrum bars, or feedback trails in the style of the old Windows Media Player (`bars` by default) |
+| `visualizer_color` | `#RRGGBB` | First visualizer colour; white by default |
+| `visualizer_color_2` | `#RRGGBB` | Second visualizer colour; `#6EC1FF` by default |
 | `wallpaper_dim` | 0 to 90 | Black overlay over wallpaper images, in percent; 0 by default and no shade view at all |
 | `dock_opacity` | 30 to 100 | Opacity of the dock's band, in percent, so a wallpaper shows through it; 100 by default (the cinematic shelf keeps its own translucent band). Launcher settings on the TV offers 100, 70, 50 or 30, which wins until the next theme push or Follow theme |
 | `wallpaper_captions` | bool | With a rotating collection, the shown picture's name under the top-right buttons, from `wallpapers/captions.txt` (`001.jpg<TAB>Dusk over the peaks`, one per line); a picture without a line shows no name (`false` by default) |
@@ -273,6 +277,20 @@ the clips themselves when one is much louder than another.
 Sounds you only have for your own use belong in a copy of the theme outside this checkout, as with the
 wallpapers above. `themes/mlg` ships its sprites but no sounds: add `fx/focus.mp3` (a hitmarker),
 `fx/select.mp3` (an airhorn) and `fx/home.mp3` (a "wow") of your own.
+
+## Music visualizer
+
+With `visualizer` on, Home draws the music behind its tiles and the clock screensaver draws it full screen.
+It listens to the TV's own audio output, so it reacts to Spotify (cast to the TV with Spotify Connect),
+YouTube or Stremio playing on the TV, not to a phone streaming to a soundbar over Bluetooth. Protected video
+such as Netflix often bypasses the output mix and shows nothing. It needs the RECORD_AUDIO permission, which
+`launcher/build-and-install.sh` grants; after an install by hand run
+`adb shell pm grant com.gathin.tvhome android.permission.RECORD_AUDIO`.
+
+`ambience` renders on the GPU in its own thread, morphs between fifteen shapes with twist, wobble and stretch
+on top, and scales its motion with how busy the music is. It only runs while music plays. On TVs under 3 GB of
+RAM it renders at a third of the screen, otherwise half, and it drops to 30 fps and then a lighter mode when
+frames come in late. Home runs it at 30 fps; the screensaver at 60.
 
 ## Reduced motion
 

@@ -276,6 +276,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** The day the petal shower last played, so it greets the first Home of each day only. */
     private static LocalDate lastPetalShower;
     private ThemeFx themeFx;
+    private MusicVisual visualizer;
     /** boot_to_live_tv: open the Live TV app on the first Home of each boot. */
     private boolean bootToLiveTv;
     /** The input in the Live TV tile's launch_actions ("input:<id>"), opened at power-on instead of the Live TV app. */
@@ -429,6 +430,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     };
     // Right after boot the clock is often wrong until network time arrives; don't wait a minute to catch up.
+    private final IntentFilter dreamFilter = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
+    /** Home stays resumed under the screensaver, so its visualizer would keep drawing behind the screensaver's own. */
+    private final BroadcastReceiver dreamReceiver = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) {
+            if (Intent.ACTION_DREAMING_STARTED.equals(intent.getAction())) visualizer.stop();
+            else if (resumed) visualizer.start();
+        }
+    };
     private final IntentFilter timeFilter = new IntentFilter(Intent.ACTION_TIME_CHANGED);
     private final BroadcastReceiver timeReceiver = new BroadcastReceiver() {
         @Override
@@ -517,6 +526,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // the theme's background, so launch looks the same.
         getWindow().setBackgroundDrawable(null);
         wallpaperPlayer = new WallpaperPlayer(this, root, cfg);
+        if (Config.visualizer(this)) {
+            visualizer = MusicVisual.create(this, false);
+            root.addView(visualizer.view(), root.indexOfChild(findViewById(R.id.sky)), new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
         sky = findViewById(R.id.sky);
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
@@ -1098,6 +1112,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else {
             registerReceiver(timeReceiver, timeFilter);
         }
+        if (visualizer != null) {
+            dreamFilter.addAction(Intent.ACTION_DREAMING_STOPPED);
+            registerReceiver(dreamReceiver, dreamFilter);
+        }
         updateClockVisibility();
         clockRefresh.start();   // with timeReceiver: while Home is visible, paused or not
         tileRefresh.onStart();
@@ -1109,6 +1127,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         resumed = true;
         inFront = true;
         if (themeFx != null) themeFx.onHome();
+        if (visualizer != null) visualizer.start();
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -1326,6 +1345,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onPause();
         resumed = false;
         inFront = false;
+        if (visualizer != null) visualizer.stop();
         // No UP reaches a paused Home, so a vendor-key hold it saw go down would still open its app later.
         // Only Home's own share is dropped: a key service that saw the same DOWN keeps its hold.
         RemoteKeys.release(this);
@@ -1356,6 +1376,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onStop();
         started = false;
         unregisterReceiver(timeReceiver);
+        if (visualizer != null) unregisterReceiver(dreamReceiver);
         clockRefresh.stop();
         handler.removeCallbacks(clockCheck);
         stopped = true;

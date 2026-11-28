@@ -2,5 +2,10 @@
   "background_color": "#14001F",
   "wallpaper": true,
   "wallpaper_rotation_minutes": 10,
-  "fx_volume": 45
+  "fx_volume": 45,
+  "visualizer": true,
+  "visualizer_color": "#6EFF1E",
+  "visualizer_color_2": "#B44CFF",
+  "dock_opacity": 50,
+  "visualizer_style": "ambience"
 }

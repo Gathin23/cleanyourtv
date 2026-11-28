@@ -811,10 +811,34 @@ final class Config {
      * start before the card is mounted (seen at every boot on a Xiaomi MiTV-MTEQ0), and without the copy it comes
      * up with the built-in dock order. A missing file on mounted storage still means no overlay.
      */
-    static int fxVolume(Context ctx) {
+    private static JSONObject themeJson(Context ctx) {
         File dir = dir(ctx);
-        JSONObject json = dir == null ? null : read(new File(dir, FILE_NAME));
+        return dir == null ? null : read(new File(dir, FILE_NAME));
+    }
+
+    static int fxVolume(Context ctx) {
+        JSONObject json = themeJson(ctx);
         return json == null ? 100 : integer(json, "fx_volume", 100, 0, 100);
+    }
+
+    static boolean visualizer(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json != null && bool(json, "visualizer", false);
+    }
+
+    static String visualizerStyle(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json == null ? "bars" : string(json, "visualizer_style", "bars");
+    }
+
+    static int visualizerColor(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json == null ? 0xFFFFFFFF : color(json, "visualizer_color", 0xFFFFFFFF);
+    }
+
+    static int visualizerColor2(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json == null ? 0xFF6EC1FF : color(json, "visualizer_color_2", 0xFF6EC1FF);
     }
 
     private static JSONObject readOverlay(Context ctx, File file, boolean mounted) {

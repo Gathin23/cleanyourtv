@@ -1,6 +1,9 @@
 package com.gathin.tvhome;
 
 import android.service.dreams.DreamService;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 /**
  * Screensaver: the launcher's thin clock and date on black, over a slow ambient glow (ClockScene).
@@ -9,6 +12,7 @@ import android.service.dreams.DreamService;
 public class ClockDream extends DreamService {
 
     private ClockScene scene;
+    private MusicVisual visualizer;
 
     @Override
     protected void attachBaseContext(android.content.Context base) {
@@ -25,17 +29,26 @@ public class ClockDream extends DreamService {
         ClockFormat.apply(getWindow().getDecorView(), Config.load(this).clockFormat);
         scene = new ClockScene(getWindow().getDecorView());
         scene.useHomeWallpaper(this);
+        if (Config.visualizer(this)) {
+            View content = findViewById(R.id.dreamContent);
+            ViewGroup root = (ViewGroup) content.getParent();
+            visualizer = MusicVisual.create(this, true);
+            root.addView(visualizer.view(), root.indexOfChild(content), new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        }
     }
 
     @Override
     public void onDreamingStarted() {
         super.onDreamingStarted();
         scene.start();
+        if (visualizer != null) visualizer.start();
     }
 
     @Override
     public void onDreamingStopped() {
         scene.stop();
+        if (visualizer != null) visualizer.stop();
         super.onDreamingStopped();
     }
 
