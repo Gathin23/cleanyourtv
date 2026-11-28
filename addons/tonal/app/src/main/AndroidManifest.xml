@@ -51,6 +51,16 @@
             android:taskAffinity="io.github.kondus00.tonal.cycle"
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- For the same button held ("hold:" in app_keys): effects off, so the TV plays its own sound, and on again. -->
+        <activity
+            android:name=".PowerActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:noHistory="true"
+            android:taskAffinity="io.github.kondus00.tonal.power"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- Measures every effect with pink noise and logs the numbers; only the shell can start it (DUMP). -->
         <receiver
             android:name=".SelfTest"

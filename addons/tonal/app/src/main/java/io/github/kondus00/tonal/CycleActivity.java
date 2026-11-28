@@ -11,12 +11,13 @@ import android.widget.TextView;
 
 /**
  * For a remote button: moves to the next preset and shows its name for a moment over whatever plays, then closes.
- * Pressing again while it is up moves on again.
+ * Pressing again while it is up moves on again. With the effects off, a press turns them back on at the preset they
+ * had. PowerActivity, for the same button held, switches the effects off and on.
  */
 public class CycleActivity extends Activity {
 
     private final Handler main = new Handler(Looper.getMainLooper());
-    private TextView name;
+    private TextView label, name;
     private final Runnable close = this::finish;
 
     @Override
@@ -28,7 +29,8 @@ public class CycleActivity extends Activity {
         card.setGravity(Gravity.CENTER);
         card.setBackground(Ui.rounded(this, 0xF219191B, Ui.HAIRLINE, 1, 16));
         card.setPadding(Ui.dp(this, 32), Ui.dp(this, 16), Ui.dp(this, 32), Ui.dp(this, 16));
-        card.addView(Ui.text(this, getString(R.string.cycle_label), 13, Ui.MUTED, Ui.SANS));
+        label = Ui.text(this, "", 13, Ui.MUTED, Ui.SANS);
+        card.addView(label);
         name = Ui.text(this, "", 24, Ui.TEXT, Ui.SANS);
         name.setPadding(0, Ui.dp(this, 8), 0, 0);
         card.addView(name);
@@ -46,8 +48,19 @@ public class CycleActivity extends Activity {
         next();
     }
 
+    /** What this press does, as the overlay's two lines: a label and the new state. */
+    protected String[] step(SoundEngine e) {
+        if (!e.enabled()) {
+            e.setEnabled(true);
+            return new String[]{getString(R.string.effects_on), SoundEngine.name(this, e.manual())};
+        }
+        return new String[]{getString(R.string.cycle_label), SoundEngine.name(this, e.cycle())};
+    }
+
     private void next() {
-        name.setText(SoundEngine.name(this, SoundEngine.get(this).cycle()));
+        String[] t = step(SoundEngine.get(this));
+        label.setText(t[0]);
+        name.setText(t[1]);
         main.removeCallbacks(close);
         main.postDelayed(close, 1600);
     }

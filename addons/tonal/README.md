@@ -18,7 +18,8 @@ Developed at [Kondus00/tonal](https://github.com/Kondus00/tonal); this folder is
   saves the curve as *My 1*, so the built-ins stay as they are.
 - **A remote button for presets.** Map a spare remote button (in CleanYourTV, `app_keys`) to
   `io.github.kondus00.tonal/.CycleActivity` and it steps through the presets you picked, with the name shown over
-  what plays. Hold OK on a preset to put it on that list.
+  what plays. Hold OK on a preset to put it on that list. Add `"hold:<keycode>:io.github.kondus00.tonal/.PowerActivity"`
+  too, and holding the same button switches the effects off for the TV's own sound, and on again.
 - **Clear voice.** Lifts the speech range and pulls quiet dialogue up, without making loud speech louder.
 - **Bass punch.** More kick in the 60 to 125 Hz range that soundbars and TV speakers can still play.
 - **Loudness.** Light, medium or strong lift of the low and high ends for quiet listening (hold OK to change it).
@@ -77,7 +78,8 @@ The script builds the app, installs it, grants the spectrum's audio permission a
 service. Open **Tonal** from the app grid. To remove it: `./install.sh --uninstall`.
 
 In CleanYourTV, Tonal asks once to show its card; answer **Show card**. To put presets on a remote button, add
-`"<keycode>:io.github.kondus00.tonal/.CycleActivity"` to `app_keys` in your theme.
+`"<keycode>:io.github.kondus00.tonal/.CycleActivity"` to `app_keys` in your theme, and
+`"hold:<keycode>:io.github.kondus00.tonal/.PowerActivity"` to switch the effects off and on by holding it.
 
 ## Permissions
 
