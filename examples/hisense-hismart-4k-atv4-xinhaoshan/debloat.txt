@@ -1,0 +1,71 @@
+# Hisense HiSmart 4K ATV4 (ro.product.model "HiSmart 4K ATV4", device xinhaoshan, MStar m7322 / MSD6886), Android TV 9 (SDK 28), firmware PTT1.181214.002
+# 1.3 GB RAM, ro.adb.secure=1, network ADB on 5555 while USB debugging is on. Not the 2K hamamatsucho set
+# (examples/hisense-hismart-2k-atv4-hamamatsucho/, CVTE board, Android 11): different board, no com.cvte.* packages.
+# Live TV app: com.mediatek.wwtv.tvcenter. Stock launcher: com.google.android.tvlauncher (not in this list:
+# launcher/build-and-install.sh disables it after the new launcher is Home). setupwraith does not claim HOME on this
+# firmware and the saved network belongs to android.uid.system, so it is left alone.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/hisense-hismart-4k-atv4-xinhaoshan/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/hisense-hismart-4k-atv4-xinhaoshan/debloat.txt com.google.android.tvlauncher
+# Input key: TV_HOST=<tv ip> tools/theme.sh examples/hisense-hismart-4k-atv4-xinhaoshan (see the note below)
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# ADB: Developer options > USB debugging opens port 5555 too; there is no separate network toggle and no Wireless
+# debugging on Android 9. Switch USB debugging off when done and revoke the authorisations;
+# tools/adb-closed.py <tv ip> reported 5555 closed after that and a restart.
+#
+# Status: applied 2026-11-27 in four batches with a screenshot after each, then two reboots (one before and one
+# after the launcher handover), ~35 s to boot_completed, nothing re-enabled at boot. In use since then: checked
+# again 2026-12-22, after about three and a half weeks and another reboot, with every package still off, nothing
+# re-enabled by hand, and the Play Store and streaming apps opening. Working afterwards: Home, the Inputs menu (HDMI 1-3, Composite, Live TV), switching to
+# HDMI 1 through the TV input framework, the Home key, the remote's app buttons and Settings key (pressed on the
+# real remote).
+#
+# Note: com.google.android.tvlauncher is the only handler of com.android.tv.action.VIEW_INPUTS here (no
+# global_keys.xml), so once it is disabled the remote's Input button does nothing. With handle_view_inputs set to
+# true (on this set in launcher/app/src/main/res/values/config.xml, then rebuilt), the real Input button opened
+# the launcher's Inputs menu from Home and while watching HDMI. config.json in this folder sets the same key for
+# tools/theme.sh; that push itself was not run on this set.
+# Note: the screensaver was Backdrop; it was switched to com.android.dreams.basic/.Colors before Backdrop was
+# disabled (settings put secure screensaver_components com.android.dreams.basic/.Colors).
+# Note: at power-on the firmware opens Live TV / the last input by itself, with the new launcher as Home. Kept that
+# way by the owner's choice (power_on_home in launcher/app/src/main/res/values/config.xml changes it).
+#
+# Keep: com.mediatek.* (Live TV, inputs, TV service and agent, autopair for the remote), com.hisense.kpad (the
+# remote's menu key), com.mstar.netflixobserver (Netflix key), com.hisense.tv.smartsense, com.hisense.tv.smartservice
+# and com.vt.tv.smartsense.ui (the Recovery warning in examples/hisense-smarttv-4k-ffm-android11),
+# com.hisense.tv.customerlauncher, com.hisense.tv.b2b, com.hisense.audio_update_service, Play Store and Play services,
+# Gboard, com.google.android.tv.remote.service. Never open com.hisense.uifac (factory UI).
+# Kept by the owner's choice: Chromecast (com.google.android.apps.mediashell), Miracast (com.mediatek.androidbox),
+# DLNA (com.hisense.tv.dlna), the firmware updaters (com.hisense.remoteupgrade, com.hisense.tv.ota).
+# Already disabled when the session started (owner history, not in this list): Pandora, YouTube Kids, Vudu,
+# com.google.android.tts.
+
+# Group 1: telemetry
+com.hisense.evservice                                # ACR viewing-data tracker (/system/priv-app/acr)
+com.google.android.feedback                          # Google feedback / crash reports
+com.google.android.tv.bugreportsender                # bug report uploader
+com.hisense.service.message                          # HiMsgService, the vendor push channel
+
+# Group 2: recommendation rows, partner auto-install, retail demo
+com.google.android.tvrecommendations                 # recommendation rows of the stock launcher
+com.google.android.leanbacklauncher.recommendations  # the old launcher's recommendation service
+android.autoinstalls.config.hisense.laoshan          # silent partner-app auto-install configuration
+fusion.android.tv.demo                               # retail demo player
+com.hisense.storemode                                # store demo mode
+com.mstar.android.tv.disclaimercustomization         # store disclaimer screens
+com.google.android.backdrop                          # Ambient screensaver; switch the screensaver first, see header
+
+# Group 3: background extras and preloads
+com.hisense.tv.speedup                               # SystemSpeedup "cleaner" service
+com.android.printspooler                             # printing; no use on a TV
+com.hisense.hitv.hicloud.account                     # Hisense cloud account
+com.seraphic.browser                                 # Hisense browser
+com.google.android.leanbacklauncher                  # old launcher, not a HOME claimant on this build
+
+# Group 4: owner's choice. This set has these off; uncomment the ones you don't use.
+# com.google.android.katniss                         # Google Assistant (the remote's mic button then does nothing)
+# com.google.android.speech.pumpkin                  # Assistant hotword / offline speech
+# com.google.android.youtube.tvmusic                 # YouTube Music
+# com.google.android.videos                          # Google TV / Play Movies
+# com.google.android.play.games                      # Play Games
+# com.jamdeo.tv.mediacenter                          # USB media player (keep it if you play files from a USB drive)
