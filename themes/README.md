@@ -71,6 +71,7 @@ updated. Add-ons with custom shell installers still need Bash; this native Windo
 | `twilight/` | Three original anime landscape wallpapers in `wallpapers/` (Mount Fuji twilight, seaside coastal train, ancient stone arch), rotating with caption under the buttons; frosted-glass dock at 60% opacity, ambient glow disabled so the artwork stays calm. See `twilight/CREDITS.md` | <img src="twilight/screenshot.jpg" width="320" alt="twilight theme"> |
 | `onyx/` | Deep `#0E0F12` OLED dark canvas with no wallpaper, greeting, or ambient glow; a 5-column dock with no band or title, rim-only focus highlight (`glass_style: rim`), no focus overshoot, icon-only top buttons, and the app library enabled. By [@socmarin](https://github.com/socmarin) | <img src="onyx/screenshot.jpg" width="320" alt="onyx theme"> |
 | `orba/` | The look of [Orba](https://github.com/btalal/orba), an OLED-friendly launcher: a midnight-blue wallpaper with cyan-to-violet light waves along the bottom edge, drawn in code, five floating tiles with no dock band, title or greeting, the focus glowing in each app's own colour with a soft halo and no overshoot, icon-only top buttons, rows that fade under the clock, and the clock over the waves after ten idle minutes | <img src="orba/screenshot.jpg" width="320" alt="orba theme"> |
+| `mlg/` | MLG montage, 2013: four wallpapers drawn in code (a green soda can, nacho chips, the illuminati with deal-with-it shades, hitmarkers, "420 BLAZE IT", a 360 no-scope scope), a new one every 10 minutes, a hitmarker that flashes on every move and "360 NO SCOPE" on OK. Bring your own sounds, see [Sound and sprite effects](#sound-and-sprite-effects) | <img src="mlg/screenshot.jpg" width="320" alt="mlg theme"> |
 
 Every theme folder has a `screenshot.jpg` of Home with that theme on a real TV. `tools/theme.sh` never
 pushes it; it is only here so you can see a theme before you try it.
@@ -167,6 +168,7 @@ A new key needs one there in the same pull request.
 | `wallpaper` | bool | Show the theme's picture, `wallpaper.jpg` or its `wallpapers/` collection (`true`), or draw neither (`false`) |
 | `wallpaper_rotation_minutes` | 0 to 1440 | Rotate images in the theme's `wallpapers/` folder at this interval; 0 keeps the single-image behaviour. A negative or non-numeric value is ignored, and 0 means "no rotation", not "every minute" |
 | `wallpaper_order` | `shuffle` or `sequential` | How a collection advances. `shuffle` (the default, and what launchers did before this key existed) avoids repeating the current picture; `sequential` walks the folder in filename order and wraps at the end. An unknown value falls back to `shuffle` |
+| `fx_volume` | 0 to 100 | Level of the theme's `fx/` sounds (see [Sound and sprite effects](#sound-and-sprite-effects)); 100 by default |
 | `wallpaper_dim` | 0 to 90 | Black overlay over wallpaper images, in percent; 0 by default and no shade view at all |
 | `dock_opacity` | 30 to 100 | Opacity of the dock's band, in percent, so a wallpaper shows through it; 100 by default (the cinematic shelf keeps its own translucent band). Launcher settings on the TV offers 100, 70, 50 or 30, which wins until the next theme push or Follow theme |
 | `wallpaper_captions` | bool | With a rotating collection, the shown picture's name under the top-right buttons, from `wallpapers/captions.txt` (`001.jpg<TAB>Dusk over the peaks`, one per line); a picture without a line shows no name (`false` by default) |
@@ -259,6 +261,18 @@ On the TV, Launcher settings has a Wallpaper row: pick one picture from the coll
 default, press Follow theme, or push a theme again.
 
 **Your own walls with `weeb`.** Copy `themes/weeb` to a folder outside this checkout, so pictures you only have for your own use are never committed, put your pictures in its `wallpapers/` folder, then run `tools/theme.sh <that folder>`.
+
+## Sound and sprite effects
+
+A theme can carry an `fx/` folder. `focus` plays when a D-pad press moves the highlight, `select` when OK is
+released, and `home` when Home comes back to the front. Each takes a sound (`.ogg`, `.wav` or `.mp3`), and
+`focus` and `select` also a sprite (`.png`) that flashes over the tile. Every file is optional, and a theme
+without `fx/` stays silent. `fx_volume` (0 to 100, 100 by default) sets the level for all three, so even out
+the clips themselves when one is much louder than another.
+
+Sounds you only have for your own use belong in a copy of the theme outside this checkout, as with the
+wallpapers above. `themes/mlg` ships its sprites but no sounds: add `fx/focus.mp3` (a hitmarker),
+`fx/select.mp3` (an airhorn) and `fx/home.mp3` (a "wow") of your own.
 
 ## Reduced motion
 
