@@ -155,3 +155,34 @@ com.google.android.leanbacklauncher.recommendations
   `com.google.android.tungsten.setupwraith`; `setupwraith` is still left enabled.
 
 **PI.7274 unit (@cetrulin, #3434):** the list ran on firmware PI.7274 too; `com.google.android.tv.bugreportsender` was added from that unit.
+
+---
+
+## NL unit on PI.4663, with the mlg-fx launcher
+
+A fourth `MiTV-MSSP3` (`machuca`) on Android 9 `PI.4663`, 1.8 GB RAM, on Wi-Fi, Netherlands. Its set is
+[`debloat-pi4663-nl.txt`](debloat-pi4663-nl.txt): `debloat.txt`'s groups minus the firmware updater (kept), plus
+Play Music, Media Player and its video player, the legal-notice view, TalkBack and Prime Video, which this owner
+does not use. Voice search, Chromecast, YouTube, Netflix, Spotify and Stremio stay.
+
+Most of the set was removed with `pm uninstall --user 0` before the list was written, so `tools/restore.sh` only
+brings back the five that were disabled; the rest come back with
+`adb shell cmd package install-existing --user 0 <package>`.
+
+### Launcher and settings
+
+- Built in Docker and installed with `SKIP_BUILD=1 STOCK_LAUNCHER=none INPUT_KEY_SERVICE=1 TV_HOST=<tv ip>
+  launcher/build-and-install.sh`. Unlike the EU unit above, the remote's Input button did nothing with
+  `handle_view_inputs` alone: `logcat` showed `GlobalKeyReceiver` starting
+  `com.google.android.tvlauncher/.inputs.InputsPanelActivity` by name and failing with `ActivityNotFound`.
+  `INPUT_KEY_SERVICE=1` fixed it; holding Volume Up still repeats.
+- The theme is `themes/mlg` with `handle_view_inputs` and this owner's `dock_apps`, pushed with
+  `tools/theme.sh`. Its sounds are the owner's own files in `fx/` (see `themes/README.md`).
+- Screensaver: `adb shell settings put secure screensaver_components com.gathin.tvhome/.ClockDream`. With
+  Ambient off and no screensaver set, the TV goes straight to sleep after the screen timeout.
+- The visualizer needs `adb shell pm grant com.gathin.tvhome android.permission.RECORD_AUDIO`, which
+  `build-and-install.sh` gives; music has to play on the TV itself (Spotify Connect to the TV, not phone to
+  soundbar over Bluetooth).
+- Updating the launcher while the screensaver runs stops the screensaver, and the TV then goes to sleep on
+  the screen timeout. Wake it first (`adb shell input keyevent WAKEUP`), then `adb install -r` the APK and
+  `adb shell am start -n com.gathin.tvhome/.MainActivity`.

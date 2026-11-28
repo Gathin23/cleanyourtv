@@ -1,0 +1,55 @@
+# Xiaomi MiTV-MSSP3 (machuca), Android TV 9 (SDK 28), firmware PI.4663, MediaTek m7322, 1.8 GB RAM, NL unit.
+# A fourth PI.4663 unit, on the mlg-fx fork: the same set as debloat.txt plus the preloads and streaming apps
+# this owner does not use. Notes, the launcher install and the settings that go with it: README.md, "NL unit".
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/xiaomi-mitv-mssp3-android9/debloat-pi4663-nl.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/xiaomi-mitv-mssp3-android9/debloat-pi4663-nl.txt
+# On this unit everything below except the two old home screens, TV Manager and the auto-installer was removed
+# for user 0 (pm uninstall --user 0) before this list existed. restore.sh cannot bring those back; each one
+# comes back with: adb shell cmd package install-existing --user 0 <package>
+# USB debugging opens port 5555 here (there is no separate network toggle); switch it off in Developer options
+# when you are done and check with tools/adb-closed.py <tv ip>.
+#
+# Kept: firmware updater, voice search (katniss, pumpkin, tts), Chromecast (mediashell), YouTube, Netflix with
+# com.mstar.netflixobserver, Spotify, Stremio, the TV input stack and every package README.md's "Kept
+# deliberately" table names. Before: swap full and 300 MB free on /data; after: 1.7 GB free on /data and about
+# 740 MB available after a reboot. Rebooted once with the first groups applied: everything stayed off, Home came
+# back on the new launcher, Wi-Fi reconnected. TV Manager and the auto-installer were switched off later and have
+# not been through a reboot yet.
+
+# Xiaomi + Google telemetry
+com.miui.tv.analytics
+com.xiaomi.statistic
+com.google.android.feedback
+com.google.android.tv.bugreportsender
+
+# PatchWall, content rows, sponsored rows
+com.xm.webcontent
+com.xiaomi.floatingframe
+com.google.android.tvrecommendations
+com.google.android.leanbacklauncher.recommendations
+
+# Old home screens, switched off once com.gathin.tvhome was confirmed as Home
+com.mitv.tvhome.atv                         # PatchWall
+com.google.android.leanbacklauncher
+
+# Xiaomi background services
+com.xiaomi.mitv.tvmanager                   # "TV Manager" cleaner
+android.autoinstalls.config.xiaomi.amelie   # Play auto-install of partner apps, off after HDMI worked from Home
+
+# Screensaver: the launcher's ClockDream replaces Ambient (README.md, "NL unit")
+com.google.android.backdrop
+
+# Preloaded apps
+com.xiaomi.mimusic2
+com.google.android.play.games
+com.google.android.videos                   # Play Movies & TV
+com.google.android.music                    # Play Music
+com.mitv.gallery
+
+# Owner's choice: switched off on this unit, keep them if you use them
+com.xiaomi.mitv.mediaexplorer               # Media Player: USB files no longer open
+com.mitv.videoplayer                        # the player Media Player uses
+com.xiaomo.tv.milegal                       # legal-notice web view
+com.google.android.marvin.talkback
+com.amazon.amazonvideo.livingroom           # Prime Video
