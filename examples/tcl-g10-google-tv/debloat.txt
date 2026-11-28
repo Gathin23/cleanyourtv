@@ -158,6 +158,28 @@
 # but the com.android.tv.action.VIEW_INPUTS intent still shows the quick panel over Home.
 # All 20 disabled packages, Home (Projectivy) and Wi-Fi held across one reboot; ADB reconnected
 # on the same address afterwards.
+#
+# Also used on a TCL 55C61KS, Italy (ro.boot.product C6KS, product G10_4K_GB, software V8-R75PT01-LF1V548,
+# same build STT2.230203.001, incremental AS50, Realtek), on built-in Ethernet. Tested on 2026-11-29 for one
+# session with four reboot checks, not yet lived with for several days, with the reference launcher as Home.
+# The owner had already disabled launcherx and setupwraith for Projectivy before this list; Projectivy was
+# disabled once the new launcher held Home. Disabled from this list: channelplus, tclhome_passive,
+# interactive, exhibit, esticker, ocean.instructions, repairguide, ui_mediaCenter, UpdatePeripheral, feedback
+# and talkback; kept: gamebar, dreamx, gtvpai and tv.remote.service (the mic works). tv.plus, smartlink.core,
+# partnercustomizer and guard are not installed. From the optional lines: Samba TV ACR and logkit (both
+# shipped enabled), messagebox, usercenter, smartalexa, magiconnectfree, t_solo, browser, play.games, videos,
+# youtube.tvmusic, Netflix (both lines) and YouTube; plus com.tcl.miracast (commented at the end). Kept: ttvs,
+# which hosts TCL's firmware updater here too (versionUpdateApp), katniss, both AirPlay lines, hearaid and
+# Prime Video. Everything disabled stayed off across all four reboots, and power-on lands on the new Home by
+# itself. Phone casting still worked with setupwraith off, as on the 55QM5K.
+# With launcherx off and no helper, Home, Back, Input and the mic worked from the real remote and held volume
+# ramped; gear (83), Prime Video (4099), YouTube (4065, scancode 245), Netflix (4062, scancode 242) and a
+# media-player button (4057, scancode 236; it opened TCL's USB player) did nothing. HOME_KEY_SERVICE=1 alone
+# (no InputKeyService) brought all of them back: settings_key_keycodes 83 and app_keys 4099, 4065 and 4062 to
+# apps, and 4057 to HDMI 1 as input:com.tcl.tvinput/.TvPassThroughService/HW15 (hdmi_port=1 is hardware id 15
+# here). Held volume then stepped once per press, as on the 55Q6CS; the owner kept the buttons. APP_AUTO_START
+# for com.gathin.tvhome held across the reboot. TclAppBoot also refuses a third-party key remapper's
+# accessibility service at boot (TV Quick Actions: APP_AUTO_START ignore, enabled but never bound).
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-g10-google-tv/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-g10-google-tv/debloat.txt com.google.android.apps.tv.launcherx
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
@@ -299,3 +321,6 @@ com.google.android.apps.tv.dreamx      # ambient mode screensaver, see quirks ab
 # com.spotify.tv.android                 # Spotify
 # com.fox.foxone                         # FOX ONE
 # com.google.android.youtube.tvunplugged # YouTube TV, the live service
+
+# Off on the Italian 55C61KS (uncomment if you don't mirror a phone or PC with Miracast):
+# com.tcl.miracast                       # Miracast screen mirroring
