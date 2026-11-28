@@ -171,7 +171,7 @@ tools/theme.sh themes/aurora                                 # aplica un tema; -
 | [`tools/flamechart.py`](tools/flamechart.py) | Genera un flame chart comparando trazas de antes y después, útil para pull requests: una pista por hilo en una escala temporal compartida, con el trabajo analizado resaltado en magenta y su tiempo total. Opcional, al igual que las herramientas de traza. [Guía](tools/flamechart.md). |
 | [`tools/screendiff.py`](tools/screendiff.py) | Compara una captura previa y posterior pixel a pixel, ignorando el reloj o cualquier zona que definas. Guarda además el par de imágenes con el nombre de tu red Wi-Fi difuminado. Opcional, igual que las utilidades de traza. [Guía](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Incorpora el calendario de la temporada vigente de F1 a un tema para el modo fin de semana de carreras, mediante la API gratuita de Jolpica. |
-| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compila una compilación de producción optimizada (unos 572 KB), la instala, la configura como pantalla de inicio y revierte el cambio si el launcher no toma el control adecuadamente. |
+| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compila una compilación de producción optimizada (unos 563 KB), la instala, la configura como pantalla de inicio y revierte el cambio si el launcher no toma el control adecuadamente. |
 
 Los scripts nunca dejan el televisor sin una aplicación de inicio: únicamente desactivan un launcher original que reconocen y omiten esa aplicación en la lista hasta que otro launcher responda al botón HOME. Tus propias listas pueden almacenarse fuera del repositorio: las rutas son relativas al directorio desde el que ejecutas el comando, y las rutas absolutas también son válidas.
 
@@ -213,7 +213,7 @@ La pregunta "¿Cuáles de estos paquetes están escuchando?" no tiene una respue
 
 ## El launcher
 
-Una pantalla de inicio nativa y muy ligera para Android TV: **unos 572 KB**, programada en Java puro y pensada para televisores con tan solo 1 GB de RAM. Sin desenfoques pesados, sin vídeo de fondo, sin permisos de red y sin servicios en segundo plano. El **televisor** necesita ejecutar Android 8.0 (API 26) o superior, según el `minSdk` establecido en [`launcher/app/build.gradle`](launcher/app/build.gradle). Para conocer qué funciones siguen activas en versiones anteriores, consulta [Solución de problemas](docs/TROUBLESHOOTING.md).
+Una pantalla de inicio nativa y muy ligera para Android TV: **unos 563 KB**, programada en Java puro y pensada para televisores con tan solo 1 GB de RAM. Sin desenfoques pesados, sin vídeo de fondo, sin permisos de red y sin servicios en segundo plano. El **televisor** necesita ejecutar Android 8.0 (API 26) o superior, según el `minSdk` establecido en [`launcher/app/build.gradle`](launcher/app/build.gradle). Para conocer qué funciones siguen activas en versiones anteriores, consulta [Solución de problemas](docs/TROUBLESHOOTING.md).
 
 | Característica | Cómo funciona |
 |---|---|
