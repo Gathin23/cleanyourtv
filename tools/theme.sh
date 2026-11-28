@@ -160,8 +160,11 @@ put_on() {   # put $1, after the optional command $2 in the same shell call
     stopped "$1"
   fi
 }
+FX_FILES="focus.ogg focus.wav focus.mp3 focus.png select.ogg select.wav select.mp3 select.png home.ogg home.wav home.mp3"
+CLEAR_FX=""
+for N in $FX_FILES; do CLEAR_FX="$CLEAR_FX; $(del "fx/$N")"; done
 if [ "${1:-}" = --reset ]; then
-  tv "mkdir -p $DIR 2>/dev/null; $(del config.json); $(del wallpaper.jpg); $(del wallpapers/captions.txt); $CLEAR_WALLPAPERS" >/dev/null
+  tv "mkdir -p $DIR 2>/dev/null; $(del config.json); $(del wallpaper.jpg); $(del wallpapers/captions.txt); $CLEAR_WALLPAPERS$CLEAR_FX" >/dev/null
   put_on theme_revision "printf '%s' '$REVISION' > $TMP-theme_revision"
   restart_home "the theme was removed"
   echo reset
@@ -250,6 +253,12 @@ if [ -f "$THEME/wallpapers/captions.txt" ]; then
 else
   tv "$(del wallpapers/captions.txt)" >/dev/null || stopped "removing wallpapers/captions.txt"
 fi
+tv "true$CLEAR_FX" >/dev/null || stopped "clearing fx/"
+for N in $FX_FILES; do
+  [ -f "$THEME/fx/$N" ] || continue
+  "$PY" -I b64push.py "$THEME/fx/$N" "$(stage "fx/$N")" || stopped "fx/$N"
+  put_on "fx/$N"
+done
 put_on theme_revision "printf '%s' '$REVISION' > $TMP-theme_revision"
 restart_home "the theme was pushed"
 echo applied

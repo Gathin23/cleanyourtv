@@ -9,6 +9,8 @@ final class ThemeFiles {
     /** The names tools/theme.sh accepts for a collection image, and the types WallpaperRotation reads. */
     private static final Pattern IMAGE = Pattern.compile("[A-Za-z0-9_.-]+\\.(jpg|jpeg|png|webp)",
             Pattern.CASE_INSENSITIVE);
+    static final String FX = "fx";
+    private static final Pattern FX_FILE = Pattern.compile("(focus|select|home)\\.(ogg|wav|mp3|png)");
 
     private ThemeFiles() {}
 
@@ -23,6 +25,9 @@ final class ThemeFiles {
         if (segments.size() == 2 && WALLPAPERS.equals(segments.get(0))
                 && (collectionImage(segments.get(1)) || WallpaperCaptions.FILE_NAME.equals(segments.get(1)))) {
             return WALLPAPERS + "/" + segments.get(1);
+        }
+        if (segments.size() == 2 && FX.equals(segments.get(0)) && FX_FILE.matcher(segments.get(1)).matches()) {
+            return FX + "/" + segments.get(1);
         }
         return null;
     }
