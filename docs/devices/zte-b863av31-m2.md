@@ -1,6 +1,6 @@
 # ZTE ZXV10 B863AV3.1-M2 (Amlogic S905L3A, Android 9): launcher handover, no debloat list
 
-Owner-observed notes from 2026-11-27, re-checked over ADB on 2026-11-28. The box runs a
+Owner-observed notes from 2026-11-27, re-checked over ADB on 2026-11-28 and 2026-11-29. The box runs a
 rebranded third-party ATV image; this records one unit and does not establish that other
 S905L3A boxes or stock ZTE firmware behave the same way. No package was disabled or uninstalled,
 so there is no tested debloat list for this set.
@@ -69,7 +69,9 @@ so there is no tested debloat list for this set.
   hardware: the YouTube client negotiates an H.264 MP4 track (`avc1.64001F`, 1280x720@30),
   opens `OMX.amlogic.avc.decoder.awesome` to Executing, and reaches Presenting with no
   `0x80001009` and no surface reset. VP9/AV1 tracks remain unavailable; the Google software VP9
-  decoder stays capped at 1280×1280. Revert by restoring the backed-up xmls.
+  decoder stays capped at 1280×1280. Revert by restoring the backed-up xmls. A follow-up check
+  on 2026-11-29 found the secure decoder path broken for Widevine tracks; see the Playback
+  codecs section, and those titles go through SmartTube instead.
 - The Inputs pill is hidden: TvInputManager reports no HDMI/AV/tuner hardware on this box, and
   `live_tv_package` is empty.
 - Granted to tvhome: `WRITE_SECURE_SETTINGS`, `ACCESS_FINE_LOCATION`; AppOps
@@ -101,6 +103,22 @@ so there is no tested debloat list for this set.
   this firmware is rebranded from: the VP9 instance reaches Executing, then fails on the first
   input (`EINVAL`); no VP9 kernel vdec instance or firmware loads, and playback ends in
   `CodecNameUnknown`. There is no AV1 decoder on this silicon.
+- Widevine secure-codec path: broken on this ported image. Re-checked 2026-11-29: the VP9 strip
+  is still in place and a clear open-movie track plays back through the non-secure AVC decoder
+  (`avc1.4D401F`, 1280×720; Prerolling → Presenting, stable, no `0x80001009` or surface reset).
+  A cenc/Widevine title mixes a clear AVC track (`avc1.640028` 1080p, opus audio) with an
+  encrypted AVC track (`avc1.4D401E` 854×480, mp4a audio, `com.widevine.alpha`). Clear segments
+  reach Presenting on `OMX.amlogic.avc.decoder.awesome`; encrypted segments make Starboard build
+  a MediaCrypto with `use_hw_secure_codecs=1` and select
+  `OMX.amlogic.avc.decoder.awesome.secure`, which fails at `allocateBuffer` with
+  `InsufficientResources (0x80001000)`; `MediaCodec.start()` throws, the surface resets, and the
+  player loops on a black spinner. The Widevine CDM is software L3: provisioning completes over
+  the network and keys are usable, so the blocker is the secure decoder bridge rather than CDM
+  provisioning. The image exposes no TEE/secure-memory device nodes in `/dev`; the secure OMX
+  components are registered but cannot carve protected buffers on this ported build.
+- Chosen workaround: encrypted titles (movies, episodes, some music videos) are played through
+  SmartTube, which extracts the streams itself and bypasses the official app's DRM/MSE
+  secure-codec path; no system change was made for this.
 - The software Google VP9 decoder is capped at 1280×1280, so 1080p/4K VP9 or AV1 tracks are not
   playable on this box. In practice the YouTube client is held to a 720p30 AVC profile; H.264 and
   HEVC files play through the hardware decoders.
