@@ -1,4 +1,4 @@
-# Hisense VIDAA_TV / MTK9255 (China, Android 9): HDMI, casting and the boot animation
+# Hisense VIDAA_TV / MTK9255 (China, Android 9): HDMI and casting
 
 Owner-observed notes for the China-market Vidaa set whose debloat list ships as
 [`examples/hisense-40e2f/debloat.txt`](../../examples/hisense-40e2f/debloat.txt): 23 packages applied on
@@ -79,22 +79,3 @@ and on a power cut. The remote's power button is **standby**, not a reboot: the 
 still running, and switching it back on sends `ACTION_PANEL_ON`, which starts Home directly. Nothing starts
 the stock launcher then, so no flash is seen on a normal on/off cycle. Disabling `com.jamdeo.tv.vod` would
 remove the flash, but it is the set's input-source fallback and the list leaves it alone.
-
-## The boot animation ad (outside the PROMPT flow)
-
-The set plays a ~11.5 s 聚好看 animation before Home on every cold boot. It is not a video and not a
-network fetch: it is 54 JPEG frames inside `/system/media/default_bootanimation.zip`, played by
-`/system/bin/bootanimation` between the kernel logo and the first window. Nothing in the debloat flow
-changes it, and removing it needs no root: `/bootad/local/misc/` is world-writable to the shell, and
-`bootanimation` prefers a `third_party_bootanimation.zip` placed there over the one in `/system`.
-
-```text
-adb shell ls -l /system/media/default_bootanimation.zip
-adb shell ls -l /bootad/local/misc/
-```
-
-A replacement archive is `Stored` entries only (no compression), `desc.txt` = `1920 1080 15` then
-`p 1 0 part0`, and one `part0/01.jpg` at 1920×1080. `adb push` into that directory fails with
-`remote fchown failed: Operation not permitted`; push to `/data/local/tmp` and `adb shell cp` it into place
-instead. Deleting the file restores the original animation. This is an observation about the build, not a
-step in `PROMPT.md`, and it is left out of the list on purpose.

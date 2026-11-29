@@ -1,7 +1,7 @@
 # Hisense 40E2F (VIDAA_TV / MTK9255), China, Android 9
 
 China-market Vidaa/WASU set, Android 9 (SDK 28), build `PPR2.180905.006.A1` / `02.02.60.01`, no Google
-services. The [debloat list](debloat.txt) disables 23 packages: Hisense ads and telemetry, the whole voice
+services. The [debloat list](debloat.txt) disables 22 packages: Hisense ads and telemetry, the whole voice
 stack, the hotel menu, a demo app and OTA.
 
 What stays enabled, and why:

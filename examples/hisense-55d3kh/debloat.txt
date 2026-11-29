@@ -28,9 +28,9 @@
 #   exist here, so a launcher swap has to be a native APK plus the vendor properties below.
 #
 # Applied on the real set on 2026-11-28: five batches, each followed by a cold reboot, with the input
-# panel, the remote, Wi-Fi/Ethernet and the app library checked after every one. 38 packages stick.
-# com.jamdeo.updateservice is disabled on the owner's instruction (see BATCH 5), which is a departure
-# from the repo's default of leaving the OTA updater enabled.
+# panel, the remote, Wi-Fi/Ethernet and the app library checked after every one. 38 packages stick on this set;
+# this list disables 37 of them. The set has com.jamdeo.updateservice off by the owner's choice (see BATCH 5);
+# the list keeps it commented out, so the OTA updater stays on, as the repo default asks.
 #
 # Read before applying:
 #   * This list does NOT change how Home looks. The sponsored rows, the VIP banner and the promo tiles
@@ -89,7 +89,7 @@ com.ms.weshare                                  # weshare casting
 com.ms.ucast.ucastapp                           # ucast casting
 com.hisense.childlock                           # parental lock
 
-# BATCH 5 — the voice assistant stack, and the OTA updater by the owner's choice
+# BATCH 5 — the voice assistant stack (the OTA updater stays on in this list)
 # Disabling com.keylab.speech.view.vidaa removes the remote's mic key AND stops
 # com.ju.secondscreen.HomeActivity, which that package starts at boot and which can take the
 # foreground on top of Home on this firmware family.
@@ -101,7 +101,7 @@ com.hispeech.ai.area                            # HiSpeech AI service
 com.intelligent.speech                          # intelligent speech engine
 com.speech.enchatroom                           # voice chat room
 com.aispeech.dui.dds.tvassistant                # TV assistant voice stub
-com.jamdeo.updateservice                        # OTA — disabled on the owner's instruction; re-enable to get updates
+# com.jamdeo.updateservice                      # OTA updater: kept on in this shared list; this set has it off by the owner's choice
 
 # ---------------------------------------------------------------------------------------------
 # NOT IN THIS LIST — present on this set, not touched (no tested note, or nothing to gain)

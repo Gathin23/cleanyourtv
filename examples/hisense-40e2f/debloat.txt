@@ -56,8 +56,8 @@ com.keylab.speech.core.vidaa
 com.keylab.speech.view.vidaa
 com.hispeech.ai.area
 
-# --- System update (kept off by the owner; uncomment if you want OTA) ---
-com.jamdeo.updateservice
+# --- System update ---
+# com.jamdeo.updateservice   # kept on for the next owner; this set has it off
 
 # --- Preloaded AOSP apps ---
 com.android.gallery3d

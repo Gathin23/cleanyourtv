@@ -233,8 +233,8 @@ Miracast stayed enabled. Checked across two reboots on the day; this is not a cl
 ## The remote's buttons with no key helper bound (28 November 2026)
 
 Owner-reported retail model Xiaomi TV X Pro 43 (2025). Android reports `MiTV-MZTU0` / `river`, the model this
-page covers: Google TV 14, build `UKN1.240806.017` on the `V816.0.26` line (the full build string was not
-recorded), board platform `merak` (MediaTek MT5896), 32-bit userspace. The goal was this launcher as Home with
+page covers: Google TV 14, build `UKN1.240806.017` on the `V816.0.26` line (build
+`UKN1.240806.017.V816.0.26.6.2.6.URTMIXM`), board platform `merak` (MediaTek MT5896), 32-bit userspace. The goal was this launcher as Home with
 the YouTube button, Home, the Settings button and a held volume key all working. Everything below was checked
 with the real remote in one session on 28 November 2026; this is not a several-day validation, and no list is
 added here.
@@ -277,6 +277,3 @@ added here.
   Its Home-key fallback needs key filtering ([#2779](https://github.com/Gathin23/cleanyourtv/issues/2779)).
 - **Undo:** set the two app-ops back to `default`, run `cmd appops write-settings` again, and switch the helper
   off in Settings > Accessibility.
-
-Tested and fixed by Tordroid (https://tordroid.com, github.com/1tordroid). More extras in the Tordroid
-CleanYourTV fork: https://github.com/1tordroid/Tordroid-CleanYourTV

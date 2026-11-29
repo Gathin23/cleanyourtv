@@ -25,25 +25,7 @@ reported set. It enters the factory TV screen, where the factory source menu
 controls source and tuner selection. ATV/DTV reception and channel scanning
 were not tested. No channel settings or existing tuning data were changed.
 
-## Local build and recovery
-
-The upstream launcher requires Android 8.0 or later. A separate local API 24
-build with core-library desugaring and guarded Android 8 APIs was installed for
-this test. It opened as a standalone activity first, then as Home. Home and
-ADB returned after reboot while the CVTE launcher remained enabled.
-
-On the reported set, check the Home component before making changes:
-
-```text
-adb shell cmd package resolve-activity --brief --user 0 -a android.intent.action.MAIN -c android.intent.category.HOME
-```
-
-If the local build needs to be reverted on this model, select the originally
-recorded CVTE component and run the same resolution check again:
-
-```text
-adb shell cmd package set-home-activity --user 0 com.cvte.tv.launcher/.AppActivity
-```
+The launcher needs Android 8.0 or later, so it does not install on this Android 7.0 set; keep the CVTE launcher as Home.
 
 ADB navigation used injected keys. Physical remote edge navigation and
 playback from HDMI and coaxial remained outside this check. See
