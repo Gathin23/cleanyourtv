@@ -2,7 +2,8 @@
 
 China-market Vidaa/WASU set, Android 9 (SDK 28), build `PPR2.180905.006.A1` / `02.02.60.01`, no Google
 services. The [debloat list](debloat.txt) disables 22 packages: Hisense ads and telemetry, the whole voice
-stack, the hotel menu, a demo app and OTA.
+stack, the hotel menu and a demo app. It leaves the OTA updater on; this set had it off by the owner's own
+choice.
 
 What stays enabled, and why:
 
@@ -18,7 +19,7 @@ What stays enabled, and why:
   `com.hisense.multiscreen.screenhelper`, `com.ms.weshare`). Casting needs one setting on the TV itself;
   the note below says which and why an app cannot set it.
 
-The HDMI/input, casting and boot-animation observations for this build are in
+The HDMI/input, casting and Home observations for this build are in
 [docs/devices/hisense-40e2f.md](../../docs/devices/hisense-40e2f.md).
 
 Applied on 2026-11-28 in small batches with a screenshot after each, reboot-checked four times; the
