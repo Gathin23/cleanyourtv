@@ -1,4 +1,4 @@
-# TCL 55S450G (retail model; Android reports "Smart TV", device BeyondTV4, product G03_4K_US_NF_DB),
+# TCL 55S450G / 55S450G-CA (US & Canada retail models; Android reports "Smart TV", device BeyondTV4, product G03_4K_US_NF_DB),
 # Google TV on Android 11 (SDK 30), build RP1A.200622.001 incremental AR24, security patch 2023-03-05.
 # Fingerprint: TCL/G03_4K_US_NF_DB/BeyondTV4:11/RP1A.200622.001/AR24:user/release-keys
 # Same G03 / rtd288o platform as examples/tcl-55s546-us (GTV93) and examples/tcl-g03-google-tv.
@@ -9,25 +9,33 @@
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-55s450g/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-55s450g/debloat.txt com.google.android.apps.tv.launcherx
+# Close ADB afterwards: toggle USB debugging off in Developer options and check with tools/adb-closed.py <tv ip>.
 # Everything is DISABLED, not uninstalled.
 #
 # Stock launcher: com.google.android.apps.tv.launcherx. Live TV / HDMI: com.tcl.tv.
 # The saved Wi-Fi in use belonged to com.android.tv.settings (android.uid.system:1000), not setupwraith.
 # Re-enable setupwraith before a factory reset. This build has APP_AUTO_START and no AUTO_START op.
 #
-# Disabled 2026-11-08, one package per call, then a 25-second wait and sync. Still disabled after a
-# restart that day. Used through 2026-11-10. Nothing was re-enabled.
+# First unit (US 55S450G): disabled 2026-11-08, one package per call, then a 25-second wait and sync.
+# Still disabled after a restart that day. Used through 2026-11-10. Nothing was re-enabled.
 # Netflix, YouTube, Prime Video, Apple, TCL Channel, Home, gear, Input, a held volume button,
 # casting and HDMI playback all worked with launcherx off.
+# Second unit (Canada 55S450G-CA): verified 2026-11-28 (same-day across four reboots, not yet lived with
+# for multiple days). Same AR24 build with 0 packages disabled at the factory; all 25 active packages
+# below (plus the commented-out optional group) stayed disabled across reboots with the reference
+# launcher (v3.6), examples/tcl-g03-google-tv/config.json, both key helpers bound, ClockDream,
+# Chromecast, Google voice and Private DNS working.
 #
 # Kept: com.tcl.tv, com.tcl.tvinput, com.tcl.suspension (Input source panel), com.tcl.settings,
 # com.tcl.system.server, com.tcl.providers.config, com.tcl.initsetup, com.tcl.tcl_bt_rcu_service,
 # com.tcl.autopair, com.google.android.katniss (Google voice), com.tcl.versionUpdateApp (firmware
-# updates), com.tcl.channelplus, streaming apps the household uses, Chromecast.
-# TCL assistant and the Alexa bridge are off because this household does not use them.
+# updates), com.tcl.ui_mediaCenter (holds TV_INPUT_HARDWARE on AR24), com.android.dynsystem
+# (holds TV_INPUT_HARDWARE on AR24), streaming apps the household uses, Chromecast.
+# TCL assistant and the Alexa bridge are off because these households do not use them.
 #
 # DO NOT DISABLE: com.tcl.tv, com.tcl.tvinput, com.tcl.suspension, com.tcl.settings,
-# com.tcl.system.server, com.tcl.providers.config, com.android.tv.settings.
+# com.tcl.system.server, com.tcl.providers.config, com.android.tv.settings,
+# com.tcl.ui_mediaCenter, com.android.dynsystem.
 
 # ---- TCL and Google telemetry ----
 com.tcl.bi                                  # TCL BI analytics
@@ -71,3 +79,23 @@ com.google.android.apps.tv.dreamx
 
 # ---- Stock Google TV home, after com.gathin.tvhome is Home ----
 com.google.android.apps.tv.launcherx
+
+# ---- Optional: disabled on the second unit (55S450G-CA, same-day across four reboots) ----
+# Uncomment only what you do not use; kept commented out so existing households are unaffected.
+# com.tcl.channelplus                       # TCL FAST IPTV channels (leaves only com.tcl.tvinput hardware services)
+# com.tcl.android.webview                   # Unused TCL WebView (verify com.google.android.webview is active via dumpsys webviewupdate)
+# org.chromium.webview_shell                # Chromium WebView developer test shell
+# com.google.android.apps.nbu.smartconnect.tv # Google Smart Connect nearby / data saver stub
+# com.android.camera2                       # Phone camera app
+# com.android.messaging                     # Phone SMS/MMS app
+# com.android.printspooler                  # Print spooler
+# com.android.dreams.basic                  # Unused AOSP basic screensaver
+# com.android.providers.calendar            # Calendar storage provider
+# com.android.providers.contacts            # Contacts storage provider
+# com.android.providers.userdictionary      # User dictionary stub
+# com.android.settings.intelligence         # Settings search suggestions stub
+# com.android.hotspot2.osulogin             # Carrier Passpoint / Hotspot 2.0 stub
+# com.google.android.marvin.talkback        # TalkBack screen reader (keep if needed)
+# com.netflix.ninja                         # Netflix
+# com.google.android.youtube.tvmusic        # YouTube Music
+# com.tcl.browser                           # TCL web browser

@@ -114,12 +114,14 @@ Add one row to the table in [`themes/README.md`](README.md):
 | [`retro/`](retro/) | What it looks like in one line | <img src="retro/screenshot.jpg" width="320" alt="retro theme"> |
 ```
 
-Two sentences a row may carry are read back, so a row copied from a neighbour brings that neighbour's
-files with it: `tests/test_theme_row_claims.py` holds a rotation the row states ("a new one every 20
-minutes", "every hour") to that theme's `wallpaper_rotation_minutes` - a row that states one while the key
-is unset promises a rotation the launcher does not run, since a theme without the key rotates not at all -
-and a licence it states ("The photos are CC BY / CC BY-SA, not MIT") to that theme's `CREDITS.md`, which
-the folder then has to have. A row that states neither is quiet.
+Three things a row states are read back, so a row copied from a neighbour brings that neighbour's numbers
+with it: `tests/test_theme_row_claims.py` holds a column count and the grid rows under the dock ("six
+columns", "no grid rows below") to that theme's `columns` and `rows_below_dock` - or to the launcher's
+built-in value where the theme sets neither - a rotation the row states ("a new one every 20 minutes",
+"every hour") to that theme's `wallpaper_rotation_minutes` - a row that states one while the key is unset
+promises a rotation the launcher does not run, since a theme without the key rotates not at all - and a
+licence it states ("The photos are CC BY / CC BY-SA, not MIT") to that theme's `CREDITS.md`, which the
+folder then has to have. A row that states none of them is quiet.
 
 Then bump the count in the Themes feature row of every front page that states it: `README.md` ("`N ship in
 themes/`"), `README.de.md`, `README.nl.md`, `README.uk.md`, `README.tr.md`, `README.pt-BR.md`,

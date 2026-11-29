@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md#the-launcher)
 
-A small native home screen for Android TV: **about 572 KB**, plain Java, built for TVs with 1 GB of RAM.
+A small native home screen for Android TV: **about 567 KB**, plain Java, built for TVs with 1 GB of RAM.
 No blur, no video, no network permission, no background services. This page has the details the
 README leaves out: settings, languages, remote keys and building it yourself. Every key a theme can
 set is in [`themes/README.md`](../themes/README.md#keys), and the opt-in switches with their
@@ -56,6 +56,13 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
   With `tile_menu` (on by default since 3.3), holding OK on a tile offers **Move**, which picks that app up straight away.
 - **Restart…** while `HomeKeyService` runs, which opens the system power menu (a launcher may not
   restart the TV itself).
+
+**The tile menu.** With `tile_menu` (on by default since 3.3), holding OK on a tile - or pressing the
+remote's Menu key - opens a small menu: **Add to dock** on a tile outside the dock, **Replace with
+another app** on one already in it (both with `dock_row`), then **Move**, **Remove from Home** (with the
+app library) and **App info** where the firmware has that page. Add to dock asks for a dock place and
+swaps the app into it; Replace asks for the app instead, and the two swap places. Back goes a step back,
+and from the first step it leaves the menu. An empty dock place has no menu.
 
 The launcher's own page has these rows, top to bottom:
 

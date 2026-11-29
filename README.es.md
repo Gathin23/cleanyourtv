@@ -171,7 +171,7 @@ tools/theme.sh themes/aurora                                 # aplica un tema; -
 | [`tools/flamechart.py`](tools/flamechart.py) | Genera un flame chart comparando trazas de antes y después, útil para pull requests: una pista por hilo en una escala temporal compartida, con el trabajo analizado resaltado en magenta y su tiempo total. Opcional, al igual que las herramientas de traza. [Guía](tools/flamechart.md). |
 | [`tools/screendiff.py`](tools/screendiff.py) | Compara una captura previa y posterior pixel a pixel, ignorando el reloj o cualquier zona que definas. Guarda además el par de imágenes con el nombre de tu red Wi-Fi difuminado. Opcional, igual que las utilidades de traza. [Guía](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Incorpora el calendario de la temporada vigente de F1 a un tema para el modo fin de semana de carreras, mediante la API gratuita de Jolpica. |
-| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compila una compilación de producción optimizada (unos 572 KB), la instala, la configura como pantalla de inicio y revierte el cambio si el launcher no toma el control adecuadamente. |
+| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compila una compilación de producción optimizada (unos 567 KB), la instala, la configura como pantalla de inicio y revierte el cambio si el launcher no toma el control adecuadamente. |
 
 Los scripts nunca dejan el televisor sin una aplicación de inicio: únicamente desactivan un launcher original que reconocen y omiten esa aplicación en la lista hasta que otro launcher responda al botón HOME. Tus propias listas pueden almacenarse fuera del repositorio: las rutas son relativas al directorio desde el que ejecutas el comando, y las rutas absolutas también son válidas.
 
@@ -213,7 +213,7 @@ La pregunta "¿Cuáles de estos paquetes están escuchando?" no tiene una respue
 
 ## El launcher
 
-Una pantalla de inicio nativa y muy ligera para Android TV: **unos 572 KB**, programada en Java puro y pensada para televisores con tan solo 1 GB de RAM. Sin desenfoques pesados, sin vídeo de fondo, sin permisos de red y sin servicios en segundo plano. El **televisor** necesita ejecutar Android 8.0 (API 26) o superior, según el `minSdk` establecido en [`launcher/app/build.gradle`](launcher/app/build.gradle). Para conocer qué funciones siguen activas en versiones anteriores, consulta [Solución de problemas](docs/TROUBLESHOOTING.md).
+Una pantalla de inicio nativa y muy ligera para Android TV: **unos 567 KB**, programada en Java puro y pensada para televisores con tan solo 1 GB de RAM. Sin desenfoques pesados, sin vídeo de fondo, sin permisos de red y sin servicios en segundo plano. El **televisor** necesita ejecutar Android 8.0 (API 26) o superior, según el `minSdk` establecido en [`launcher/app/build.gradle`](launcher/app/build.gradle). Para conocer qué funciones siguen activas en versiones anteriores, consulta [Solución de problemas](docs/TROUBLESHOOTING.md).
 
 | Característica | Cómo funciona |
 |---|---|
@@ -376,7 +376,7 @@ Compílalo con el script de una sola línea indicado en [Hacerlo manualmente](#h
 
 El 17 de octubre de 2026 publiqué [una comparativa de antes y después](https://x.com/gathint/status/2111379569030939102) del televisor de mis padres, optimizado con Claude Code a través de Wi-Fi. La publicación alcanzó 8,6 millones de visualizaciones, otros usuarios comenzaron a realizar lo mismo en sus propios televisores y sus respuestas dieron origen a las listas de este repositorio: más de 170 modelos de televisor, aportados por más de 200 colaboradores, en los primeros cuatro días. Hasta el 19 de octubre el repositorio se denominó tv-vibehack; los enlaces antiguos continúan redirigiendo correctamente.
 
-Dos semanas más tarde, el proyecto se convirtió en el repositorio n.º 1 en tendencias en GitHub durante la semana del 19 al 25 de octubre, sumando más de 46 000 estrellas y 5 700 forks, así como 1,4 millones de visualizaciones y 260 000 clones en 14 días. A 20 de noviembre suma 59 000 estrellas y 7 800 forks. Las listas ahora abarcan 518 modelos de TV de 140 marcas. La repercusión: 595 artículos de 58 países y 944 vídeos en YouTube y Bilibili, todos recopilados en [docs/PRESS.md](docs/PRESS.md) (datos del 23 de noviembre de 2026).
+Dos semanas más tarde, el proyecto se convirtió en el repositorio n.º 1 en tendencias en GitHub durante la semana del 19 al 25 de octubre, sumando más de 46 000 estrellas y 5 700 forks, así como 1,4 millones de visualizaciones y 260 000 clones en 14 días. A 20 de noviembre suma 59 000 estrellas y 7 800 forks. Las listas ahora abarcan 522 modelos de TV de 142 marcas. La repercusión: 595 artículos de 58 países y 944 vídeos en YouTube y Bilibili, todos recopilados en [docs/PRESS.md](docs/PRESS.md) (datos del 23 de noviembre de 2026).
 
 ## Cómo contribuir
 

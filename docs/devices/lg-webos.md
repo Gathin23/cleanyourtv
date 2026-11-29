@@ -9,15 +9,15 @@
 
 One owner's notes from a Mac on the same network, reported in
 [#3092](https://github.com/Gathin23/cleanyourtv/issues/3092) by
-[@joaomj](https://github.com/joaomj) between 2026-10-30 and 2026-11-04. This is not a port and not a tested
+[@joaomj](https://github.com/joaomj) between 2026-10-30 and 2026-11-26. This is not a port and not a tested
 list. Nothing in `tools/` speaks webOS: `tools/tv.py` drives `adb`, and this set has no `adb` to
 connect to.
 
 | Field | Observed value |
 |---|---|
 | Retail model | 65NU850BPSA, 65" NANO, 2026 |
-| System | webOS 26, build `11.0.1-8912` |
-| Software version | `43.21.87` (updated from `43.04.24` on 2026-10-30) |
+| System | webOS 26 MR2, build `11.2.0-3219` |
+| Software version | `43.21.87`, read from the TV's system info |
 | Platform id | `HE_DTV_W26N_AFADATAA` |
 | Network | Wi-Fi |
 
@@ -84,6 +84,18 @@ AI Recommendation is the only switch under **AI Service**.
 These are the owner's paths, not a run of ours: no LG set was tested for this page, and nothing here
 says whether a firmware update puts any of them back. The DNS half below was measured on the 2026 set
 and does not depend on which menu a year's firmware puts the switches in.
+
+## The same switches on a 2025 set
+
+A 2025 set calls one of them something else. An owner of a 65QNED85AQA typed the page behind step 4 of
+the guide's `#lg-2025` section in [#3432](https://github.com/Gathin23/cleanyourtv/issues/3432): it
+offers **Power On Screen** and **Content Recommendation**, where the 2026 set above turns off **Home
+Promotion** and **Content Recommendation**. **Limit AD Tracking** is not on that page; it is a separate
+**Advertisement** entry, which is where he turns it on.
+
+The guide's 2025 section carries the paths to both pages. He typed the item names rather than the path,
+so this page does not add one, and he did not report a Screen Saver Promotion or an AI Recommendations
+entry, so nothing here says a 2025 set has them.
 
 ## AdGuard Home for the TV only
 

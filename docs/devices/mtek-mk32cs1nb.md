@@ -1,5 +1,7 @@
 # Mtek MK32CS1NB 32" (CVTE TP.MT5510I.PB801, MT5863)
 
+See also the [Sankey CLED40SID3 PB805 report](sankey-cled40sid3.md).
+
 Android 7.0 (SDK 24), firmware `20171230_042214`, 1 GB of RAM and 8 GB of flash, stock launcher
 `com.cvte.tv.launcher`. The board is CVTE's `TP.MT5510I.PB801` on a MediaTek MT5863.
 

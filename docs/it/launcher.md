@@ -4,7 +4,7 @@
 
 [Torna al README](../../README.it.md#cosa-offre-il-launcher)
 
-Una piccola schermata Home nativa per Android TV: **circa 572 KB**, Java semplice, pensata per TV con 1 GB di RAM.
+Una piccola schermata Home nativa per Android TV: **circa 567 KB**, Java semplice, pensata per TV con 1 GB di RAM.
 Niente sfocature, niente video, nessun permesso di rete, nessun servizio in background. Questa pagina ha i dettagli che il
 README omette: impostazioni, lingue, tasti del telecomando e come compilarlo da soli. Ogni chiave che un tema può
 impostare è in [`themes/README.md`](../../themes/README.md#keys) (in inglese), e gli interruttori facoltativi con le loro

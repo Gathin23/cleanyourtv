@@ -3,8 +3,8 @@
 `docs/DOS-AND-DONTS.md` states the rule for a theme's pictures ("Use your own pictures, or ones with a
 stated free licence (CC0, CC BY), credited in `CREDITS.md`", [#1114](https://github.com/Gathin23/cleanyourtv/pull/1114),
 [#1260](https://github.com/Gathin23/cleanyourtv/issues/1260)), `themes/CREATE_A_THEME.md` step 2 sends an
-author to `themes/sweden/CREDITS.md` for the format, and five of the nine theme rows in
-`themes/README.md` end by pointing a reader at one. Nothing read the six files: `tests/test_theme_wallpapers.py`
+author to `themes/sweden/CREDITS.md` for the format, and `themes/README.md` sends a reader to the file
+from a theme's row. Nothing read those files: `tests/test_theme_wallpapers.py`
 judges every picture's shape, weight and suffix, `tests/test_scenes_captions.py` every name under the
 buttons, and the file that says where a picture came from and under which licence was read by no test at
 all. So a theme PR could add a ninth photo to a collection and leave `CREDITS.md` at eight - a picture
@@ -24,12 +24,13 @@ What is judged, for every theme that carries a CREDITS.md:
 - the file states a licence at all: a list of photographers with no licence is not the credit the page
   asks for.
 
-Not judged: a theme with pictures and no CREDITS.md. Six are that way today - `aurora/`, `dussehra/` and
-`glass/` ship one wallpaper drawn for the theme, and `blocky/`, `scenes/` and `ruska/` draw every picture
-from code in this tree (`tools/blocky_wallpapers.py`, `tools/scenes_wallpapers.py`,
-`themes/ruska/make_wallpaper.py`) - so asking for the file of all of them would be a new rule rather than
-the one the page states. What is judged is a file that exists and then goes out of step with the folder
-beside it, and the walk is over every theme folder, so a seventh file is read without this page changing.
+Not judged: a theme with pictures and no CREDITS.md. These ship no file because their pictures are their
+own: `aurora/`, `dussehra/` and `glass/` one wallpaper drawn for the theme, `blocky/`, `scenes/` and
+`ruska/` every picture drawn from code in this tree (`tools/blocky_wallpapers.py`,
+`tools/scenes_wallpapers.py`, `themes/ruska/make_wallpaper.py`), and `orba/` a wallpaper its row says is
+drawn in code. Asking for the file of all of them would be a new rule rather than the one the page states.
+What is judged is a file that exists and then goes out of step with the folder beside it, and the walk is
+over every theme folder, so one more theme of that kind is read without this page changing.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
@@ -43,7 +44,7 @@ ROOT = Path(__file__).resolve().parents[1]
 THEMES = ROOT / "themes"
 ROTATION_JAVA = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / "tvhome" / "WallpaperRotation.java"
 
-# A picture's file name as the six credits files write it. A title inside a Wikimedia URL is a page on
+# A picture's file name as the credits files write it. A title inside a Wikimedia URL is a page on
 # someone else's site, not a file here, so a name is only read from a bullet or from backticks.
 PICTURE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:jpe?g|png|webp)", re.IGNORECASE)
 BULLET = re.compile(r"^[-*]\s+`?(" + PICTURE.pattern + r")`?\s*:", re.IGNORECASE)
@@ -102,7 +103,7 @@ def captions(folder):
 def licence(text):
     """The one licence this text states, in one written form, or None.
 
-    The six files and the caption lines spell the same four licences differently ("CC0 1.0" and "CC0",
+    The credits files and the caption lines spell the same four licences differently ("CC0 1.0" and "CC0",
     "CC BY-SA 4.0" and "CC BY SA 4.0"), so they are compared through this: a version is kept, because
     CC BY-SA 3.0 and CC BY-SA 4.0 are different licences, and ShareAlike is kept apart from plain BY.
     """
@@ -122,7 +123,7 @@ def licence(text):
 def named(text):
     """The picture names a credits file states, in file order, without repeats.
 
-    Two shapes the six files use: a bullet that opens with the name (`- 002.jpg: "Jack-O-Lantern..." by
+    Two shapes these files use: a bullet that opens with the name (`- 002.jpg: "Jack-O-Lantern..." by
     ...`) and a name in backticks (`- `wallpaper.jpg`: ...`). A name in a sentence is not read here - it
     is checked against the folder by the forward rule instead - so `themes/retro/CREDITS.md`, which
     credits its three pictures in prose, is reported by neither.
