@@ -9,15 +9,15 @@
 
 One owner's notes from a Mac on the same network, reported in
 [#3092](https://github.com/Gathin23/cleanyourtv/issues/3092) by
-[@joaomj](https://github.com/joaomj) between 2026-10-30 and 2026-11-04. This is not a port and not a tested
+[@joaomj](https://github.com/joaomj) between 2026-10-30 and 2026-11-26. This is not a port and not a tested
 list. Nothing in `tools/` speaks webOS: `tools/tv.py` drives `adb`, and this set has no `adb` to
 connect to.
 
 | Field | Observed value |
 |---|---|
 | Retail model | 65NU850BPSA, 65" NANO, 2026 |
-| System | webOS 26, build `11.0.1-8912` |
-| Software version | `43.21.87` (updated from `43.04.24` on 2026-10-30) |
+| System | webOS 26 MR2, build `11.2.0-3219` |
+| Software version | `43.21.87`, read from `/var/run/nyx/os_info.json` |
 | Platform id | `HE_DTV_W26N_AFADATAA` |
 | Network | Wi-Fi |
 
@@ -190,6 +190,34 @@ here because without them, the filter depends on the firmware choosing to use it
 On the router used here, the rule form set the source port to `1` by default, so the rule matched
 only packets from port 1 and blocked nothing. Set the source port to any, and leave the TCP flags
 unmarked.
+
+## Root exists, and it changes none of this
+
+This set was rooted on 2026-11-26, on firmware `43.21.87` with build `11.2.0-3219`, and root came back
+on its own after a cold boot. The route is the Luna bus manifest loader that
+[ryanspice described in throwaway96/slopbro#73](https://github.com/throwaway96/slopbro/issues/73), not a
+kernel exploit. Owners report it working from `43.21.84` (OLED48C3PUA) through `43.21.98`
+(OLED77C68LA); the write-up with a sanitized payload is
+[alexanderhorner/lg-webos-root](https://github.com/alexanderhorner/lg-webos-root).
+
+That does not make this repo apply, and the TL;DR above still holds:
+
+- **There is still no ADB.** Root is a shell, not the `pm disable-user` path that every list in
+  `examples/` needs.
+- **There is still no Home takeover.** No third-party app takes the Home button on webOS, root or not.
+- **Root lives on the Developer Mode mount.** On this set it survives a reboot only because the
+  Developer Mode app stays installed and signed in: that app's `devmode.service` recreates
+  `/media/developer` at boot, and Homebrew Channel is installed there. Removing the app, as older guides tell you to do at the
+  end, deletes the mount and root with it. It is what happened here on the second boot.
+
+What it costs, measured on this set: an LG developer account, the Developer Mode app installed and
+signed in, and firmware updates frozen if you want the route to keep working, which means no security
+patches. Two warnings matter more than the rest. **These sets have no recovery mode**, and `/etc` and
+`/usr` are read-only, so a wrong write bricks the TV. **The next firmware build will probably close
+this route**, as every build so far has closed the one before it.
+
+This page does not carry the steps. The guides for rooting are upstream, they change as firmware
+moves, and a copy here would be stale and unverifiable.
 
 ## What this report does not establish
 
