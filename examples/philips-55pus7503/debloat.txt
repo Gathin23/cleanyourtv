@@ -2,6 +2,7 @@
 # Second tested model: Philips 50PUS7303/12, Europe, same product, board and firmware build.
 # Third unit: Philips 49PUS7502/12, Europe, same product, board and firmware build (one day of use only;
 # see README.md, which also records that tools/disable.sh refused two packages of this list on it).
+# Fifth unit: Philips 55OLED903/12, Europe, same product, board and firmware build.
 # Android TV 8.0.0 (API 26), firmware OC build 4718, security patch 2021-01-05
 # Board TPM17XE_96, MediaTek MT5891, armeabi-v7a, 1.9 GB RAM, 1920x1080.
 # Fingerprint: Philips/PH7M_EU_5596/PH7M_EU_5596:8.0.0/OC/4718:user/release-keys
@@ -24,12 +25,22 @@
 # Status: 2026-10-31, 55PUS7503/12: the five ACR and analytics packages have been off since
 # 2026-10-25; the owner reports six days of daily use without issues, and they stayed disabled.
 # Status: 2026-10-29, 50PUS7303/12: the owner reports several days of use without issues.
+# Status: 2026-11-29, 55OLED903/12: applied 2026-11-22; the owner reports one week of daily use
+# without issues, and a live re-check on 2026-11-29 found every line still disabled, nothing
+# re-enabled at boot, HDMI and tuner inputs still served, and the JointSpace/Ambilight API answering.
 # Confirmed on the 50PUS7303: replacement Home, HDMI playback, tuner reception, USB media
 # playback through the built-in app and the physical Input button's Philips Sources menu.
 # Its other additional disables are commented options below; see README.md.
 #
 # USB debugging alone opens ADB on TCP 5555. If the RSA authorisation prompt does not appear,
-# fully restart the TV (not standby), return to Android Home and connect again.
+# fully restart the TV (not standby), return to Android Home and connect again. Switch USB
+# debugging off when you are done and confirm with tools/adb-closed.py <tv ip>.
+#
+# On the 55OLED903/12, org.droidtv.demome and org.droidtv.usagelogger request
+# android.permission.TV_INPUT_HARDWARE without serving a TvInputService, so the guard in
+# tools/disable.sh needs TVINPUT_ALLOW=1 for the batch containing those two. The tuner and HDMI
+# inputs are served by com.mediatek.tunerservice and com.mediatek.tvinput, which stay enabled;
+# HDMI playback and the Sources menu were confirmed working after the reboot. See README.md.
 #
 # Kept on purpose: Chromecast (com.google.android.apps.mediashell), Google Assistant
 # (com.google.android.katniss), Alexa, firmware updates, Ambilight/Hue, DLNA, remote/Bluetooth,
@@ -68,6 +79,8 @@ com.google.android.partnersetup                   # Google Partner Setup: RLZ at
 
 # Additional packages disabled on the 50PUS7303/12, not tested on the 55PUS7503.
 # Commented to preserve the original list's choices; uncomment only the options you want.
+# The 55OLED903/12 owner uncommented the first three (stickers, Twitter sharing, NetTV gallery)
+# and kept Prime Video and Alexa; see README.md.
 # org.droidtv.sticker                             # Philips store-demo stickers
 # org.droidtv.twittershare                        # Philips Twitter sharing
 # org.droidtv.nettv.market                        # Philips NetTV app gallery; Play Store kept
