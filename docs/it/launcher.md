@@ -29,7 +29,14 @@ La compilazione legge una sola proprietà di progetto, `launcherApplicationId`
 viene passata. Esiste perché alcuni firmware accettano come Home solo un nome di pacchetto che hanno in
 elenco, quindi quegli apparecchi si compilano con un altro id: `com.ts.launcher` su uno Xiaomi del mercato
 cinese, `com.coocaa.cleanhome` su un Coocaa. `launcher/build-and-install.sh` compila e installa l'id
-predefinito, quindi un apparecchio che ne vuole un altro si compila e si installa a mano:
+predefinito, e accetta anche l'altro da sé:
+`LAUNCHER_APPLICATION_ID=com.ts.launcher launcher/build-and-install.sh`
+(il gemello PowerShell ha `-LauncherApplicationId`) compila l'APK sotto quell'id e lo indirizza nei passi
+successivi - il controllo di avvio, il passaggio di Home, le concessioni di accessibilità - al posto del
+predefinito. È opt-in e senza rilevamento automatico: l'elenco è una proprietà del launcher installato, quindi
+nulla distingue in anticipo uno Xiaomi cinese da uno globale. Le classi non seguono l'id, quindi il componente
+si legge `com.ts.launcher/com.gathin.tvhome.MainActivity`, e gli script scrivono la classe per esteso quando i
+due nomi differiscono. Compilare fuori dallo script funziona ancora:
 `./gradlew assembleRelease -PlauncherApplicationId=<id>` lascia l'APK in
 `launcher/app/build/outputs/apk/release/app-release.apk`. Le [note sui dispositivi](../devices/) e la
 [Risoluzione dei problemi](../TROUBLESHOOTING.md) (entrambe in inglese) dicono quale id vuole ciascuno di

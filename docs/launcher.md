@@ -25,9 +25,15 @@ The build reads one project property, `launcherApplicationId`
 ([`launcher/app/build.gradle`](../launcher/app/build.gradle)), and answers `com.gathin.tvhome` when it is
 not passed. It exists because some firmware only accepts a package name it allowlists as Home, so those
 sets are built under another id - `com.ts.launcher` on China-market Xiaomi, `com.coocaa.cleanhome` on a
-Coocaa. `launcher/build-and-install.sh` builds and installs the default id, so a set that needs another
-one is built and installed by hand: `./gradlew assembleRelease -PlauncherApplicationId=<id>` leaves the
-APK in `launcher/app/build/outputs/apk/release/app-release.apk`. The
+Coocaa. `launcher/build-and-install.sh` builds and installs the default id, and takes another one itself:
+`LAUNCHER_APPLICATION_ID=com.ts.launcher launcher/build-and-install.sh` (the PowerShell twin's
+`-LauncherApplicationId`) builds the APK under it and addresses it in the steps after - the start check,
+the Home handover, the accessibility grants - instead of the default. It is opt-in with no detection: the
+allowlist is a property of the installed launcher, so nothing tells a China set from a global one
+beforehand. The classes do not follow the id, so the component reads
+`com.ts.launcher/com.gathin.tvhome.MainActivity`, and the scripts spell the class out when the two names
+differ. Building outside the script still works: `./gradlew assembleRelease -PlauncherApplicationId=<id>`
+leaves the APK in `launcher/app/build/outputs/apk/release/app-release.apk`. The
 [device notes](devices/) and [Troubleshooting](TROUBLESHOOTING.md) name the id each such set wants.
 
 ## Configure
