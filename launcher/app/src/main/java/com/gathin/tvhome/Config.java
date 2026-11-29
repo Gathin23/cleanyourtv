@@ -868,6 +868,12 @@ final class Config {
         return json == null ? "off" : string(json, "visualizer_numbers", "off");
     }
 
+    /** visualizer_fractals: "off" (default), "sometimes" between the other effects, or "only". */
+    static String visualizerFractals(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json == null ? "off" : string(json, "visualizer_fractals", "off");
+    }
+
     /** visualizer_negative: lines fading to opposite colours, see ColorNegative; off by default. */
     static boolean visualizerNegative(Context ctx) {
         JSONObject json = themeJson(ctx);

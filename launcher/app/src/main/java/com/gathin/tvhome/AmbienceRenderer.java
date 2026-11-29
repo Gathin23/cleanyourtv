@@ -38,6 +38,8 @@ final class AmbienceRenderer {
     private static final int PIPES_EVERY = 4;
     /** Of the presets with pipes, one in this many keeps its curve and wireframes too. */
     private static final int PIPES_MIXED_EVERY = 12;
+    /** The fractals are worked out pixel by pixel, so at part of the size. */
+    private static final float FRACTAL_SCALE = 0.67f;
     private static final int PIPE_COLORS = 2;
     private static final int OBJECT_SLOTS = 3;
     /** Of the presets that carry wireframes: one 75%, two 20%, three 5%. */
@@ -164,7 +166,10 @@ final class AmbienceRenderer {
     private final boolean onlyPipes;
     /** visualizer_numbers, or null when off. */
     private final NumberRenderer numbers;
-    private final NumberShow numberShow;
+    /** visualizer_fractals, or null when off. */
+    private final FractalRenderer fractals;
+    /** When those two come and go, or null with neither. */
+    private final SceneShow show;
     private final int[] numberTexture = new int[1];
     private final int[] numberBuffer = new int[1];
     private final float[] numberColor = new float[3];
@@ -242,7 +247,8 @@ final class AmbienceRenderer {
 
     /** Opaque for a surface with nothing of ours behind it; otherwise black between the trails is see-through. */
     AmbienceRenderer(int themeColor, int themeColor2, float maxAlpha, boolean opaque, boolean smoothLines,
-                     boolean strongReaction, String pipes, String numbers, boolean negative) {
+                     boolean strongReaction, String pipes, String numbers, String fractals,
+                     boolean negative) {
         this.themeColor = themeColor;
         this.themeColor2 = themeColor2;
         this.maxAlpha = maxAlpha;
@@ -252,8 +258,11 @@ final class AmbienceRenderer {
         this.negative = new ColorNegative(negative, random);
         onlyPipes = "only".equals(pipes);
         boolean onlyNumbers = "only".equals(numbers);
-        this.numbers = onlyNumbers || "sometimes".equals(numbers) ? new NumberRenderer(random) : null;
-        numberShow = this.numbers != null ? new NumberShow(onlyNumbers, random) : null;
+        boolean onlyFractals = !onlyNumbers && "only".equals(fractals);
+        this.numbers = !onlyFractals && (onlyNumbers || "sometimes".equals(numbers)) ? new NumberRenderer(random) : null;
+        this.fractals = !onlyNumbers && (onlyFractals || "sometimes".equals(fractals)) ? new FractalRenderer(random) : null;
+        show = this.numbers != null || this.fractals != null ? new SceneShow(this.numbers != null, this.fractals != null,
+                onlyNumbers || onlyFractals, random) : null;
         this.pipes = onlyPipes || "sometimes".equals(pipes) ? new PipeRenderer(random) : null;
         int pieces = (POINTS - 1) * SMOOTH_STEPS;
         line = smoothLines ? new SmoothLine(pieces) : null;
@@ -275,6 +284,7 @@ final class AmbienceRenderer {
         if (smoothLines) line.init();
         if (pipes != null) pipes.init();
         if (numbers != null) numbers.init();
+        if (fractals != null) fractals.init(w, h, FRACTAL_SCALE);
         fbCos = GLES20.glGetUniformLocation(feedbackProgram, "uCos");
         fbSin = GLES20.glGetUniformLocation(feedbackProgram, "uSin");
         fbZoom = GLES20.glGetUniformLocation(feedbackProgram, "uZoom");
@@ -423,8 +433,7 @@ final class AmbienceRenderer {
         drawSolid(cx, cy, t, motion);
         drawObjects(t, motion);
 
-        if (numbers != null) drawNumbers(capture, dt, beat, t);
-        boolean behind = numbers != null && numberShow.showing();
+        boolean behind = show != null && drawScene(capture, dt, beat, t);
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
         GLES20.glViewport(0, 0, w, h);
         GLES20.glDisable(GLES20.GL_BLEND);
@@ -433,17 +442,31 @@ final class AmbienceRenderer {
         GLES20.glUseProgram(showProgram);
         GLES20.glUniform1f(showOpaque, opaque && !behind ? 1f : 0f);
         if (behind) {
-            GLES20.glUniform1f(showAlpha, level * maxAlpha * numberShow.numbers());
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, numberTexture[0]);
+            GLES20.glUniform1f(showAlpha, level * maxAlpha * show.strength());
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, show.scene() == SceneShow.NUMBERS ? numberTexture[0] : fractals.texture());
             drawQuad(showPos);
             GLES20.glEnable(GLES20.GL_BLEND);
             GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         }
-        GLES20.glUniform1f(showAlpha, level * maxAlpha * (behind ? numberShow.picture() : 1f));
+        GLES20.glUniform1f(showAlpha, level * maxAlpha * (behind ? show.picture() : 1f));
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[next]);
         drawQuad(showPos);
         current = next;
         return true;
+    }
+
+    /** True while the picture is one that can be made cheaper by itself, see easeScene(). */
+    boolean heavyScene() {
+        return show != null && show.showing() && show.scene() == SceneShow.FRACTALS;
+    }
+
+    /** Returns false when the scene is as cheap as it gets. */
+    boolean easeScene() {
+        return fractals.smaller();
+    }
+
+    float sceneScale() {
+        return fractals.scale();
     }
 
     void release() {
@@ -455,6 +478,7 @@ final class AmbienceRenderer {
         cgi.release();
         if (smoothLines) line.release();
         if (pipes != null) pipes.release();
+        if (fractals != null) fractals.release();
         if (numbers != null) {
             numbers.release();
             GLES20.glDeleteFramebuffers(1, numberBuffer, 0);
@@ -486,10 +510,23 @@ final class AmbienceRenderer {
         energy += (target - energy) * (target > energy ? 0.05f : 0.01f);
     }
 
+    /** The numbers or the fractals, if it is their time, into a buffer of their own. Returns whether it is. */
+    private boolean drawScene(AudioCapture capture, float dt, boolean beat, float t) {
+        boolean starts = show.update(dt);
+        if (!show.showing()) return false;
+        if (show.scene() == SceneShow.NUMBERS) {
+            if (starts) numbers.restart();
+            drawNumbers(capture, dt, beat, t);
+        } else {
+            if (starts) fractals.restart();
+            fractals.update(dt, capture.bands, energy, bass, beat, reaction != null ? reaction.strength : energy);
+            fractals.draw(Math.min(1f, 0.6f * bass + 0.6f * punch), lite);
+        }
+        return true;
+    }
+
     /** Into their own buffer, beside the trails. */
     private void drawNumbers(AudioCapture capture, float dt, boolean beat, float t) {
-        if (numberShow.update(dt)) numbers.restart();
-        if (!numberShow.showing()) return;
         numbers.update(dt, capture.bands, energy, bass, beat, reaction != null ? reaction.strength : energy);
         colorFor(previous, 0);
         System.arraycopy(rgba, 0, fromRgb, 0, 3);

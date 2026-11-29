@@ -177,6 +177,7 @@ A new key needs one there in the same pull request.
 | `visualizer_reaction` | `classic` or `strong` | `strong` measures beats and energy against the music itself, so `ambience` also reacts to loud, compressed songs (`classic` by default) |
 | `visualizer_pipes` | `off`, `sometimes` or `only` | See-through glowing pipes roaming freely through 3D space, as one of `ambience`'s effects: busier music brings more of them, and each goes at the pace of its own part of the spectrum (`off` by default) |
 | `visualizer_numbers` | `off`, `sometimes` or `only` | A grid of counting numbers that now and then comes up slowly behind `ambience`, takes its place for a minute or so and goes again, with primes, sequences and other patterns in a second colour, flat or as a tunnel, a globe or a corridor (`off` by default) |
+| `visualizer_fractals` | `off`, `sometimes` or `only` | Fractals that take the place of `ambience` for a minute or so now and then: Julia and Mandelbrot sets and others, one bending into the next, their shape and colours moved by the music (`off` by default) |
 | `visualizer_negative` | bool | Now and then the lines of `ambience` fade to their opposite colours and back; the background and the trails stay as they are (`false` by default) |
 | `visualizer_color` | `#RRGGBB` | First visualizer colour; white by default |
 | `visualizer_color_2` | `#RRGGBB` | Second visualizer colour; `#6EC1FF` by default |

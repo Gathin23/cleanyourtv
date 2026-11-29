@@ -70,12 +70,13 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
 
     /** resolution: percent of the screen, at least 25; 0 for a third or half by RAM. */
     AmbienceView(Context ctx, boolean fullscreen, int color, int color2, int resolution, boolean smoothLines,
-                 boolean strongReaction, String pipes, String numbers, boolean negative) {
+                 boolean strongReaction, String pipes, String numbers, String fractals,
+                 boolean negative) {
         super(ctx);
         this.fullscreen = fullscreen;
         audio = ctx.getSystemService(AudioManager.class);
         renderer = new AmbienceRenderer(color, color2, fullscreen ? 1f : 0.8f, fullscreen, smoothLines, strongReaction,
-                pipes, numbers, negative);
+                pipes, numbers, fractals, negative);
         ActivityManager am = ctx.getSystemService(ActivityManager.class);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(memory);
@@ -255,7 +256,10 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
                 long now = SystemClock.uptimeMillis();
                 if (++frames == MEASURE_FRAMES) {
                     long interval = (now - windowStart) / frames;
-                    if (interval > frameMs * 13 / 10) {
+                    // The fractals give up pixels first: slowing down would stay for everything after them.
+                    boolean eased = renderer.heavyScene() && interval > frameMs + 1 && renderer.easeScene();
+                    if (eased) Log.i(TAG, "fractals took " + interval + " ms a frame, now at scale " + renderer.sceneScale());
+                    if (!eased && interval > frameMs * 13 / 10) {
                         if (frameMs < 33) frameMs = 33;
                         else renderer.setLite(true);
                         Log.i(TAG, width + "x" + height + " took " + interval + " ms a frame, slowing down");
