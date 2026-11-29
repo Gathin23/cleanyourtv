@@ -11,6 +11,9 @@ interface MusicVisual {
 
     View view();
 
+    /** Called on the main thread with true when the visualizer starts drawing music, false when it stops. */
+    void setOnPlayingChanged(java.util.function.Consumer<Boolean> listener);
+
     static MusicVisual create(Context ctx, boolean fullscreen) {
         int color = Config.visualizerColor(ctx);
         int color2 = Config.visualizerColor2(ctx);

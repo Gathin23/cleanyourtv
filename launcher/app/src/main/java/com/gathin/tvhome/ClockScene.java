@@ -43,6 +43,8 @@ final class ClockScene {
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Random random = new Random();
     private final View content;
+    /** 0 while the screensaver's visualizer plays music, so the clock does not sit over it. */
+    private float shownAlpha = 1f;
     private final ClockRefresh clockRefresh;
     private final ImageView ambient;
     private final GradientDrawable glow;
@@ -94,12 +96,20 @@ final class ClockScene {
         content.setAlpha(0f);
         content.post(() -> {
             placeClock();
-            content.animate().alpha(1f).setDuration(1200).start();
+            content.animate().alpha(shownAlpha).setDuration(1200).start();
         });
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, MOVE_MS);
         clockRefresh.start();
         if (wallpaperFile != null && !wallpaperShown) loadWallpaper();
+    }
+
+    void setShown(boolean shown) {
+        float target = shown ? 1f : 0f;
+        if (target == shownAlpha) return;
+        shownAlpha = target;
+        content.animate().cancel();
+        content.animate().alpha(target).setDuration(shown ? 1200 : 900).withLayer().start();
     }
 
     void stop() {
@@ -230,7 +240,7 @@ final class ClockScene {
     private void moveClock() {
         content.animate().alpha(0f).setDuration(900).withLayer().withEndAction(() -> {
             placeClock();
-            content.animate().alpha(1f).setDuration(1200).withLayer().start();
+            content.animate().alpha(shownAlpha).setDuration(1200).withLayer().start();
         }).start();
     }
 

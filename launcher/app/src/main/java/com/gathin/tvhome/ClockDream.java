@@ -33,6 +33,7 @@ public class ClockDream extends DreamService {
             View content = findViewById(R.id.dreamContent);
             ViewGroup root = (ViewGroup) content.getParent();
             visualizer = MusicVisual.create(this, true);
+            visualizer.setOnPlayingChanged(playing -> scene.setShown(!playing));
             root.addView(visualizer.view(), root.indexOfChild(content), new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         }

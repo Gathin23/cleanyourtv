@@ -30,11 +30,15 @@ final class VisualizerView extends View implements MusicVisual {
     private boolean capturing;
     private float level;
     private float bass;
+    private java.util.function.Consumer<Boolean> playingListener;
 
     private final Runnable poll = new Runnable() {
         @Override public void run() {
             boolean music = audio.isMusicActive();
-            if (music && !capturing) capturing = capture.start(getContext());
+            if (music && !capturing) {
+                capturing = capture.start(getContext());
+                if (capturing) playing(true);
+            }
             else if (!music && capturing) stopCapture();
             if (capturing) postInvalidateOnAnimation();
             postDelayed(this, POLL_MS);
@@ -54,6 +58,14 @@ final class VisualizerView extends View implements MusicVisual {
         return this;
     }
 
+    @Override public void setOnPlayingChanged(java.util.function.Consumer<Boolean> listener) {
+        playingListener = listener;
+    }
+
+    private void playing(boolean playing) {
+        if (playingListener != null) playingListener.accept(playing);
+    }
+
     @Override public void start() {
         if (started) return;
         started = true;
@@ -70,6 +82,7 @@ final class VisualizerView extends View implements MusicVisual {
     }
 
     private void stopCapture() {
+        if (capturing) playing(false);
         capture.stop();
         capturing = false;
     }

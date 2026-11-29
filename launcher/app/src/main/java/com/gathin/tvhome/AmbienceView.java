@@ -43,6 +43,7 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
     private volatile boolean started;
     private volatile boolean capturing;
     private GlThread thread;
+    private java.util.function.Consumer<Boolean> playingListener;
 
     private final Runnable hide = () -> {
         if (surfaceView != null && !capturing) {
@@ -56,7 +57,10 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
             boolean music = audio.isMusicActive();
             if (music && !capturing) {
                 capturing = capture.start(getContext());
-                if (capturing) show();
+                if (capturing) {
+                    show();
+                    playing(true);
+                }
             } else if (!music && capturing) {
                 stopCapture();
             }
@@ -80,6 +84,14 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
         return this;
     }
 
+    @Override public void setOnPlayingChanged(java.util.function.Consumer<Boolean> listener) {
+        playingListener = listener;
+    }
+
+    private void playing(boolean playing) {
+        if (playingListener != null) playingListener.accept(playing);
+    }
+
     @Override public void start() {
         if (started) return;
         started = true;
@@ -93,6 +105,7 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
     }
 
     private void stopCapture() {
+        if (capturing) playing(false);
         capturing = false;
         capture.stop();
         removeCallbacks(hide);
