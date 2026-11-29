@@ -38,6 +38,8 @@ final class AmbienceRenderer {
     private static final int[] OBJECT_COUNT_WEIGHTS = {15, 4, 1};
     private static final int POINTS = 192;
     /** Plotting the wave against itself a few samples later gives loops; a quarter-buffer lag gives noise. */
+    /** Pieces drawn between two points when smooth; the shapes made of spikes keep their straight lines. */
+    private static final int SMOOTH_STEPS = 4;
     private static final int LISSAJOUS_LAG = 5;
     private static final long MIN_PRESET_MS = 15_000;
     private static final long MAX_PRESET_MS = 30_000;
@@ -71,10 +73,14 @@ final class AmbienceRenderer {
             "attribute vec2 aPos; uniform float uPointSize;"
             + "void main() { gl_Position = vec4(aPos, 0.0, 1.0); gl_PointSize = uPointSize; }";
     private static final String SHAPE_FS =
-            "precision mediump float; uniform vec4 uColor; uniform float uRound;"
+            "precision mediump float; uniform vec4 uColor; uniform float uRound; uniform float uSoft;"
             + "void main() {"
-            + "  if (uRound > 0.5) { vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard; }"
-            + "  gl_FragColor = uColor;"
+            + "  float a = 1.0;"
+            + "  if (uRound > 0.5) {"
+            + "    vec2 d = gl_PointCoord - 0.5; if (dot(d, d) > 0.25) discard;"
+            + "    if (uSoft > 0.0) a = clamp((0.5 - length(d)) / uSoft, 0.0, 1.0);"
+            + "  }"
+            + "  gl_FragColor = vec4(uColor.rgb, uColor.a * a);"
             + "}";
     /** Alpha follows brightness, so the black between the trails stays see-through over Home's wallpaper. */
     private static final String SHOW_FS =
@@ -139,6 +145,12 @@ final class AmbienceRenderer {
     private final float[] curveFrom = new float[POINTS * 2];
     private final float[] curveTo = new float[POINTS * 2];
     private final float[] points = new float[POINTS * 2];
+    private final boolean smoothLines;
+    /** visualizer_reaction "strong", or null for the classic thresholds. */
+    private final MusicReaction reaction;
+    private long reactedAt;
+    private final SmoothLine line;
+    private final float[] fine;
     /** The wave at each curve point, smoothed over neighbours and over time so a click does not make it jump. */
     private final float[] shaped = new float[POINTS];
     private final float[] shapedLag = new float[POINTS];
@@ -162,6 +174,7 @@ final class AmbienceRenderer {
     private int shapeColor;
     private int shapeRound;
     private int shapePointSize;
+    private int shapeSoft;
     private int shapePos;
     private int showAlpha;
     private int showOpaque;
@@ -205,11 +218,17 @@ final class AmbienceRenderer {
     private final float[] spin3Sin = new float[2];
 
     /** Opaque for a surface with nothing of ours behind it; otherwise black between the trails is see-through. */
-    AmbienceRenderer(int themeColor, int themeColor2, float maxAlpha, boolean opaque) {
+    AmbienceRenderer(int themeColor, int themeColor2, float maxAlpha, boolean opaque, boolean smoothLines,
+                     boolean strongReaction) {
         this.themeColor = themeColor;
         this.themeColor2 = themeColor2;
         this.maxAlpha = maxAlpha;
         this.opaque = opaque;
+        this.smoothLines = smoothLines;
+        reaction = strongReaction ? new MusicReaction() : null;
+        int pieces = (POINTS - 1) * SMOOTH_STEPS;
+        line = smoothLines ? new SmoothLine(pieces) : null;
+        fine = smoothLines ? new float[(pieces + 1) * 2] : null;
         now = randomPreset();
         previous = now;
         scheduleNext();
@@ -224,6 +243,7 @@ final class AmbienceRenderer {
         shapeProgram = program(SHAPE_VS, SHAPE_FS);
         showProgram = program(QUAD_VS, SHOW_FS);
         cgi.init();
+        if (smoothLines) line.init();
         fbCos = GLES20.glGetUniformLocation(feedbackProgram, "uCos");
         fbSin = GLES20.glGetUniformLocation(feedbackProgram, "uSin");
         fbZoom = GLES20.glGetUniformLocation(feedbackProgram, "uZoom");
@@ -236,6 +256,7 @@ final class AmbienceRenderer {
         shapeColor = GLES20.glGetUniformLocation(shapeProgram, "uColor");
         shapeRound = GLES20.glGetUniformLocation(shapeProgram, "uRound");
         shapePointSize = GLES20.glGetUniformLocation(shapeProgram, "uPointSize");
+        shapeSoft = GLES20.glGetUniformLocation(shapeProgram, "uSoft");
         shapePos = GLES20.glGetAttribLocation(shapeProgram, "aPos");
         showAlpha = GLES20.glGetUniformLocation(showProgram, "uAlpha");
         showOpaque = GLES20.glGetUniformLocation(showProgram, "uOpaque");
@@ -282,13 +303,24 @@ final class AmbienceRenderer {
         }
 
         long clock = SystemClock.uptimeMillis();
-        trackEnergy(capture.bands);
-        boolean beat = bass > 0.3f && bass > bassAverage * 1.5f && energy > 0.25f;
-        bassAverage += (bass - bassAverage) * 0.03f;
-        if (beat) punch = energy;
+        boolean beat;
+        if (reaction != null) {
+            float dt = Math.max(1L, Math.min(100L, clock - reactedAt)) / 1000f;
+            reactedAt = clock;
+            reaction.update(capture.bands, capturing, dt);
+            energy = reaction.energy;
+            bass = reaction.bass;
+            beat = reaction.beat;
+            if (beat) punch = 0.5f + 0.5f * reaction.strength;
+        } else {
+            trackEnergy(capture.bands);
+            beat = bass > 0.3f && bass > bassAverage * 1.5f && energy > 0.25f;
+            bassAverage += (bass - bassAverage) * 0.03f;
+            if (beat) punch = energy;
+        }
         punch *= 0.88f;
         long held = clock - presetAt;
-        if (morph >= 1f && (held > presetMs || (beat && held > BEAT_SWITCH_AFTER_MS && random.nextInt(3) == 0))) {
+        if (morph >= 1f && (held > presetMs || (beat && held > BEAT_SWITCH_AFTER_MS && random.nextInt(reaction != null ? 12 : 3) == 0))) {
             previous = now;
             now = randomPreset();
             morph = 0f;
@@ -373,6 +405,7 @@ final class AmbienceRenderer {
         GLES20.glDeleteProgram(shapeProgram);
         GLES20.glDeleteProgram(showProgram);
         cgi.release();
+        if (smoothLines) line.release();
     }
 
     private void clearAll() {
@@ -408,7 +441,8 @@ final class AmbienceRenderer {
         shapeWave(capture.wave);
         curve(previous, capture, base * previous.size, curveFrom);
         curve(now, capture, base * now.size, curveTo);
-        float radiusBoost = 1f + bass * 0.25f * energy + punch * 0.15f;
+        float radiusBoost = reaction != null ? 1f + bass * 0.25f + punch * 0.25f
+                : 1f + bass * 0.25f * energy + punch * 0.15f;
 
         float symmetry = lerp(previous.symmetry, now.symmetry, t);
         int copies = Math.min(MAX_COPIES, Math.max(previous.symmetry, now.symmetry));
@@ -419,7 +453,15 @@ final class AmbienceRenderer {
         float dots = lerp(previous.dots, now.dots, t);
         float stroke = lerp(previous.strokeBase, now.strokeBase, t);
         GLES20.glLineWidth(Math.min(lineWidthMax, (stroke + bass * 2f * energy) * pxScale));
-        GLES20.glUniform1f(shapePointSize, (stroke * 1.6f + bass * 6f * energy) * pxScale);
+        float lineWidth = (stroke + bass * 2f * energy) * pxScale;
+        float dotSize = (stroke * 1.6f + bass * 6f * energy) * pxScale;
+        GLES20.glUniform1f(shapePointSize, dotSize);
+        GLES20.glUniform1f(shapeSoft, smoothLines ? 1f / Math.max(2f, dotSize) : 0f);
+        if (smoothLines && dots < 0.99f) {
+            for (int i = 0; i < points.length; i++) points[i] = lerp(curveFrom[i], curveTo[i], t);
+            float round = lerp(spiky(previous.shape) ? 0f : 1f, spiky(now.shape) ? 0f : 1f, t);
+            line.strip(fine, SmoothLine.subdivide(points, POINTS, round, lite ? 1 : SMOOTH_STEPS, fine));
+        }
         int pos = shapePos;
         int color = shapeColor;
         int round = shapeRound;
@@ -443,11 +485,19 @@ final class AmbienceRenderer {
             colorFor(now, k);
             for (int c = 0; c < 3; c++) rgba[c] = lerp(fromRgb[c], rgba[c], t);
 
+            if (dots < 0.99f && smoothLines) {
+                // Copies fade by getting thinner: the pieces overlap at their joints, which shows when see-through.
+                rgba[3] = 1f;
+                line.begin(w, h);
+                line.draw(cx, cy, cos, sin, lineWidth * presence * (1f - dots), rgba);
+                line.end();
+                GLES20.glUseProgram(shapeProgram);
+            }
             shapeBuffer.position(0);
             shapeBuffer.put(points).position(0);
             GLES20.glEnableVertexAttribArray(pos);
             GLES20.glVertexAttribPointer(pos, 2, GLES20.GL_FLOAT, false, 0, shapeBuffer);
-            if (dots < 0.99f) {
+            if (dots < 0.99f && !smoothLines) {
                 rgba[3] = presence * (1f - dots);
                 GLES20.glUniform4fv(color, 1, rgba, 0);
                 GLES20.glUniform1f(round, 0f);
@@ -460,6 +510,11 @@ final class AmbienceRenderer {
                 GLES20.glDrawArrays(GLES20.GL_POINTS, 0, POINTS);
             }
         }
+    }
+
+    /** Every second point jumps out: rounding these would turn the spikes into waves. */
+    private static boolean spiky(int shape) {
+        return shape == 2 || shape == 11 || shape == 12;
     }
 
     private void drawSolid(float cx, float cy, float t, float motion) {
@@ -539,6 +594,18 @@ final class AmbienceRenderer {
         rgba[1] = Color.green(c) / 255f;
         rgba[2] = Color.blue(c) / 255f;
         rgba[3] = presence * 0.5f;
+        if (smoothLines) {
+            for (int i = 0; i < objectPoints.length; i += 2) {
+                objectPoints[i] = (objectPoints[i] + 1f) * 0.5f * w;
+                objectPoints[i + 1] = (objectPoints[i + 1] + 1f) * 0.5f * h;
+            }
+            line.pairs(objectPoints, WireObjects.SEGMENTS);
+            line.begin(w, h);
+            line.draw(0, 0, 1, 0, 1.2f * pxScale, rgba);
+            line.end();
+            GLES20.glUseProgram(shapeProgram);
+            return;
+        }
         GLES20.glUniform4fv(shapeColor, 1, rgba, 0);
         GLES20.glUniform1f(shapeRound, 0f);
         GLES20.glLineWidth(Math.min(lineWidthMax, 1.2f * pxScale));
@@ -552,7 +619,8 @@ final class AmbienceRenderer {
     /** POINTS points of a preset's shape around (0, 0), unrotated, in pixels. */
     private void curve(Preset p, AudioCapture capture, float radius, float[] out) {
         float[] bands = capture.bands;
-        float amp = level * (0.35f + 0.65f * energy);
+        float amp = reaction != null ? level * (0.45f + 0.6f * energy + 0.35f * bass)
+                : level * (0.35f + 0.65f * energy);
         for (int i = 0; i < POINTS; i++) {
             float u = i / (float) (POINTS - 1);
             double a = 2 * Math.PI * u;
@@ -737,13 +805,14 @@ final class AmbienceRenderer {
 
     private void shapeWave(float[] wave) {
         int step = wave.length / POINTS;
+        float follow = reaction != null ? 0.5f : 0.3f;
         for (int i = 0; i < POINTS; i++) {
             int j = i * step;
             float near = (wave[Math.max(0, j - 2)] + wave[j] * 2 + wave[Math.min(wave.length - 1, j + 2)]) / 4f;
             int k = (j + LISSAJOUS_LAG) % wave.length;
             float lag = (wave[Math.max(0, k - 2)] + wave[k] * 2 + wave[Math.min(wave.length - 1, k + 2)]) / 4f;
-            shaped[i] += (near - shaped[i]) * 0.3f;
-            shapedLag[i] += (lag - shapedLag[i]) * 0.3f;
+            shaped[i] += (near - shaped[i]) * follow;
+            shapedLag[i] += (lag - shapedLag[i]) * follow;
         }
     }
 

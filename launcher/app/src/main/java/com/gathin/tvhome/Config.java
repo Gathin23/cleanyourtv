@@ -844,6 +844,18 @@ final class Config {
         return json == null ? 0 : integer(json, "visualizer_resolution", 0, 0, 100);
     }
 
+    /** visualizer_lines "smooth": the ambience visualizer's curves rounded and anti-aliased; "classic" by default. */
+    static boolean visualizerSmoothLines(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json != null && "smooth".equals(string(json, "visualizer_lines", "classic"));
+    }
+
+    /** visualizer_reaction "strong": beats and energy relative to the music itself; "classic" by default. */
+    static boolean visualizerStrongReaction(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json != null && "strong".equals(string(json, "visualizer_reaction", "classic"));
+    }
+
     static int visualizerColor(Context ctx) {
         JSONObject json = themeJson(ctx);
         return json == null ? 0xFFFFFFFF : color(json, "visualizer_color", 0xFFFFFFFF);
