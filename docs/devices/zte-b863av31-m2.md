@@ -116,6 +116,26 @@ so there is no tested debloat list for this set.
   the network and keys are usable, so the blocker is the secure decoder bridge rather than CDM
   provisioning. The image exposes no TEE/secure-memory device nodes in `/dev`; the secure OMX
   components are registered but cannot carve protected buffers on this ported build.
+- AC3/E-AC3 5.1 audio over Jellyfin TV: the only compressed-audio OMX nodes on this image are
+  `OMX.amlogic.audio.decoder.ac3`, `.eac3`, and `.dtshd`; the Google software decoders cover
+  AAC/MP3/Opus/Vorbis/FLAC/ALAC/APE/G.711/ADPCM/raw, with no software AC3 fallback. A 2016-era
+  MKV with an H.264 480p video track and a single AC3 5.1(side) 48 kHz 448 kbps audio track
+  played back with video but no sound. Volume, mute, audio focus and the HDMI PCM route were all
+  normal, and AAC/Opus titles elsewhere played fine, so this was not a box-wide audio-path
+  failure. The Amlogic AC3 node reaches Executing, but the ported-image decoder does not downmix
+  to stereo PCM: the Dolby DS effect rejects the reported 3-channel input
+  (`SET_CONFIG Invalid argument`) and no decoded audio frames leave the node; AC3 bitstream
+  passthrough has no compatible receiver on the stereo TV.
+- Verified AC3 workaround (no system/vendor change): in Jellyfin TV turn on
+  Settings → Playback → Advanced playback preferences → Audio → "Prefer FFmpeg for audio playback"
+  (preference key `exoplayer_prefer_ffmpeg`, default off). This puts the ExoPlayer extension
+  renderers ahead of MediaCodec; the app's bundled `libffmpegJNI.so` (armeabi-v7a) includes
+  AC3/E-AC3/AAC/MP3/Opus/FLAC/DTS/TrueHD/Vorbis decoders and an AC3 downmix. After a force-stop
+  and replay the log shows `FfmpegAudioRenderer` loaded, the OMX AC3 node is no longer opened, and
+  the episode is audible. The preference lives in the app's default shared prefs and applies after
+  the app restarts; audio becomes software-decoded, a light CPU load at this 480p level. If
+  FFmpeg decoding were unavailable, the alternatives are server-side AC3→AAC transcoding
+  (remove AC3 from the client device profile) or an offline remux to an AAC stereo track.
 - Chosen workaround: encrypted titles (movies, episodes, some music videos) are played through
   SmartTube, which extracts the streams itself and bypasses the official app's DRM/MSE
   secure-codec path; no system change was made for this.
