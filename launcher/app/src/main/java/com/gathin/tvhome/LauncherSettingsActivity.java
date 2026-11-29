@@ -152,6 +152,11 @@ public final class LauncherSettingsActivity extends Activity {
             openOnStartChoice.setVisibility(View.VISIBLE);
             openOnStartChoice.setOnClickListener(v -> showOpenOnStartPicker());
         }
+        View visualizerChoice = findViewById(R.id.visualizerChoice);
+        if (Config.visualizerOffered(this)) {
+            visualizerChoice.setVisibility(View.VISIBLE);
+            visualizerChoice.setOnClickListener(v -> open(new Intent(this, VisualizerSettingsActivity.class)));
+        }
         followThemeChoice = findViewById(R.id.followThemeChoice);
         followThemeChoice.setOnClickListener(v -> {
             if (!hasOnTvChoices()) return;

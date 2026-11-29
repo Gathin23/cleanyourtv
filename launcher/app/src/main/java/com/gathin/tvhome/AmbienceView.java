@@ -68,15 +68,12 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
         }
     };
 
-    /** resolution: percent of the screen, at least 25; 0 for a third or half by RAM. */
-    AmbienceView(Context ctx, boolean fullscreen, int color, int color2, int resolution, boolean smoothLines,
-                 boolean strongReaction, String pipes, String numbers, String fractals,
-                 boolean negative) {
+    AmbienceView(Context ctx, boolean fullscreen, VisualizerOptions options) {
         super(ctx);
         this.fullscreen = fullscreen;
         audio = ctx.getSystemService(AudioManager.class);
-        renderer = new AmbienceRenderer(color, color2, fullscreen ? 1f : 0.8f, fullscreen, smoothLines, strongReaction,
-                pipes, numbers, fractals, negative);
+        renderer = new AmbienceRenderer(options, fullscreen ? 1f : 0.8f, fullscreen);
+        int resolution = options.get(VisualizerOptions.RESOLUTION);
         ActivityManager am = ctx.getSystemService(ActivityManager.class);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(memory);
@@ -87,6 +84,18 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
 
     @Override public View view() {
         return this;
+    }
+
+    @Override public void options(VisualizerOptions options) {
+        renderer.options(options);
+    }
+
+    @Override public void preview(int effect) {
+        renderer.preview(effect);
+    }
+
+    @Override public void skip() {
+        renderer.skip();
     }
 
     @Override public void setOnPlayingChanged(java.util.function.Consumer<Boolean> listener) {

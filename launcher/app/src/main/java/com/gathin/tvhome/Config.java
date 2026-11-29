@@ -821,73 +821,56 @@ final class Config {
         return json == null ? 100 : integer(json, "fx_volume", 100, 0, 100);
     }
 
+    /** The Visualizer page's choices, see VisualizerOptions. */
+    static final String VISUALIZER_NAME = "visualizer";
+
     static boolean visualizer(Context ctx) {
+        return visualizerOptions(ctx).is(VisualizerOptions.ENABLED);
+    }
+
+    /** Whether the theme has the visualizer at all, switched on or off on the TV; without it there is no page for it. */
+    static boolean visualizerOffered(Context ctx) {
         JSONObject json = themeJson(ctx);
         return json != null && bool(json, "visualizer", false);
+    }
+
+    static VisualizerOptions visualizerOptions(Context ctx) {
+        JSONObject read = themeJson(ctx);
+        JSONObject json = read == null ? new JSONObject() : read;
+        boolean offered = bool(json, "visualizer", false);
+        SharedPreferences chosen = ctx.getSharedPreferences(VISUALIZER_NAME, Context.MODE_PRIVATE);
+        return new VisualizerOptions(i -> themeOption(json, i),
+                // A theme without the visualizer is not overruled by a choice made under another.
+                i -> offered ? chosen.getInt(VisualizerOptions.KEYS[i], -1) : -1,
+                color(json, "visualizer_color", 0xFFFFFFFF), color(json, "visualizer_color_2", 0xFF6EC1FF));
+    }
+
+    /** A theme's value for a setting as VisualizerOptions numbers it, or -1. */
+    private static int themeOption(JSONObject json, int setting) {
+        switch (setting) {
+            case VisualizerOptions.ENABLED: return bool(json, "visualizer", false) ? 1 : 0;
+            case VisualizerOptions.STYLE: return "ambience".equals(string(json, "visualizer_style", "bars")) ? 1 : 0;
+            // Never over 100: a 4K layer left a Sony VH1's display half switched to its 4K UI mode until a restart.
+            case VisualizerOptions.RESOLUTION: return integer(json, "visualizer_resolution", 0, 0, 100);
+            case VisualizerOptions.LINES: return "smooth".equals(string(json, "visualizer_lines", "classic")) ? 1 : 0;
+            case VisualizerOptions.REACTION: return "strong".equals(string(json, "visualizer_reaction", "classic")) ? 1 : 0;
+            case VisualizerOptions.NEGATIVE: return bool(json, "visualizer_negative", false) ? 1 : 0;
+            case VisualizerOptions.PIPES: return often(string(json, "visualizer_pipes", "off"));
+            case VisualizerOptions.NUMBERS: return often(string(json, "visualizer_numbers", "off"));
+            case VisualizerOptions.FRACTALS: return often(string(json, "visualizer_fractals", "off"));
+            default: return -1;
+        }
+    }
+
+    private static int often(String word) {
+        return "only".equals(word) ? VisualizerOptions.ONLY : "sometimes".equals(word) ? VisualizerOptions.SOMETIMES
+                : VisualizerOptions.OFF;
     }
 
     /** A round button left of Inputs that starts the screensaver (theme screensaver_pill); off by default. */
     static boolean screensaverPill(Context ctx) {
         JSONObject json = themeJson(ctx);
         return json != null && bool(json, "screensaver_pill", false);
-    }
-
-    static String visualizerStyle(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json == null ? "bars" : string(json, "visualizer_style", "bars");
-    }
-
-    /** Percent of the screen's width and height the ambience visualizer renders at; 0 picks it by RAM. Never
-     *  over 100: a 4K layer left a Sony VH1's display half switched to its 4K UI mode until a restart. */
-    static int visualizerResolution(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json == null ? 0 : integer(json, "visualizer_resolution", 0, 0, 100);
-    }
-
-    /** visualizer_lines "smooth": the ambience visualizer's curves rounded and anti-aliased; "classic" by default. */
-    static boolean visualizerSmoothLines(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json != null && "smooth".equals(string(json, "visualizer_lines", "classic"));
-    }
-
-    /** visualizer_reaction "strong": beats and energy relative to the music itself; "classic" by default. */
-    static boolean visualizerStrongReaction(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json != null && "strong".equals(string(json, "visualizer_reaction", "classic"));
-    }
-
-    /** visualizer_pipes: "off" (default), "sometimes" between the other effects, or "only". */
-    static String visualizerPipes(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json == null ? "off" : string(json, "visualizer_pipes", "off");
-    }
-
-    /** visualizer_numbers: "off" (default), "sometimes" between the other effects, or "only". */
-    static String visualizerNumbers(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json == null ? "off" : string(json, "visualizer_numbers", "off");
-    }
-
-    /** visualizer_fractals: "off" (default), "sometimes" between the other effects, or "only". */
-    static String visualizerFractals(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json == null ? "off" : string(json, "visualizer_fractals", "off");
-    }
-
-    /** visualizer_negative: lines fading to opposite colours, see ColorNegative; off by default. */
-    static boolean visualizerNegative(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json != null && bool(json, "visualizer_negative", false);
-    }
-
-    static int visualizerColor(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json == null ? 0xFFFFFFFF : color(json, "visualizer_color", 0xFFFFFFFF);
-    }
-
-    static int visualizerColor2(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json == null ? 0xFF6EC1FF : color(json, "visualizer_color_2", 0xFF6EC1FF);
     }
 
     private static JSONObject readOverlay(Context ctx, File file, boolean mounted) {

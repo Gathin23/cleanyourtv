@@ -172,7 +172,7 @@ A new key needs one there in the same pull request.
 | `visualizer` | bool | A music visualizer behind Home and in the clock screensaver, see [Music visualizer](#music-visualizer) (`false` by default) |
 | `screensaver_pill` | bool | A round moon button left of Inputs that starts the TV's screensaver at once, or the launcher's clock where the firmware has no shortcut for it (`false` by default) |
 | `visualizer_style` | `bars` or `ambience` | Spectrum bars, or feedback trails in the style of the old Windows Media Player (`bars` by default) |
-| `visualizer_resolution` | 25 to 100 | Percent of the screen's width and height `ambience` renders at, sharper as it goes up and heavier on the GPU. On a 4K TV that runs apps at 1080p, 100 is 1080p; 0, the default, is a third of the screen on TVs under 3 GB of RAM and half otherwise |
+| `visualizer_resolution` | 0 to 100 | Percent of the screen's width and height `ambience` renders at, sharper as it goes up and heavier on the GPU. On a 4K TV that runs apps at 1080p, 100 is 1080p; 0, the default, is a third of the screen on TVs under 3 GB of RAM and half otherwise |
 | `visualizer_lines` | `classic` or `smooth` | `smooth` rounds the curves of `ambience` between their points and gives lines and dots soft edges instead of stair steps (`classic` by default) |
 | `visualizer_reaction` | `classic` or `strong` | `strong` measures beats and energy against the music itself, so `ambience` also reacts to loud, compressed songs (`classic` by default) |
 | `visualizer_pipes` | `off`, `sometimes` or `only` | See-through glowing pipes roaming freely through 3D space, as one of `ambience`'s effects: busier music brings more of them, and each goes at the pace of its own part of the spectrum (`off` by default) |

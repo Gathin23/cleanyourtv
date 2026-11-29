@@ -10,7 +10,7 @@ import java.util.Random;
 public class SceneShowTest {
     @Test
     public void scenesComeAndGoSlowlyAndTakeTurns() {
-        SceneShow s = new SceneShow(true, true, false, new Random(8));
+        SceneShow s = new SceneShow(2, 2, new Random(8));
         float strength = s.strength();
         float picture = s.picture();
         float[] longest = new float[3];
@@ -34,7 +34,7 @@ public class SceneShowTest {
     @Test
     public void aSceneThatIsOffNeverComes() {
         for (int seed = 0; seed < 20; seed++) {
-            SceneShow s = new SceneShow(false, true, false, new Random(seed));
+            SceneShow s = new SceneShow(0, 2, new Random(seed));
             for (int f = 0; f < 60 * 400; f++) {
                 s.update(1 / 60f);
                 assertTrue(s.scene() != SceneShow.NUMBERS);
@@ -44,7 +44,7 @@ public class SceneShowTest {
 
     @Test
     public void onlyShowsNothingElse() {
-        SceneShow s = new SceneShow(false, true, true, new Random(8));
+        SceneShow s = new SceneShow(0, 4, new Random(8));
         for (int f = 0; f < 60 * 300; f++) s.update(1 / 60f);
         assertEquals(SceneShow.FRACTALS, s.scene());
         assertEquals(1f, s.strength(), 0f);

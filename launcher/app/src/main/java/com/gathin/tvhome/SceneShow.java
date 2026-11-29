@@ -17,10 +17,12 @@ final class SceneShow {
     private static final float MAIN_MIN_S = 60f;
     private static final float MAIN_MAX_S = 100f;
     private static final int ONLY_BEHIND_EVERY = 4;
+    private static final int[] WEIGHTS = {0, 1, 3, 8, 8};
 
     private final Random random;
-    private final boolean numbers;
-    private final boolean fractals;
+    /** How often each comes up, as VisualizerOptions has it. */
+    private final int numbers;
+    private final int fractals;
     private final boolean always;
     private int scene = NONE;
     /** 0 waiting, 1 fading in behind, 2 behind, 3 rising, 4 main, 5 sinking, 6 behind again, 7 fading out. */
@@ -29,17 +31,17 @@ final class SceneShow {
     private float length;
     private boolean onlyBehind;
 
-    /** always keeps the first scene there is up all the time. */
-    SceneShow(boolean numbers, boolean fractals, boolean always, Random random) {
+    /** A scene that is the only one stays up all the time, the numbers before the fractals. */
+    SceneShow(int numbers, int fractals, Random random) {
         this.numbers = numbers;
         this.fractals = fractals;
-        this.always = always;
         this.random = random;
+        always = numbers == VisualizerOptions.ONLY || fractals == VisualizerOptions.ONLY;
         if (always) {
-            scene = numbers ? NUMBERS : FRACTALS;
+            scene = numbers == VisualizerOptions.ONLY ? NUMBERS : FRACTALS;
             enter(4);
         } else {
-            length = left = 20f + random.nextFloat() * 25f;
+            length = left = (20f + random.nextFloat() * 25f) * pause();
         }
     }
 
@@ -50,8 +52,9 @@ final class SceneShow {
         if (left > 0) return false;
         if (phase == 0) {
             // With both, they take turns more often than not.
-            if (numbers && fractals) scene = scene == NONE || random.nextInt(4) == 0 ? 1 + random.nextInt(2) : 3 - scene;
-            else scene = numbers ? NUMBERS : FRACTALS;
+            if (numbers == 0 || fractals == 0) scene = numbers != 0 ? NUMBERS : FRACTALS;
+            else if (numbers == fractals && scene != NONE && random.nextInt(4) != 0) scene = 3 - scene;
+            else scene = random.nextInt(WEIGHTS[numbers] + WEIGHTS[fractals]) < WEIGHTS[numbers] ? NUMBERS : FRACTALS;
             onlyBehind = scene == NUMBERS && random.nextInt(ONLY_BEHIND_EVERY) == 0;
         }
         enter(phase == 2 && onlyBehind ? 7 : (phase + 1) % 8);
@@ -62,13 +65,18 @@ final class SceneShow {
         phase = next;
         boolean brief = scene == FRACTALS;
         switch (next) {
-            case 0: length = 40f + random.nextFloat() * 50f; break;
+            case 0: length = (40f + random.nextFloat() * 50f) * pause(); break;
             case 2: length = onlyBehind ? 25f + random.nextFloat() * 25f : brief ? 0.1f : 8f + random.nextFloat() * 8f; break;
             case 4: length = MAIN_MIN_S + random.nextFloat() * (MAIN_MAX_S - MAIN_MIN_S); break;
             case 6: length = brief ? 0.1f : 6f + random.nextFloat() * 8f; break;
             default: length = brief && (next == 1 || next == 7) ? 5f : FADE_S; break;
         }
         left = length;
+    }
+
+    private float pause() {
+        int most = Math.max(numbers, fractals);
+        return most == VisualizerOptions.RARELY ? 3f : most == VisualizerOptions.OFTEN ? 0.35f : 1f;
     }
 
     int scene() {

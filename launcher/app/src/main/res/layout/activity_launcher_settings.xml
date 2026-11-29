@@ -137,6 +137,13 @@
             android:visibility="gone" />
 
         <TextView
+            android:id="@+id/visualizerChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="28dp"
+            android:visibility="gone"
+            android:text="@string/visualizer_settings" />
+
+        <TextView
             android:id="@+id/followThemeChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="18dp"

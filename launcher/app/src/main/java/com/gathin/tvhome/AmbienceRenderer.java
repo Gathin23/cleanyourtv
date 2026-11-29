@@ -23,7 +23,7 @@ final class AmbienceRenderer {
     private static final int SHAPES = 21;
     /** Shapes from this index on are 3D curves, turned and drawn in perspective. */
     private static final int FIRST_3D = 15;
-    private static final float CHANCE_3D = 0.45f;
+    private static final float[] CHANCE_3D = {0f, 0.45f, 0.75f, 1f};
     /** Copies 1 to 5 of a 3D shape: each is as many times rarer than the one before as its own count. */
     private static final int[] COPIES_3D_WEIGHTS = {120, 60, 20, 5, 1};
     private static final float[] CUBE_PATH = path(new float[][] {
@@ -34,8 +34,8 @@ final class AmbienceRenderer {
             {0, 0, 1}, {0, 1, 0}, {0, 0, -1}, {0, -1, 0}, {0, 0, 1}}, 1f);
     private static final int[] SYMMETRIES = {1, 2, 3, 4, 6};
     private static final int MAX_COPIES = 6;
-    /** With visualizer_pipes "sometimes", one preset in this many has the pipes. */
-    private static final int PIPES_EVERY = 4;
+    /** By how often the pipes come up, one preset in this many has them. */
+    private static final int[] PIPES_EVERY = {0, 10, 4, 2, 1};
     /** Of the presets with pipes, one in this many keeps its curve and wireframes too. */
     private static final int PIPES_MIXED_EVERY = 12;
     /** The fractals are worked out pixel by pixel, so at part of the size. */
@@ -163,7 +163,17 @@ final class AmbienceRenderer {
     private final ColorNegative negative;
     /** visualizer_pipes, or null when off. */
     private final PipeRenderer pipes;
-    private final boolean onlyPipes;
+    private volatile VisualizerOptions options;
+    private volatile int preview = MusicVisual.PREVIEW_OFF;
+    private volatile boolean skip;
+    private int sceneNow;
+    private float sceneStrength;
+    private float scenePicture = 1f;
+    /** 0 to 1: how far a previewed scene has come up. */
+    private float previewed;
+    /** The last few shapes, so they do not come straight back. */
+    private final int[] recent = {-1, -1, -1, -1};
+    private int recentAt;
     /** visualizer_numbers, or null when off. */
     private final NumberRenderer numbers;
     /** visualizer_fractals, or null when off. */
@@ -246,24 +256,21 @@ final class AmbienceRenderer {
     private final float[] spin3Sin = new float[2];
 
     /** Opaque for a surface with nothing of ours behind it; otherwise black between the trails is see-through. */
-    AmbienceRenderer(int themeColor, int themeColor2, float maxAlpha, boolean opaque, boolean smoothLines,
-                     boolean strongReaction, String pipes, String numbers, String fractals,
-                     boolean negative) {
-        this.themeColor = themeColor;
-        this.themeColor2 = themeColor2;
+    AmbienceRenderer(VisualizerOptions options, float maxAlpha, boolean opaque) {
+        this.options = options;
+        themeColor = options.color;
+        themeColor2 = options.color2;
         this.maxAlpha = maxAlpha;
         this.opaque = opaque;
-        this.smoothLines = smoothLines;
-        reaction = strongReaction ? new MusicReaction() : null;
-        this.negative = new ColorNegative(negative, random);
-        onlyPipes = "only".equals(pipes);
-        boolean onlyNumbers = "only".equals(numbers);
-        boolean onlyFractals = !onlyNumbers && "only".equals(fractals);
-        this.numbers = !onlyFractals && (onlyNumbers || "sometimes".equals(numbers)) ? new NumberRenderer(random) : null;
-        this.fractals = !onlyNumbers && (onlyFractals || "sometimes".equals(fractals)) ? new FractalRenderer(random) : null;
-        show = this.numbers != null || this.fractals != null ? new SceneShow(this.numbers != null, this.fractals != null,
-                onlyNumbers || onlyFractals, random) : null;
-        this.pipes = onlyPipes || "sometimes".equals(pipes) ? new PipeRenderer(random) : null;
+        smoothLines = options.is(VisualizerOptions.LINES);
+        reaction = options.is(VisualizerOptions.REACTION) ? new MusicReaction() : null;
+        negative = new ColorNegative(options.is(VisualizerOptions.NEGATIVE), random);
+        int often = options.get(VisualizerOptions.NUMBERS);
+        int oftenFractals = options.get(VisualizerOptions.FRACTALS);
+        numbers = often != 0 ? new NumberRenderer(random) : null;
+        fractals = oftenFractals != 0 ? new FractalRenderer(random) : null;
+        show = numbers != null || fractals != null ? new SceneShow(often, oftenFractals, random) : null;
+        pipes = options.is(VisualizerOptions.PIPES) ? new PipeRenderer(random) : null;
         int pieces = (POINTS - 1) * SMOOTH_STEPS;
         line = smoothLines ? new SmoothLine(pieces) : null;
         fine = smoothLines ? new float[(pieces + 1) * 2] : null;
@@ -365,11 +372,21 @@ final class AmbienceRenderer {
             if (beat) punch = energy;
         }
         punch *= 0.88f;
+        float hard = options.scale(VisualizerOptions.PUNCH, 0.5f, 1.5f);
+        if (reaction != null) bass *= hard;
+        float ownPunch = punch;
+        punch *= hard;
         long held = clock - presetAt;
-        if (morph >= 1f && (held > presetMs || (beat && held > BEAT_SWITCH_AFTER_MS && random.nextInt(reaction != null ? 12 : 3) == 0))) {
+        boolean skipping = skip;
+        if (skipping || morph >= 1f && (held > presetMs || (beat && held > BEAT_SWITCH_AFTER_MS * options.scale(VisualizerOptions.PACE, 0.5f, 2.5f) && random.nextInt(reaction != null ? 12 : 3) == 0))) {
+            skip = false;
             previous = now;
             now = randomPreset();
             morph = 0f;
+            if (skipping && sceneStrength > 0.5f) {
+                if (sceneNow == SceneShow.NUMBERS) numbers.restart();
+                else fractals.restart();
+            }
             scheduleNext();
         }
         negative.update(dt);
@@ -377,10 +394,12 @@ final class AmbienceRenderer {
         if (morphing) morph = Math.min(1f, morph + MORPH_PER_FRAME);
         float t = smooth(morph);
 
-        float motion = 0.15f + 0.85f * energy;
+        float fast = options.scale(VisualizerOptions.SPEED, 0.5f, 1.8f);
+        float motion = (0.15f + 0.85f * energy) * fast;
+        dt *= fast;
         float zoom = lerp(previous.zoom, now.zoom, t);
         float turn = lerp(previous.turn, now.turn, t);
-        float warp = lerp(previous.warp, now.warp, t);
+        float warp = lerp(previous.warp, now.warp, t) * options.scale(VisualizerOptions.DISTORT, 0f, 1.8f);
         float follow = lerp(previous.follow, now.follow, t);
         time += 0.016f * motion;
         phaseX += 0.016f * lerp(previous.orbitSpeedX, now.orbitSpeedX, t) * motion;
@@ -419,7 +438,9 @@ final class AmbienceRenderer {
             for (int i = 0; i < 9; i++) fadeMix[i] = lerp(from[i], fade[i], t);
             fade = fadeMix;
         }
-        GLES20.glUniformMatrix3fv(fbFade, 1, false, fade, 0);
+        float keep = options.scale(VisualizerOptions.TRAILS, 0.95f, 1.012f);
+        for (int i = 0; i < 9; i++) fadeMix[i] = fade[i] * keep;
+        GLES20.glUniformMatrix3fv(fbFade, 1, false, fadeMix, 0);
         GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[current]);
         drawQuad(fbPos);
@@ -442,22 +463,37 @@ final class AmbienceRenderer {
         GLES20.glUseProgram(showProgram);
         GLES20.glUniform1f(showOpaque, opaque && !behind ? 1f : 0f);
         if (behind) {
-            GLES20.glUniform1f(showAlpha, level * maxAlpha * show.strength());
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, show.scene() == SceneShow.NUMBERS ? numberTexture[0] : fractals.texture());
+            GLES20.glUniform1f(showAlpha, level * maxAlpha * sceneStrength);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, sceneNow == SceneShow.NUMBERS ? numberTexture[0] : fractals.texture());
             drawQuad(showPos);
             GLES20.glEnable(GLES20.GL_BLEND);
             GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         }
-        GLES20.glUniform1f(showAlpha, level * maxAlpha * (behind ? show.picture() : 1f));
+        GLES20.glUniform1f(showAlpha, level * maxAlpha * (behind ? scenePicture : 1f));
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[next]);
         drawQuad(showPos);
         current = next;
+        punch = ownPunch;
         return true;
+    }
+
+    void options(VisualizerOptions options) {
+        this.options = options;
+    }
+
+    /** One of MusicVisual's previews; the picture goes over to it at once. */
+    void preview(int effect) {
+        preview = effect;
+        skip = true;
+    }
+
+    void skip() {
+        skip = true;
     }
 
     /** True while the picture is one that can be made cheaper by itself, see easeScene(). */
     boolean heavyScene() {
-        return show != null && show.showing() && show.scene() == SceneShow.FRACTALS;
+        return sceneStrength > 0f && sceneNow == SceneShow.FRACTALS;
     }
 
     /** Returns false when the scene is as cheap as it gets. */
@@ -512,9 +548,26 @@ final class AmbienceRenderer {
 
     /** The numbers or the fractals, if it is their time, into a buffer of their own. Returns whether it is. */
     private boolean drawScene(AudioCapture capture, float dt, boolean beat, float t) {
-        boolean starts = show.update(dt);
-        if (!show.showing()) return false;
-        if (show.scene() == SceneShow.NUMBERS) {
+        boolean starts = false;
+        int wanted = preview == MusicVisual.PREVIEW_NUMBERS && numbers != null ? SceneShow.NUMBERS
+                : preview == MusicVisual.PREVIEW_FRACTALS && fractals != null ? SceneShow.FRACTALS : SceneShow.NONE;
+        if (preview == MusicVisual.PREVIEW_OFF) {
+            starts = show.update(dt);
+            sceneNow = show.scene();
+            sceneStrength = show.strength();
+            scenePicture = show.picture();
+        } else {
+            // The settings page's: up and down in a second, whatever the show would be doing.
+            if (wanted != SceneShow.NONE && previewed <= 0f) {
+                starts = sceneNow != wanted;
+                sceneNow = wanted;
+            }
+            previewed = Math.max(0f, Math.min(1f, previewed + (wanted == sceneNow && wanted != SceneShow.NONE ? dt : -dt) / 0.8f));
+            sceneStrength = previewed;
+            scenePicture = 1f - previewed;
+        }
+        if (sceneStrength <= 0f || sceneNow == SceneShow.NONE) return false;
+        if (sceneNow == SceneShow.NUMBERS) {
             if (starts) numbers.restart();
             drawNumbers(capture, dt, beat, t);
         } else {
@@ -582,7 +635,7 @@ final class AmbienceRenderer {
             copies = Math.min(2, copies);
         }
         float dots = lerp(previous.dots, now.dots, t);
-        float stroke = lerp(previous.strokeBase, now.strokeBase, t);
+        float stroke = lerp(previous.strokeBase, now.strokeBase, t) * options.scale(VisualizerOptions.STROKE, 0.55f, 1.8f);
         GLES20.glLineWidth(Math.min(lineWidthMax, (stroke + bass * 2f * energy) * pxScale));
         float lineWidth = (stroke + bass * 2f * energy) * pxScale;
         float dotSize = (stroke * 1.6f + bass * 6f * energy) * pxScale;
@@ -911,19 +964,20 @@ final class AmbienceRenderer {
                 x = x2 * radius * 1.25f * perspective;
                 y = y1 * radius * 1.25f * perspective;
             }
+            float bent = options.scale(VisualizerOptions.DISTORT, 0f, 1.7f);
             if (p.wobble > 0) {
-                float m = 1f + p.wobble * (float) Math.sin(p.wobbleWaves * a + time * 1.3f + p.seed);
+                float m = 1f + bent * p.wobble * (float) Math.sin(p.wobbleWaves * a + time * 1.3f + p.seed);
                 x *= m;
                 y *= m;
             }
             if (p.stretch != 0) {
-                float k = 1f + p.stretch * (float) Math.sin(time * 0.21f + p.seed);
+                float k = 1f + Math.min(1f, bent) * p.stretch * (float) Math.sin(time * 0.21f + p.seed);
                 x *= k;
                 y /= k;
             }
             if (p.twist != 0) {
                 float r = (float) Math.sqrt(x * x + y * y) / radius;
-                double turn = p.twist * r * Math.sin(time * 0.17f + p.seed * 2);
+                double turn = bent * p.twist * r * Math.sin(time * 0.17f + p.seed * 2);
                 float c = (float) Math.cos(turn);
                 float sn = (float) Math.sin(turn);
                 float tx = x * c - y * sn;
@@ -983,8 +1037,7 @@ final class AmbienceRenderer {
 
     private Preset randomPreset() {
         Preset p = new Preset();
-        p.shape = random.nextFloat() < CHANCE_3D
-                ? FIRST_3D + random.nextInt(SHAPES - FIRST_3D) : random.nextInt(FIRST_3D);
+        p.shape = randomShape();
         p.symmetry = SYMMETRIES[random.nextInt(SYMMETRIES.length)];
         if ((p.shape == 1 || p.shape == 3 || p.shape == 12) && p.symmetry > 3) p.symmetry = 1 + random.nextInt(3);
         // Three lines through the middle make a six-armed cross, too restless with the strong reaction.
@@ -995,7 +1048,8 @@ final class AmbienceRenderer {
         p.zoom = 1.01f + random.nextFloat() * 0.04f;
         p.turn = (random.nextBoolean() ? 1 : -1) * (0.2f + random.nextFloat() * 2.2f);
         p.warp = random.nextBoolean() ? 0f : 0.8f + random.nextFloat() * 2.5f;
-        p.palette = random.nextInt(3);
+        int colors = options.get(VisualizerOptions.COLORS);
+        p.palette = colors == 0 ? random.nextInt(3) : colors - 1;
         p.strokeBase = 0.8f + random.nextFloat() * 1.8f;
         p.fade = random.nextInt(FADES.length);
         p.petals = 3 + random.nextInt(6);
@@ -1013,8 +1067,10 @@ final class AmbienceRenderer {
         p.seed = random.nextFloat() * 6.28f;
         p.turnX = (random.nextBoolean() ? 1 : -1) * (0.15f + random.nextFloat() * 0.45f);
         p.turnY = (random.nextBoolean() ? 1 : -1) * (0.2f + random.nextFloat() * 0.6f);
-        if (random.nextInt(13) == 0) p.cgi = CgiRenderer.Look.random(random);
-        if (random.nextInt(8) == 0) {
+        int solids = options.get(VisualizerOptions.SOLIDS);
+        if (solids != 0 && random.nextInt(solids == 1 ? 13 : 3) == 0) p.cgi = CgiRenderer.Look.random(random);
+        int wires = options.get(VisualizerOptions.WIRES);
+        if (wires != 0 && random.nextInt(wires == 1 ? 8 : 2) == 0) {
             int count = weighted(OBJECT_COUNT_WEIGHTS);
             for (int k = 0; k < count; k++) {
                 p.object[k] = random.nextInt(WireObjects.ALL.length);
@@ -1024,9 +1080,12 @@ final class AmbienceRenderer {
                 p.spinZ[k] = (random.nextBoolean() ? 1 : -1) * random.nextFloat() * 0.2f;
             }
         }
-        if (pipes != null && (onlyPipes || random.nextInt(PIPES_EVERY) == 0)) {
+        boolean piped = preview == MusicVisual.PREVIEW_OFF
+                ? random.nextInt(Math.max(1, PIPES_EVERY[options.get(VisualizerOptions.PIPES)])) == 0
+                : preview == MusicVisual.PREVIEW_PIPES;
+        if (pipes != null && piped) {
             p.pipes = true;
-            p.curve = random.nextInt(PIPES_MIXED_EVERY) == 0;
+            p.curve = preview == MusicVisual.PREVIEW_OFF && random.nextInt(PIPES_MIXED_EVERY) == 0;
             if (!p.curve) {
                 p.cgi = null;
                 Arrays.fill(p.object, -1);
@@ -1037,6 +1096,29 @@ final class AmbienceRenderer {
             p.warp *= 0.5f;
         }
         return p;
+    }
+
+    /** One of the shapes that are on, 3D as often as asked, and not one of the last few when there are enough others. */
+    private int randomShape() {
+        int on = options.get(VisualizerOptions.SHAPES);
+        int flat = on & ((1 << FIRST_3D) - 1);
+        int deep = on & -(1 << FIRST_3D);
+        boolean wantDeep = random.nextFloat() < CHANCE_3D[options.get(VisualizerOptions.DEPTH)];
+        int from = wantDeep ? deep : flat;
+        if (from == 0) from = on;
+        int fresh = from;
+        int keep = Math.min(recent.length, Integer.bitCount(from) / 2);
+        for (int k = 1; k <= keep; k++) {
+            int shape = recent[Math.floorMod(recentAt - k, recent.length)];
+            if (shape >= 0) fresh &= ~(1 << shape);
+        }
+        if (fresh == 0) fresh = from;
+        int pick = random.nextInt(Integer.bitCount(fresh));
+        int shape = 0;
+        while ((fresh >> shape & 1) == 0 || pick-- > 0) shape++;
+        recent[recentAt] = shape;
+        recentAt = (recentAt + 1) % recent.length;
+        return shape;
     }
 
     private int copies3d() {
@@ -1057,7 +1139,8 @@ final class AmbienceRenderer {
 
     private void scheduleNext() {
         presetAt = SystemClock.uptimeMillis();
-        presetMs = MIN_PRESET_MS + (long) (random.nextFloat() * (MAX_PRESET_MS - MIN_PRESET_MS));
+        presetMs = (long) ((MIN_PRESET_MS + random.nextFloat() * (MAX_PRESET_MS - MIN_PRESET_MS))
+                * options.scale(VisualizerOptions.PACE, 0.5f, 2.5f));
     }
 
     static int program(String vertex, String fragment) {
