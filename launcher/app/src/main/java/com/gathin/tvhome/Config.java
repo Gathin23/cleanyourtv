@@ -826,9 +826,22 @@ final class Config {
         return json != null && bool(json, "visualizer", false);
     }
 
+    /** A round button left of Inputs that starts the screensaver (theme screensaver_pill); off by default. */
+    static boolean screensaverPill(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json != null && bool(json, "screensaver_pill", false);
+    }
+
     static String visualizerStyle(Context ctx) {
         JSONObject json = themeJson(ctx);
         return json == null ? "bars" : string(json, "visualizer_style", "bars");
+    }
+
+    /** Percent of the screen's width and height the ambience visualizer renders at; 0 picks it by RAM. Never
+     *  over 100: a 4K layer left a Sony VH1's display half switched to its 4K UI mode until a restart. */
+    static int visualizerResolution(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json == null ? 0 : integer(json, "visualizer_resolution", 0, 0, 100);
     }
 
     static int visualizerColor(Context ctx) {

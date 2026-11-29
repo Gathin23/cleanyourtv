@@ -387,10 +387,7 @@ final class RemoteKeys {
             case "screensaver":
                 // The screensaver chosen in the TV's settings, through the system's "start now" shortcut; the
                 // launcher's own clock where the firmware has no such shortcut.
-                Intent dream = new Intent(Intent.ACTION_MAIN)
-                        .setClassName("com.android.systemui", "com.android.systemui.Somnambulator");
-                if (ctx.getPackageManager().resolveActivity(dream, 0) == null) dream = new Intent(ctx, ClockActivity.class);
-                start(ctx, dream);
+                start(ctx, screensaver(ctx));
                 break;
             case "settings":
                 start(ctx, SystemSettings.intent(ctx, Settings.ACTION_SETTINGS));
@@ -491,5 +488,12 @@ final class RemoteKeys {
             ctx.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
         } catch (ActivityNotFoundException | SecurityException ignored) {
         }
+    }
+
+    /** Starts the TV's screensaver now; the launcher's own clock where the firmware has no such shortcut. */
+    static Intent screensaver(Context ctx) {
+        Intent dream = new Intent(Intent.ACTION_MAIN)
+                .setClassName("com.android.systemui", "com.android.systemui.Somnambulator");
+        return ctx.getPackageManager().resolveActivity(dream, 0) != null ? dream : new Intent(ctx, ClockActivity.class);
     }
 }

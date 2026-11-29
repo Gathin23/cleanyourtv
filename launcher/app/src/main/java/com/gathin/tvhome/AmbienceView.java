@@ -23,7 +23,7 @@ import android.widget.FrameLayout;
  * whose frames go straight to the compositor without redrawing the window. Home needs the trails between the
  * wallpaper and the tiles, which only a TextureView can do, and every TextureView frame redraws the window, so
  * Home runs at 30 fps. The surface exists only while music plays, and is a fraction of the screen (a third on
- * low-RAM TVs, half otherwise) that the compositor scales up. When frames keep arriving late the thread drops to
+ * low-RAM TVs, half otherwise, unless visualizer_resolution sets it) that the compositor scales up. When frames keep arriving late the thread drops to
  * 30 fps, then to the renderer's lite mode.
  */
 final class AmbienceView extends FrameLayout implements MusicVisual {
@@ -38,7 +38,7 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
     private final AudioManager audio;
     private final AmbienceRenderer renderer;
     private final boolean fullscreen;
-    private final int downscale;
+    private final float scale;
     private View surfaceView;
     private volatile boolean started;
     private volatile boolean capturing;
@@ -68,7 +68,8 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
         }
     };
 
-    AmbienceView(Context ctx, boolean fullscreen, int color, int color2) {
+    /** resolution: percent of the screen, at least 25; 0 for a third or half by RAM. */
+    AmbienceView(Context ctx, boolean fullscreen, int color, int color2, int resolution) {
         super(ctx);
         this.fullscreen = fullscreen;
         audio = ctx.getSystemService(AudioManager.class);
@@ -76,7 +77,8 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
         ActivityManager am = ctx.getSystemService(ActivityManager.class);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(memory);
-        downscale = am.isLowRamDevice() || memory.totalMem < LOW_RAM_BYTES ? 3 : 2;
+        scale = resolution > 0 ? Math.max(25, resolution) / 100f
+                : am.isLowRamDevice() || memory.totalMem < LOW_RAM_BYTES ? 1f / 3 : 0.5f;
         setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
     }
 
@@ -119,12 +121,16 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
         addView(surfaceView, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
     }
 
+    private int scaled(int pixels) {
+        return Math.max(1, Math.round(pixels * scale));
+    }
+
     private View newSurfaceView() {
         SurfaceView view = new SurfaceView(getContext());
         view.getHolder().setFormat(PixelFormat.OPAQUE);
         int screenW = getWidth() > 0 ? getWidth() : getResources().getDisplayMetrics().widthPixels;
         int screenH = getHeight() > 0 ? getHeight() : getResources().getDisplayMetrics().heightPixels;
-        view.getHolder().setFixedSize(Math.max(1, screenW / downscale), Math.max(1, screenH / downscale));
+        view.getHolder().setFixedSize(scaled(screenW), scaled(screenH));
         view.getHolder().addCallback(new SurfaceHolder.Callback() {
             @Override public void surfaceCreated(SurfaceHolder holder) {}
 
@@ -145,8 +151,8 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
         view.setOpaque(false);
         view.setSurfaceTextureListener(new TextureView.SurfaceTextureListener() {
             @Override public void onSurfaceTextureAvailable(SurfaceTexture surface, int width, int height) {
-                int w = Math.max(1, width / downscale);
-                int h = Math.max(1, height / downscale);
+                int w = scaled(width);
+                int h = scaled(height);
                 surface.setDefaultBufferSize(w, h);
                 startThread(surface, w, h, 33);
             }
@@ -250,6 +256,7 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
                     if (interval > frameMs * 13 / 10) {
                         if (frameMs < 33) frameMs = 33;
                         else renderer.setLite(true);
+                        Log.i(TAG, width + "x" + height + " took " + interval + " ms a frame, slowing down");
                     }
                     frames = 0;
                     windowStart = now;

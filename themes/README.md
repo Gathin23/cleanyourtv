@@ -170,7 +170,9 @@ A new key needs one there in the same pull request.
 | `wallpaper_order` | `shuffle` or `sequential` | How a collection advances. `shuffle` (the default, and what launchers did before this key existed) avoids repeating the current picture; `sequential` walks the folder in filename order and wraps at the end. An unknown value falls back to `shuffle` |
 | `fx_volume` | 0 to 100 | Level of the theme's `fx/` sounds (see [Sound and sprite effects](#sound-and-sprite-effects)); 100 by default |
 | `visualizer` | bool | A music visualizer behind Home and in the clock screensaver, see [Music visualizer](#music-visualizer) (`false` by default) |
+| `screensaver_pill` | bool | A round moon button left of Inputs that starts the TV's screensaver at once, or the launcher's clock where the firmware has no shortcut for it (`false` by default) |
 | `visualizer_style` | `bars` or `ambience` | Spectrum bars, or feedback trails in the style of the old Windows Media Player (`bars` by default) |
+| `visualizer_resolution` | 25 to 100 | Percent of the screen's width and height `ambience` renders at, sharper as it goes up and heavier on the GPU. On a 4K TV that runs apps at 1080p, 100 is 1080p; 0, the default, is a third of the screen on TVs under 3 GB of RAM and half otherwise |
 | `visualizer_color` | `#RRGGBB` | First visualizer colour; white by default |
 | `visualizer_color_2` | `#RRGGBB` | Second visualizer colour; `#6EC1FF` by default |
 | `wallpaper_dim` | 0 to 90 | Black overlay over wallpaper images, in percent; 0 by default and no shade view at all |

@@ -18,7 +18,7 @@ interface MusicVisual {
         int color = Config.visualizerColor(ctx);
         int color2 = Config.visualizerColor2(ctx);
         return "ambience".equals(Config.visualizerStyle(ctx))
-                ? new AmbienceView(ctx, fullscreen, color, color2)
+                ? new AmbienceView(ctx, fullscreen, color, color2, Config.visualizerResolution(ctx))
                 : new VisualizerView(ctx, fullscreen, color, color2);
     }
 }
