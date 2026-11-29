@@ -8,7 +8,8 @@
 # com.tcl.smartalexa and com.google.android.videos from the EU list are not on it.
 #
 # Tested 22 October 2026 on one set, applied with tools/disable.sh in five batches with screenshots between
-# them. All 28 packages stayed disabled across a reboot (pm list packages -d compared before and after);
+# them. All 28 packages it disabled stayed disabled across a reboot (pm list packages -d compared before and
+# after); this list sends 27 packages, with `com.mediatek.backgrounddetection` commented out below (#4499);
 # the Source key panel, HDMI 1/2 switching, SmartTube and Plex were checked afterwards (AirPlay and Miracast
 # sessions were not), and the launcher was installed with launcher/build-and-install.ps1 -HomeKeyService
 # (HOME_KEY_SERVICE=1 launcher/build-and-install.sh on macOS or Linux).
