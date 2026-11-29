@@ -233,7 +233,7 @@ TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/privacy.py
 
 ## מסך הבית
 
-אפליקציית מסך בית קלה ב־Java, בגודל כ־572 KB, שמתאימה לטלוויזיות עם 1 GB של זיכרון. היא פועלת בלי טשטוש, וידאו, הרשאת אינטרנט או שירותי רקע. הטלוויזיה צריכה להריץ Android 8.0 ומעלה (API 26), לפי <code dir="ltr">minSdk</code> ב־[build.gradle](launcher/app/build.gradle). [אפשרויות לדגמים ישנים](docs/TROUBLESHOOTING.md)
+אפליקציית מסך בית קלה ב־Java, בגודל כ־563 KB, שמתאימה לטלוויזיות עם 1 GB של זיכרון. היא פועלת בלי טשטוש, וידאו, הרשאת אינטרנט או שירותי רקע. הטלוויזיה צריכה להריץ Android 8.0 ומעלה (API 26), לפי <code dir="ltr">minSdk</code> ב־[build.gradle](launcher/app/build.gradle). [אפשרויות לדגמים ישנים](docs/TROUBLESHOOTING.md)
 
 | תכונה | איך היא עובדת |
 |---:|---:|
