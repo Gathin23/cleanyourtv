@@ -22,7 +22,15 @@
 #   `pm disable-user`, the change was lost (the package came back enabled); after 12 s it was kept.
 # - com.google.android.katniss (Assistant, voice search) cannot be kept disabled: com.mediatek.wwtv.tvcenter
 #   re-enables it within about a second whenever the Input button cold-starts tvcenter. tvcenter owns the inputs
-#   panel, so keep it. Revoking katniss's RECORD_AUDIO (pm revoke plus appops ignore) held across reboots instead.
+#   panel, so keep it (checked again 2026-11-29: re-enabled 0.7 s after the Input button cold-started tvcenter).
+#   If you'd rather the Assistant had no microphone, revoking it holds across reboots instead (the owner's choice
+#   on this unit, not part of the list):
+#     pm revoke com.google.android.katniss android.permission.RECORD_AUDIO
+#     appops set com.google.android.katniss RECORD_AUDIO ignore
+#   The voice-search button then shows a microphone prompt: choose "Deny & don't ask again". Choosing Allow
+#   gives the mic back. Undo (tools/restore.sh does not do this one):
+#     pm grant com.google.android.katniss android.permission.RECORD_AUDIO
+#     appops set com.google.android.katniss RECORD_AUDIO allow
 # - The remote's Settings (gear) and profile buttons go dead without launcherx; README.md has the full button map.
 # - Classic ADB on port 5555 over Wi-Fi (Settings > System > Developer options > USB debugging).
 # - Switch USB debugging off again when you are done and check with tools/adb-closed.py <projector ip>.
@@ -48,7 +56,6 @@ com.google.android.play.games
 # com.amazon.amazonvideo.livingroom     # Prime Video; the remote's Prime Video button then does nothing
 # com.google.android.youtube.tvmusic    # YouTube Music
 # uk.co.freeview.tifbridge              # Freeview (UK) TV input bridge; only off because the owner has no use for it
-# com.spocky.projengmenu                # a third-party launcher installed earlier, not part of the firmware
 
 # Batch 3: launcher handover. setupwraith's RecoveryActivity claims HOME behind launcherx and takes Home once
 # launcherx is off. It can own the Wi-Fi saved during first setup: check
