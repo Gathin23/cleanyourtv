@@ -68,7 +68,7 @@ platform 34 bulunması gerekir (asistan başlatıcıyı orada derler).
 Asistan olmadan [Elle yapmak](#elle-yapmak) aynı iştir, yalnızca siz çalıştırırsınız; kurulum
 komutları da oradadır.
 
-Şunların hepsi çalışır: Claude Code ([0G Private Computer](https://pc.0g.ai/?utm_source=cleanyourtv&utm_medium=github&utm_campaign=readme) veya bir [Anthropic planı](https://claude.com/pricing) üzerinde), [Codex](https://github.com/openai/codex), [Gemini CLI](https://github.com/google-gemini/gemini-cli) veya [Antigravity CLI](https://antigravity.google/product/antigravity-cli).
+Şunların hepsi çalışır: Claude Code ([0G Private Computer](https://pc.0g.ai/?utm_source=cleanyourtv&utm_medium=github&utm_campaign=readme) veya bir [Anthropic planı](https://claude.com/pricing) üzerinde), [Codex](https://github.com/openai/codex), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [Antigravity CLI](https://antigravity.google/product/antigravity-cli) veya [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
 | Nerede | Ne yapılır |
 |---|---|
@@ -120,7 +120,7 @@ analitik yok, hiç istemediğiniz uygulamalar yok.
 | **Android TV, Google TV** | Gereksiz yazılım temizliği ve başlatıcı. |
 | **Fire TV** | Yalnızca temizlik kısmı, çünkü Fire OS Ana ekranı üçüncü taraf bir başlatıcıya bırakmaz. 2015 Fire TV Box'ta (Fire OS 5) bu kısım bile başarısız olur: her `pm` yolu reddedilir. |
 | **Çin pazarına yönelik birkaç TCL modeli** | Hiçbir başlatıcının kurulmasına izin vermezler; listelerinin başlığında bu belirtilir. |
-| **Samsung (Tizen), LG (webOS), Roku, Vizio, Hisense VIDAA** | Desteklenmez (ADB yok). Bunun yerine takibi kapatın: [cleanyour.tv/not-android](https://cleanyour.tv/not-android). Dört webOS uyarlaması için [SHOWCASE.md](SHOWCASE.md#other-platforms-fire-tv-and-lg-webos) dosyasına, bir Tizen uyarlaması düşünüyorsanız 2021 model bir Samsung TV'nin Wi-Fi üzerinden neye yanıt verdiği için (ADB yok, dolayısıyla `pm disable-user` da yok) [docs/devices/samsung-tizen.md](docs/devices/samsung-tizen.md) dosyasına bakın. |
+| **Samsung (Tizen), LG (webOS), Roku, Vizio, Hisense VIDAA** | Desteklenmez (ADB yok). Bunun yerine takibi kapatın: [cleanyour.tv/not-android](https://cleanyour.tv/not-android). Dört webOS uyarlaması için [SHOWCASE.md](SHOWCASE.md#other-platforms-fire-tv-and-lg-webos) dosyasına, bir Tizen uyarlaması düşünüyorsanız 2021 model bir Samsung TV'nin Wi-Fi üzerinden neye yanıt verdiği için (ADB yok, dolayısıyla `pm disable-user` da yok) [docs/devices/samsung-tizen.md](docs/devices/samsung-tizen.md) dosyasına bakın. LG webOS 26 bir TV için [docs/devices/lg-webos.md](docs/devices/lg-webos.md), ayarları ve diğer çözümleyicilere karşı bir güvenlik duvarı kuralıyla DNS filtrelemeyi anlatır. |
 
 Katkıda bulunanlardan gelen test edilmiş listeler, her model için bir klasör olarak [`examples/`](examples/)
 içindedir. En çok listesi olan markalar, her biri web sitesindeki modellerine bağlantılı:
@@ -171,8 +171,12 @@ Asistanın yaptığı her şeyi kendiniz de çalıştırabilirsiniz. Önce bilgi
 
 `tools/tv.py`, 5555 numaralı porttaki ağ ADB'si ile konuşur. Bu port kapalı kalıyorsa ve TV eşleştirme
 koduyla Kablosuz hata ayıklama sunuyorsa (Chromecast with Google TV ve Google TV Streamer bunu yapar),
-[Sorun giderme](docs/TROUBLESHOOTING.md#connecting) belgesinde anlatıldığı gibi standart `adb` ile bir kez
-eşleştirin ve önce `adb tcpip 5555` komutunu çalıştırın.
+standart `adb` ile bir kez eşleştirin. Ardından ya portu açmak için `adb tcpip 5555` komutunu çalıştırın
+(bu genellikle yalnızca TV yeniden başlayana kadar sürer) ya da portu kapalı tutun: `TV_ADB_BINARY`'yi aynı
+`adb`'ye, `TV_HOST`'u da Kablosuz hata ayıklama ekranının gösterdiği porta yönlendirin; araçlar TV'ye
+5555'te hiçbir şey dinlemeden eşleştirilmiş bağlantı üzerinden ulaşır
+([tools/native-adb.md](tools/native-adb.md)). [Sorun giderme](docs/TROUBLESHOOTING.md#connecting) belgesi
+ikisini de eşleştirme adımlarıyla birlikte anlatır.
 
 ```bash
 python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt
@@ -183,8 +187,9 @@ tools/venv/bin/python -I tools/tv.py 'pm list packages'      # TV'de tek bir kab
 tools/disable.sh examples/xiaomi-mi-tv-4a/debloat.txt        # bir temizlik listesini uygula
 tools/restore.sh examples/xiaomi-mi-tv-4a/debloat.txt        # geri al, standart başlatıcı geri gelir
 tools/venv/bin/python -I tools/check.py examples/xiaomi-mi-tv-4a/debloat.txt   # bir bellenim güncellemesinin neyi geri aldığı
-TV_HOST=192.168.1.50 launcher/build-and-install.sh           # başlatıcıyı derle ve Ana ekran yap
+launcher/build-and-install.sh                                # başlatıcıyı derle ve Ana ekran yap (yukarıdaki TV_HOST export'u gerekir)
 tools/theme.sh themes/aurora                                 # bir tema gönder; --reset onu kaldırır
+tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpapers   # fotoğraflarınız, TV için boyutlandırılıp koyulaştırılır
 ```
 
 | Araç | Ne yapar |
@@ -196,10 +201,12 @@ tools/theme.sh themes/aurora                                 # bir tema gönder;
 | [`tools/disable.sh`](tools/disable.sh), [`restore.sh`](tools/restore.sh) | Bir temizlik listesini uygular veya geri alır; geri alma, değişiklikten önce kaydedilen durumdan yapılır. |
 | [`tools/recovery.py`](tools/recovery.py) | `disable.sh`'nin kendini geri alabilmesi için gereken kaydı yazar ve geri yükleme komut grubunu yazdırır. |
 | [`tools/check.py`](tools/check.py) | Bir bellenim güncellemesinin neyi geri aldığını görmek için TV'yi uygulanan listeyle karşılaştırır; `--fix` eski hâline getirir. |
+| [`tools/match.py`](tools/match.py) | Kaydedilmiş bir `pm list packages` çıktısını okur ve her paket için `examples/` içindeki kaç listenin onu devre dışı bıraktığını, kaçının yorum satırı olarak tuttuğunu ve en sık geçen notlarını yazdırır; Android'in çekirdek paketleri `never` olarak görünür. Çevrimdışı çalışır, hiçbir şeyi değiştirmez (`tools/venv/bin/python -I tools/match.py packages.txt`). |
 | [`tools/adb-closed.py`](tools/adb-closed.py) | Hata ayıklama kapatıldıktan sonra TV'nin ağ ADB portunun kapalı olduğunu kontrol eder: TV bağlantıyı reddederse 0, port hâlâ açıksa 1, hiçbir şey yanıt vermezse veya kontrolün kendisi çalışamazsa 2 ile çıkar. `nc` gerekmez. |
 | [`tools/philips-api.py`](tools/philips-api.py) | Yalnızca Philips: Home Assistant'ın kullandığı JointSpace kontrol API'sinin temizlikten önce ve sonra hâlâ yanıt verdiğini kontrol eder (`tools/venv/bin/python -I tools/philips-api.py <tv ip>`). Önce HTTPS üzerinden 1926 portu, sonra 1925; yalnızca eşleştirme olmadan yanıt verenleri okur. |
 | [`tools/privacy.py`](tools/privacy.py) | TV'yi ses, ACR ve telemetri adayları için denetler ve her biri için kanıtı yazdırır; `--write`, bulguları `disable.sh` ve `restore.sh`'nin zaten anladığı bir listeye dönüştürür. |
 | [`tools/theme.sh`](tools/theme.sh), [`theme_restart.py`](tools/theme_restart.py) | [`themes/`](themes/) içindeki bir klasörü başlatıcıya gönderir ve Ana ekranı yeniden başlatır. |
+| [`tools/wallpaper_prep.py`](tools/wallpaper_prep.py) | Kendi fotoğraflarınızın bulunduğu bir klasörü (JPEG, PNG, WebP, HEIC), bir temanın `wallpapers/` klasörü için 300 KB'ın altında, koyulaştırılmış 1280×720 JPEG'lere dönüştürür. Pillow, HEIC için ayrıca pillow-heif gerekir (`tools/requirements-photos.txt`). Asıl dosyalara asla dokunmaz. [Nasıl kullanılır](#başlatıcı). |
 | [`tools/manage.py`](tools/manage.py) | Her eklentiyi, temayı ve anahtarı ekran görüntüsüyle listeler, TV'de neyin olduğunu gösterir ve oluşturucusunun kendi betiğini çalıştırarak birini kurar, günceller veya kaldırır. |
 | [`tools/bench.py`](tools/bench.py) | HOME'a yanıt veren başlatıcıyı ölçer: tuş gecikmesi, odağın ne kadar ilerlediği, takılan kareler, soğuk başlatma, Ana ekrana dönüş ve boştayken harcadığı CPU ile PSS. TV'de hiçbir şeyi değiştirmez ve tuş başına ham değerleri JSON'a yazar; ek kurulum gerekmez. |
 | [`tools/trace.py`](tools/trace.py), [`trace_report.py`](tools/trace_report.py) | Başlatıcının Perfetto izlerini (Ana ekrana dönüş, soğuk başlatma, D-pad) kaydeder ve zamanın nereye gittiğini, çalıştırma başına ve önce/sonra karşılaştırmalı olarak raporlar. İsteğe bağlı: [`requirements-perf.txt`](tools/requirements-perf.txt) gerekir. [Kılavuz](tools/trace.md). |
@@ -238,9 +245,10 @@ Son ikisi geri alma ve tema gönderimidir; yukarıdaki bölümlerin bash ile ver
 <summary><b>Betikler Ana ekranı nasıl korur</b></summary>
 
 Kurulum betikleri TV'ye Ana ekranın hangi başlatıcıya ait olduğunu sorar ve yalnızca tanıdıklarını devre dışı
-bırakır; bunlar `KNOWN_STOCK_LAUNCHERS` içindeki dört pakettir: `com.google.android.tvlauncher`,
-`com.google.android.apps.tv.launcherx`, `com.google.android.leanbacklauncher` ve Xiaomi'nin
-`com.mitv.tvhome` (PatchWall) paketi. Bunu geçersiz kılmak için `STOCK_LAUNCHER=<package>`
+bırakır; bunlar `KNOWN_STOCK_LAUNCHERS` içindeki beş pakettir: `com.google.android.tvlauncher`,
+`com.google.android.apps.tv.launcherx`, `com.google.android.leanbacklauncher`, Xiaomi'nin
+`com.mitv.tvhome` (PatchWall) paketi ve Amlogic'in `com.droidlogic.mboxlauncher` paketi (MECOOL yapımı
+Next NEK7 ve diğer Droidlogic kutuları). Bunu geçersiz kılmak için `STOCK_LAUNCHER=<package>`
 (`-StockLauncher`) verin; dokunulmamasını istiyorsanız `none` yazın.
 
 `tools/disable.sh` (`disable.ps1`), herhangi bir şeyi devre dışı bırakmadan önce aynı kuralı uygular:
@@ -283,7 +291,7 @@ bir cihazda neyin kaldığı [Sorun giderme](docs/TROUBLESHOOTING.md) belgesinde
 | **Temalar** | Wi-Fi üzerinden gönderilen bir `config.json` ile arka plan, duvar kâğıdı ve düzen, yeniden derleme yok. Yerleşik `default/` dahil 33 tema [`themes/`](themes/) içinde gelir |
 | **31 dil** | TV'nin diline uyar; İbranice için tamamen aynalanmış, sağdan sola bir düzen sunar |
 | **Uygulama kitaplığı** | İsteğe bağlı: yüklü tüm uygulamalara göz atın ve Ana ekran kısayolları ekleyin veya kaldırın. Bkz. [uygulama kitaplığı kılavuzu](docs/app-library.md) |
-| **Kutucuk menüsü** | Varsayılan olarak açık (`tile_menu`): Taşı ve Uygulama bilgileri için bir kutucukta OK'u basılı tutun; uygulama kitaplığı açıksa Ana ekrandan kaldır da çıkar. Kapalıyken OK'u basılı tutmak Uygulama bilgilerini açar |
+| **Kutucuk menüsü** | Varsayılan olarak açık (`tile_menu`): Dock'a ekle (`dock_row` ile), Taşı ve Uygulama bilgileri için bir kutucukta OK'u basılı tutun; uygulama kitaplığı açıksa Ana ekrandan kaldır da çıkar. Kapalıyken OK'u basılı tutmak Uygulama bilgilerini açar |
 | **Modül kartları** | Herhangi bir TV uygulaması kendi kutucuğunu sunabilir; her birini bir kez onaylarsınız. Bkz. [`docs/modules.md`](docs/modules.md) |
 | **Eklentiler** | Modül kartı olarak bağlanan isteğe bağlı uygulamalar; [`addons/`](addons/) içinde tutulur ve asla başlatıcıya derlenmez |
 | **Saat ekran koruyucusu** | Ekran izi kalmasın diye ışıltının üzerinde kayan bir saat |
@@ -294,6 +302,60 @@ Temalar, anahtarlar ve eklentiler bir arada, ekran görüntüleriyle: [cleanyour
 **Daha fazlası:** [docs/launcher.md](docs/launcher.md) başlatıcı ayarları sayfasını satır satır, varsayılan
 ana ekranı değiştirmeyi, dilleri, kumanda tuşlarını, Saat ekran koruyucusunu, gezinmeyi ve kendiniz derlemeyi
 anlatır.
+
+<details>
+<summary><b>Arka plan olarak kendi fotoğraflarınız</b></summary>
+
+Bir tema, yeniden derlemeye gerek kalmadan bir klasördeki resimleri Ana ekranın arkasında döndürebilir. Depoyla
+birlikte hiçbir resim gelmez: resimleri siz getirirsiniz ve onları gösterme hakkınız olduğuna siz karar verirsiniz.
+
+1. **Bir tema klasörü başlatın.** [Temalar klasöründen](themes/) beğendiğiniz bir temayı, örneğin
+   `themes/aurora`'yı, `mytheme/` gibi yeni bir klasöre kopyalayın veya boş bir `config.json` ile başlayın.
+2. **Fotoğrafları hazırlayın.** Parlak bir 12 MP fotoğraf, 1-2 GB'lık bir TV için ağırdır ve saati ile kutucukları
+   bastırır. `tools/wallpaper_prep.py` resmi ortadan 16:9 kırpar, 300 KB'ın altında 1280×720 JPEG'ler olarak
+   kaydeder ve resmin kendisini koyulaştırır; böylece `wallpaper_dim` 0'da kalabilir. HEIC telefon fotoğrafları da
+   çalışır. Asıl dosyalarınıza asla dokunulmaz. Pillow, sistem Python'una değil, hızlı başlangıcın oluşturduğu
+   `tools/venv` içine kurulur; sistem Python'unda ne bu paket vardır ne de (Ubuntu'da) onu kurmaya izin veren bir pip.
+
+   ```bash
+   tools/venv/bin/pip install -r tools/requirements-photos.txt
+   tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpapers
+   ```
+
+   Seçenekler: `--brightness 0.25` (0.1 ile 1.0 arası), `--gradient 0.6` (dock'a doğru ek siyahlık), `--size 1280x720`,
+   `--max-kb 300`.
+3. **Döndürmeyi ayarlayın**, `mytheme/config.json` içinde:
+
+   ```json
+   { "wallpaper": true, "wallpaper_rotation_minutes": 1, "wallpaper_order": "shuffle", "wallpaper_dim": 0 }
+   ```
+
+   | Anahtar | Notlar |
+   |---|---|
+   | `wallpaper_rotation_minutes` | Tam dakika, 0 ile 1440 arası. **En hızlısı 1'dir.** `0` döndürme yok demektir; `0.25` gibi bir kesir `0` olarak okunur ve döndürmeyi durdurur. |
+   | `wallpaper_order` | `shuffle` aynı resmi asla arka arkaya iki kez göstermez; `sequential` dosya adlarını izler. |
+   | `wallpaper_dim` | Yüzde olarak siyah kaplama. Resimler zaten koyulaştırılmışsa 0'da bırakın. |
+   | `dock_glass`, `dock_opacity` | Resmin kutucukların arkasında görünmesi için buzlu cam bir dock bandı (%30 ile %100 arası). |
+   | `greeting_name` | Selamlamadan sonra bir ad: "İyi akşamlar, Sam". |
+   | `show_stats`, `app_library`, `reduced_motion` | Saatin altında bir istatistik satırı, bir Uygulama kitaplığı düğmesi, zayıf GPU'lar için daha sakin hareket. |
+
+4. **TV'ye gönderin** (bu, Ana ekranı bir kez yeniden başlatır ve Ana ekran tuşu yardımcısını çalışır durumda tutar):
+
+   ```bash
+   tools/theme.sh mytheme            # Windows: tools\theme.ps1 -TvHost 192.168.1.50 mytheme
+   ```
+
+   TV'de **Başlatıcı ayarları → Duvar kâğıdı**, tek bir resim, **Yok** veya yeniden döndürmeye başlayan
+   **Tema varsayılanı** seçeneklerini sunar.
+5. **Kaldırmak için** `tools/theme.sh --reset` kullanın.
+
+Yapamadıkları: geçiş efekti yoktur (resim kesmeyle değişir), bir dakikadan hızlı döndürme yoktur ve Saat ekran
+koruyucusu yalnızca saati ve tarihi gösterir, asla fotoğraf göstermez. `wallpapers/` klasörü olmadan da tema çalışır
+ve Ana ekran düz rengini korur. Ana ekran bir resmi gösterirken o resim belleğe açılır: varsayılan 16 bit renkte
+1080p'de yaklaşık 4 MB, `wallpaper_true_color` ile 8 MB (bkz. [themes/README.md](themes/README.md)); bu yüzden
+1 GB'lık bir TV'de resimleri küçük tutun.
+
+</details>
 
 ## TV'nizi geri yükleme
 
@@ -333,12 +395,12 @@ dışı bırakan listeleri anlatır.
 Başımıza gelen her şeyin tam listesi [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) içinde. En
 önemli üçü:
 
-- 🍎 **macOS, Yerel Ağ gizliliği altında `adb connect` komutunu engeller** ("No route to host"). `tools/tv.py` bu ikili dosyayı kullanmaz.
+- 🍎 **macOS, port açık olduğu hâlde "No route to host" bildirir**: Yerel Ağ gizliliği terminal uygulamasını yerel alt ağın dışında tutar ve izin istemciye değil o uygulamaya aittir; bu yüzden standart `adb` de `tools/tv.py` de aynı şekilde başarısız olur (macOS 26'da görüldü). Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ altında Terminal, iTerm2 veya VS Code'a izin verin, ardından uygulamadan çıkıp yeniden açın ([Sorun giderme](docs/TROUBLESHOOTING.md#connecting)).
 - ⚠️ **Standart başlatıcıyı yalnızca yenisi kurulup çalıştıktan sonra devre dışı bırakın**, aksi hâlde Ana ekran bir fabrika test uygulamasına düşer. Kurulum betiği bu sırayı sizin için ayarlar.
 - 🔁 **Google TV'de kurulum sihirbazı** (`com.google.android.tungsten.setupwraith`), standart başlatıcı devre dışı bırakıldıktan sonra Ana ekranı ele geçirip sistemi çökme döngüsüne sokabilir. Onu da devre dışı bırakın ve geri yüklemenin onu geri getirmesi için `debloat.txt` dosyanıza ekleyin.
   - Ama önce `dumpsys wifi | grep -o 'cname=[^ ]*'` komutunu kontrol edin: Wi-Fi ağı kurulum sırasında kaydedildiyse setupwraith'e aittir ve onu devre dışı bırakmak ağı siler (önce Ayarlar'dan ağa yeniden katılın; siz bunu yapana kadar `tools/disable.sh` setupwraith'i atlar).
   - Google'ın kendi Chromecast'inde ve Google TV Streamer'da telefondan yayın yapmayı da bozar, bkz. [Sorun giderme](docs/TROUBLESHOOTING.md).
-  - Zaten takıldınız mı? `tools/tv.py 'pm enable --user 0 com.google.android.apps.tv.launcherx'`.
+  - Zaten takıldınız mı? `tools/tv.py 'pm enable --user 0 com.google.android.apps.tv.launcherx'`. Bazı cihazlarda (TCL Smart TV Pro, Android 14'te görüldü) bu tek yönlüdür: bu başlatıcıya geri dönmek için o zaman ADB gerekir; ya da launcherx'i tutup `stock_home_redirect` kullanın, bkz. [Sorun giderme](docs/TROUBLESHOOTING.md#working-on-the-tv).
 
 ## Sık sorulan sorular
 
@@ -397,8 +459,8 @@ Başlatıcı yalnızca yüklü olanları listeler ve onları on yıldır değiş
 <summary><b>Uygulamalarımı nasıl yeniden düzenlerim?</b></summary>
 
 **Ayarlar** (sağ üstte) üzerinde OK'u basılı tutun ve **Uygulamaları sırala**'yı seçin. OK bir uygulamayı
-alır, oklar onu taşır, Geri yerine koyar ve tekrar Geri bitirir. `tile_menu` açıkken bir kutucukta OK'u basılı
-tutmak, o uygulamayı hemen alan **Taşı** seçeneğini sunar. Daha fazlası: [docs/launcher.md](docs/launcher.md#launcher-settings-and-the-default-home)
+alır, oklar onu taşır, Geri yerine koyar ve tekrar Geri bitirir. Bir kutucukta OK'u basılı tutmak da o
+uygulamayı hemen alan **Taşı** seçeneğini sunar (`tile_menu`, varsayılan olarak açık). Daha fazlası: [docs/launcher.md](docs/launcher.md#launcher-settings-and-the-default-home)
 
 </details>
 
