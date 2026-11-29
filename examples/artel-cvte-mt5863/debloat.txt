@@ -3,6 +3,11 @@
 # Android/cvt_mt5863_eu:7.0/NRD90M/builde04231459:userdebug/release-keys, about 800 MB RAM, 1920x1080.
 # Stock launcher: com.cvte.tv.launcher. Live TV: com.cvte.tv.androidsetting/.TvSettingActivity (the tuner has
 # no leanback entry; set live_tv_package to that component, see launcher/app/src/main/res/values/config.xml).
+# These config.xml notes assume a launcher running on this set, and the published one cannot: it is minSdk 26
+# (Android 8) and `pm install` answers INSTALL_FAILED_OLDER_SDK on this API 24 board (#576,
+# docs/TROUBLESHOOTING.md), so they take a build with a lower minSdk - docs/devices/mtek-mk32cs1nb.md has the
+# four changes such a build needs. The same board family as examples/challenger-32t22bt, whose list says the
+# same. The debloat half applies as it is, from the stock home screen.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/artel-cvte-mt5863/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/artel-cvte-mt5863/debloat.txt
