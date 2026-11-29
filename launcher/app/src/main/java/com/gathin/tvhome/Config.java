@@ -54,6 +54,20 @@ final class Config {
     static boolean settingsChanged(long seen, long current) {
         return seen != current;
     }
+
+    /** External storage, where a theme's config.json and wallpapers live, is mounted now. */
+    static boolean storageMounted() {
+        return Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
+    }
+
+    /**
+     * True when Home was built before external storage was mounted and it is mounted now (storage {@code state}).
+     * Such a Home has the theme from the copy in getFilesDir() (see readOverlay) but no wallpaper, which is only on
+     * the storage; it rebuilds then instead of waiting for the next process start.
+     */
+    static boolean storageArrived(boolean mountedAtLoad, String state) {
+        return !mountedAtLoad && Environment.MEDIA_MOUNTED.equals(state);
+    }
     private static final String THEME_REVISION_NAME = "theme_revision";
     private static final String THEME_SIGNATURE_KEY = "theme_signature";
 
@@ -554,7 +568,7 @@ final class Config {
 
         File dir = dir(ctx);
         File file = dir != null ? new File(dir, FILE_NAME) : null;
-        boolean mounted = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
+        boolean mounted = storageMounted();
         JSONObject json = readOverlay(ctx, file, mounted);
         if (json != null) {
             applied = true;

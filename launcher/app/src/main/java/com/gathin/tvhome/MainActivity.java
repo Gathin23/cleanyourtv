@@ -306,6 +306,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             openStartAppOnWake();
         }
     };
+    /** External storage was mounted when this Home read its Config (see Config.storageArrived). */
+    private boolean storageMountedAtLoad = true;
+    /** Registered only while storageMountedAtLoad is false: the storage came up after Home started. */
+    private BroadcastReceiver storageReceiver;
     /** hidden_apps as the adapter sees them (config.xml or a theme's config.json): a hidden app gets no card either. */
     private Set<String> hiddenApps = Collections.emptySet();
     /** library_excluded_apps: packages the App library catalogue never offers. */
@@ -446,6 +450,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // The pill follows the network callbacks and each return to Home; only the festive light follows the
             // signal level, so only it needs this minute's binder calls (about 7 ms on the UI thread).
             if (festive) updateWifiLabel();
+            if (reloadIfStorageArrived()) return;
             sky.update();
             wallpaperPlayer.update();
             handler.postDelayed(this, MINUTE_MS);
@@ -462,7 +467,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
-        // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
+        // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh). Read the storage
+        // state first: if it is mounted in between, the one extra rebuild is harmless.
+        storageMountedAtLoad = Config.storageMounted();
         Config cfg = Config.load(this);
         homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
         clockFormat = cfg.clockFormat;
@@ -969,6 +976,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 registerReceiver(wakeReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
             }
         }
+        // Home can start before external storage is mounted (at every boot on some Xiaomi TVs): the theme comes from
+        // the copy in getFilesDir(), but its wallpapers are only on the storage. Rebuild once it is mounted; onResume
+        // and the minute tick check too, in case the broadcast never comes.
+        if (!storageMountedAtLoad) {
+            storageReceiver = new BroadcastReceiver() {
+                @Override
+                public void onReceive(Context context, Intent intent) {
+                    reloadIfStorageArrived();
+                }
+            };
+            IntentFilter mounted = new IntentFilter(Intent.ACTION_MEDIA_MOUNTED);
+            mounted.addDataScheme("file");
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(storageReceiver, mounted, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(storageReceiver, mounted);
+            }
+        }
 
         // From the application, not this activity: on Android 12 a ConnectivityManager keeps the context it was
         // made with (its static sInstance, and the callback Messenger the system holds), so every recreate() left
@@ -1111,6 +1136,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             recreate();
             return;
         }
+        if (reloadIfStorageArrived()) return;
         // Something changed in Launcher settings: rebuild with it, however the settings were left. Only Back
         // delivered their RESULT_OK; Home (the remote's button) clears them off this task and the result comes
         // back cancelled, so a new wallpaper or layout waited for the next process start.
@@ -1164,6 +1190,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 handler.postDelayed(this::playPetalShower, 450);
             }
         }
+    }
+
+    /** Rebuilds Home (Config and wallpaper included) when it was built before the storage was mounted and it is now. */
+    private boolean reloadIfStorageArrived() {
+        if (isFinishing() || !Config.storageArrived(storageMountedAtLoad, Environment.getExternalStorageState())) return false;
+        storageMountedAtLoad = true;   // one rebuild, even if the broadcast and a resume both get here
+        recreate();
+        return true;
     }
 
     /** Launcher settings' change count (Config.SETTINGS_REVISION_KEY); onResume rebuilds Home when it moved. */
@@ -1415,6 +1449,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (gameDay != null) gameDay.shutdown();
         unregisterReceiver(packageReceiver);
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
+        if (storageReceiver != null) unregisterReceiver(storageReceiver);
         wallpaperPlayer.close();
         ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);   // as registered
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);

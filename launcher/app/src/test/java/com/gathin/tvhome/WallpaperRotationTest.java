@@ -121,6 +121,24 @@ public class WallpaperRotationTest {
     }
 
     @Test
+    public void homeBuiltBeforeTheStorageWasMountedRebuildsOnceItIs() throws IOException {
+        // At boot Home can start while external storage is still coming up: the theme's wallpapers are not there yet.
+        File storage = Files.createTempDirectory("storage").toFile();
+        File walls = new File(storage, "wallpapers");
+        assertTrue(WallpaperRotation.images(walls).isEmpty());
+        assertFalse(Config.storageArrived(false, android.os.Environment.MEDIA_UNMOUNTED));
+        assertFalse(Config.storageArrived(false, android.os.Environment.MEDIA_CHECKING));
+        // Mounted: the pictures can be read now, and Home rebuilds to read them.
+        assertTrue(walls.mkdir());
+        touch(walls, "morning.jpg", 10);
+        assertEquals(Collections.singletonList("morning.jpg"), names(WallpaperRotation.images(walls)));
+        assertTrue(Config.storageArrived(false, android.os.Environment.MEDIA_MOUNTED));
+        // Home built with the storage mounted never rebuilds for it.
+        assertFalse(Config.storageArrived(true, android.os.Environment.MEDIA_MOUNTED));
+        assertFalse(Config.storageArrived(true, android.os.Environment.MEDIA_UNMOUNTED));
+    }
+
+    @Test
     public void dueOnlyWithRotationOnAndTheIntervalPassed() {
         long minute = 60_000L;
         assertFalse(WallpaperRotation.due(0, 10 * minute, 0));             // rotation off
