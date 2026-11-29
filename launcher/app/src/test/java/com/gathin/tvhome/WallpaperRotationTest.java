@@ -139,6 +139,31 @@ public class WallpaperRotationTest {
     }
 
     @Test
+    public void homeWithoutItsThemesWallpaperRebuildsOnceThePicturesCanBeRead() throws IOException {
+        // Home loaded with the theme folder still empty: a rotating theme asked for pictures and got none.
+        assertTrue(Config.wallpaperMissing(true, true, true, false));
+        assertTrue(Config.wallpaperMissing(true, false, false, false));    // folder unreadable, theme unknown
+        assertFalse(Config.wallpaperMissing(true, false, true, false));    // readable, and nothing asks for one
+        assertFalse(Config.wallpaperMissing(false, true, false, false));   // switched off by the theme or on the TV
+        assertFalse(Config.wallpaperMissing(true, true, true, true));      // it has its wallpaper
+        File dir = Files.createTempDirectory("theme").toFile();
+        assertFalse(Config.wallpaperArrived(true, dir, true, null));
+        assertFalse(Config.wallpaperArrived(true, null, true, null));
+        File walls = new File(dir, "wallpapers");
+        assertTrue(walls.mkdir());
+        assertFalse(Config.wallpaperArrived(true, dir, true, null));
+        // Later the pictures are there: rebuild, but only for a Home that missed them and only the way load reads them.
+        touch(walls, "morning.jpg", 10);
+        assertTrue(Config.wallpaperArrived(true, dir, true, null));
+        assertFalse(Config.wallpaperArrived(false, dir, true, null));
+        assertFalse(Config.wallpaperArrived(true, dir, false, null));          // no rotation: the collection is not read
+        assertFalse(Config.wallpaperArrived(true, dir, false, "evening.jpg")); // a pick that is not there
+        assertTrue(Config.wallpaperArrived(true, dir, false, "morning.jpg"));
+        touch(dir, Config.WALLPAPER_NAME, 10);
+        assertTrue(Config.wallpaperArrived(true, dir, false, null));
+    }
+
+    @Test
     public void dueOnlyWithRotationOnAndTheIntervalPassed() {
         long minute = 60_000L;
         assertFalse(WallpaperRotation.due(0, 10 * minute, 0));             // rotation off

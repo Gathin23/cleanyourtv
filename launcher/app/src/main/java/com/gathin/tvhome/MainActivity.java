@@ -308,7 +308,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     };
     /** External storage was mounted when this Home read its Config (see Config.storageArrived). */
     private boolean storageMountedAtLoad = true;
-    /** Registered only while storageMountedAtLoad is false: the storage came up after Home started. */
+    /** The Config this Home was built from: its wallpaperMissing says whether the wallpaper could not be read then. */
+    private Config homeConfig;
+    /** One wallpaper rebuild per process (Config.wallpaperArrived), however the checks below race. */
+    private static boolean wallpaperRebuilt;
+    /** Registered only when storageMountedAtLoad is false or the wallpaper was missing at load. */
     private BroadcastReceiver storageReceiver;
     /** hidden_apps as the adapter sees them (config.xml or a theme's config.json): a hidden app gets no card either. */
     private Set<String> hiddenApps = Collections.emptySet();
@@ -471,6 +475,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // state first: if it is mounted in between, the one extra rebuild is harmless.
         storageMountedAtLoad = Config.storageMounted();
         Config cfg = Config.load(this);
+        homeConfig = cfg;
         homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
         clockFormat = cfg.clockFormat;
         ClockFormat.apply(getWindow().getDecorView(), clockFormat);
@@ -978,8 +983,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         // Home can start before external storage is mounted (at every boot on some Xiaomi TVs): the theme comes from
         // the copy in getFilesDir(), but its wallpapers are only on the storage. Rebuild once it is mounted; onResume
-        // and the minute tick check too, in case the broadcast never comes.
-        if (!storageMountedAtLoad) {
+        // and the minute tick check too, in case the broadcast never comes. The storage state is not the only sign:
+        // a Config that should have a wallpaper and could not read one rebuilds once the pictures can be read.
+        if (!storageMountedAtLoad || homeConfig.wallpaperMissing) {
             storageReceiver = new BroadcastReceiver() {
                 @Override
                 public void onReceive(Context context, Intent intent) {
@@ -1192,10 +1198,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
-    /** Rebuilds Home (Config and wallpaper included) when it was built before the storage was mounted and it is now. */
+    /**
+     * Rebuilds Home (Config and wallpaper included) when it was built before the storage was mounted and it is now,
+     * or when its Config had no wallpaper although the theme asks for one and the pictures can be read now.
+     */
     private boolean reloadIfStorageArrived() {
-        if (isFinishing() || !Config.storageArrived(storageMountedAtLoad, Environment.getExternalStorageState())) return false;
+        if (isFinishing()) return false;
+        boolean storage = Config.storageArrived(storageMountedAtLoad, Environment.getExternalStorageState());
+        boolean wallpaper = !storage && !wallpaperRebuilt && homeConfig != null && homeConfig.wallpaperMissing
+                && homeConfig.wallpaperArrived(Config.dir(this));
+        if (!storage && !wallpaper) return false;
         storageMountedAtLoad = true;   // one rebuild, even if the broadcast and a resume both get here
+        if (wallpaper) wallpaperRebuilt = true;
+        homeConfig = null;
         recreate();
         return true;
     }
