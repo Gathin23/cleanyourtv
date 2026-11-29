@@ -417,7 +417,7 @@ public class MainActivity extends Activity {
 
     /** A poster that was shown before is set at once, so that a new read of the queue does not blink. */
     private void poster(Row row, Config.Server server, boolean film, int mediaId, int mine) {
-        Bitmap ready = posters.shown(film, mediaId);
+        Bitmap ready = posters.shown(server, film, mediaId);
         if (ready != null) {
             row.poster.setImageBitmap(ready);
             return;
