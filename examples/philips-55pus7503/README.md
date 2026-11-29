@@ -143,3 +143,41 @@ owner's request (`settings put global window_animation_scale 1` and its two sibl
 opened the replacement launcher without `HOME_KEY_SERVICE`. With no aerial connected, `live_tv_package` was left
 empty and `org.droidtv.playtv` stayed in `hidden_apps`. Not tested here: tuner reception, Ambilight, USB playback,
 Chromecast sending.
+
+## Fifth unit: Philips 55OLED903/12 (one week)
+
+The Philips 55OLED903/12 in Europe is recorded here as a fifth tested unit on the same product,
+board and firmware build: fingerprint `Philips/PH7M_EU_5596/PH7M_EU_5596:8.0.0/OC/4718:user/release-keys`,
+security patch 2021-01-05. It is a 2017 OLED on the same TPM171E platform as the LED models above.
+
+### TVINPUT_ALLOW on this unit
+
+On this 55OLED903/12, `org.droidtv.demome` and `org.droidtv.usagelogger` request
+`android.permission.TV_INPUT_HARDWARE` without serving a `TvInputService`, so the guard in
+`tools/disable.sh` skips them unless the batch containing those two is applied with
+`TVINPUT_ALLOW=1`. The tuner and HDMI inputs are served by `com.mediatek.tunerservice` and
+`com.mediatek.tvinput`, which stay enabled; after the reboot, HDMI playback and the physical Input
+button's Philips Sources menu were confirmed working with both disabled. On another unit, verify
+the inputs before trusting this reading.
+
+### Tested package choices
+
+All active lines of [debloat.txt](debloat.txt) were applied, plus the three commented options the
+50PUS7303 and 49PUS7502 also enabled: store-demo stickers, Twitter sharing and the NetTV app gallery. Prime Video
+and Alexa were kept on this unit (owner choice). The stock launcher was disabled only after the
+replacement launcher answered HOME, per the Home guard.
+
+### Power-on behaviour (no antenna)
+
+This unit has no antenna, but the firmware still opens the Live TV app (`org.droidtv.playtv`) at
+power-on. The launcher was therefore built with `HOME_KEY_SERVICE=1` and `power_on_home_always=true`:
+after the firmware puts Live TV in front, the launcher returns to Home without any key press.
+Verified over a reboot: with no key pressed, `mResumedActivity` is the launcher. A set with an
+antenna that wants Live TV at power-on should use `boot_to_live_tv` instead, never both.
+
+### Re-check after one week
+
+Applied 2026-11-22 and re-checked live on 2026-11-29: every line of the list was still disabled,
+nothing had re-enabled itself at boot, the HDMI and tuner input services were still served, and the
+JointSpace/Ambilight control API answered on port 1926. The owner reports the physical remote
+(Volume repeat, Home, Sources) working normally.
