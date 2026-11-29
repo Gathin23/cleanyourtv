@@ -19,9 +19,23 @@ import java.util.Random;
  * (spectral flux), so a slow song drifts and a loud one spins. Runs on the GL thread of an {@link AmbienceView}.
  */
 final class AmbienceRenderer {
-    private static final int SHAPES = 15;
+    private static final int SHAPES = 21;
+    /** Shapes from this index on are 3D curves, turned and drawn in perspective. */
+    private static final int FIRST_3D = 15;
+    private static final float CHANCE_3D = 0.45f;
+    /** Copies 1 to 5 of a 3D shape: each is as many times rarer than the one before as its own count. */
+    private static final int[] COPIES_3D_WEIGHTS = {120, 60, 20, 5, 1};
+    private static final float[] CUBE_PATH = path(new float[][] {
+            {-1, -1, -1}, {1, -1, -1}, {1, 1, -1}, {-1, 1, -1}, {-1, -1, -1}, {-1, -1, 1}, {1, -1, 1}, {1, 1, 1},
+            {-1, 1, 1}, {-1, -1, 1}, {1, -1, 1}, {1, -1, -1}, {1, 1, -1}, {1, 1, 1}, {-1, 1, 1}, {-1, 1, -1}}, 0.62f);
+    private static final float[] OCTAHEDRON_PATH = path(new float[][] {
+            {1, 0, 0}, {0, 1, 0}, {-1, 0, 0}, {0, -1, 0}, {1, 0, 0}, {0, 0, 1}, {-1, 0, 0}, {0, 0, -1}, {1, 0, 0},
+            {0, 0, 1}, {0, 1, 0}, {0, 0, -1}, {0, -1, 0}, {0, 0, 1}}, 1f);
     private static final int[] SYMMETRIES = {1, 2, 3, 4, 6};
     private static final int MAX_COPIES = 6;
+    private static final int OBJECT_SLOTS = 3;
+    /** Of the presets that carry wireframes: one 75%, two 20%, three 5%. */
+    private static final int[] OBJECT_COUNT_WEIGHTS = {15, 4, 1};
     private static final int POINTS = 192;
     /** Plotting the wave against itself a few samples later gives loops; a quarter-buffer lag gives noise. */
     private static final int LISSAJOUS_LAG = 5;
@@ -98,9 +112,21 @@ final class AmbienceRenderer {
         int wobbleWaves;
         float stretch;
         float seed;
+        /** Per slot, a wireframe from {@link WireObjects}, or -1 for none. */
+        final int[] object = {-1, -1, -1};
+        /** The rare shaded solid drawn into the trails, or null. */
+        CgiRenderer.Look cgi;
+        /** Turn rates of a 3D shape around x and y. */
+        float turnX;
+        float turnY;
+        final float[] objectSize = new float[OBJECT_SLOTS];
+        final float[] spinX = new float[OBJECT_SLOTS];
+        final float[] spinY = new float[OBJECT_SLOTS];
+        final float[] spinZ = new float[OBJECT_SLOTS];
     }
 
     private final Random random = new Random();
+    private final CgiRenderer cgi = new CgiRenderer();
     private final int themeColor;
     private final int themeColor2;
     private final float maxAlpha;
@@ -118,6 +144,8 @@ final class AmbienceRenderer {
     private final float[] shapedLag = new float[POINTS];
     private final FloatBuffer quad = floats(new float[] {-1, -1, 1, -1, -1, 1, 1, 1});
     private final FloatBuffer shapeBuffer = floats(points);
+    private final float[] objectPoints = new float[WireObjects.SEGMENTS * 4];
+    private final FloatBuffer objectBuffer = floats(objectPoints);
 
     private int feedbackProgram;
     private int shapeProgram;
@@ -164,6 +192,17 @@ final class AmbienceRenderer {
     private float energy;
     private float bassAverage;
     private float punch;
+    private final float[] objX = {0.5f, 0.3f, 0.7f};
+    private final float[] objY = {0.5f, 0.65f, 0.35f};
+    private final float[] objVX = {0.0011f, -0.0009f, 0.0007f};
+    private final float[] objVY = {0.0008f, 0.0010f, -0.0012f};
+    private final float[] rotX = new float[OBJECT_SLOTS];
+    private final float[] rotY = new float[OBJECT_SLOTS];
+    private final float[] rotZ = new float[OBJECT_SLOTS];
+    private float spin3X;
+    private float spin3Y;
+    private final float[] spin3Cos = new float[2];
+    private final float[] spin3Sin = new float[2];
 
     /** Opaque for a surface with nothing of ours behind it; otherwise black between the trails is see-through. */
     AmbienceRenderer(int themeColor, int themeColor2, float maxAlpha, boolean opaque) {
@@ -184,6 +223,7 @@ final class AmbienceRenderer {
         feedbackProgram = program(QUAD_VS, FEEDBACK_FS);
         shapeProgram = program(SHAPE_VS, SHAPE_FS);
         showProgram = program(QUAD_VS, SHOW_FS);
+        cgi.init();
         fbCos = GLES20.glGetUniformLocation(feedbackProgram, "uCos");
         fbSin = GLES20.glGetUniformLocation(feedbackProgram, "uSin");
         fbZoom = GLES20.glGetUniformLocation(feedbackProgram, "uZoom");
@@ -266,6 +306,12 @@ final class AmbienceRenderer {
         time += 0.016f * motion;
         phaseX += 0.016f * lerp(previous.orbitSpeedX, now.orbitSpeedX, t) * motion;
         phaseY += 0.016f * lerp(previous.orbitSpeedY, now.orbitSpeedY, t) * motion;
+        spin3X += 0.016f * lerp(previous.turnX, now.turnX, t) * motion;
+        spin3Y += 0.016f * lerp(previous.turnY, now.turnY, t) * motion;
+        spin3Cos[0] = (float) Math.cos(spin3X);
+        spin3Sin[0] = (float) Math.sin(spin3X);
+        spin3Cos[1] = (float) Math.cos(spin3Y);
+        spin3Sin[1] = (float) Math.sin(spin3Y);
         spin = (spin + turn * 0.3f * motion) % 360f;
         hue = (hue + 0.1f + 0.6f * energy) % 360f;
 
@@ -303,6 +349,8 @@ final class AmbienceRenderer {
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         GLES20.glUseProgram(shapeProgram);
         drawCurves(capture, cx, cy, t);
+        drawSolid(cx, cy, t, motion);
+        drawObjects(t, motion);
 
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
         GLES20.glViewport(0, 0, w, h);
@@ -324,6 +372,7 @@ final class AmbienceRenderer {
         GLES20.glDeleteProgram(feedbackProgram);
         GLES20.glDeleteProgram(shapeProgram);
         GLES20.glDeleteProgram(showProgram);
+        cgi.release();
     }
 
     private void clearAll() {
@@ -413,6 +462,93 @@ final class AmbienceRenderer {
         }
     }
 
+    private void drawSolid(float cx, float cy, float t, float motion) {
+        CgiRenderer.Look from = previous.cgi != null ? previous.cgi : now.cgi;
+        CgiRenderer.Look to = now.cgi != null ? now.cgi : previous.cgi;
+        if (from == null) return;
+        float presence = lerp(previous.cgi != null ? 1f : 0f, now.cgi != null ? 1f : 0f, t);
+        if (presence <= 0.01f) return;
+        colorFor(previous, 0);
+        fromRgb[0] = rgba[0];
+        fromRgb[1] = rgba[1];
+        fromRgb[2] = rgba[2];
+        colorFor(now, 0);
+        for (int c = 0; c < 3; c++) rgba[c] = lerp(fromRgb[c], rgba[c], t);
+        cgi.draw(from, to, t, presence * level, cx / w * 2f - 1f, cy / h * 2f - 1f, w / (float) h, rgba,
+                bass, energy, motion);
+    }
+
+    /**
+     * The presets' wireframes, slot by slot: where both presets fill a slot the two solids morph segment by
+     * segment, and one only one preset has fades with the morph. Each drifts and bounces off the edges on its own,
+     * turns in 3D and pulses with the bass, thin and half transparent so it stays behind the curves.
+     */
+    private void drawObjects(float t, float motion) {
+        for (int k = 0; k < OBJECT_SLOTS; k++) drawObject(k, t, motion);
+    }
+
+    private void drawObject(int k, float t, float motion) {
+        int from = previous.object[k];
+        int to = now.object[k];
+        if (from < 0 && to < 0) return;
+        float presence = lerp(from >= 0 ? 1f : 0f, to >= 0 ? 1f : 0f, t);
+        if (presence <= 0.01f) return;
+        Preset a = from >= 0 ? previous : now;
+        Preset b = to >= 0 ? now : previous;
+        float[] shapeA = WireObjects.ALL[from >= 0 ? from : to];
+        float[] shapeB = WireObjects.ALL[to >= 0 ? to : from];
+        float size = Math.min(w, h) * lerp(a.objectSize[k], b.objectSize[k], t)
+                * (1f + bass * 0.2f * energy + punch * 0.1f);
+
+        rotX[k] += 0.016f * motion * lerp(a.spinX[k], b.spinX[k], t);
+        rotY[k] += 0.016f * motion * lerp(a.spinY[k], b.spinY[k], t);
+        rotZ[k] += 0.016f * motion * lerp(a.spinZ[k], b.spinZ[k], t);
+        float margin = size / Math.min(w, h) + 0.05f;
+        objX[k] += objVX[k] * motion;
+        objY[k] += objVY[k] * motion * w / h;
+        if (objX[k] < margin || objX[k] > 1 - margin) objVX[k] = -objVX[k];
+        if (objY[k] < margin || objY[k] > 1 - margin) objVY[k] = -objVY[k];
+        objX[k] = Math.max(margin, Math.min(1 - margin, objX[k]));
+        objY[k] = Math.max(margin, Math.min(1 - margin, objY[k]));
+
+        float cxr = (float) Math.cos(rotX[k]);
+        float sxr = (float) Math.sin(rotX[k]);
+        float cyr = (float) Math.cos(rotY[k]);
+        float syr = (float) Math.sin(rotY[k]);
+        float czr = (float) Math.cos(rotZ[k]);
+        float szr = (float) Math.sin(rotZ[k]);
+        float ox = objX[k] * w;
+        float oy = objY[k] * h;
+        for (int v = 0; v < WireObjects.SEGMENTS * 2; v++) {
+            float x = lerp(shapeA[v * 3], shapeB[v * 3], t);
+            float y = lerp(shapeA[v * 3 + 1], shapeB[v * 3 + 1], t);
+            float z = lerp(shapeA[v * 3 + 2], shapeB[v * 3 + 2], t);
+            float y1 = y * cxr - z * sxr;
+            float z1 = y * sxr + z * cxr;
+            float x2 = x * cyr + z1 * syr;
+            float z2 = -x * syr + z1 * cyr;
+            float x3 = x2 * czr - y1 * szr;
+            float y3 = x2 * szr + y1 * czr;
+            float perspective = 3f / (3f + z2);
+            objectPoints[v * 2] = (ox + x3 * size * perspective) / w * 2f - 1f;
+            objectPoints[v * 2 + 1] = (oy + y3 * size * perspective) / h * 2f - 1f;
+        }
+        hsv[0] = (hue + 150f + 40f * k) % 360f;
+        int c = Color.HSVToColor(hsv);
+        rgba[0] = Color.red(c) / 255f;
+        rgba[1] = Color.green(c) / 255f;
+        rgba[2] = Color.blue(c) / 255f;
+        rgba[3] = presence * 0.5f;
+        GLES20.glUniform4fv(shapeColor, 1, rgba, 0);
+        GLES20.glUniform1f(shapeRound, 0f);
+        GLES20.glLineWidth(Math.min(lineWidthMax, 1.2f * pxScale));
+        objectBuffer.position(0);
+        objectBuffer.put(objectPoints).position(0);
+        GLES20.glEnableVertexAttribArray(shapePos);
+        GLES20.glVertexAttribPointer(shapePos, 2, GLES20.GL_FLOAT, false, 0, objectBuffer);
+        GLES20.glDrawArrays(GLES20.GL_LINES, 0, WireObjects.SEGMENTS * 2);
+    }
+
     /** POINTS points of a preset's shape around (0, 0), unrotated, in pixels. */
     private void curve(Preset p, AudioCapture capture, float radius, float[] out) {
         float[] bands = capture.bands;
@@ -423,6 +559,7 @@ final class AmbienceRenderer {
             float s = shaped[i];
             float x;
             float y;
+            float z = 0f;
             switch (p.shape) {
                 case 0: {
                     float r = radius * (1f + s * 0.9f * amp);
@@ -514,6 +651,48 @@ final class AmbienceRenderer {
                     y = -(float) Math.cos(t) * r;
                     break;
                 }
+                case 15: {
+                    double lat = Math.PI * (u - 0.5);
+                    double lon = 2 * Math.PI * 8 * u;
+                    float d = 1f + s * 0.3f * amp;
+                    x = (float) (Math.cos(lat) * Math.cos(lon)) * d;
+                    y = (float) Math.sin(lat) * d;
+                    z = (float) (Math.cos(lat) * Math.sin(lon)) * d;
+                    break;
+                }
+                case 16: {
+                    int knotP = 2 + p.petals % 2;
+                    int knotQ = knotP + 1 + p.petals % 3;
+                    float r = (0.7f + 0.3f * (float) Math.cos(knotQ * a)) * (1f + s * 0.3f * amp);
+                    x = r * (float) Math.cos(knotP * a);
+                    y = 0.3f * (float) Math.sin(knotQ * a) * (1f + s * 0.3f * amp);
+                    z = r * (float) Math.sin(knotP * a);
+                    break;
+                }
+                case 17:
+                case 18: {
+                    float[] path = p.shape == 17 ? CUBE_PATH : OCTAHEDRON_PATH;
+                    float d = 1f + s * 0.35f * amp;
+                    x = path[i * 3] * d;
+                    y = path[i * 3 + 1] * d;
+                    z = path[i * 3 + 2] * d;
+                    break;
+                }
+                case 19: {
+                    double turn = 2 * Math.PI * 5 * u;
+                    float d = 0.6f * (1f + s * 0.4f * amp);
+                    x = (float) Math.cos(turn) * d;
+                    y = (u - 0.5f) * 2f;
+                    z = (float) Math.sin(turn) * d;
+                    break;
+                }
+                case 20: {
+                    float d = 1f + s * 0.3f * amp;
+                    x = (float) Math.sin(3 * a) * d;
+                    y = (float) Math.sin(4 * a + 0.7) * d;
+                    z = (float) Math.sin(5 * a + 1.3) * d;
+                    break;
+                }
                 default: {
                     double t = a * 7;
                     float k = p.spiro;
@@ -522,6 +701,15 @@ final class AmbienceRenderer {
                     y = (float) ((1 - k) * Math.sin(t) - 0.8 * k * Math.sin((1 - k) / k * t)) * radius * 1.3f * d;
                     break;
                 }
+            }
+            if (p.shape >= FIRST_3D) {
+                float y1 = y * spin3Cos[0] - z * spin3Sin[0];
+                float z1 = y * spin3Sin[0] + z * spin3Cos[0];
+                float x2 = x * spin3Cos[1] + z1 * spin3Sin[1];
+                float z2 = -x * spin3Sin[1] + z1 * spin3Cos[1];
+                float perspective = 3f / (3f + z2);
+                x = x2 * radius * 1.25f * perspective;
+                y = y1 * radius * 1.25f * perspective;
             }
             if (p.wobble > 0) {
                 float m = 1f + p.wobble * (float) Math.sin(p.wobbleWaves * a + time * 1.3f + p.seed);
@@ -589,9 +777,11 @@ final class AmbienceRenderer {
 
     private Preset randomPreset() {
         Preset p = new Preset();
-        p.shape = random.nextInt(SHAPES);
+        p.shape = random.nextFloat() < CHANCE_3D
+                ? FIRST_3D + random.nextInt(SHAPES - FIRST_3D) : random.nextInt(FIRST_3D);
         p.symmetry = SYMMETRIES[random.nextInt(SYMMETRIES.length)];
         if ((p.shape == 1 || p.shape == 3 || p.shape == 12) && p.symmetry > 3) p.symmetry = 1 + random.nextInt(3);
+        if (p.shape >= FIRST_3D) p.symmetry = copies3d();
         p.dots = random.nextInt(4) == 0 ? 1f : 0f;
         p.size = 0.22f + random.nextFloat() * 0.2f;
         p.zoom = 1.01f + random.nextFloat() * 0.04f;
@@ -613,7 +803,36 @@ final class AmbienceRenderer {
         p.wobbleWaves = 2 + random.nextInt(7);
         p.stretch = random.nextInt(3) == 0 ? 0f : 0.1f + random.nextFloat() * 0.35f;
         p.seed = random.nextFloat() * 6.28f;
+        p.turnX = (random.nextBoolean() ? 1 : -1) * (0.15f + random.nextFloat() * 0.45f);
+        p.turnY = (random.nextBoolean() ? 1 : -1) * (0.2f + random.nextFloat() * 0.6f);
+        if (random.nextInt(13) == 0) p.cgi = CgiRenderer.Look.random(random);
+        if (random.nextInt(8) == 0) {
+            int count = weighted(OBJECT_COUNT_WEIGHTS);
+            for (int k = 0; k < count; k++) {
+                p.object[k] = random.nextInt(WireObjects.ALL.length);
+                p.objectSize[k] = (0.16f + random.nextFloat() * 0.1f) * (count > 1 ? 0.8f : 1f);
+                p.spinX[k] = (random.nextBoolean() ? 1 : -1) * (0.15f + random.nextFloat() * 0.4f);
+                p.spinY[k] = (random.nextBoolean() ? 1 : -1) * (0.2f + random.nextFloat() * 0.5f);
+                p.spinZ[k] = (random.nextBoolean() ? 1 : -1) * random.nextFloat() * 0.2f;
+            }
+        }
         return p;
+    }
+
+    private int copies3d() {
+        return weighted(COPIES_3D_WEIGHTS);
+    }
+
+    /** 1 to weights.length, each as likely as its weight. */
+    private int weighted(int[] weights) {
+        int total = 0;
+        for (int weight : weights) total += weight;
+        int pick = random.nextInt(total);
+        for (int k = 0; k < weights.length; k++) {
+            pick -= weights[k];
+            if (pick < 0) return k + 1;
+        }
+        return 1;
     }
 
     private void scheduleNext() {
@@ -621,7 +840,7 @@ final class AmbienceRenderer {
         presetMs = MIN_PRESET_MS + (long) (random.nextFloat() * (MAX_PRESET_MS - MIN_PRESET_MS));
     }
 
-    private static int program(String vertex, String fragment) {
+    static int program(String vertex, String fragment) {
         int p = GLES20.glCreateProgram();
         GLES20.glAttachShader(p, shader(GLES20.GL_VERTEX_SHADER, vertex));
         GLES20.glAttachShader(p, shader(GLES20.GL_FRAGMENT_SHADER, fragment));
@@ -646,6 +865,19 @@ final class AmbienceRenderer {
         FloatBuffer b = ByteBuffer.allocateDirect(values.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
         b.put(values).position(0);
         return b;
+    }
+
+    /** POINTS points spread evenly along a closed-or-open polyline of equal-length edges, scaled. */
+    private static float[] path(float[][] corners, float scale) {
+        float[] out = new float[POINTS * 3];
+        int edges = corners.length - 1;
+        for (int i = 0; i < POINTS; i++) {
+            float along = i / (float) (POINTS - 1) * edges;
+            int e = Math.min(edges - 1, (int) along);
+            float f = along - e;
+            for (int k = 0; k < 3; k++) out[i * 3 + k] = (corners[e][k] + (corners[e + 1][k] - corners[e][k]) * f) * scale;
+        }
+        return out;
     }
 
     private static float lerp(float a, float b, float t) {

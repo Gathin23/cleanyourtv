@@ -287,8 +287,12 @@ such as Netflix often bypasses the output mix and shows nothing. It needs the RE
 `launcher/build-and-install.sh` grants; after an install by hand run
 `adb shell pm grant com.gathin.tvhome android.permission.RECORD_AUDIO`.
 
-`ambience` renders on the GPU in its own thread, morphs between fifteen shapes with twist, wobble and stretch
-on top, and scales its motion with how busy the music is. It only runs while music plays. On TVs under 3 GB of
+`ambience` renders on the GPU in its own thread, morphs between twenty-one shapes (six of them 3D curves, picked
+for almost half the presets, that turn in perspective: a sphere, a torus knot, a cube, an octahedron, a spring and a 3D Lissajous) with twist,
+wobble and stretch on top, and scales its motion with how busy the music is. About one preset in eight adds
+separate wireframe solids that drift around the screen (one, now and then two, rarely three), and about once every five minutes a
+translucent shaded solid in the curves' own colour grows inside them, morphing between spheres, cubes, tori
+and knots, with the lines running through it. It only runs while music plays. On TVs under 3 GB of
 RAM it renders at a third of the screen, otherwise half, and it drops to 30 fps and then a lighter mode when
 frames come in late. Home runs it at 30 fps; the screensaver at 60.
 
