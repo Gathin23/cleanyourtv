@@ -20,7 +20,8 @@ interface MusicVisual {
         return "ambience".equals(Config.visualizerStyle(ctx))
                 ? new AmbienceView(ctx, fullscreen, color, color2, Config.visualizerResolution(ctx),
                         Config.visualizerSmoothLines(ctx),
-                        Config.visualizerStrongReaction(ctx))
+                        Config.visualizerStrongReaction(ctx),
+                        Config.visualizerPipes(ctx), Config.visualizerNegative(ctx))
                 : new VisualizerView(ctx, fullscreen, color, color2);
     }
 }

@@ -175,6 +175,8 @@ A new key needs one there in the same pull request.
 | `visualizer_resolution` | 25 to 100 | Percent of the screen's width and height `ambience` renders at, sharper as it goes up and heavier on the GPU. On a 4K TV that runs apps at 1080p, 100 is 1080p; 0, the default, is a third of the screen on TVs under 3 GB of RAM and half otherwise |
 | `visualizer_lines` | `classic` or `smooth` | `smooth` rounds the curves of `ambience` between their points and gives lines and dots soft edges instead of stair steps (`classic` by default) |
 | `visualizer_reaction` | `classic` or `strong` | `strong` measures beats and energy against the music itself, so `ambience` also reacts to loud, compressed songs (`classic` by default) |
+| `visualizer_pipes` | `off`, `sometimes` or `only` | See-through glowing pipes roaming freely through 3D space, as one of `ambience`'s effects: busier music brings more of them, and each goes at the pace of its own part of the spectrum (`off` by default) |
+| `visualizer_negative` | bool | Now and then the lines of `ambience` fade to their opposite colours and back; the background and the trails stay as they are (`false` by default) |
 | `visualizer_color` | `#RRGGBB` | First visualizer colour; white by default |
 | `visualizer_color_2` | `#RRGGBB` | Second visualizer colour; `#6EC1FF` by default |
 | `wallpaper_dim` | 0 to 90 | Black overlay over wallpaper images, in percent; 0 by default and no shade view at all |

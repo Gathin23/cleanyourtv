@@ -8,6 +8,7 @@ import android.os.SystemClock;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
+import java.util.Arrays;
 import java.util.Random;
 
 /**
@@ -33,6 +34,11 @@ final class AmbienceRenderer {
             {0, 0, 1}, {0, 1, 0}, {0, 0, -1}, {0, -1, 0}, {0, 0, 1}}, 1f);
     private static final int[] SYMMETRIES = {1, 2, 3, 4, 6};
     private static final int MAX_COPIES = 6;
+    /** With visualizer_pipes "sometimes", one preset in this many has the pipes. */
+    private static final int PIPES_EVERY = 4;
+    /** Of the presets with pipes, one in this many keeps its curve and wireframes too. */
+    private static final int PIPES_MIXED_EVERY = 12;
+    private static final int PIPE_COLORS = 2;
     private static final int OBJECT_SLOTS = 3;
     /** Of the presets that carry wireframes: one 75%, two 20%, three 5%. */
     private static final int[] OBJECT_COUNT_WEIGHTS = {15, 4, 1};
@@ -122,6 +128,9 @@ final class AmbienceRenderer {
         final int[] object = {-1, -1, -1};
         /** The rare shaded solid drawn into the trails, or null. */
         CgiRenderer.Look cgi;
+        /** The pipes instead of a curve, or with it. */
+        boolean pipes;
+        boolean curve = true;
         /** Turn rates of a 3D shape around x and y. */
         float turnX;
         float turnY;
@@ -149,6 +158,11 @@ final class AmbienceRenderer {
     /** visualizer_reaction "strong", or null for the classic thresholds. */
     private final MusicReaction reaction;
     private long reactedAt;
+    private final ColorNegative negative;
+    /** visualizer_pipes, or null when off. */
+    private final PipeRenderer pipes;
+    private final boolean onlyPipes;
+    private final float[] pipeColors = new float[PIPE_COLORS * 3];
     private final SmoothLine line;
     private final float[] fine;
     /** The wave at each curve point, smoothed over neighbours and over time so a click does not make it jump. */
@@ -219,13 +233,16 @@ final class AmbienceRenderer {
 
     /** Opaque for a surface with nothing of ours behind it; otherwise black between the trails is see-through. */
     AmbienceRenderer(int themeColor, int themeColor2, float maxAlpha, boolean opaque, boolean smoothLines,
-                     boolean strongReaction) {
+                     boolean strongReaction, String pipes, boolean negative) {
         this.themeColor = themeColor;
         this.themeColor2 = themeColor2;
         this.maxAlpha = maxAlpha;
         this.opaque = opaque;
         this.smoothLines = smoothLines;
         reaction = strongReaction ? new MusicReaction() : null;
+        this.negative = new ColorNegative(negative, random);
+        onlyPipes = "only".equals(pipes);
+        this.pipes = onlyPipes || "sometimes".equals(pipes) ? new PipeRenderer(random) : null;
         int pieces = (POINTS - 1) * SMOOTH_STEPS;
         line = smoothLines ? new SmoothLine(pieces) : null;
         fine = smoothLines ? new float[(pieces + 1) * 2] : null;
@@ -244,6 +261,7 @@ final class AmbienceRenderer {
         showProgram = program(QUAD_VS, SHOW_FS);
         cgi.init();
         if (smoothLines) line.init();
+        if (pipes != null) pipes.init();
         fbCos = GLES20.glGetUniformLocation(feedbackProgram, "uCos");
         fbSin = GLES20.glGetUniformLocation(feedbackProgram, "uSin");
         fbZoom = GLES20.glGetUniformLocation(feedbackProgram, "uZoom");
@@ -303,10 +321,10 @@ final class AmbienceRenderer {
         }
 
         long clock = SystemClock.uptimeMillis();
+        float dt = Math.max(1L, Math.min(100L, clock - reactedAt)) / 1000f;
+        reactedAt = clock;
         boolean beat;
         if (reaction != null) {
-            float dt = Math.max(1L, Math.min(100L, clock - reactedAt)) / 1000f;
-            reactedAt = clock;
             reaction.update(capture.bands, capturing, dt);
             energy = reaction.energy;
             bass = reaction.bass;
@@ -326,6 +344,7 @@ final class AmbienceRenderer {
             morph = 0f;
             scheduleNext();
         }
+        negative.update(dt);
         boolean morphing = morph < 1f;
         if (morphing) morph = Math.min(1f, morph + MORPH_PER_FRAME);
         float t = smooth(morph);
@@ -381,6 +400,8 @@ final class AmbienceRenderer {
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
         GLES20.glUseProgram(shapeProgram);
         drawCurves(capture, cx, cy, t);
+        drawPipes(capture, dt, beat, t);
+        GLES20.glUseProgram(shapeProgram);
         drawSolid(cx, cy, t, motion);
         drawObjects(t, motion);
 
@@ -406,6 +427,7 @@ final class AmbienceRenderer {
         GLES20.glDeleteProgram(showProgram);
         cgi.release();
         if (smoothLines) line.release();
+        if (pipes != null) pipes.release();
     }
 
     private void clearAll() {
@@ -432,11 +454,27 @@ final class AmbienceRenderer {
         energy += (target - energy) * (target > energy ? 0.05f : 0.01f);
     }
 
+    private void drawPipes(AudioCapture capture, float dt, boolean beat, float t) {
+        if (pipes == null) return;
+        float presence = lerp(previous.pipes ? 1f : 0f, now.pipes ? 1f : 0f, t);
+        if (presence <= 0.01f) return;
+        pipes.update(dt, capture.bands, energy, beat, reaction != null ? reaction.strength : energy);
+        for (int k = 0; k < PIPE_COLORS; k++) {
+            colorFor(previous, k);
+            System.arraycopy(rgba, 0, fromRgb, 0, 3);
+            colorFor(now, k);
+            for (int c = 0; c < 3; c++) pipeColors[k * 3 + c] = lerp(fromRgb[c], rgba[c], t);
+            negative.apply(pipeColors, k * 3);
+        }
+        pipes.draw(w, h, presence * level, bass, pipeColors);
+    }
+
     /**
      * The old and new presets' curves, blended point by point, drawn once per kaleidoscope copy. The copy count
      * morphs too: copies only one preset has fade in or out while the angles between them slide.
      */
     private void drawCurves(AudioCapture capture, float cx, float cy, float t) {
+        float curvePresence = lerp(previous.curve ? 1f : 0f, now.curve ? 1f : 0f, t);
         float base = Math.min(w, h);
         shapeWave(capture.wave);
         curve(previous, capture, base * previous.size, curveFrom);
@@ -467,7 +505,7 @@ final class AmbienceRenderer {
         int round = shapeRound;
 
         for (int k = 0; k < copies; k++) {
-            float presence = Math.min(1f, Math.max(0f, symmetry - k));
+            float presence = Math.min(1f, Math.max(0f, symmetry - k)) * curvePresence;
             if (presence <= 0.01f) continue;
             double turn = Math.toRadians(spin + 360f * k / Math.max(1f, symmetry));
             float cos = (float) Math.cos(turn) * radiusBoost;
@@ -484,6 +522,7 @@ final class AmbienceRenderer {
             fromRgb[2] = rgba[2];
             colorFor(now, k);
             for (int c = 0; c < 3; c++) rgba[c] = lerp(fromRgb[c], rgba[c], t);
+            negative.apply(rgba, 0);
 
             if (dots < 0.99f && smoothLines) {
                 // Copies fade by getting thinner: the pieces overlap at their joints, which shows when see-through.
@@ -884,6 +923,18 @@ final class AmbienceRenderer {
                 p.spinY[k] = (random.nextBoolean() ? 1 : -1) * (0.2f + random.nextFloat() * 0.5f);
                 p.spinZ[k] = (random.nextBoolean() ? 1 : -1) * random.nextFloat() * 0.2f;
             }
+        }
+        if (pipes != null && (onlyPipes || random.nextInt(PIPES_EVERY) == 0)) {
+            p.pipes = true;
+            p.curve = random.nextInt(PIPES_MIXED_EVERY) == 0;
+            if (!p.curve) {
+                p.cgi = null;
+                Arrays.fill(p.object, -1);
+            }
+            p.symmetry = Math.max(2, p.symmetry);
+            p.zoom = 1.006f + random.nextFloat() * 0.02f;
+            p.turn *= 0.5f;
+            p.warp *= 0.5f;
         }
         return p;
     }

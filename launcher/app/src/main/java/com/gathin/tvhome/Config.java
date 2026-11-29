@@ -856,6 +856,18 @@ final class Config {
         return json != null && "strong".equals(string(json, "visualizer_reaction", "classic"));
     }
 
+    /** visualizer_pipes: "off" (default), "sometimes" between the other effects, or "only". */
+    static String visualizerPipes(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json == null ? "off" : string(json, "visualizer_pipes", "off");
+    }
+
+    /** visualizer_negative: lines fading to opposite colours, see ColorNegative; off by default. */
+    static boolean visualizerNegative(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json != null && bool(json, "visualizer_negative", false);
+    }
+
     static int visualizerColor(Context ctx) {
         JSONObject json = themeJson(ctx);
         return json == null ? 0xFFFFFFFF : color(json, "visualizer_color", 0xFFFFFFFF);

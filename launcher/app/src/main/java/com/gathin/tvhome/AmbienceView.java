@@ -70,11 +70,12 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
 
     /** resolution: percent of the screen, at least 25; 0 for a third or half by RAM. */
     AmbienceView(Context ctx, boolean fullscreen, int color, int color2, int resolution, boolean smoothLines,
-                 boolean strongReaction) {
+                 boolean strongReaction, String pipes, boolean negative) {
         super(ctx);
         this.fullscreen = fullscreen;
         audio = ctx.getSystemService(AudioManager.class);
-        renderer = new AmbienceRenderer(color, color2, fullscreen ? 1f : 0.8f, fullscreen, smoothLines, strongReaction);
+        renderer = new AmbienceRenderer(color, color2, fullscreen ? 1f : 0.8f, fullscreen, smoothLines, strongReaction,
+                pipes, negative);
         ActivityManager am = ctx.getSystemService(ActivityManager.class);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(memory);
