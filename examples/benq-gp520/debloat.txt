@@ -53,6 +53,7 @@ com.google.android.play.games
 # Batch 3: launcher handover. setupwraith's RecoveryActivity claims HOME behind launcherx and takes Home once
 # launcherx is off. It can own the Wi-Fi saved during first setup: check
 # `dumpsys wifi | grep -o 'cname=[^ ]*'`, and if it names setupwraith, forget the network and join it again in
-# Settings > Network & Internet first, or disabling it deletes the network. On this unit Wi-Fi stayed connected.
+# Settings > Network & Internet first, or disabling it deletes the network.
+# On this unit every saved network was owned by android.uid.system:1000; Wi-Fi stayed connected.
 # On Google TV, casting (Chromecast built-in) stops without setupwraith; comment out its line to keep casting.
 com.google.android.tungsten.setupwraith
