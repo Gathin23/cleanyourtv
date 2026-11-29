@@ -124,8 +124,8 @@ final class Images {
 
     /**
      * Copies into a hidden file next to the picture and renames it over the picture only once it's whole and
-     * usable, so a failed import never touches a picture of the same name. The hidden file never shows in
-     * {@link #list} ({@link Look#fileName} refuses names starting with a dot).
+     * usable, so an import that fails the check never touches a picture of the same name. The hidden file never
+     * shows in {@link #list} ({@link Look#fileName} refuses names starting with a dot).
      */
     static boolean replace(InputStream in, File dir, String name, Predicate<File> usable) throws IOException {
         File part = File.createTempFile(".import-", ".part", dir);
@@ -140,10 +140,17 @@ final class Images {
                     o.write(buf, 0, n);
                 }
             }
-            done = usable.test(part) && part.renameTo(new File(dir, name));
+            done = commit(part, new File(dir, name), usable);
             return done;
         } finally {
             if (!done) part.delete();
         }
+    }
+
+    /** Renames {@code part} over {@code target} if usable; deletes the target and retries once for platforms whose rename won't replace a file. */
+    static boolean commit(File part, File target, Predicate<File> usable) {
+        boolean done = usable.test(part) && (part.renameTo(target) || (target.delete() && part.renameTo(target)));
+        if (!done) part.delete();
+        return done;
     }
 }

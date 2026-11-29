@@ -254,4 +254,24 @@ public class StartupBrandingTest {
         assertEquals("new", logo(dir));
         onlyLogo(dir);
     }
+
+    @Test
+    public void commitOfUnusablePartKeepsTheTargetAndRemovesThePart() throws IOException {
+        File dir = folderWithLogo();
+        File part = new File(dir, ".push-x.part");
+        Files.write(part.toPath(), "new".getBytes());
+        assertFalse(Images.commit(part, new File(dir, "logo.png"), f -> false));
+        assertEquals("old", logo(dir));
+        onlyLogo(dir);
+    }
+
+    @Test
+    public void commitOfUsablePartReplacesTheTarget() throws IOException {
+        File dir = folderWithLogo();
+        File part = new File(dir, ".push-x.part");
+        Files.write(part.toPath(), "new".getBytes());
+        assertTrue(Images.commit(part, new File(dir, "logo.png"), f -> f.length() == 3));
+        assertEquals("new", logo(dir));
+        onlyLogo(dir);
+    }
 }
