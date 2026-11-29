@@ -862,6 +862,12 @@ final class Config {
         return json == null ? "off" : string(json, "visualizer_pipes", "off");
     }
 
+    /** visualizer_numbers: "off" (default), "sometimes" between the other effects, or "only". */
+    static String visualizerNumbers(Context ctx) {
+        JSONObject json = themeJson(ctx);
+        return json == null ? "off" : string(json, "visualizer_numbers", "off");
+    }
+
     /** visualizer_negative: lines fading to opposite colours, see ColorNegative; off by default. */
     static boolean visualizerNegative(Context ctx) {
         JSONObject json = themeJson(ctx);

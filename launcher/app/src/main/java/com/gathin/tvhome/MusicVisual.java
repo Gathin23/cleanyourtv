@@ -21,7 +21,7 @@ interface MusicVisual {
                 ? new AmbienceView(ctx, fullscreen, color, color2, Config.visualizerResolution(ctx),
                         Config.visualizerSmoothLines(ctx),
                         Config.visualizerStrongReaction(ctx),
-                        Config.visualizerPipes(ctx), Config.visualizerNegative(ctx))
+                        Config.visualizerPipes(ctx), Config.visualizerNumbers(ctx), Config.visualizerNegative(ctx))
                 : new VisualizerView(ctx, fullscreen, color, color2);
     }
 }

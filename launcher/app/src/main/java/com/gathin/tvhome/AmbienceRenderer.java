@@ -162,12 +162,21 @@ final class AmbienceRenderer {
     /** visualizer_pipes, or null when off. */
     private final PipeRenderer pipes;
     private final boolean onlyPipes;
+    /** visualizer_numbers, or null when off. */
+    private final NumberRenderer numbers;
+    private final NumberShow numberShow;
+    private final int[] numberTexture = new int[1];
+    private final int[] numberBuffer = new int[1];
+    private final float[] numberColor = new float[3];
+    private final float[] numberMark = new float[3];
     private final float[] pipeColors = new float[PIPE_COLORS * 3];
     private final SmoothLine line;
     private final float[] fine;
     /** The wave at each curve point, smoothed over neighbours and over time so a click does not make it jump. */
     private final float[] shaped = new float[POINTS];
     private final float[] shapedLag = new float[POINTS];
+    /** The wave for the straight line, which shows every jump: blurred wider and slower. */
+    private final float[] calm = new float[POINTS];
     private final FloatBuffer quad = floats(new float[] {-1, -1, 1, -1, -1, 1, 1, 1});
     private final FloatBuffer shapeBuffer = floats(points);
     private final float[] objectPoints = new float[WireObjects.SEGMENTS * 4];
@@ -233,7 +242,7 @@ final class AmbienceRenderer {
 
     /** Opaque for a surface with nothing of ours behind it; otherwise black between the trails is see-through. */
     AmbienceRenderer(int themeColor, int themeColor2, float maxAlpha, boolean opaque, boolean smoothLines,
-                     boolean strongReaction, String pipes, boolean negative) {
+                     boolean strongReaction, String pipes, String numbers, boolean negative) {
         this.themeColor = themeColor;
         this.themeColor2 = themeColor2;
         this.maxAlpha = maxAlpha;
@@ -242,6 +251,9 @@ final class AmbienceRenderer {
         reaction = strongReaction ? new MusicReaction() : null;
         this.negative = new ColorNegative(negative, random);
         onlyPipes = "only".equals(pipes);
+        boolean onlyNumbers = "only".equals(numbers);
+        this.numbers = onlyNumbers || "sometimes".equals(numbers) ? new NumberRenderer(random) : null;
+        numberShow = this.numbers != null ? new NumberShow(onlyNumbers, random) : null;
         this.pipes = onlyPipes || "sometimes".equals(pipes) ? new PipeRenderer(random) : null;
         int pieces = (POINTS - 1) * SMOOTH_STEPS;
         line = smoothLines ? new SmoothLine(pieces) : null;
@@ -262,6 +274,7 @@ final class AmbienceRenderer {
         cgi.init();
         if (smoothLines) line.init();
         if (pipes != null) pipes.init();
+        if (numbers != null) numbers.init();
         fbCos = GLES20.glGetUniformLocation(feedbackProgram, "uCos");
         fbSin = GLES20.glGetUniformLocation(feedbackProgram, "uSin");
         fbZoom = GLES20.glGetUniformLocation(feedbackProgram, "uZoom");
@@ -284,17 +297,22 @@ final class AmbienceRenderer {
         lineWidthMax = Math.max(1f, range[1]);
         GLES20.glGenTextures(2, textures, 0);
         GLES20.glGenFramebuffers(2, framebuffers, 0);
-        for (int i = 0; i < 2; i++) {
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[i]);
+        if (numbers != null) {
+            GLES20.glGenTextures(1, numberTexture, 0);
+            GLES20.glGenFramebuffers(1, numberBuffer, 0);
+        }
+        for (int i = 0; i < (numbers != null ? 3 : 2); i++) {
+            int texture = i < 2 ? textures[i] : numberTexture[0];
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture);
             GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, w, h, 0, GLES20.GL_RGBA,
                     GLES20.GL_UNSIGNED_BYTE, null);
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MIN_FILTER, GLES20.GL_LINEAR);
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
-            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, framebuffers[i]);
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, i < 2 ? framebuffers[i] : numberBuffer[0]);
             GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0,
-                    GLES20.GL_TEXTURE_2D, textures[i], 0);
+                    GLES20.GL_TEXTURE_2D, texture, 0);
             GLES20.glClearColor(0, 0, 0, 1);
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         }
@@ -405,14 +423,23 @@ final class AmbienceRenderer {
         drawSolid(cx, cy, t, motion);
         drawObjects(t, motion);
 
+        if (numbers != null) drawNumbers(capture, dt, beat, t);
+        boolean behind = numbers != null && numberShow.showing();
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
         GLES20.glViewport(0, 0, w, h);
         GLES20.glDisable(GLES20.GL_BLEND);
         GLES20.glClearColor(0, 0, 0, 0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         GLES20.glUseProgram(showProgram);
-        GLES20.glUniform1f(showAlpha, level * maxAlpha);
-        GLES20.glUniform1f(showOpaque, opaque ? 1f : 0f);
+        GLES20.glUniform1f(showOpaque, opaque && !behind ? 1f : 0f);
+        if (behind) {
+            GLES20.glUniform1f(showAlpha, level * maxAlpha * numberShow.numbers());
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, numberTexture[0]);
+            drawQuad(showPos);
+            GLES20.glEnable(GLES20.GL_BLEND);
+            GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+        }
+        GLES20.glUniform1f(showAlpha, level * maxAlpha * (behind ? numberShow.picture() : 1f));
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[next]);
         drawQuad(showPos);
         current = next;
@@ -428,6 +455,11 @@ final class AmbienceRenderer {
         cgi.release();
         if (smoothLines) line.release();
         if (pipes != null) pipes.release();
+        if (numbers != null) {
+            numbers.release();
+            GLES20.glDeleteFramebuffers(1, numberBuffer, 0);
+            GLES20.glDeleteTextures(1, numberTexture, 0);
+        }
     }
 
     private void clearAll() {
@@ -452,6 +484,30 @@ final class AmbienceRenderer {
         }
         float target = Math.min(1f, flux / (bands.length * 0.06f));
         energy += (target - energy) * (target > energy ? 0.05f : 0.01f);
+    }
+
+    /** Into their own buffer, beside the trails. */
+    private void drawNumbers(AudioCapture capture, float dt, boolean beat, float t) {
+        if (numberShow.update(dt)) numbers.restart();
+        if (!numberShow.showing()) return;
+        numbers.update(dt, capture.bands, energy, bass, beat, reaction != null ? reaction.strength : energy);
+        colorFor(previous, 0);
+        System.arraycopy(rgba, 0, fromRgb, 0, 3);
+        colorFor(now, 0);
+        for (int c = 0; c < 3; c++) numberMark[c] = lerp(fromRgb[c], rgba[c], t);
+        // The marks are the one colour in the picture, so a pale palette lends them the current hue.
+        float most = Math.max(numberMark[0], Math.max(numberMark[1], numberMark[2]));
+        float least = Math.min(numberMark[0], Math.min(numberMark[1], numberMark[2]));
+        float pale = Math.max(0f, Math.min(1f, 1.6f - 2f * (most - least)));
+        hsv[0] = hue;
+        int vivid = Color.HSVToColor(hsv);
+        numberMark[0] = lerp(numberMark[0], Color.red(vivid) / 255f, pale);
+        numberMark[1] = lerp(numberMark[1], Color.green(vivid) / 255f, pale);
+        numberMark[2] = lerp(numberMark[2], Color.blue(vivid) / 255f, pale);
+        for (int c = 0; c < 3; c++) numberColor[c] = 0.62f + 0.12f * numberMark[c];
+        negative.apply(numberMark, 0);
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, numberBuffer[0]);
+        numbers.draw(w, h, bass, numberColor, numberMark);
     }
 
     private void drawPipes(AudioCapture capture, float dt, boolean beat, float t) {
@@ -676,7 +732,7 @@ final class AmbienceRenderer {
                 }
                 case 1:
                     x = (u - 0.5f) * w * 1.1f;
-                    y = s * radius * 1.4f * amp;
+                    y = reaction != null ? calm[i] * radius * 0.8f * amp : s * radius * 1.4f * amp;
                     break;
                 case 2: {
                     float band = bands[Math.min(bands.length - 1, (int) (Math.abs(u - 0.5f) * 2 * bands.length))];
@@ -747,7 +803,7 @@ final class AmbienceRenderer {
                 case 12: {
                     int b = Math.min(bands.length - 1, (int) (Math.abs(u - 0.5f) * 2 * bands.length));
                     x = (u - 0.5f) * w * 1.1f;
-                    y = (i % 2 == 0 ? 1 : -1) * bands[b] * bands[b] * radius * 1.6f * amp;
+                    y = (i % 2 == 0 ? 1 : -1) * bands[b] * bands[b] * radius * (reaction != null ? 0.75f : 1.6f) * amp;
                     break;
                 }
                 case 13: {
@@ -853,6 +909,11 @@ final class AmbienceRenderer {
             shaped[i] += (near - shaped[i]) * follow;
             shapedLag[i] += (lag - shapedLag[i]) * follow;
         }
+        for (int i = 0; i < POINTS; i++) {
+            float sum = 0;
+            for (int d = -3; d <= 3; d++) sum += shaped[Math.max(0, Math.min(POINTS - 1, i + d))];
+            calm[i] += (sum / 7f - calm[i]) * 0.15f;
+        }
     }
 
     private void colorFor(Preset p, int copy) {
@@ -889,6 +950,8 @@ final class AmbienceRenderer {
                 ? FIRST_3D + random.nextInt(SHAPES - FIRST_3D) : random.nextInt(FIRST_3D);
         p.symmetry = SYMMETRIES[random.nextInt(SYMMETRIES.length)];
         if ((p.shape == 1 || p.shape == 3 || p.shape == 12) && p.symmetry > 3) p.symmetry = 1 + random.nextInt(3);
+        // Three lines through the middle make a six-armed cross, too restless with the strong reaction.
+        if (reaction != null && (p.shape == 1 || p.shape == 12)) p.symmetry = 1 + random.nextInt(2);
         if (p.shape >= FIRST_3D) p.symmetry = copies3d();
         p.dots = random.nextInt(4) == 0 ? 1f : 0f;
         p.size = 0.22f + random.nextFloat() * 0.2f;
