@@ -46,6 +46,15 @@ writes, got a number that describes no file. So "the list disables N packages" i
 about the whole file: N is what `tools/disable.sh` would send for it. A header that states no total is
 not read, and a count in words is read through the same map as the sibling comparison.
 
+A fourth shape turned up in the lists themselves, in two sentences no reader could see. `examples/
+skyworth-7t861-a23/debloat.txt` says "The debloat list disables 5 packages by default" - the word
+"debloat" sits between the article and "list", and the total reader expects "the list", so #3472's fix
+to that number had nothing reading it afterwards. Round BK's fold-in then wrote the other one by hand in
+`examples/hisense-55d3kh/debloat.txt`: "38 packages stick on this set; this list disables 37 of them" -
+the first number is what the owner's set reported and is left out of the check, the second is a claim
+about the file. Both are read now: the article may carry "debloat" before the noun, and "this list
+disables N of them" is read as the file's total. A sweep that reads neither fails rather than passing.
+
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
 import re
@@ -63,9 +72,15 @@ EXTRA = re.compile(r"the\s+(\d+)\s+below\s+plus\s+`?([A-Za-z][\w.]*\.[\w.]+)`?",
 # folder's other list. The number is written in words or in digits.
 MORE = re.compile(r"\b([A-Za-z0-9]+)\s+more\s+(?:packages?\s+)?(?:are\s+)?off\s+here\s+than\s+there\b",
                   re.IGNORECASE)
-# `The list disables 7 packages` - the total a header states for the whole file, not for a batch.
-TOTAL = re.compile(r"\b(?:the|this) list (?:disables|sends|applies)\s+(\d+|[A-Za-z]+)\s+packages?\b",
-                   re.IGNORECASE)
+# `The list disables 7 packages` - the total a header states for the whole file, not for a batch. The
+# article can carry the word "debloat" (`The debloat list disables 5 packages by default`).
+TOTAL = re.compile(
+    r"\b(?:the|this)(?: debloat)? list (?:disables|sends|applies)\s+(\d+|[A-Za-z]+)\s+packages?\b",
+    re.IGNORECASE)
+# `38 packages stick on this set; this list disables 37 of them` - the second number is the file's total,
+# the first is what the owner's set reported and is not a claim about the list.
+OF_THEM = re.compile(
+    r"\bthis list (?:disables|sends|applies)\s+(\d+|[A-Za-z]+)\s+of\s+them\b", re.IGNORECASE)
 WORDS = {word: number for number, word in enumerate(
     "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen "
     "seventeen eighteen nineteen twenty".split(), 1)}
@@ -126,6 +141,18 @@ def stated_total(text):
     return found
 
 
+def stated_of_them(text):
+    """Every "this list disables N of them" a file states, as N: the set's own number stays out of it."""
+    found = []
+    for match in OF_THEM.finditer(text):
+        token = match.group(1).lower()
+        if token.isdigit():
+            found.append(int(token))
+        elif token in WORDS:
+            found.append(WORDS[token])
+    return found
+
+
 class HeaderCountTest(unittest.TestCase):
     def test_a_package_named_as_an_extra_is_not_one_of_the_lines_below(self):
         read = 0
@@ -174,6 +201,23 @@ class HeaderCountTest(unittest.TestCase):
             read, 1, "no debloat list states its own total any more"
         )
 
+    def test_the_total_a_header_states_after_the_sets_own_number_is_what_the_list_sends(self):
+        read = 0
+        for path in lists():
+            sent = packages(path)
+            for count in stated_of_them(path.read_text(encoding="utf-8")):
+                read += 1
+                with self.subTest(list=path.parent.name, file=path.name):
+                    self.assertEqual(
+                        count,
+                        len(sent),
+                        f"examples/{path.parent.name}/{path.name} says 'this list disables {count} "
+                        f"of them' and tools/disable.sh would send {len(sent)}: {sent}",
+                    )
+        self.assertGreaterEqual(
+            read, 1, "no debloat list counts itself against the set's own total any more"
+        )
+
 
 class ReaderTest(unittest.TestCase):
     """The reader above, against sentences written here."""
@@ -207,6 +251,27 @@ class StatedTotalReaderTest(unittest.TestCase):
 
     def test_a_word_the_map_has_not_got_is_not_guessed_at(self):
         self.assertEqual(stated_total("# the list disables several packages\n"), [])
+
+    def test_the_word_debloat_before_list_is_read(self):
+        self.assertEqual(stated_total("# The debloat list disables 5 packages by default\n"), [5])
+
+
+class StatedOfThemReaderTest(unittest.TestCase):
+    """The reader for "this list disables N of them", against sentences written here."""
+
+    def test_the_file_s_own_number_is_read(self):
+        self.assertEqual(
+            stated_of_them("# 38 packages stick on this set; this list disables 37 of them.\n"), [37])
+
+    def test_a_number_in_words_is_read(self):
+        self.assertEqual(stated_of_them("# 40 packages installed; this list sends eleven of them\n"), [11])
+
+    def test_the_set_s_own_total_is_not_read(self):
+        # "38 packages stick on this set" is what the owner's set reported, not a claim about the file.
+        self.assertEqual(stated_of_them("# 38 packages stick on this set.\n"), [])
+
+    def test_a_sentence_that_keeps_packages_is_not_read(self):
+        self.assertEqual(stated_of_them("# this list keeps 12 of them enabled\n"), [])
 
 
 class SecondListDifferenceTest(unittest.TestCase):
