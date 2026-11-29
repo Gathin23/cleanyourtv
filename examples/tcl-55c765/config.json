@@ -1,0 +1,21 @@
+{
+  "dock_apps": [
+    "com.netflix.ninja",
+    "com.google.android.youtube.tv",
+    "com.google.android.youtube.tvmusic"
+  ],
+  "hidden_apps": [
+    "com.tcl.partnercustomizer",
+    "com.tcl.suspension",
+    "com.tcl.gallery"
+  ],
+  "live_tv_package": "com.tcl.tv",
+  "app_labels": [
+    "com.tcl.tv=Live TV"
+  ],
+  "settings_key_keycodes": [83],
+  "app_keys": [
+    "190:com.google.android.youtube.tv",
+    "4062:com.netflix.ninja"
+  ]
+}
