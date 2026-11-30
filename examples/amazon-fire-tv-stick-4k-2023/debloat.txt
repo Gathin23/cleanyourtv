@@ -24,8 +24,9 @@
 # rebooting fixed it; which package did it is not known yet (#2950). Until it is, keep that restore command at hand,
 # or run it before a Fire OS update you start yourself.
 #
-# Applied 2026-10-20 in four batches with a screenshot after each, then rebooted: all 57 stayed disabled, Home, Prime
-# Video, Netflix, Globoplay and Disney+ open, Wi-Fi validates.
+# Applied 2026-10-20 in four batches with a screenshot after each, then rebooted: all 57 stayed disabled (the file
+# carried com.amazon.ftvspatial as an active line then; it sends 56 now), Home, Prime Video, Netflix, Globoplay and
+# Disney+ open, Wi-Fi validates.
 # Protected on this build (pm disable-user: "Cannot disable a protected package"), so commented out below, the same set
 # as Fire OS 7 plus the help app: com.amazon.device.metrics, com.amazon.device.logmanager, com.amazon.device.crashmanager,
 # com.amazon.diode, com.fireos.usagestats.proxy, com.amazon.ftvads.deeplinking, com.amazon.tv.csapp.
@@ -35,12 +36,24 @@
 # tv.forcedotaupdater.v2), Alexa voice search, Prime Video (com.amazon.firebat, com.amazon.tv.support), casting and
 # mirroring (cast.sink, dialservice, awvflingreceiver, whisperplay, whisperlink, com.amazon.tv.matter for Matter
 # casting), Amazon sign-in for apps (com.amazon.tv.ottssocompanionapp, com.amazon.imp), profiles, com.amazon.tv.oobe
-# (needed for a factory reset), the screensaver, accessibility (com.amazon.logan), notification center.
+# (needed for a factory reset), the screensaver, accessibility (com.amazon.logan), notification center, presence
+# sensing (com.amazon.ftvspatial).
 # com.amazon.imp confirmed load-bearing on a second AFTKRT unit (same karat board, Fire OS 8.1.8.5): disabling it
 # together with shoptv.client, shoptv.firetv.client, media.recommendations, sneakpeek, systemnotices, tv.earlyaccess
 # and tv.acr left HomeActivity_vNext resumed and the remote fully responsive, but painted nothing -- confirmed black
 # on the physical TV. Re-enabling just those eight (imp included) fixed it within seconds, no reboot needed; the
 # other seven were not re-tested standalone, so this list's existing success with them already disabled stands.
+# com.amazon.ftvspatial stays enabled too. One AFTMA08C15 (same karat board, Fire OS 8.1.8.6, RS8186.3977N) had every
+# entry in Home's left navigation menu -- the ☰ side menu: Settings gear, profiles, search -- do nothing, while
+# `am start -a android.settings.SETTINGS` still opened com.amazon.tv.launcher/.ui.MainSettingsActivity: the launcher
+# was up and only that menu was dead. Re-enabling everything fixed it, and a five-round bisect (disable, reboot, press
+# the menu on the physical remote) ended at 54 packages disabled with ftvspatial the only one back on, the menu
+# working, and disabling ftvspatial again killed it. That bisect ran with 37 and then 54 packages disabled and the menu
+# working, so the animation-scale cause above is not what that unit hit, and tools/disable.sh sets no animation scale
+# (nor does its PowerShell twin). The "Service not found" and "provider ... not found" lines it also logged came from
+# media.recommendations and ceviche, and re-enabling those did not bring the menu back. One unit on one build: if
+# presence and indoor-location sensing matter more to you than the menu, comment this line back in and press the menu
+# on the physical remote (#2950).
 # Fire OS 8 packages looked at and left alone: com.amazon.adep (package verification / security events),
 # com.amazon.platform.fdra (package allowlisting), com.amazon.tv.turnstile (PIN sign-in), com.amazon.tv.consents,
 # com.amazon.ssm / ssmsys (captive portal, error codes), com.amazon.tiramisubootsupport, com.amazon.d3 (has a demo
@@ -117,7 +130,8 @@ com.amazon.livedeviceservice
 com.amazon.privacypassservice              # privacy pass token service
 com.amazon.wifilocker                      # uploads Wi-Fi passwords to Amazon
 com.amazon.tv.acr                          # Automatic Content Recognition
-com.amazon.ftvspatial                      # presence and indoor-location sensing (SensorDataReceiver, IlsProximityReceiver)
+# com.amazon.ftvspatial                    # presence and indoor-location sensing; left enabled after the 8.1.8.6
+#                                          # left-menu report above. Comment back in and test the menu (#2950)
 
 # Ads, sponsored rows, recommendations, promos, shopping
 com.amazon.kso.blackbird                   # launcher ad sync / bidding (aps.GetBidService)
