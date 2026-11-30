@@ -2,7 +2,7 @@
 # (HyperOS TV 3), Android 14 (SDK 34). OS3 sibling of examples/xiaomi-mitv-mftr0-android14/:
 # same com.ts.launcher allowlist for Home, same Hyper screensaver, same AOSP ad-services modules.
 # A box, so there is no tuner and no Live TV package; it ships without Google Play and Play Services.
-# Disabled on 2026-11-30 and left disabled; rebooted once after applying the list - all 21 below
+# Disabled on 2026-11-30 and left disabled; rebooted once after applying the list - all 20 below
 # stayed disabled, Home came up on the new launcher and Wi-Fi was back on the same address.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/xiaomi-mitv-azfu0-android14/debloat.txt
@@ -26,8 +26,10 @@
 #   com.xiaomi.mi_connect_service, com.xiaomi.wfdsinkhelperservice stay enabled.
 # - com.xiaomi.voicecontrol (XiaoAI) and com.xiaomi.smarthome.tv (Mi Home) are off below because this
 #   owner does not use them; uncomment both if the next owner does.
-# - App Store and updater off below: with the App Store gone, install apps over ADB instead. Uncomment
-#   com.xiaomi.mitv.upgrade if you want firmware updates over the air.
+# - App Store off below: with it gone, install apps over ADB instead.
+# - com.xiaomi.mitv.upgrade is commented out on purpose: a shared list keeps the TV's firmware updater
+#   available, so a reader of this folder can still take an update. Uncomment it only for a set that
+#   must not update itself.
 # - ADB: this unit had network ADB on 5555 while USB debugging was on, and no Wireless debugging.
 #   `settings put global adb_enabled 0` closed it at once; `tools/adb-closed.py <tv ip>` then reported
 #   5555 closed. Switch the same Developer-options toggle off when you are done, and revoke the
@@ -59,7 +61,7 @@ com.xiaomi.tweather                      # weather
 com.xiaomi.voicecontrol                  # XiaoAI voice assistant
 com.xiaomi.smarthome.tv                  # Mi Home
 com.xiaomi.mitv.appstore                 # Mi App Store (install over ADB instead)
-com.xiaomi.mitv.upgrade                  # firmware updater
+# com.xiaomi.mitv.upgrade                # firmware updater, left on for shared lists (see notes above)
 com.android.printspooler                 # printing service, no printer on a TV
 
 # Home claimants, disabled one at a time after the new launcher is confirmed (README.md here)
