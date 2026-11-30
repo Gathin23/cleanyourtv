@@ -65,7 +65,7 @@ final class LaserScene extends Scene {
             hit = Math.max(hit, 0.3f + 0.7f * m.strength);
             if (beats >= BEATS_A_PATTERN && since > 2.5f) pattern();
         }
-        if (since > 12f) pattern();
+        if (since > (m.hurry ? 3f : 12f)) pattern();
         hit *= (float) Math.exp(-dt / 0.18f);
         for (int k = 0; k < PARAMS; k++) now[k] += (to[k] - now[k]) * rate(dt, 0.55f);
         swing += dt * now[2] * (0.5f + 1.6f * m.energy);

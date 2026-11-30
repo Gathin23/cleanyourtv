@@ -220,16 +220,16 @@ final class NumberRenderer extends Scene {
         return offset > 8f ? offset - 8f : offset;
     }
 
-    private void changeForm(float dt) {
+    private void changeForm(float dt, boolean hurry) {
         if (nextForm != form) {
-            formMix += dt / BEND_S;
+            formMix += dt / BEND_S * (hurry ? HURRY_MORPH : 1f);
             if (formMix >= 1f) {
                 form = nextForm;
                 formMix = 0f;
             }
             return;
         }
-        formFor -= dt;
+        formFor -= hurry ? dt * HURRY : dt;
         if (formFor > 0) return;
         nextForm = (form + 1 + random.nextInt(FORMS - 1)) % FORMS;
         // The flat grid is the easiest to read, so it gets the most time.
@@ -247,9 +247,10 @@ final class NumberRenderer extends Scene {
         float bass = m.bass;
         boolean beat = m.beat;
         float strength = m.strength;
+        field.hurry = m.hurry;
         field.update(dt, bands, energy, bass, beat, strength);
         sway += dt * (0.15f + 0.5f * energy);
-        changeForm(dt);
+        changeForm(dt, m.hurry);
         float bend = formMix * formMix * (3f - 2f * formMix);
         float scrolls = scrolls(form) + (scrolls(nextForm) - scrolls(form)) * bend;
         float spins = spins(form) + (spins(nextForm) - spins(form)) * bend;

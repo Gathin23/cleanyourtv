@@ -865,6 +865,18 @@ final class Config {
             case VisualizerOptions.WAVES: return often(string(json, "visualizer_waves", "off"));
             case VisualizerOptions.GALAXY: return often(string(json, "visualizer_galaxy", "off"));
             case VisualizerOptions.LASERS: return often(string(json, "visualizer_lasers", "off"));
+            case VisualizerOptions.INK: return often(string(json, "visualizer_ink", "off"));
+            case VisualizerOptions.NETWORK: return often(string(json, "visualizer_network", "off"));
+            case VisualizerOptions.RELIEF: {
+                String word = string(json, "visualizer_depth", "off");
+                return "strong".equals(word) ? 2 : "normal".equals(word) ? 1 : 0;
+            }
+            case VisualizerOptions.TOGETHER: return bool(json, "visualizer_together", true) ? 1 : 0;
+            case VisualizerOptions.ORDER: return "mixed".equals(string(json, "visualizer_order", "alternate")) ? 1 : 0;
+            case VisualizerOptions.FADE: {
+                String word = string(json, "visualizer_fade", "long");
+                return "off".equals(word) ? 2 : "short".equals(word) ? 1 : 0;
+            }
             case VisualizerOptions.FEEL: {
                 String word = string(json, "visualizer_feel", "balanced");
                 return "auto".equals(word) ? VisualizerOptions.AUTOMATIC : "calm".equals(word) ? VisualizerOptions.CALM

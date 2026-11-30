@@ -37,6 +37,7 @@ final class FractalField {
     private float[] to;
     private int look;
     private float morph = 1f;
+    boolean hurry;
     private float lookFor;
     private float angle;
     private float kick;
@@ -77,13 +78,13 @@ final class FractalField {
 
     void update(float dt, float[] bands, float energy, float bass, boolean beat, float strength) {
         if (morph < 1f) {
-            morph = Math.min(1f, morph + dt / MORPH_S);
+            morph = Math.min(1f, morph + dt / MORPH_S * (hurry ? Scene.HURRY_MORPH : 1f));
             float t = morph * morph * morph * (morph * (morph * 6 - 15) + 10);
             for (int k = 0; k < PARAMS; k++) if (k != 4) now[k] = from[k] + (to[k] - from[k]) * t;
             // A zoom is only even when its steps are factors.
             now[5] = (float) (from[5] * Math.pow(to[5] / from[5], t));
         } else {
-            lookFor -= dt;
+            lookFor -= hurry ? dt * Scene.HURRY : dt;
             if (lookFor <= 0 && (beat || lookFor < -5f)) next();
         }
         // A beat pushes the shape on, and the push dies away: a jump in speed, not in place.
@@ -125,8 +126,8 @@ final class FractalField {
     private void next() {
         // A Mandelbrot set is one shape, so one look at it is enough.
         boolean stay = LOOKS[look][2] == 0 && random.nextFloat() < STAY_IN_FAMILY;
-        int n;
-        do {
+        int n = (look + 1) % LOOKS.length;
+        if (!hurry) do {
             n = random.nextInt(LOOKS.length);
         } while (n == look || stay && (LOOKS[n][0] != LOOKS[look][0] || LOOKS[n][2] != LOOKS[look][2]));
         look = n;

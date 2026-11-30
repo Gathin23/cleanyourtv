@@ -37,6 +37,15 @@
     <string-array name="visualizer_waves" translatable="false"><item>Sound waves</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_galaxy" translatable="false"><item>Galaxy</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_lasers" translatable="false"><item>Lasers</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_relief" translatable="false"><item>Depth</item><item>Off</item><item>Normal</item><item>Strong</item></string-array>
+    <string-array name="visualizer_ink" translatable="false"><item>Ink</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_network" translatable="false"><item>Network</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_together" translatable="false"><item>Mix with the shapes</item><item>No</item><item>Yes</item></string-array>
+    <string-array name="visualizer_together_notes" translatable="false"><item>Shapes leave before an effect comes</item><item>May blend with or sit behind shapes</item></string-array>
+    <string-array name="visualizer_order" translatable="false"><item>Order</item><item>Alternate</item><item>Mixed</item></string-array>
+    <string-array name="visualizer_order_notes" translatable="false"><item>Shapes come between two effects</item><item>Effects can also follow each other</item></string-array>
+    <string-array name="visualizer_fade" translatable="false"><item>Fade time</item><item>Long</item><item>Short</item><item>None</item></string-array>
+    <string-array name="visualizer_fade_notes" translatable="false"><item>Effects take 8 to 16 seconds to change</item><item>Effects take 2 to 5 seconds to change</item><item>Effects change almost at once</item></string-array>
     <!-- In VisualizerOptions' order. -->
     <array name="visualizer_lists" translatable="false">
         <item>@array/visualizer_enabled</item>
@@ -65,6 +74,12 @@
         <item>@array/visualizer_waves</item>
         <item>@array/visualizer_galaxy</item>
         <item>@array/visualizer_lasers</item>
+        <item>@array/visualizer_relief</item>
+        <item>@array/visualizer_ink</item>
+        <item>@array/visualizer_network</item>
+        <item>@array/visualizer_together</item>
+        <item>@array/visualizer_fade</item>
+        <item>@array/visualizer_order</item>
     </array>
     <string-array name="visualizer_shape_names" translatable="false">
         <item>Circle</item><item>Sound wave</item><item>Spikes</item><item>Scribble</item><item>Petals</item><item>Spiral</item>

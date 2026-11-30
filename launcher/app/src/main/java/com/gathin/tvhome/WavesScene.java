@@ -74,15 +74,15 @@ final class WavesScene extends Scene {
 
     @Override void update(Music m, float dt) {
         if (next != mode) {
-            bend += dt / BEND_S;
+            bend += dt / BEND_S * (m.hurry ? HURRY_MORPH : 1f);
             if (bend >= 1f) {
                 mode = next;
                 bend = 0;
             }
         } else {
-            modeFor -= dt;
+            modeFor -= m.hurry ? dt * HURRY : dt;
             if (modeFor <= 0 && (m.beat || modeFor < -4f)) {
-                next = (mode + 1 + random.nextInt(MODES - 1)) % MODES;
+                next = (mode + 1 + (m.hurry ? 0 : random.nextInt(MODES - 1))) % MODES;
                 modeFor = 7f + random.nextFloat() * 6f;
                 if (next == FLOWER) petals = 3 + random.nextInt(5);
             }

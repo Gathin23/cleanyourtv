@@ -14,12 +14,12 @@ import java.nio.ShortBuffer;
  */
 final class SmoothLine {
     private static final String VS =
-            "attribute vec4 aSeg; attribute vec2 aCorner; uniform vec2 uCenter; uniform vec2 uRot; uniform vec2 uRes;"
-            + "uniform float uHalf; varying highp vec2 vLocal; varying highp float vLen;"
+            "attribute vec4 aSeg; attribute vec2 aNear; attribute vec2 aCorner; uniform vec2 uCenter; uniform vec2 uRot; uniform vec2 uRes;"
+            + "uniform float uHalf; varying highp vec2 vLocal; varying highp float vLen; varying highp vec2 vNear;"
             + "vec2 place(vec2 p) { return uCenter + vec2(p.x * uRot.x - p.y * uRot.y, p.x * uRot.y + p.y * uRot.x); }"
             + "void main() {"
             + "  vec2 a = place(aSeg.xy); vec2 d = place(aSeg.zw) - a; float len = length(d);"
-            + "  vec2 dir = len > 0.0001 ? d / len : vec2(1.0, 0.0); float r = uHalf + 1.0;"
+            + "  vec2 dir = len > 0.0001 ? d / len : vec2(1.0, 0.0); float r = uHalf * max(aNear.x, aNear.y) + 1.0; vNear = aNear;"
             + "  float along = mix(-r, len + r, aCorner.x);"
             + "  vec2 p = a + dir * along + vec2(-dir.y, dir.x) * aCorner.y * r;"
             + "  vLocal = vec2(along, aCorner.y * r); vLen = len;"
@@ -27,13 +27,15 @@ final class SmoothLine {
             + "}";
     /** A line thinner than a pixel stays a pixel wide and gets fainter. */
     private static final String FS =
-            "precision highp float; varying highp vec2 vLocal; varying highp float vLen;"
+            "precision highp float; varying highp vec2 vLocal; varying highp float vLen; varying highp vec2 vNear;"
             + "uniform float uHalf; uniform vec4 uColor;"
             + "void main() {"
-            + "  float d = length(vec2(vLocal.x - clamp(vLocal.x, 0.0, vLen), vLocal.y));"
-            + "  float h = max(uHalf, 0.5);"
-            + "  float a = clamp(h + 0.5 - d, 0.0, 1.0) * min(1.0, uHalf * 2.0);"
-            + "  gl_FragColor = vec4(uColor.rgb, uColor.a * a);"
+            + "  float x = clamp(vLocal.x, 0.0, vLen); float d = length(vec2(vLocal.x - x, vLocal.y));"
+            + "  float near = mix(vNear.x, vNear.y, vLen > 0.0 ? x / vLen : 0.0); float own = uHalf * near;"
+            + "  float h = max(own, 0.5);"
+            + "  float a = clamp(h + 0.5 - d, 0.0, 1.0) * min(1.0, own * 2.0);"
+            // What is far off is dim as well as thin.
+            + "  gl_FragColor = vec4(uColor.rgb * clamp(0.1 + 0.9 * near, 0.0, 1.0), uColor.a * a);"
             + "}";
 
     private final int maxSegments;
@@ -45,6 +47,10 @@ final class SmoothLine {
     private int program;
     private int posSeg;
     private int posCorner;
+    private int posNear;
+    private final float[] nears;
+    private final FloatBuffer nearBuffer;
+    private boolean deep;
     private int uCenter;
     private int uRot;
     private int uRes;
@@ -54,6 +60,8 @@ final class SmoothLine {
     SmoothLine(int maxSegments) {
         this.maxSegments = maxSegments;
         segments = new float[maxSegments * 16];
+        nears = new float[maxSegments * 8];
+        nearBuffer = ByteBuffer.allocateDirect(nears.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
         segmentBuffer = ByteBuffer.allocateDirect(segments.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
         corners = ByteBuffer.allocateDirect(maxSegments * 32).order(ByteOrder.nativeOrder()).asFloatBuffer();
         indices = ByteBuffer.allocateDirect(maxSegments * 12).order(ByteOrder.nativeOrder()).asShortBuffer();
@@ -70,6 +78,7 @@ final class SmoothLine {
     void init() {
         program = AmbienceRenderer.program(VS, FS);
         posSeg = GLES20.glGetAttribLocation(program, "aSeg");
+        posNear = GLES20.glGetAttribLocation(program, "aNear");
         posCorner = GLES20.glGetAttribLocation(program, "aCorner");
         uCenter = GLES20.glGetUniformLocation(program, "uCenter");
         uRot = GLES20.glGetUniformLocation(program, "uRot");
@@ -84,6 +93,20 @@ final class SmoothLine {
 
     /** points x, y pairs as one connected line. */
     void strip(float[] points, int n) {
+        strip(points, n, null);
+    }
+
+    /** near, if there is one, has for every point how near it is as the first of a pair: 1 for neither near nor far. */
+    void strip(float[] points, int n, float[] near) {
+        deep = near != null;
+        if (deep) {
+            for (int i = 0; i < Math.min(maxSegments, n - 1); i++) {
+                for (int v = 0; v < 4; v++) {
+                    nears[i * 8 + v * 2] = near[i * 2];
+                    nears[i * 8 + v * 2 + 1] = near[i * 2 + 2];
+                }
+            }
+        }
         count = Math.min(maxSegments, n - 1);
         for (int i = 0; i < count; i++) segment(i, points, i * 2);
         upload();
@@ -91,6 +114,7 @@ final class SmoothLine {
 
     /** points x, y pairs, every two points a line of their own. */
     void pairs(float[] points, int lines) {
+        deep = false;
         count = Math.min(maxSegments, lines);
         for (int i = 0; i < count; i++) segment(i, points, i * 4);
         upload();
@@ -103,6 +127,9 @@ final class SmoothLine {
     private void upload() {
         segmentBuffer.position(0);
         segmentBuffer.put(segments, 0, count * 16).position(0);
+        if (!deep) return;
+        nearBuffer.position(0);
+        nearBuffer.put(nears, 0, count * 8).position(0);
     }
 
     /** Selects the program; draw() may follow any number of times, then end(). */
@@ -111,6 +138,13 @@ final class SmoothLine {
         GLES20.glUniform2f(uRes, width, height);
         GLES20.glEnableVertexAttribArray(posSeg);
         GLES20.glVertexAttribPointer(posSeg, 4, GLES20.GL_FLOAT, false, 0, segmentBuffer);
+        if (deep) {
+            GLES20.glEnableVertexAttribArray(posNear);
+            GLES20.glVertexAttribPointer(posNear, 2, GLES20.GL_FLOAT, false, 0, nearBuffer);
+        } else {
+            GLES20.glDisableVertexAttribArray(posNear);
+            GLES20.glVertexAttrib2f(posNear, 1f, 1f);
+        }
         GLES20.glEnableVertexAttribArray(posCorner);
         GLES20.glVertexAttribPointer(posCorner, 2, GLES20.GL_FLOAT, false, 0, corners);
     }
@@ -126,6 +160,7 @@ final class SmoothLine {
 
     void end() {
         GLES20.glDisableVertexAttribArray(posSeg);
+        GLES20.glDisableVertexAttribArray(posNear);
         GLES20.glDisableVertexAttribArray(posCorner);
     }
 

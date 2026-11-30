@@ -182,6 +182,12 @@ A new key needs one there in the same pull request.
 | `visualizer_waves` | `off`, `rarely`, `sometimes`, `often` or `only` | The sound as mountain ridges, swinging strings and spreading rings, bending into each other (`off` by default) |
 | `visualizer_galaxy` | `off`, `rarely`, `sometimes`, `often` or `only` | Thousands of points that form galaxies, globes, knots and more, thrown apart by the beats (`off` by default) |
 | `visualizer_lasers` | `off`, `rarely`, `sometimes`, `often` or `only` | Fans of laser beams whose patterns change with the beat, without strobing (`off` by default) |
+| `visualizer_ink` | `off`, `rarely`, `sometimes`, `often` or `only` | Coloured ink swirling in a fluid, with jets shot in by the beats (`off` by default) |
+| `visualizer_network` | `off`, `rarely`, `sometimes`, `often` or `only` | A web of points that grows with the music, with signals and bolts running along its links (`off` by default) |
+| `visualizer_depth` | `off`, `normal` or `strong` | Turns the shapes of `ambience` in space: near lines thicker and brighter, far ones thinner and dimmer; best with `visualizer_lines` `smooth` (`off` by default) |
+| `visualizer_together` | bool | Scenes and pipes of `ambience` may be behind, mixed and cross-faded with its shapes; `false` keeps them apart, one gone before the other comes (`true` by default) |
+| `visualizer_fade` | `long`, `short` or `off` | How long the scenes and pipes of `ambience` take to come and go (`long` by default) |
+| `visualizer_order` | `alternate` or `mixed` | `mixed` lets scenes of `ambience` follow each other without its shapes between them (`alternate` by default) |
 | `visualizer_feel` | `auto`, `calm`, `balanced` or `hard` | How hard `ambience` takes the music; `auto` goes by the music itself (`balanced` by default) |
 | `visualizer_negative` | bool | Now and then the lines of `ambience` fade to their opposite colours and back; the background and the trails stay as they are (`false` by default) |
 | `visualizer_color` | `#RRGGBB` | First visualizer colour; white by default |

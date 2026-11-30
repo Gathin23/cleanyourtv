@@ -11,6 +11,8 @@ abstract class Scene {
         float punch;
         boolean beat;
         float strength;
+        /** On show in the settings: through all its versions, quickly and in order. */
+        boolean hurry;
         /** Two colours that go together and stand out from each other, r, g, b. */
         final float[] color = new float[3];
         final float[] color2 = new float[3];
@@ -23,6 +25,10 @@ abstract class Scene {
             return v * v;
         }
     }
+
+    /** How much faster than usual the versions change when there is a hurry, and how much faster they turn into each other. */
+    static final float HURRY = 3.5f;
+    static final float HURRY_MORPH = 2.2f;
 
     abstract void init(int width, int height);
 

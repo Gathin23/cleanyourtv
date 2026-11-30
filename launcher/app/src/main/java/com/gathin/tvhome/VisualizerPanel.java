@@ -33,9 +33,10 @@ final class VisualizerPanel extends FrameLayout {
                     VisualizerOptions.SPEED},
             {VisualizerOptions.COLORS, VisualizerOptions.NEGATIVE, VisualizerOptions.TRAILS, VisualizerOptions.LINES,
                     VisualizerOptions.STROKE, VisualizerOptions.DISTORT},
-            {VisualizerOptions.SHAPES, VisualizerOptions.DEPTH, VisualizerOptions.WIRES, VisualizerOptions.SOLIDS},
-            {VisualizerOptions.PIPES, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS, VisualizerOptions.WORMHOLE,
-                    VisualizerOptions.WAVES, VisualizerOptions.GALAXY, VisualizerOptions.LASERS},
+            {VisualizerOptions.SHAPES, VisualizerOptions.RELIEF, VisualizerOptions.DEPTH, VisualizerOptions.WIRES, VisualizerOptions.SOLIDS},
+            {VisualizerOptions.ORDER, VisualizerOptions.TOGETHER, VisualizerOptions.FADE, VisualizerOptions.PIPES, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS, VisualizerOptions.WORMHOLE,
+                    VisualizerOptions.WAVES, VisualizerOptions.GALAXY, VisualizerOptions.LASERS, VisualizerOptions.INK,
+                    VisualizerOptions.NETWORK},
     };
 
     /** Whoever shows the panel and the visualizer. */
@@ -52,6 +53,7 @@ final class VisualizerPanel extends FrameLayout {
     private final int idlePreview;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final TextView[] valueViews = new TextView[VisualizerOptions.COUNT];
+    private final TextView[] noteViews = new TextView[VisualizerOptions.COUNT];
     private final String[][] labels = new String[VisualizerOptions.COUNT][];
     private final String[] shapeNames;
     private final TextView[] shapeViews;
@@ -170,7 +172,20 @@ final class VisualizerPanel extends FrameLayout {
         LinearLayout row = new LinearLayout(getContext());
         row.setGravity(Gravity.CENTER_VERTICAL);
         dress(row);
-        valueViews[setting] = fill(row, labels[setting][0]);
+        if (notes(setting) == 0) {
+            valueViews[setting] = fill(row, labels[setting][0]);
+        } else {
+            // With a line under it that says what the choice means.
+            row.setOrientation(LinearLayout.VERTICAL);
+            row.setGravity(Gravity.CENTER);
+            row.getLayoutParams().height = dp(66);
+            LinearLayout top = new LinearLayout(getContext());
+            top.setGravity(Gravity.CENTER_VERTICAL);
+            valueViews[setting] = fill(top, labels[setting][0]);
+            row.addView(top, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            noteViews[setting] = text("", 13, 0xFFACB8C1);
+            row.addView(noteViews[setting], new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
         row.setOnClickListener(v -> {
             if (setting == VisualizerOptions.SHAPES) showShapes();
             else step(setting, 1);
@@ -187,6 +202,13 @@ final class VisualizerPanel extends FrameLayout {
             if (focused) setPreview(previewOf(setting));
         });
         return row;
+    }
+
+    /** The lines that say what each choice of a setting means, or 0 where the names say it all. */
+    private static int notes(int setting) {
+        return setting == VisualizerOptions.ORDER ? R.array.visualizer_order_notes
+                : setting == VisualizerOptions.TOGETHER ? R.array.visualizer_together_notes
+                : setting == VisualizerOptions.FADE ? R.array.visualizer_fade_notes : 0;
     }
 
     private View shapeRow(int shape) {
@@ -313,6 +335,7 @@ final class VisualizerPanel extends FrameLayout {
             } else {
                 label = labels[i][1 + v];
             }
+            if (noteViews[i] != null) noteViews[i].setText(getResources().getStringArray(notes(i))[v]);
             valueViews[i].setText(i == VisualizerOptions.SHAPES ? label + "  ›" : "‹  " + label + "  ›");
         }
         for (int i = 0; i < shapeViews.length; i++) {

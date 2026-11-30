@@ -50,6 +50,7 @@ final class AmbienceRenderer {
     private static final long MIN_PRESET_MS = 15_000;
     private static final long MAX_PRESET_MS = 30_000;
     private static final long BEAT_SWITCH_AFTER_MS = 10_000;
+    private static final float[] PIPE_FADES = {1f, 2.5f, 18f};
     private static final float MORPH_PER_FRAME = 1f / 180f;
     private static final float[][] FADES = {
             scale(0.965f, 0.965f, 0.965f),
@@ -156,6 +157,12 @@ final class AmbienceRenderer {
     private final float[] lastBands = new float[AudioCapture.BANDS];
     private final float[] curveFrom = new float[POINTS * 2];
     private final float[] curveTo = new float[POINTS * 2];
+    /** How far towards the eye each point is, for visualizer_depth. */
+    private final float[] depthFrom = new float[POINTS];
+    private final float[] depthTo = new float[POINTS];
+    private final float[] blended = new float[POINTS * 2];
+    private final float[] nearness = new float[POINTS * 2];
+    private final float[] fineNear = new float[((POINTS - 1) * SMOOTH_STEPS + 1) * 2];
     private final float[] points = new float[POINTS * 2];
     private final boolean smoothLines;
     /** visualizer_reaction "strong", or null for the classic thresholds. */
@@ -277,7 +284,8 @@ final class AmbienceRenderer {
             scenes[k] = scene(k);
             any = true;
         }
-        show = any ? new SceneShow(often, random) : null;
+        show = any ? new SceneShow(often, options.is(VisualizerOptions.TOGETHER), options.get(VisualizerOptions.FADE),
+                options.is(VisualizerOptions.ORDER), random) : null;
         pipes = options.is(VisualizerOptions.PIPES) ? new PipeRenderer(random) : null;
         int pieces = (POINTS - 1) * SMOOTH_STEPS;
         line = smoothLines ? new SmoothLine(pieces) : null;
@@ -294,7 +302,9 @@ final class AmbienceRenderer {
             case SceneShow.WORMHOLE: return new WormholeScene(random);
             case SceneShow.WAVES: return new WavesScene(random);
             case SceneShow.GALAXY: return new GalaxyScene(random);
-            default: return new LaserScene(random);
+            case SceneShow.LASERS: return new LaserScene(random);
+            case SceneShow.INK: return new InkScene(random);
+            default: return new NetworkScene(random);
         }
     }
 
@@ -425,11 +435,15 @@ final class AmbienceRenderer {
         }
         negative.update(dt);
         boolean morphing = morph < 1f;
-        if (morphing) morph = Math.min(1f, morph + MORPH_PER_FRAME);
+        // To and from the pipes by the fade that is set, between shapes as ever.
+        float quicker = previous.pipes == now.pipes ? 1f : PIPE_FADES[options.get(VisualizerOptions.FADE)];
+        if (morphing) morph = Math.min(1f, morph + MORPH_PER_FRAME * quicker);
         float t = smooth(morph);
 
         float fast = options.scale(VisualizerOptions.SPEED, 0.5f, 1.8f) * MusicFeel.factor(feel, 0.65f, 1.25f);
         float motion = (0.15f + 0.85f * energy) * fast;
+        // Turns and fades go by the clock, whatever the speed.
+        float real = dt;
         dt *= fast;
         float zoom = lerp(previous.zoom, now.zoom, t);
         float turn = lerp(previous.turn, now.turn, t);
@@ -488,7 +502,7 @@ final class AmbienceRenderer {
         drawSolid(cx, cy, t, motion);
         drawObjects(t, motion);
 
-        boolean behind = show != null && drawScene(capture, dt, beat, t);
+        boolean behind = show != null && drawScene(capture, dt, real, beat, t);
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
         GLES20.glViewport(0, 0, w, h);
         GLES20.glDisable(GLES20.GL_BLEND);
@@ -572,13 +586,13 @@ final class AmbienceRenderer {
     }
 
     /** The scene whose time it is, if it is one's, into a buffer beside the trails. Returns whether it is. */
-    private boolean drawScene(AudioCapture capture, float dt, boolean beat, float t) {
+    private boolean drawScene(AudioCapture capture, float dt, float real, boolean beat, float t) {
         boolean starts = false;
         int scene;
         float strength;
         float picture;
         if (preview == MusicVisual.PREVIEW_OFF) {
-            starts = show.update(dt) && show.scene() == sceneNow;
+            starts = show.update(real) && show.scene() == sceneNow;
             scene = show.showing() ? show.scene() : SceneShow.NONE;
             strength = show.strength();
             picture = show.picture();
@@ -596,11 +610,12 @@ final class AmbienceRenderer {
             } else {
                 // The one there goes first.
                 strength = 0f;
-                picture = 1f;
+                // From one preview to the next without the shapes in between.
+                if (preview != MusicVisual.PREVIEW_OFF) picture = scene != SceneShow.NONE ? 0f : 1f;
             }
         }
         // The show moves more slowly than this; it is for when a preview comes or goes.
-        float most = dt / SCENE_SWITCH_S;
+        float most = real / (preview == MusicVisual.PREVIEW_OFF && options.get(VisualizerOptions.FADE) == 2 ? 0.1f : SCENE_SWITCH_S);
         sceneStrength += Math.max(-most, Math.min(most, strength - sceneStrength));
         scenePicture += Math.max(-most, Math.min(most, picture - scenePicture));
         if (sceneStrength <= 0f || sceneNow == SceneShow.NONE) return false;
@@ -611,6 +626,7 @@ final class AmbienceRenderer {
         music.energy = energy;
         music.bass = Math.min(1.2f, bass);
         music.punch = punch;
+        music.hurry = preview != MusicVisual.PREVIEW_OFF;
         music.beat = beat;
         music.strength = reaction != null ? reaction.strength : energy;
         sceneColors(t);
@@ -660,9 +676,16 @@ final class AmbienceRenderer {
         rgb[2] = lerp(rgb[2], Color.blue(c) / 255f, by);
     }
 
+    /** How much there is of something while one preset turns into the next: apart, one is gone before the other comes. */
+    private float comingOrGoing(boolean before, boolean after) {
+        if (before == after) return after ? 1f : 0f;
+        if (options.is(VisualizerOptions.TOGETHER)) return after ? smooth(morph) : 1f - smooth(morph);
+        return after ? smooth(Math.max(0f, morph * 2f - 1f)) : 1f - smooth(Math.min(1f, morph * 2f));
+    }
+
     private void drawPipes(AudioCapture capture, float dt, boolean beat, float t) {
         if (pipes == null) return;
-        float presence = lerp(previous.pipes ? 1f : 0f, now.pipes ? 1f : 0f, t);
+        float presence = comingOrGoing(previous.pipes, now.pipes);
         if (presence <= 0.01f) return;
         pipes.update(dt, capture.bands, energy, beat, reaction != null ? reaction.strength : energy);
         for (int k = 0; k < PIPE_COLORS; k++) {
@@ -680,11 +703,14 @@ final class AmbienceRenderer {
      * morphs too: copies only one preset has fade in or out while the angles between them slide.
      */
     private void drawCurves(AudioCapture capture, float cx, float cy, float t) {
-        float curvePresence = lerp(previous.curve ? 1f : 0f, now.curve ? 1f : 0f, t);
+        float curvePresence = comingOrGoing(previous.curve, now.curve);
         float base = Math.min(w, h);
         shapeWave(capture.wave);
-        curve(previous, capture, base * previous.size, curveFrom);
-        curve(now, capture, base * now.size, curveTo);
+        curve(previous, capture, base * previous.size, curveFrom, depthFrom);
+        curve(now, capture, base * now.size, curveTo, depthTo);
+        for (int i = 0; i < blended.length; i++) blended[i] = lerp(curveFrom[i], curveTo[i], t);
+        int relief = options.get(VisualizerOptions.RELIEF);
+        if (relief != 0) tilt(t, base, relief == 1 ? 0.65f : 1.15f);
         float radiusBoost = reaction != null ? 1f + bass * 0.25f + punch * 0.25f
                 : 1f + bass * 0.25f * energy + punch * 0.15f;
 
@@ -702,9 +728,11 @@ final class AmbienceRenderer {
         GLES20.glUniform1f(shapePointSize, dotSize);
         GLES20.glUniform1f(shapeSoft, smoothLines ? 1f / Math.max(2f, dotSize) : 0f);
         if (smoothLines && dots < 0.99f) {
-            for (int i = 0; i < points.length; i++) points[i] = lerp(curveFrom[i], curveTo[i], t);
             float round = lerp(spiky(previous.shape) ? 0f : 1f, spiky(now.shape) ? 0f : 1f, t);
-            line.strip(fine, SmoothLine.subdivide(points, POINTS, round, lite ? 1 : SMOOTH_STEPS, fine));
+            int steps = lite ? 1 : SMOOTH_STEPS;
+            int pieces = SmoothLine.subdivide(blended, POINTS, round, steps, fine);
+            if (relief != 0) SmoothLine.subdivide(nearness, POINTS, 0f, steps, fineNear);
+            line.strip(fine, pieces, relief != 0 ? fineNear : null);
         }
         int pos = shapePos;
         int color = shapeColor;
@@ -717,8 +745,8 @@ final class AmbienceRenderer {
             float cos = (float) Math.cos(turn) * radiusBoost;
             float sin = (float) Math.sin(turn) * radiusBoost;
             for (int i = 0; i < POINTS; i++) {
-                float x = lerp(curveFrom[i * 2], curveTo[i * 2], t);
-                float y = lerp(curveFrom[i * 2 + 1], curveTo[i * 2 + 1], t);
+                float x = blended[i * 2];
+                float y = blended[i * 2 + 1];
                 points[i * 2] = (cx + x * cos - y * sin) / w * 2f - 1f;
                 points[i * 2 + 1] = (cy + x * sin + y * cos) / h * 2f - 1f;
             }
@@ -862,7 +890,31 @@ final class AmbienceRenderer {
     }
 
     /** POINTS points of a preset's shape around (0, 0), unrotated, in pixels. */
-    private void curve(Preset p, AudioCapture capture, float radius, float[] out) {
+    /** Turns the curve in space and looks at it in perspective: what comes nearer gets larger, and in nearness thicker. */
+    private void tilt(float t, float base, float strong) {
+        float across = strong * 0.75f * (float) Math.sin(time * 0.41f);
+        float along = strong * 0.8f * (float) Math.sin(time * 0.31f + 1.3f);
+        float ca = (float) Math.cos(across);
+        float sa = (float) Math.sin(across);
+        float cb = (float) Math.cos(along);
+        float sb = (float) Math.sin(along);
+        float eye = base * 1.15f;
+        for (int i = 0; i < POINTS; i++) {
+            float x = blended[i * 2];
+            float y = blended[i * 2 + 1];
+            float z = lerp(depthFrom[i], depthTo[i], t) * strong;
+            float y1 = y * ca - z * sa;
+            float z1 = y * sa + z * ca;
+            float x1 = x * cb + z1 * sb;
+            float z2 = -x * sb + z1 * cb;
+            float near = eye / (eye - Math.max(-eye * 1.5f, Math.min(eye * 0.6f, z2)));
+            blended[i * 2] = x1 * near;
+            blended[i * 2 + 1] = y1 * near;
+            nearness[i * 2] = Math.max(0.12f, Math.min(3.2f, (float) Math.pow(near, 1.5f + strong)));
+        }
+    }
+
+    private void curve(Preset p, AudioCapture capture, float radius, float[] out, float[] depth) {
         float[] bands = capture.bands;
         float amp = reaction != null ? level * (0.45f + 0.6f * energy + 0.35f * bass)
                 : level * (0.35f + 0.65f * energy);
@@ -1023,6 +1075,10 @@ final class AmbienceRenderer {
                 float perspective = 3f / (3f + z2);
                 x = x2 * radius * 1.25f * perspective;
                 y = y1 * radius * 1.25f * perspective;
+                depth[i] = -z2 * radius * 1.25f;
+            } else {
+                // A flat shape stands up with the sound, and a little in waves of its own.
+                depth[i] = radius * (0.9f * s * amp + 0.35f * (float) Math.sin(3 * a + time * 0.9f + p.seed));
             }
             float bent = options.scale(VisualizerOptions.DISTORT, 0f, 1.7f);
             if (p.wobble > 0) {
@@ -1145,7 +1201,7 @@ final class AmbienceRenderer {
                 : preview == MusicVisual.PREVIEW_PIPES;
         if (pipes != null && piped) {
             p.pipes = true;
-            p.curve = preview == MusicVisual.PREVIEW_OFF && random.nextInt(PIPES_MIXED_EVERY) == 0;
+            p.curve = preview == MusicVisual.PREVIEW_OFF && options.is(VisualizerOptions.TOGETHER) && random.nextInt(PIPES_MIXED_EVERY) == 0;
             if (!p.curve) {
                 p.cgi = null;
                 Arrays.fill(p.object, -1);

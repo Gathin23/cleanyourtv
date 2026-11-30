@@ -52,6 +52,7 @@ final class NumberField {
     private float hold;
     private float steps;
     private int step;
+    boolean hurry;
     private float modeAge;
     private float modeFor;
     private int beats;
@@ -77,7 +78,7 @@ final class NumberField {
 
     /** Another kind of grid, the old one decaying into it. */
     void next() {
-        show((mode + 1 + random.nextInt(MODES - 1)) % MODES);
+        show((mode + 1 + (hurry ? 0 : random.nextInt(MODES - 1))) % MODES);
     }
 
     void show(int mode) {
@@ -125,7 +126,7 @@ final class NumberField {
 
     /** bands as AudioCapture gives them. */
     void update(float dt, float[] bands, float energy, float bass, boolean beat, float strength) {
-        modeAge += dt;
+        modeAge += hurry ? dt * Scene.HURRY : dt;
         if (beat) {
             beats++;
             glitch(strength);

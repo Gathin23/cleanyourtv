@@ -119,15 +119,15 @@ final class GalaxyScene extends Scene {
 
     @Override void update(Music m, float dt) {
         if (next != form) {
-            morph += dt / MORPH_S;
+            morph += dt / MORPH_S * (m.hurry ? HURRY_MORPH : 1f);
             if (morph >= 1f) {
                 form = next;
                 morph = 0;
             }
         } else {
-            formFor -= dt;
+            formFor -= m.hurry ? dt * HURRY : dt;
             if (formFor <= 0 && (m.beat || formFor < -4f)) {
-                next = (form + 1 + random.nextInt(FORMS - 1)) % FORMS;
+                next = (form + 1 + (m.hurry ? 0 : random.nextInt(FORMS - 1))) % FORMS;
                 formFor = 13f + random.nextFloat() * 10f;
             }
         }

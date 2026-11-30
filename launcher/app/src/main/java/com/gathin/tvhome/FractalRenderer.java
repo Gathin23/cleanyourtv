@@ -161,6 +161,7 @@ final class FractalRenderer extends Scene {
     }
 
     @Override void update(Music m, float dt) {
+        field.hurry = m.hurry;
         field.update(dt, m.bands, m.energy, m.bass, m.beat, m.strength);
     }
 
