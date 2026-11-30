@@ -27,6 +27,10 @@ neither a stock Ubuntu 24.04 nor macOS has, so the line it used to print answere
 (exit 127) before anything was read. docs/workflows/perf-ab.md and the other tools' headers already
 name the venv this way.
 
+--frame-time is for a TV that never logs injected keys and is slow to start `input`, where the run would
+otherwise measure no key at all: each reacting frame is timed from its own vsync, and the return to Home
+by `am start -W`. result.json then says "timing": "frame"; compare such runs only with each other.
+
 --app names the app the cold start and the return to Home leave Home for. Without it, the TV's
 Settings, else the first leanback app that is not the launcher.
 
@@ -279,7 +283,7 @@ def android_uptime(tv, package=None, binary=None):
     return int(match.group(1)) if match else None
 
 
-def measure_key(tv, keycode, binary=None, package=None):
+def measure_key(tv, keycode, binary=None, package=None, frame_time=False):
     """Inject one key and return (response_ms, movement_ms, frames, janky) or None."""
     package = package or tv.package_of(tv.home_component())
     # The reset zeroes the gfxinfo counters. Without it, the previous key's frame would still be
@@ -296,6 +300,23 @@ def measure_key(tv, keycode, binary=None, package=None):
     match = re.search(r"^Uptime:\s*(\d+)", stats, re.M)
     if match:
         t_after = int(match.group(1))
+    if frame_time:
+        # --frame-time: for a TV that never logs injected keys and where starting `input` takes so long
+        # that the time from just before the key is useless (about 480 ms on a Sony BRAVIA UR3). The
+        # reacting frame is timed from its own intended vsync: how long the launcher took to produce
+        # the answer, without the key's way to the app. Not comparable with the default numbers.
+        if t_before is None:
+            return None
+        rows = sorted(frame_rows(stats), key=lambda row: row[2])
+        rows = [row for row in rows if row[0] == 0 and row[2] >= t_before * 1_000_000]
+        if not rows:
+            return None
+        start, last, prev = rows[0][1], rows[0][2], rows[0][1]
+        for _, intended, completed in rows[1:]:
+            if (intended - prev) / 1e6 > 50:
+                break
+            last, prev = completed, max(prev, intended)
+        return ((rows[0][2] - start) / 1e6, (last - start) / 1e6) + frame_totals(stats)
     t0 = key_event_time(tv, keycode, binary)
     # The log line is only trusted when it falls inside the window between the reset (before the
     # key) and the dump (after it). A line left over from an earlier key is outside the window
@@ -327,12 +348,16 @@ def measure_key(tv, keycode, binary=None, package=None):
     # answer to it: the key had no visual reaction and is left out of the numbers.
     if (first - threshold) / 1e6 > 150:
         return None
+    return ((first - threshold) / 1e6, (last - threshold) / 1e6) + frame_totals(stats)
+
+
+def frame_totals(stats):
+    """(frames, janky frames) of the whole process."""
     # gfxinfo prints process-wide totals before the per-window summaries. Keep those totals,
     # not the last window's counts: a hidden window can have no frames at all.
     frames = re.search(r"^Total frames rendered:\s*(\d+)", stats, re.M)
     janky = re.search(r"^Janky frames:\s*(\d+)", stats, re.M)
-    return ((first - threshold) / 1e6, (last - threshold) / 1e6,
-            int(frames.group(1)) if frames else 0, int(janky.group(1)) if janky else 0)
+    return (int(frames.group(1)) if frames else 0, int(janky.group(1)) if janky else 0)
 
 
 def clear_log(tv, binary=None):
@@ -536,8 +561,11 @@ def cold_start(tv, component, repeats):
     return values
 
 
-def return_to_home(tv, component, repeats):
-    """How long the launcher takes to be back in front after the HOME key, in ms."""
+def return_to_home(tv, component, repeats, frame_time=False):
+    """How long the launcher takes to be back in front after the HOME key, in ms.
+
+    With `frame_time` (a TV that does not log injected keys) the HOME intent is timed by `am start -W`
+    instead: its TotalTime, until Home's first frame."""
     values = []
     other = other_app(tv)
     if not other:
@@ -551,6 +579,13 @@ def return_to_home(tv, component, repeats):
     for _ in range(repeats):
         tv.shell(f"am start -W --activity-reorder-to-front -n {other}")
         time.sleep(3)
+        if frame_time:
+            out = tv.shell("am start -W -a android.intent.action.MAIN -c android.intent.category.HOME")
+            total = re.search(r"^\s*TotalTime:\s*(\d+)", out, re.M)
+            if total:
+                values.append(int(total.group(1)))
+            time.sleep(2)
+            continue
         clear_log(tv)
         tv.shell("input keyevent 3")
         time.sleep(3)
@@ -765,6 +800,9 @@ def main():
     parser.add_argument("--idle", type=int, default=60, help="idle seconds")
     parser.add_argument("--out-dir", type=out_dir, default="bench-results",
                         metavar="DIR", help="where to write the results (default bench-results)")
+    parser.add_argument("--frame-time", action="store_true",
+                        help="for a TV that does not log injected keys: time the reacting frame from its own "
+                             "vsync, and the return to Home with `am start -W` (not comparable with the default)")
     parser.add_argument("--app", metavar="COMPONENT",
                         help="the app to leave Home for, as package/activity (default: found on the TV)")
     args = parser.parse_args()
@@ -836,7 +874,7 @@ def main():
             return 1
         for index in range(args.keys):
             keycode = DEFAULT_SEQUENCE[index % len(DEFAULT_SEQUENCE)]
-            measured = measure_key(tv, keycode, package=package)
+            measured = measure_key(tv, keycode, package=package, frame_time=args.frame_time)
             if measured is None:
                 samples.append({"series": series, "key": keycode, "measured": False})
                 continue
@@ -855,7 +893,7 @@ def main():
     print("Cold starts")
     colds = cold_start(tv, component, args.cold)
     print("Returns to Home")
-    returns = return_to_home(tv, component, args.returns)
+    returns = return_to_home(tv, component, args.returns, frame_time=args.frame_time)
     print(f"Idle {args.idle}s")
     tv.shell("input keyevent 3")
     time.sleep(20)
@@ -865,6 +903,7 @@ def main():
     result = {
         "launcher": component, "version": version, "package": package,
         "host": args.host,
+        "timing": "frame" if args.frame_time else "key",
         "environment": {
             "android_release": tv.shell("getprop ro.build.version.release", retry=True).strip(),
             "sdk": tv.shell("getprop ro.build.version.sdk", retry=True).strip(),
