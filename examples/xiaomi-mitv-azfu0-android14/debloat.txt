@@ -1,0 +1,68 @@
+# Xiaomi Mi Box 5 MAX (MiTV-AZFU0, darkknight, Amlogic), China firmware OS3.0.2.0.UZFAABX
+# (HyperOS TV 3), Android 14 (SDK 34). OS3 sibling of examples/xiaomi-mitv-mftr0-android14/:
+# same com.ts.launcher allowlist for Home, same Hyper screensaver, same AOSP ad-services modules.
+# A box, so there is no tuner and no Live TV package; it ships without Google Play and Play Services.
+# Disabled on 2026-11-30 and left disabled; rebooted once after applying the list - all 21 below
+# stayed disabled, Home came up on the new launcher and Wi-Fi was back on the same address.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/xiaomi-mitv-azfu0-android14/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/xiaomi-mitv-azfu0-android14/debloat.txt
+# After a firmware update: TV_HOST=<tv ip> tools/venv/bin/python -I tools/check.py --fix examples/xiaomi-mitv-azfu0-android14/debloat.txt com.ts.launcher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Notes from this firmware:
+# - Home: `cmd package set-home-activity` answers Success and changes nothing here (it leaves
+#   android/com.android.internal.app.ResolverActivity as the default). Install the launcher under
+#   the applicationId com.ts.launcher, then disable the stock launchers afterwards, not in a batch -
+#   README.md here has the sequence and the cold-boot caveat.
+# - com.mitv.tvhome (PatchWall) and com.oversea.aslauncher (the second stock launcher) are the two
+#   HOME claimants that go, and they are commented out below for that reason: taking them off before
+#   the new launcher is confirmed as Home leaves the box without a launcher.
+# - Keep com.xiaomi.mitv.smartpanel (Menu-button panel) and mitv.service: they are the box's TV
+#   middleware, and PROMPT.md keeps them on every set. There is no com.xiaomi.mitv.tvplayer here,
+#   since the box has no tuner.
+# - Keep com.xiaomi.mitv.tvmanager: it is the "open <app>" provider behind the voice button.
+# - Casting is kept per this owner's choice: com.xiaomi.miplay, com.xiaomi.mitv.smartshare,
+#   com.xiaomi.mi_connect_service, com.xiaomi.wfdsinkhelperservice stay enabled.
+# - com.xiaomi.voicecontrol (XiaoAI) and com.xiaomi.smarthome.tv (Mi Home) are off below because this
+#   owner does not use them; uncomment both if the next owner does.
+# - App Store and updater off below: with the App Store gone, install apps over ADB instead. Uncomment
+#   com.xiaomi.mitv.upgrade if you want firmware updates over the air.
+# - ADB: this unit had network ADB on 5555 while USB debugging was on, and no Wireless debugging.
+#   `settings put global adb_enabled 0` closed it at once; `tools/adb-closed.py <tv ip>` then reported
+#   5555 closed. Switch the same Developer-options toggle off when you are done, and revoke the
+#   authorisations.
+# - The standby/screensaver ads come from com.xiaomi.mitv.hyper.screensaver, a plain Activity with its
+#   own downloaded carousel; screensaver_enabled=0 does not touch it.
+
+# Xiaomi telemetry, ads and push
+com.miui.tv.analytics                    # TV usage statistics
+com.xiaomi.tvqs                          # quality/performance reporting
+com.xiaomi.mitv.tvpush.tvpushservice     # push ads/notifications
+com.mitv.cloudcontrol                    # cloud-side remote config for the stock launcher
+com.mitv.shoplugin                       # in-launcher shop plugin
+com.xm.webcontent                        # PatchWall web content slots
+com.xiaomi.gamecenter.sdk.service.mibox  # game centre SDK service
+com.xiaomi.mitv.hyper.screensaver        # Hyper screensaver with downloaded ad carousel
+
+# Android 14 ad-services modules (privacy sandbox; no user-facing app on a TV)
+com.android.adservices.api
+com.android.ext.adservices.api
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+
+# Preloaded apps this owner does not use
+com.xiaomi.mitv.healthdiagnosis          # self-diagnosis
+com.xiaomi.screenrecorder                # screen recorder
+com.xiaomi.mitv.calendar                 # calendar
+com.xiaomi.tweather                      # weather
+com.xiaomi.voicecontrol                  # XiaoAI voice assistant
+com.xiaomi.smarthome.tv                  # Mi Home
+com.xiaomi.mitv.appstore                 # Mi App Store (install over ADB instead)
+com.xiaomi.mitv.upgrade                  # firmware updater
+com.android.printspooler                 # printing service, no printer on a TV
+
+# Home claimants, disabled one at a time after the new launcher is confirmed (README.md here)
+# com.mitv.tvhome                         # PatchWall, the stock launcher
+# com.oversea.aslauncher                  # second stock launcher
+# com.xiaomi.setupwizard                  # left enabled: it declares HOME on this build
