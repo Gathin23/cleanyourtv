@@ -65,7 +65,7 @@ final class WavesScene extends Scene {
     @Override void restart() {
         mode = next = random.nextInt(MODES);
         bend = 0;
-        modeFor = 7f + random.nextFloat() * 5f;
+        modeFor = lasting(random, 9f);
     }
 
     @Override float wipe() {
@@ -83,7 +83,7 @@ final class WavesScene extends Scene {
             modeFor -= m.hurry ? dt * HURRY : dt;
             if (modeFor <= 0 && (m.beat || modeFor < -4f)) {
                 next = (mode + 1 + (m.hurry ? 0 : random.nextInt(MODES - 1))) % MODES;
-                modeFor = 7f + random.nextFloat() * 6f;
+                modeFor = lasting(random, 9.5f);
                 if (next == FLOWER) petals = 3 + random.nextInt(5);
             }
         }

@@ -110,7 +110,7 @@ final class GalaxyScene extends Scene {
     @Override void restart() {
         form = next = random.nextInt(FORMS);
         morph = 0;
-        formFor = 12f + random.nextFloat() * 8f;
+        formFor = lasting(random, 15f);
     }
 
     @Override float wipe() {
@@ -128,7 +128,7 @@ final class GalaxyScene extends Scene {
             formFor -= m.hurry ? dt * HURRY : dt;
             if (formFor <= 0 && (m.beat || formFor < -4f)) {
                 next = (form + 1 + (m.hurry ? 0 : random.nextInt(FORMS - 1))) % FORMS;
-                formFor = 13f + random.nextFloat() * 10f;
+                formFor = lasting(random, 16f);
             }
         }
         time += dt * (0.5f + 1.5f * m.energy);

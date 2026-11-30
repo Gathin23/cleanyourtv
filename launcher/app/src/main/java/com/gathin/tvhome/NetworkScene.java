@@ -4,10 +4,10 @@ import java.util.Random;
 
 /**
  * visualizer_network: a {@link Network} growing in space, its signals and sparks running along glowing links, bolts through
- * it, and panes of light between points that are linked.
+ * it, and now and then some panes of glass between points that are linked. Sometimes the eye rides along the links.
  */
 final class NetworkScene extends Scene {
-    private static final int MAX_LINES = 900;
+    private static final int MAX_LINES = 1500;
     /** Links of one point at most, so a crowd stays a web. */
     private static final int MOST_LINKS = 6;
     private static final int PIECES = 4;
@@ -22,6 +22,21 @@ final class NetworkScene extends Scene {
     private final int[] linkedTo = new int[MOST_LINKS];
     private float angle;
     private float drift;
+    /** How much there is of the glass now, 0 to 1, and for how long. */
+    private float glass;
+    private boolean glassy;
+    private float glassFor = 5f;
+    private float time;
+    /** Riding along: between which points, how far, and where the eye has followed to. */
+    private int rideFrom;
+    private int rideTo;
+    private float rideAt;
+    private float ride;
+    private boolean riding;
+    private float rideFor = 14f;
+    private final float[] follow = new float[3];
+    private float city;
+    private final float[] spot = new float[8];
 
     NetworkScene(Random random) {
         this.random = random;
@@ -47,6 +62,19 @@ final class NetworkScene extends Scene {
     }
 
     @Override void update(Music m, float dt) {
+        time += dt;
+        glassFor -= m.hurry ? dt * 2f : dt;
+        if (glassFor <= 0) {
+            glassy = !glassy;
+            glassFor = glassy ? 7f + random.nextFloat() * 8f : 9f + random.nextFloat() * 12f;
+        }
+        glass += ((glassy ? 1f : 0f) - glass) * rate(dt, 1.8f);
+        for (int k = 0; k < Network.TOWERS; k++) {
+            // The bass in the middle of the city.
+            float v = m.at(Math.min(0.8f, (float) Math.hypot(Network.planX(k), Network.planZ(k)) * 0.5f + 0.02f * k));
+            net.towers[k] += (v - net.towers[k]) * rate(dt, v > net.towers[k] ? 0.05f : 0.25f);
+        }
+        ride(m, dt);
         net.update(dt, m.energy, m.bass, m.beat, m.strength, m.hurry);
         drift += dt * 0.16f;
         angle += dt * (0.08f + 0.25f * m.energy);
@@ -56,24 +84,51 @@ final class NetworkScene extends Scene {
         }
     }
 
+    private void ride(Music m, float dt) {
+        rideFor -= m.hurry ? dt * 1.5f : dt;
+        if (rideFor <= 0) {
+            riding = !riding;
+            rideFor = riding ? 9f + random.nextFloat() * 6f : 18f + random.nextFloat() * 16f;
+        }
+        ride += ((riding ? 1f : 0f) - ride) * rate(dt, 1.6f);
+        rideAt += dt * (0.9f + 2.2f * m.energy);
+        if (rideAt >= 1f) {
+            rideAt = 0f;
+            int to = net.next(rideTo, rideFrom);
+            rideFrom = rideTo;
+            rideTo = to;
+        }
+        for (int k = 0; k < 3; k++) {
+            float at = mix(net.pos[rideFrom * 3 + k], net.pos[rideTo * 3 + k], rideAt);
+            // Behind it a little, so the corners are round.
+            follow[k] += (at - follow[k]) * rate(dt, 0.55f);
+        }
+    }
+
     @Override void draw(Music m, int w, int h, boolean lite) {
         float c = (float) Math.cos(angle);
         float s = (float) Math.sin(angle);
-        float tip = 0.35f * (float) Math.sin(angle * 0.6f);
+        city += ((net.shape() == Network.CITY ? 1f : 0f) - city) * 0.02f;
+        // A city is seen from above.
+        float tip = mix(0.35f * (float) Math.sin(angle * 0.6f), 0.42f, city);
         float ct = (float) Math.cos(tip);
         float st = (float) Math.sin(tip);
         float px = h / 1080f;
         // In among the points for a while, and back out.
-        float eye = 3.55f + 0.6f * (float) Math.sin(drift);
+        float eye = mix(3.55f + 0.6f * (float) Math.sin(drift), 1.35f, ride);
         for (int i = 0; i < Network.MAX; i++) {
-            float x = net.pos[i * 3] * c + net.pos[i * 3 + 2] * s;
-            float z = -net.pos[i * 3] * s + net.pos[i * 3 + 2] * c;
-            float y = net.pos[i * 3 + 1] * ct - z * st;
-            z = net.pos[i * 3 + 1] * st + z * ct;
+            float px3 = net.pos[i * 3] - follow[0] * ride;
+            float py3 = net.pos[i * 3 + 1] - follow[1] * ride;
+            float pz3 = net.pos[i * 3 + 2] - follow[2] * ride;
+            float x = px3 * c + pz3 * s;
+            float z = -px3 * s + pz3 * c;
+            float y = py3 * ct - z * st;
+            z = py3 * st + z * ct;
             float near = 3.2f / Math.max(0.45f, eye - z) * (1f + 0.04f * m.bass);
             seen[i * 4] = w / 2f + x * near * h * 0.46f;
             seen[i * 4 + 1] = h / 2f + y * near * h * 0.46f;
-            seen[i * 4 + 2] = near;
+            // Close by, lines and points get no thicker than this.
+            seen[i * 4 + 2] = Math.min(2.6f, near);
             seen[i * 4 + 3] = Math.max(0.12f, Math.min(1.3f, near * near * 0.75f)) * ease((eye - z) / 1.1f);
         }
         lines.begin();
@@ -84,24 +139,30 @@ final class NetworkScene extends Scene {
             int links = 0;
             for (int b = a + 1; b < Network.MAX; b++) {
                 if (net.grown[b] <= 0f) continue;
-                float d = net.distance(a, b);
-                if (d > Network.REACH || links >= MOST_LINKS) continue;
+                if (links >= MOST_LINKS) break;
+                float tie = net.tie(a, b);
+                if (tie <= 0.004f) continue;
                 for (int k = 0; k < links; k++) pane(m, a, b, linkedTo[k]);
                 linkedTo[links++] = b;
-                float tie = 1f - d / Network.REACH;
                 float there = net.grown[a] * net.grown[b] * (float) Math.sqrt(tie);
-                float la = there * seen[a * 4 + 3] * (0.14f + 0.45f * level[a] + 1.1f * hot);
-                float lb = there * seen[b * 4 + 3] * (0.14f + 0.45f * level[b] + 1.1f * net.heat[b]);
+                float la = there * seen[a * 4 + 3] * (0.26f + 0.42f * level[a] + 1.1f * hot);
+                float lb = there * seen[b * 4 + 3] * (0.26f + 0.42f * level[b] + 1.1f * net.heat[b]);
                 float t = Math.min(1f, 0.5f * (hot + net.heat[b]));
+                // The second of two networks has the colours the other way round.
+                float turned = 0.5f * (net.other(a) + net.other(b));
+                t = mix(t, 1f - t, turned);
                 lines.add(seen[a * 4], seen[a * 4 + 1], px * seen[a * 4 + 2] * (0.8f + 0.7f * hot), la,
                         seen[b * 4], seen[b * 4 + 1], px * seen[b * 4 + 2] * (0.8f + 0.7f * net.heat[b]), lb,
                         mix(m.color[0], m.color2[0], t), mix(m.color[1], m.color2[1], t), mix(m.color[2], m.color2[2], t));
             }
             float size = px * seen[a * 4 + 2] * net.grown[a] * (1.8f + 2.5f * level[a] + 2.5f * hot + m.bass);
-            float light = seen[a * 4 + 3] * (0.4f + 0.7f * level[a] + 0.9f * hot);
+            float light = seen[a * 4 + 3] * (0.55f + 0.6f * level[a] + 0.9f * hot);
             lines.add(seen[a * 4], seen[a * 4 + 1], size, light, seen[a * 4] + 0.5f, seen[a * 4 + 1], size, light,
                     mix(m.color[0], m.color2[0], Math.min(1f, hot)), mix(m.color[1], m.color2[1], Math.min(1f, hot)),
                     mix(m.color[2], m.color2[2], Math.min(1f, hot)));
+        }
+        if (city > 0.05f && net.shape() == Network.CITY) {
+            for (int tower = 0; tower < Network.TOWERS; tower++) windows(m, tower, px);
         }
         for (int k = 0; k < net.packets; k++) spark(m, k, px);
         if (net.boltLight > 0.02f) bolt(m, px);
@@ -111,15 +172,65 @@ final class NetworkScene extends Scene {
 
     /** A pane between three points that are all linked to each other, as bright as the signals at its corners. */
     private void pane(Music m, int a, int b, int c) {
-        if (!facets.room() || net.distance(b, c) > Network.REACH * 0.85f) return;
+        if (glass < 0.02f || !facets.room() || net.shape() == Network.CITY || net.distance(b, c) > net.reach() * 0.85f) return;
+        // Each pane has a time of its own to be glass, so only some of them are.
+        float own = (a * 0.618f + b * 0.414f + c * 0.732f) % 1f;
+        float there = glass * ease(1.6f * (float) Math.sin(time * (0.35f + 0.4f * own) + own * 40f) - 0.35f);
+        if (there < 0.02f) return;
         for (int k = 0; k < 3; k++) {
             int i = k == 0 ? a : k == 1 ? b : c;
             float hot = Math.min(1f, net.heat[i]);
-            float light = net.grown[a] * net.grown[b] * net.grown[c] * seen[i * 4 + 3] * (0.006f + 0.02f * level[i] + 0.075f * hot)
+            float light = there * net.grown[a] * net.grown[b] * net.grown[c] * seen[i * 4 + 3] * (0.02f + 0.03f * level[i] + 0.09f * hot)
                     // Large panes right before the eye would be a wall.
                     / (0.6f + 0.4f * seen[i * 4 + 2] * seen[i * 4 + 2]);
             facets.corner(seen[i * 4], seen[i * 4 + 1], mix(m.color[0], m.color2[0], hot) * light,
                     mix(m.color[1], m.color2[1], hot) * light, mix(m.color[2], m.color2[2], hot) * light);
+        }
+    }
+
+    /** Corners of a building's walls as seen from outside: bottom left, bottom right; those above are 4 more. */
+    private static final int[][] WALLS = {{2, 3}, {1, 0}, {3, 1}, {0, 2}};
+
+    /** Lit windows on the walls that face the eye, more of them the higher the building stands. */
+    private void windows(Music m, int tower, float px) {
+        float up = net.towers[tower];
+        for (int wall = 0; wall < 4; wall++) {
+            int a = tower * 8 + WALLS[wall][0];
+            int b = tower * 8 + WALLS[wall][1];
+            if (net.grown[a] < 0.5f || net.grown[b] < 0.5f) return;
+            float ux = seen[b * 4] - seen[a * 4];
+            float uy = seen[b * 4 + 1] - seen[a * 4 + 1];
+            float vx = seen[(a + 4) * 4] - seen[a * 4];
+            float vy = seen[(a + 4) * 4 + 1] - seen[a * 4 + 1];
+            if (ux * vy - uy * vx <= 0f) continue;
+            float tall = (float) Math.hypot(net.pos[(a + 4) * 3] - net.pos[a * 3], net.pos[(a + 4) * 3 + 1] - net.pos[a * 3 + 1]);
+            int floors = Math.max(2, Math.min(14, (int) (tall / 0.135f)));
+            for (int floor = 0; floor < floors; floor++) {
+                float v = (floor + 0.6f) / (floors + 0.2f);
+                for (int col = 0; col < 3; col++) {
+                    float own = (tower * 0.37f + wall * 0.71f + floor * 0.618f + col * 0.414f) % 1f;
+                    // Some go on and off in their own time, some with the music.
+                    float on = ease(0.5f + 1.3f * (float) Math.sin(time * (0.2f + 0.5f * own) + own * 60f)) * (0.2f + 0.9f * up)
+                            + ease((m.bass - 0.3f - 0.5f * own) * 3f) * 0.6f;
+                    float light = on * city * net.grown[a] * 0.5f * (seen[a * 4 + 3] + seen[b * 4 + 3]);
+                    if (light < 0.06f) continue;
+                    float left = 0.14f + 0.27f * col;
+                    wallSpot(a, b, left, v, 0);
+                    wallSpot(a, b, left + 0.17f, v, 4);
+                    float half = px * 2.1f * seen[a * 4 + 2];
+                    lines.add(spot[0], spot[1], half, light, spot[4], spot[5], half, light, mix(m.color2[0], 1f, 0.25f),
+                            mix(m.color2[1], 0.9f, 0.25f), mix(m.color2[2], 0.7f, 0.25f));
+                }
+            }
+        }
+    }
+
+    /** A place on the wall over a and b, u across and v up, on the screen. */
+    private void wallSpot(int a, int b, float u, float v, int o) {
+        for (int k = 0; k < 2; k++) {
+            float low = mix(seen[a * 4 + k], seen[b * 4 + k], u);
+            float high = mix(seen[(a + 4) * 4 + k], seen[(b + 4) * 4 + k], u);
+            spot[o + k] = mix(low, high, v);
         }
     }
 

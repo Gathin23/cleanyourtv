@@ -70,7 +70,7 @@ final class FractalField {
         System.arraycopy(to, 0, now, 0, PARAMS);
         now[4] = SECTORS[random.nextInt(SECTORS.length)];
         morph = 1f;
-        lookFor = 14f + random.nextFloat() * 8f;
+        lookFor = Scene.lasting(random, 16f);
         angle = random.nextFloat() * 6.28f;
         hue = random.nextFloat();
         spread = 0.2f;
@@ -136,6 +136,6 @@ final class FractalField {
         System.arraycopy(now, 0, from, 0, PARAMS);
         to = LOOKS[look];
         morph = 0f;
-        lookFor = 12f + random.nextFloat() * 10f;
+        lookFor = Scene.lasting(random, 15f);
     }
 }

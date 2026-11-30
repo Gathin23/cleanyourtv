@@ -57,6 +57,11 @@ abstract class Scene {
         return false;
     }
 
+    /** How long a version is to last: mostly about as long as usual, now and then much shorter or longer. */
+    static float lasting(java.util.Random random, float usual) {
+        return usual * Math.max(0.4f, Math.min(2.4f, (float) Math.exp(0.55 * random.nextGaussian())));
+    }
+
     static float mix(float a, float b, float t) {
         return a + (b - a) * t;
     }

@@ -182,7 +182,7 @@ final class InkScene extends Scene {
 
     @Override void restart() {
         style = random.nextInt(STYLES);
-        styleFor = 9f + random.nextFloat() * 6f;
+        styleFor = lasting(random, 12f);
     }
 
     @Override int texture() {
@@ -197,7 +197,7 @@ final class InkScene extends Scene {
         styleFor -= m.hurry ? dt * HURRY : dt;
         if (styleFor <= 0 && (m.beat || styleFor < -4f)) {
             style = (style + 1 + (m.hurry ? 0 : random.nextInt(STYLES - 1))) % STYLES;
-            styleFor = 11f + random.nextFloat() * 9f;
+            styleFor = lasting(random, 14f);
         }
         spin += dt * (0.5f + 1.6f * m.energy);
         for (int i = 0; i < EMITTERS; i++) emit(m, i, dt);

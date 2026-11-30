@@ -58,7 +58,7 @@ final class WormholeScene extends Scene {
         roll += dt * (0.06f + 0.3f * m.energy);
         squareFor -= m.hurry ? dt * HURRY : dt;
         if (squareFor <= 0) {
-            squareFor = 8f + random.nextFloat() * 8f;
+            squareFor = lasting(random, 11f);
             squareTo = random.nextInt(3) == 0 ? 2f : 2f + random.nextFloat() * 5f;
         }
         square += (squareTo - square) * rate(dt, 2.5f);

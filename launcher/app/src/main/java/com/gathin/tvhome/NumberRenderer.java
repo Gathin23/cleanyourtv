@@ -201,7 +201,7 @@ final class NumberRenderer extends Scene {
         field.next();
         form = nextForm = 0;
         formMix = 0f;
-        formFor = 20f + random.nextFloat() * 10f;
+        formFor = lasting(random, 22f);
     }
 
     /** How much the characters run towards the eye on a form. */
@@ -233,7 +233,7 @@ final class NumberRenderer extends Scene {
         if (formFor > 0) return;
         nextForm = (form + 1 + random.nextInt(FORMS - 1)) % FORMS;
         // The flat grid is the easiest to read, so it gets the most time.
-        formFor = nextForm == 0 ? 22f + random.nextFloat() * 10f : 14f + random.nextFloat() * 8f;
+        formFor = lasting(random, nextForm == 0 ? 25f : 17f);
     }
 
     /** It wipes as it draws. */

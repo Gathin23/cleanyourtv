@@ -22,7 +22,15 @@ final class Network {
     static final int CELLS = 5;
     static final int RINGS = 6;
     static final int SHEET = 7;
-    static final int FORMS = 8;
+    static final int TREE = 8;
+    static final int CITY = 9;
+    static final int TWO = 10;
+    static final int FORMS = 11;
+    /** Buildings of the city, with eight corners each; the points left over are antennas. */
+    static final int TOWERS = 10;
+    static final float GROUND = -0.85f;
+    /** How near points are linked in each form. */
+    private static final float[] REACHES = {REACH, REACH, REACH, REACH, REACH, REACH, REACH, REACH, 0.3f, 0.6f, 0.5f};
     static final int PACKETS = 40;
     /** A form needs a good many points to be made out. */
     private static final int LEAST_FORMED = 70;
@@ -61,6 +69,16 @@ final class Network {
     private float sinceDrop;
     private int drops;
     private final float[] target = new float[3];
+    private float reach = REACH;
+    /** Beats pull everything inwards, like a heart. */
+    private boolean heart;
+    /** How far the tree has come out, 0 to 1. */
+    private float growth;
+    private final float[] tree = new float[MAX * 3];
+    private final int[] treeFrom = new int[MAX];
+    private int treePoints;
+    /** The levels the towers go by, set from outside. */
+    final float[] towers = new float[TOWERS];
     /** Sparks on their way along links: from, to, and how far, 0 to 1. */
     final int[] packetFrom = new int[PACKETS];
     final int[] packetTo = new int[PACKETS];
@@ -69,6 +87,7 @@ final class Network {
 
     Network(Random random) {
         this.random = random;
+        plant();
         for (int i = 0; i < LEAST; i++) {
             alive[i] = true;
             grown[i] = 1f;
@@ -84,6 +103,49 @@ final class Network {
         return n;
     }
 
+    /** A trunk that parts into three, each branch into two, and so on. */
+    private void plant() {
+        treePoints = 0;
+        branch(-1, 0f, -1.5f, 0f, 0f, 1f, 0f, 5, 0);
+    }
+
+    private void branch(int from, float x, float y, float z, float dx, float dy, float dz, int points, int depth) {
+        for (int k = 0; k < points; k++) {
+            if (treePoints >= MAX) return;
+            if (from >= 0) {
+                x += dx * 0.2f;
+                y += dy * 0.2f;
+                z += dz * 0.2f;
+            }
+            tree[treePoints * 3] = x;
+            tree[treePoints * 3 + 1] = y;
+            tree[treePoints * 3 + 2] = z;
+            treeFrom[treePoints] = Math.max(0, from);
+            from = treePoints++;
+        }
+        if (depth == 3) return;
+        int parts = depth == 0 ? 3 : 2;
+        float round = depth * 1.1f + x * 2f;
+        for (int p = 0; p < parts; p++) {
+            float a = round + p * 6.2832f / parts;
+            float out = depth == 0 ? 0.75f : 0.6f;
+            float nx = dx + (float) Math.cos(a) * out;
+            float ny = dy * 0.8f + 0.25f;
+            float nz = dz + (float) Math.sin(a) * out;
+            float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+            branch(from, x, y, z, nx / l, ny / l, nz / l, depth == 0 ? 4 : 3, depth + 1);
+        }
+    }
+
+    float reach() {
+        return reach;
+    }
+
+    /** 0 to 1: how much a point belongs to the second of two networks. */
+    float other(int i) {
+        return shape == TWO && i % 2 == 1 ? pull : 0f;
+    }
+
     int shape() {
         return shape;
     }
@@ -96,10 +158,12 @@ final class Network {
         this.shape = shape;
         shapeFor = seconds;
         pull = 0f;
+        growth = 0f;
+        heart = random.nextInt(5) < 2;
     }
 
     private void nextShape(boolean inOrder) {
-        show((shape + 1 + (inOrder ? 0 : random.nextInt(FORMS - 1))) % FORMS, 11f + random.nextFloat() * 9f);
+        show((shape + 1 + (inOrder ? 0 : random.nextInt(FORMS - 1))) % FORMS, Scene.lasting(random, 14f));
     }
 
     /** Everything flies apart from the middle, and is something else when it comes together. */
@@ -116,7 +180,9 @@ final class Network {
             speed[i * 3 + 1] += y * by;
             speed[i * 3 + 2] += z * by;
         }
-        nextShape(false);
+        // Two that were apart become one.
+        if (shape == TWO) show(GLOBE, Scene.lasting(random, 14f));
+        else nextShape(false);
     }
 
     void update(float dt, float energy, float bass, boolean beat, float strength, boolean hurry) {
@@ -134,18 +200,26 @@ final class Network {
         form += dt * 0.07f;
         busy += (energy - busy) * (1f - (float) Math.exp(-dt / 2.5f));
         int wanted = LEAST + Math.round((MAX - LEAST) * Math.min(1f, Math.max(0f, busy * 1.35f - 0.1f)));
-        if (shape != FREE) wanted = Math.max(LEAST_FORMED, wanted);
+        // A branch or a tower with a point missing would be broken.
+        if (shape == TREE || shape == CITY) wanted = MAX;
+        else if (shape != FREE) wanted = Math.max(LEAST_FORMED, wanted);
         int have = count();
         // One at a time, so it is seen to grow.
         if (have < wanted && random.nextFloat() < dt * (shape == FREE ? 14f : 30f)) grow();
         else if (have > wanted && random.nextFloat() < dt * 6f) wither();
+        float wide = REACHES[shape];
+        reach += (wide - reach) * (1f - (float) Math.exp(-dt / 0.7f));
+        growth = Math.min(1f, growth + dt * (0.06f + 0.22f * energy));
+        if (beat && heart) squeeze(strength);
         if (beat) signal(strength);
         move(dt, bass);
         traffic(dt, energy);
         for (int s = 0; s < SIGNALS; s++) age[s] += dt;
         boltLight *= (float) Math.exp(-dt / 0.16f);
         for (int i = 0; i < MAX; i++) {
-            grown[i] = Math.max(0f, Math.min(1f, grown[i] + (alive[i] ? dt / 0.6f : -dt / 0.8f)));
+            // Waiting to come out of its branch, it does not show yet.
+            boolean waits = shape == TREE && i % treePoints >= 2 + (int) (growth * treePoints);
+            grown[i] = Math.max(0f, Math.min(1f, grown[i] + (alive[i] && !waits ? dt / 0.6f : -dt / 0.8f)));
             float h = 0;
             for (int s = 0; s < SIGNALS; s++) {
                 if (far[s][i] < 0) continue;
@@ -154,6 +228,10 @@ final class Network {
             }
             heat[i] = h;
         }
+    }
+
+    private void squeeze(float strength) {
+        for (int i = 0; i < MAX * 3; i++) speed[i] -= pos[i] * (0.8f + 1.6f * strength);
     }
 
     private void grow() {
@@ -296,6 +374,40 @@ final class Network {
                 else at(x, y * c, y * s);
                 break;
             }
+            case TREE: {
+                // Those that are not out yet wait where their branch begins.
+                int p = i % treePoints;
+                int out = 2 + (int) (growth * treePoints);
+                while (p >= out && p > 0) p = treeFrom[p];
+                float high = tree[p * 3 + 1] + 1.5f;
+                at(tree[p * 3] + 0.06f * high * (float) Math.sin(t * 1.1f + high),
+                        tree[p * 3 + 1] + 0.2f, tree[p * 3 + 2] + 0.06f * high * (float) Math.cos(t * 0.9f + high));
+                break;
+            }
+            case CITY: {
+                boolean antenna = i >= TOWERS * 8;
+                int tower = antenna ? (i - TOWERS * 8) * 2 + 1 : i / 8;
+                int corner = antenna ? 4 : i % 8;
+                float wide = 0.19f + 0.09f * own(tower, 0.618f);
+                float deep = 0.19f + 0.09f * own(tower, 0.414f);
+                float high = 0.3f + 0.5f * own(tower, 0.732f) + 1.45f * towers[tower];
+                at(planX(tower) + (antenna ? 0f : (corner & 1) == 0 ? -wide : wide),
+                        GROUND + ((corner & 4) == 0 ? 0f : high) + (antenna ? 0.28f : 0f),
+                        planZ(tower) + (antenna ? 0f : (corner & 2) == 0 ? -deep : deep));
+                break;
+            }
+            case TWO: {
+                int side = i % 2;
+                float y = 1f - 2f * (i / 2 + 0.5f) / (MAX / 2f);
+                float r = (float) Math.sqrt(1f - y * y);
+                float a = i / 2 * 2.39996f + t * 0.5f * (side == 0 ? 1 : -1);
+                // They circle each other, now nearer and now farther.
+                float apart = 1.15f + 0.25f * (float) Math.sin(t * 0.5f);
+                float round = t * 0.25f + side * 3.1416f;
+                at((float) Math.cos(round) * apart + (float) Math.cos(a) * r * 0.68f, y * 0.68f + 0.15f * (float) Math.sin(t * 0.6f + side * 3),
+                        (float) Math.sin(round) * apart * 0.6f + (float) Math.sin(a) * r * 0.68f);
+                break;
+            }
             default: {
                 float x = (i % 12 / 11f - 0.5f) * 3.7f;
                 float z = (i / 12 / 6f - 0.5f) * 2.2f;
@@ -304,8 +416,48 @@ final class Network {
                 break;
             }
         }
-        float swell = 1f + 0.16f * bass;
+        float swell = shape == CITY ? 1f : 1f + 0.16f * bass;
         for (int k = 0; k < 3; k++) target[k] *= swell;
+    }
+
+    /** A number of a building's own, 0 to 1. */
+    private static float own(int tower, float by) {
+        return (tower + 1) * by % 1f;
+    }
+
+    /** Where a building stands: four to a row, in three rows, with two places left open. */
+    static float planX(int tower) {
+        int spot = tower < 5 ? tower : tower < 9 ? tower + 1 : tower + 2;
+        return (spot % 4 - 1.5f) * 0.82f;
+    }
+
+    static float planZ(int tower) {
+        int spot = tower < 5 ? tower : tower < 9 ? tower + 1 : tower + 2;
+        return (spot / 4 - 1) * 0.82f;
+    }
+
+    /** How firmly two points are linked, 0 for not at all to 1: by how near they are, in the city by what they are of. */
+    float tie(int a, int b) {
+        float city = shape == CITY ? pull : 0f;
+        float t = 0f;
+        if (city < 1f) {
+            float d = distance(a, b);
+            t = d > reach ? 0f : (1f - d / reach) * (1f - city);
+        }
+        if (city > 0.05f) t += cityTie(Math.min(a, b), Math.max(a, b)) * city;
+        return t;
+    }
+
+    private float cityTie(int a, int b) {
+        int corners = TOWERS * 8;
+        if (b >= corners) {
+            // An antenna, and the roof it is on.
+            return a < corners && a / 8 == (b - corners) * 2 + 1 && (a & 4) != 0 ? 0.5f : 0f;
+        }
+        // The edges of a building join corners that differ one way only.
+        if (a / 8 == b / 8) return Integer.bitCount(a % 8 ^ b % 8) == 1 ? 0.9f : 0f;
+        // Streets.
+        return (a & 4) == 0 && (b & 4) == 0 && distance(a, b) < 0.5f ? 0.16f : 0f;
     }
 
     private void at(float x, float y, float z) {
@@ -337,8 +489,41 @@ final class Network {
         }
     }
 
+    /** From one of the two networks across to the other, between the points of theirs that are nearest. */
+    private void arc(float strength) {
+        int from = -1;
+        int to = -1;
+        float least = 99f;
+        for (int a = 0; a < MAX; a += 2) {
+            if (!alive[a]) continue;
+            for (int b = 1; b < MAX; b += 2) {
+                // Now this way across, now that.
+                float d = alive[b] ? distance(a, b) + 0.35f * random.nextFloat() : 99f;
+                if (d >= least) continue;
+                least = d;
+                from = a;
+                to = b;
+            }
+        }
+        if (from < 0) return;
+        bolt[0] = from;
+        bolt[1] = to;
+        boltLength = 2;
+        boltLight = 0.6f + 0.7f * strength;
+    }
+
+    /** A point linked to this one other than where one comes from, or the same where there is none. */
+    int next(int from, int avoid) {
+        int start = random.nextInt(MAX);
+        for (int n = 0; n < MAX; n++) {
+            int other = (start + n) % MAX;
+            if (other != avoid && linked(from, other)) return other;
+        }
+        return avoid >= 0 && linked(from, avoid) ? avoid : from;
+    }
+
     private boolean linked(int a, int b) {
-        return a != b && alive[a] && alive[b] && distance(a, b) <= REACH;
+        return a != b && alive[a] && alive[b] && tie(a, b) > 0.02f;
     }
 
     float distance(int a, int b) {
@@ -365,7 +550,7 @@ final class Network {
             int a = queue[head++];
             last = a;
             for (int b = 0; b < MAX; b++) {
-                if (!alive[b] || steps[b] >= 0 || distance(a, b) > REACH) continue;
+                if (!alive[b] || steps[b] >= 0 || tie(a, b) <= 0.02f) continue;
                 steps[b] = steps[a] + 1;
                 parent[b] = a;
                 queue[tail++] = b;
@@ -373,6 +558,11 @@ final class Network {
         }
         age[s] = 0f;
         power[s] = 0.5f + 0.9f * strength;
+        if (strength < 0.45f) return;
+        if (shape == TWO && pull > 0.4f) {
+            arc(strength);
+            return;
+        }
         if (strength < 0.55f) return;
         boltLength = 0;
         for (int a = last; a >= 0 && boltLength < MAX; a = parent[a]) bolt[boltLength++] = a;

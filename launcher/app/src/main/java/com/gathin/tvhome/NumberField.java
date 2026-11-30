@@ -84,7 +84,7 @@ final class NumberField {
     void show(int mode) {
         this.mode = mode;
         modeAge = 0;
-        modeFor = 10f + random.nextFloat() * 8f;
+        modeFor = Scene.lasting(random, 13f);
         base = 1 + random.nextInt(4) * (long) PER_PAGE;
         steps = 0;
         step = random.nextInt(500);
@@ -106,21 +106,21 @@ final class NumberField {
             sieveBy = 0;
             sieveAt = 0;
             for (int k = 0; k < PER_PAGE; k++) number(k, k + 1, false, 0f);
-            modeFor = 22f;
+            modeFor = Scene.lasting(random, 22f);
         } else if (mode == SPIRAL) {
             base = 1 + (random.nextInt(3) == 0 ? 40 : 0);
-            modeFor = 20f;
+            modeFor = Scene.lasting(random, 20f);
         } else if (mode == AUTOMATON) {
             java.util.Arrays.fill(row, false);
             if (random.nextBoolean()) row[COLS / 2] = true;
             else for (int c = 0; c < COLS; c++) row[c] = random.nextInt(4) == 0;
             for (int r = 0; r < ROWS; r++) evolve();
-            modeFor = 16f;
+            modeFor = Scene.lasting(random, 16f);
         } else if (mode == COLLATZ) {
             for (int r = 0; r < ROWS; r++) collatz[r] = 0;
             steps = 0;
             base = 20 + random.nextInt(800);
-            modeFor = 18f;
+            modeFor = Scene.lasting(random, 18f);
         }
     }
 

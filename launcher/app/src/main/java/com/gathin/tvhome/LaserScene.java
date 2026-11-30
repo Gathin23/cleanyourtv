@@ -11,7 +11,7 @@ final class LaserScene extends Scene {
     private static final int BEAMS = 9;
     private static final float[] HEAD_X = {0.1f, 0.37f, 0.63f, 0.9f, 0.2f, 0.8f};
     private static final boolean[] TOP = {false, false, false, false, true, true};
-    private static final int BEATS_A_PATTERN = 8;
+    private static final int BEATS_A_PATTERN = 10;
     private static final int PARAMS = 6;
 
     private final Random random;
@@ -21,6 +21,7 @@ final class LaserScene extends Scene {
     private final float[] to = now.clone();
     private final float[] lit = new float[HEADS * BEAMS];
     private int beats;
+    private int beatsFor = BEATS_A_PATTERN;
     private float since;
     private float swing;
     private float hit;
@@ -54,6 +55,8 @@ final class LaserScene extends Scene {
         to[4] = -0.35f + random.nextFloat() * 0.9f;
         to[5] = (random.nextFloat() - 0.5f) * 1.2f;
         beats = 0;
+        // In fours, as music goes.
+        beatsFor = 4 * Math.max(1, Math.round(lasting(random, BEATS_A_PATTERN) / 4f));
         since = 0;
     }
 
@@ -63,9 +66,9 @@ final class LaserScene extends Scene {
             beats++;
             side = 1 - side;
             hit = Math.max(hit, 0.3f + 0.7f * m.strength);
-            if (beats >= BEATS_A_PATTERN && since > 2.5f) pattern();
+            if (beats >= beatsFor && since > 2.5f) pattern();
         }
-        if (since > (m.hurry ? 3f : 12f)) pattern();
+        if (since > (m.hurry ? 3f : 1.5f * beatsFor)) pattern();
         hit *= (float) Math.exp(-dt / 0.18f);
         for (int k = 0; k < PARAMS; k++) now[k] += (to[k] - now[k]) * rate(dt, 0.55f);
         swing += dt * now[2] * (0.5f + 1.6f * m.energy);
