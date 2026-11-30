@@ -29,6 +29,14 @@ public class GlassView extends View {
     /** glass_style rim or halo: no sheen and no fill, only the crisp rim (and, for halo, a lighter outer glow). */
     private boolean flat;
     private boolean halo;
+    /**
+     * glass_style material: Android TV's focus indicator instead of glass, a solid 3 dp ring set 2 dp off the tile with
+     * a soft shadow under it; white, or the accent (app_glow, a festival) when one is set. No fill, sheen or glow.
+     */
+    private boolean material;
+    private final Paint ring = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint shadow = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private int ringRgb = 0xFFFFFF;
 
     public GlassView(Context context, AttributeSet attrs) {
         super(context, attrs);
@@ -38,6 +46,9 @@ public class GlassView extends View {
         rim.setStrokeWidth(1.5f * density);
         rim.setColor(0xCCFFFFFF);
         glow.setStyle(Paint.Style.STROKE);
+        ring.setStyle(Paint.Style.STROKE);
+        ring.setStrokeWidth(3f * density);
+        shadow.setStyle(Paint.Style.STROKE);
         // Cache the slab as a texture. The spring only changes translation, so the GPU can
         // move it without replaying clipPath and the glow on every frame. That path is
         // software-rendered on the MT5895 and is what makes the highlight crawl.
@@ -46,6 +57,7 @@ public class GlassView extends View {
 
     /** Tints the rim and the outer glow; 0 restores the plain white glass. */
     void setAccent(int argb) {
+        ringRgb = argb == 0 ? 0xFFFFFF : visibleRing(argb & 0xFFFFFF);
         if (argb == 0) {
             glowRgb = 0xFFFFFF;
             glowAlpha = 0x30;
@@ -63,6 +75,7 @@ public class GlassView extends View {
 
     /** One of Config's GLASS_* styles. */
     void setStyle(String style) {
+        material = Config.GLASS_MATERIAL.equals(style);
         flat = Config.GLASS_RIM.equals(style) || Config.GLASS_HALO.equals(style);
         halo = Config.GLASS_HALO.equals(style);
         rim.setStrokeWidth((flat ? 2f : 1.5f) * density);
@@ -85,6 +98,10 @@ public class GlassView extends View {
     protected void onDraw(Canvas canvas) {
         float inset = 6f * density;   // room for the glow
         rect.set(inset, inset, getWidth() - inset, getHeight() - inset);
+        if (material) {
+            drawMaterial(canvas, inset);
+            return;
+        }
 
         // Outer glow: thin rings across the inset, each a little fainter, so it fades out smoothly. Three wide
         // strokes left visible bands once the glow took an app's colour at a stronger alpha. The hardware layer
@@ -116,5 +133,47 @@ public class GlassView extends View {
         canvas.restore();
 
         canvas.drawRoundRect(rect, radius, radius, rim);
+    }
+
+    /**
+     * The material focus: a shadow fading out below and around the tile (darker under it, as light from above), then
+     * the solid ring with a 2 dp gap. Everything fits in the 6 dp inset the glow uses, so the view keeps its size.
+     */
+    private void drawMaterial(Canvas canvas, float inset) {
+        float gap = 2f * density, stroke = ring.getStrokeWidth();
+        float out = gap + stroke;                 // the ring's outer edge, past the tile
+        int rings = 8;
+        float room = Math.max(1f, inset - out);
+        float step = room / rings;
+        shadow.setStrokeWidth(step + 0.5f);
+        float drop = 1.5f * density;              // shadow sits a little lower than the ring
+        for (int i = 0; i < rings; i++) {
+            float o = out + step * (i + 0.5f);
+            float t = 1f - (float) i / rings;
+            shadow.setColor(Math.round(0x70 * t * t) << 24);
+            canvas.drawRoundRect(rect.left - o, rect.top - o + drop, rect.right + o, rect.bottom + o + drop,
+                    radius + o, radius + o, shadow);
+        }
+        float c = gap + stroke / 2f;
+        ring.setColor(0xFF000000 | ringRgb);
+        canvas.drawRoundRect(rect.left - c, rect.top - c, rect.right + c, rect.bottom + c, radius + c, radius + c, ring);
+    }
+
+    /**
+     * material with an app's colour: a dark brand colour (ARD's navy) vanishes as a 3 dp ring on a dark Home, so a
+     * colour whose brightest channel is under 75 % is scaled up to it, keeping its hue (navy turns a clear blue, not
+     * pastel). Bright colours such as Netflix red stay exactly as they are; black or grey becomes light grey.
+     */
+    static int visibleRing(int rgb) {
+        int r = (rgb >> 16) & 0xFF, g = (rgb >> 8) & 0xFF, b = rgb & 0xFF;
+        int max = Math.max(r, Math.max(g, b));
+        final int floor = 191;
+        if (max >= floor) return rgb;
+        if (max == 0) return 0xBFBFBF;
+        double k = floor / (double) max;
+        r = (int) Math.min(255, Math.round(r * k));
+        g = (int) Math.min(255, Math.round(g * k));
+        b = (int) Math.min(255, Math.round(b * k));
+        return (r << 16) | (g << 8) | b;
     }
 }
