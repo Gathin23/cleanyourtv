@@ -20,7 +20,7 @@ ambient colour gradient, and a wallpaper that follows the time of day.
 | `columns` | `5` | Five tiles per row |
 | `icon_only_buttons` / `icon_only_inputs` | `true` | Inputs, Wi-Fi and Settings as round icons |
 | `wifi_status_color` | `true` | Wi-Fi icon green while online |
-| `tile_menu` | `true` | Hold OK on a tile for Move, Remove and App info |
+| `tile_menu` | `true` | Hold OK on a tile for Add to dock, Move, Remove and App info |
 | `wallpaper_rotation_minutes` | `60` | Rotates only when the time-of-day group changes |
 | `wallpaper_moods` | morning/evening/night | See below |
 | `wallpaper_dim` | `10` | A light shade so the picture keeps its colour |
