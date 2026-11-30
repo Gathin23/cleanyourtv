@@ -5,13 +5,28 @@ import java.util.Random;
 
 /**
  * Points in space that link to those near them. Busier music grows more of them, each out of one that is there; a beat
- * starts a signal at one point that runs along the links, and a strong one a bolt from there to the far end. No GL.
+ * starts a signal at one point that runs along the links, and a strong one a bolt from there to the far end. Between times
+ * of being a free web it takes one form after another. When the music drops in after a quiet stretch it bursts and comes
+ * together as something else. No GL.
  */
 final class Network {
     static final int MAX = 84;
     static final float REACH = 0.66f;
     static final int SIGNALS = 3;
     private static final float APART = 0.2f;
+    static final int FREE = 0;
+    static final int GLOBE = 1;
+    static final int CUBE = 2;
+    static final int DOUGHNUT = 3;
+    static final int HELIX = 4;
+    static final int CELLS = 5;
+    static final int RINGS = 6;
+    static final int SHEET = 7;
+    static final int FORMS = 8;
+    static final int PACKETS = 40;
+    /** A form needs a good many points to be made out. */
+    private static final int LEAST_FORMED = 70;
+    private static final float FASTEST = 3f;
     private static final int LEAST = 24;
 
     final float[] pos = new float[MAX * 3];
@@ -35,6 +50,22 @@ final class Network {
     private float busy = 0.3f;
     private float time;
     private float form;
+    private int shape = FREE;
+    private float shapeFor = 9f;
+    /** 0 to 1: how firmly the points are drawn to the form. */
+    private float pull;
+    /** Fresh from a burst, and not to be drawn in yet. */
+    private float loose;
+    private float quiet;
+    private float now;
+    private float sinceDrop;
+    private int drops;
+    private final float[] target = new float[3];
+    /** Sparks on their way along links: from, to, and how far, 0 to 1. */
+    final int[] packetFrom = new int[PACKETS];
+    final int[] packetTo = new int[PACKETS];
+    final float[] packetAt = new float[PACKETS];
+    int packets;
 
     Network(Random random) {
         this.random = random;
@@ -53,17 +84,64 @@ final class Network {
         return n;
     }
 
-    void update(float dt, float energy, float bass, boolean beat, float strength) {
+    int shape() {
+        return shape;
+    }
+
+    int drops() {
+        return drops;
+    }
+
+    void show(int shape, float seconds) {
+        this.shape = shape;
+        shapeFor = seconds;
+        pull = 0f;
+    }
+
+    private void nextShape(boolean inOrder) {
+        show((shape + 1 + (inOrder ? 0 : random.nextInt(FORMS - 1))) % FORMS, 11f + random.nextFloat() * 9f);
+    }
+
+    /** Everything flies apart from the middle, and is something else when it comes together. */
+    private void burst(float strength) {
+        drops++;
+        sinceDrop = 0f;
+        loose = 1f;
+        for (int i = 0; i < MAX; i++) {
+            float x = pos[i * 3];
+            float y = pos[i * 3 + 1];
+            float z = pos[i * 3 + 2];
+            float by = (1.4f + 1.4f * random.nextFloat()) * (0.5f + 0.5f * strength) / ((float) Math.sqrt(x * x + y * y + z * z) + 0.1f);
+            speed[i * 3] += x * by;
+            speed[i * 3 + 1] += y * by;
+            speed[i * 3 + 2] += z * by;
+        }
+        nextShape(false);
+    }
+
+    void update(float dt, float energy, float bass, boolean beat, float strength, boolean hurry) {
+        now += (energy - now) * (1f - (float) Math.exp(-dt / 0.35f));
+        quiet += (energy - quiet) * (1f - (float) Math.exp(-dt / 5f));
+        sinceDrop += dt;
+        // Much more going on than in the last few seconds, all of a sudden.
+        if (beat && sinceDrop > 9f && now > 0.45f && now > quiet + 0.2f) burst(strength);
+        shapeFor -= hurry ? dt * Scene.HURRY : dt;
+        if (shapeFor <= 0 && (beat || shapeFor < -4f)) nextShape(hurry);
+        loose = Math.max(0f, loose - dt / 1.5f);
+        float wantedPull = shape == FREE ? 0f : 1f - loose;
+        pull += (wantedPull - pull) * (1f - (float) Math.exp(-dt / 0.9f));
         time += dt * (0.4f + 0.9f * energy);
         form += dt * 0.07f;
         busy += (energy - busy) * (1f - (float) Math.exp(-dt / 2.5f));
         int wanted = LEAST + Math.round((MAX - LEAST) * Math.min(1f, Math.max(0f, busy * 1.35f - 0.1f)));
+        if (shape != FREE) wanted = Math.max(LEAST_FORMED, wanted);
         int have = count();
         // One at a time, so it is seen to grow.
-        if (have < wanted && random.nextFloat() < dt * 14f) grow();
+        if (have < wanted && random.nextFloat() < dt * (shape == FREE ? 14f : 30f)) grow();
         else if (have > wanted && random.nextFloat() < dt * 6f) wither();
         if (beat) signal(strength);
         move(dt, bass);
+        traffic(dt, energy);
         for (int s = 0; s < SIGNALS; s++) age[s] += dt;
         boltLight *= (float) Math.exp(-dt / 0.16f);
         for (int i = 0; i < MAX; i++) {
@@ -120,6 +198,16 @@ final class Network {
             ax += x / (r + 0.1f) * out;
             ay += y / (r + 0.1f) * out;
             az += z / (r + 0.1f) * out;
+            float free = 1f - 0.9f * pull;
+            ax *= free;
+            ay *= free;
+            az *= free;
+            if (shape != FREE && pull > 0.01f) {
+                place(i, bass);
+                ax += (target[0] - x) * 22f * pull;
+                ay += (target[1] - y) * 22f * pull;
+                az += (target[2] - z) * 22f * pull;
+            }
             for (int j = 0; j < MAX; j++) {
                 if (j == i || grown[j] <= 0f) continue;
                 float dx = x - pos[j * 3];
@@ -128,20 +216,129 @@ final class Network {
                 float d = dx * dx + dy * dy + dz * dz;
                 if (d > APART) continue;
                 // Everyone keeps a distance, so it is a web and not a knot.
-                float f = 1.5f * (APART - d) / (d + 0.05f);
+                float f = 1.5f * free * (APART - d) / (d + 0.05f);
                 ax += dx * f;
                 ay += dy * f;
                 az += dz * f;
             }
-            float drag = (float) Math.exp(-dt * 1.6f);
+            float drag = (float) Math.exp(-dt * (1.6f + 4.5f * pull));
             speed[o] = (speed[o] + ax * dt) * drag;
             speed[o + 1] = (speed[o + 1] + ay * dt) * drag;
             speed[o + 2] = (speed[o + 2] + az * dt) * drag;
             for (int k = 0; k < 3; k++) {
-                speed[o + k] = Math.max(-1.5f, Math.min(1.5f, speed[o + k]));
+                speed[o + k] = Math.max(-FASTEST, Math.min(FASTEST, speed[o + k]));
                 pos[o + k] += speed[o + k] * dt;
             }
         }
+    }
+
+    /** Where a point belongs in the form, into target. */
+    private void place(int i, float bass) {
+        float u = (i + 0.5f) / MAX;
+        float t = time;
+        switch (shape) {
+            case GLOBE: {
+                float y = 1f - 2f * u;
+                float r = (float) Math.sqrt(1f - y * y);
+                float a = i * 2.39996f + t * 0.15f;
+                at((float) Math.cos(a) * r * 1.3f, y * 1.3f, (float) Math.sin(a) * r * 1.3f);
+                break;
+            }
+            case CUBE: {
+                // Seven to each of the twelve edges.
+                int edge = i / 7;
+                float along = ((i % 7 + 0.5f) / 7f - 0.5f) * 2f;
+                float p = edge % 4 < 2 ? -1f : 1f;
+                float q = edge % 2 == 0 ? -1f : 1f;
+                int axis = edge / 4;
+                at(axis == 0 ? along : p, axis == 0 ? p : axis == 1 ? along : q, axis == 2 ? along : q);
+                break;
+            }
+            case DOUGHNUT: {
+                float a = (i / 6) * 6.2832f / 14f;
+                float b = (i % 6) * 6.2832f / 6f + t * 0.5f;
+                float r = 1.15f + 0.45f * (float) Math.cos(b);
+                at((float) Math.cos(a) * r, 0.45f * (float) Math.sin(b), (float) Math.sin(a) * r);
+                break;
+            }
+            case HELIX: {
+                // Two strands, and the middles of the rungs between them.
+                int strand = i / 28;
+                float x = ((i % 28) / 27f - 0.5f) * 3.8f;
+                float a = x * 2f + strand * 3.1416f + t * 0.5f;
+                float r = strand == 2 ? 0f : 0.58f;
+                at(x, (float) Math.cos(a) * r, (float) Math.sin(a) * r);
+                break;
+            }
+            case CELLS: {
+                // Two that come together and part again, as if dividing.
+                int cell = i % 2;
+                int k = i / 2;
+                float y = 1f - 2f * (k + 0.5f) / (MAX / 2f);
+                float r = (float) Math.sqrt(1f - y * y);
+                float a = k * 2.39996f + t * 0.3f * (cell == 0 ? 1 : -1);
+                float apart = 0.65f + 0.35f * (float) Math.sin(t * 0.7f);
+                float side = cell == 0 ? -apart : apart;
+                at((float) Math.cos(a) * r * 0.72f + side, y * 0.72f, (float) Math.sin(a) * r * 0.72f);
+                break;
+            }
+            case RINGS: {
+                int ring = i / 28;
+                float a = (i % 28) * 6.2832f / 28f;
+                float r = 0.95f + 0.28f * ring;
+                float x = (float) Math.cos(a) * r;
+                float y = (float) Math.sin(a) * r;
+                // Each turns about an axis of its own, like a gyroscope.
+                float tilt = t * (0.5f + 0.22f * ring) * (ring == 1 ? -1 : 1) + ring * 1.1f;
+                float c = (float) Math.cos(tilt);
+                float s = (float) Math.sin(tilt);
+                if (ring == 1) at(x * c, y, x * s);
+                else at(x, y * c, y * s);
+                break;
+            }
+            default: {
+                float x = (i % 12 / 11f - 0.5f) * 3.7f;
+                float z = (i / 12 / 6f - 0.5f) * 2.2f;
+                float d = (float) Math.sqrt(x * x + z * z);
+                at(x, (0.12f + 0.4f * bass) * (float) Math.sin(d * 3.4f - t * 3.2f), z);
+                break;
+            }
+        }
+        float swell = 1f + 0.16f * bass;
+        for (int k = 0; k < 3; k++) target[k] *= swell;
+    }
+
+    private void at(float x, float y, float z) {
+        target[0] = x;
+        target[1] = y;
+        target[2] = z;
+    }
+
+    /** The sparks: more of them, and quicker, when it is busy. */
+    private void traffic(float dt, float energy) {
+        packets = Math.round(5 + (PACKETS - 5) * Math.min(1f, energy * 1.2f));
+        for (int k = 0; k < packets; k++) {
+            packetAt[k] += dt * (1.6f + 5.5f * energy) * (0.7f + 0.6f * (k % 5) / 4f);
+            boolean lost = !linked(packetFrom[k], packetTo[k]);
+            if (packetAt[k] < 1f && !lost) continue;
+            int from = lost ? pick() : packetTo[k];
+            int to = from;
+            // The first linked one from somewhere at random on.
+            int start = random.nextInt(MAX);
+            for (int n = 0; n < MAX; n++) {
+                int other = (start + n) % MAX;
+                if (other == packetFrom[k] || !linked(from, other)) continue;
+                to = other;
+                break;
+            }
+            packetFrom[k] = from;
+            packetTo[k] = to;
+            packetAt[k] = 0f;
+        }
+    }
+
+    private boolean linked(int a, int b) {
+        return a != b && alive[a] && alive[b] && distance(a, b) <= REACH;
     }
 
     float distance(int a, int b) {
