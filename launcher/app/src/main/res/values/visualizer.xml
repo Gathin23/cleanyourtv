@@ -6,7 +6,6 @@
     <string name="visualizer_next" translatable="false">Show another effect</string>
     <string name="visualizer_reset" translatable="false">Reset everything to the theme</string>
     <string name="visualizer_reset_done" translatable="false">Back to the theme</string>
-    <string name="visualizer_one_shape" translatable="false">At least one shape stays on</string>
     <string name="visualizer_auto" translatable="false">Automatic</string>
     <string name="visualizer_shapes_state" translatable="false">%1$d of %2$d</string>
     <string-array name="visualizer_sections" translatable="false">

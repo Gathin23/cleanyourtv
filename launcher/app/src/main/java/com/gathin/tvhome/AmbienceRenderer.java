@@ -171,8 +171,7 @@ final class AmbienceRenderer {
     private int sceneNow;
     private float sceneStrength;
     private float scenePicture = 1f;
-    /** 0 to 1: how far a previewed scene has come up. */
-    private float previewed;
+    private static final float SCENE_SWITCH_S = 0.9f;
     /** The last few shapes, so they do not come straight back. */
     private final int[] recent = {-1, -1, -1, -1};
     private int recentAt;
@@ -561,23 +560,35 @@ final class AmbienceRenderer {
     /** The numbers or the fractals, if it is their time, into a buffer of their own. Returns whether it is. */
     private boolean drawScene(AudioCapture capture, float dt, boolean beat, float t) {
         boolean starts = false;
-        int wanted = preview == MusicVisual.PREVIEW_NUMBERS && numbers != null ? SceneShow.NUMBERS
-                : preview == MusicVisual.PREVIEW_FRACTALS && fractals != null ? SceneShow.FRACTALS : SceneShow.NONE;
+        int scene;
+        float strength;
+        float picture;
         if (preview == MusicVisual.PREVIEW_OFF) {
-            starts = show.update(dt);
-            sceneNow = show.scene();
-            sceneStrength = show.strength();
-            scenePicture = show.picture();
+            starts = show.update(dt) && show.scene() == sceneNow;
+            scene = show.showing() ? show.scene() : SceneShow.NONE;
+            strength = show.strength();
+            picture = show.picture();
         } else {
-            // The settings page's: up and down in a second, whatever the show would be doing.
-            if (wanted != SceneShow.NONE && previewed <= 0f) {
-                starts = sceneNow != wanted;
-                sceneNow = wanted;
-            }
-            previewed = Math.max(0f, Math.min(1f, previewed + (wanted == sceneNow && wanted != SceneShow.NONE ? dt : -dt) / 0.8f));
-            sceneStrength = previewed;
-            scenePicture = 1f - previewed;
+            // The settings': theirs alone, whatever the show would be doing.
+            scene = preview == MusicVisual.PREVIEW_NUMBERS && numbers != null ? SceneShow.NUMBERS
+                    : preview == MusicVisual.PREVIEW_FRACTALS && fractals != null ? SceneShow.FRACTALS : SceneShow.NONE;
+            strength = scene == SceneShow.NONE ? 0f : 1f;
+            picture = 1f - strength;
         }
+        if (scene != sceneNow) {
+            if (sceneStrength <= 0f) {
+                sceneNow = scene;
+                starts = true;
+            } else {
+                // The one there goes first.
+                strength = 0f;
+                picture = 1f;
+            }
+        }
+        // The show moves more slowly than this; it is for when a preview comes or goes.
+        float most = dt / SCENE_SWITCH_S;
+        sceneStrength += Math.max(-most, Math.min(most, strength - sceneStrength));
+        scenePicture += Math.max(-most, Math.min(most, picture - scenePicture));
         if (sceneStrength <= 0f || sceneNow == SceneShow.NONE) return false;
         if (sceneNow == SceneShow.NUMBERS) {
             if (starts) numbers.restart();

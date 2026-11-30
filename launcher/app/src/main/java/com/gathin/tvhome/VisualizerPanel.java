@@ -1,0 +1,327 @@
+package com.gathin.tvhome;
+
+import android.annotation.SuppressLint;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.content.res.TypedArray;
+import android.graphics.Color;
+import android.os.Handler;
+import android.os.Looper;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+/**
+ * The visualizer's settings as a panel to put beside or over the visualizer, which follows each change at once: on their
+ * own page and in the screensaver. What is chosen is kept on the TV and wins over the theme until it is reset.
+ */
+@SuppressLint("ViewConstructor")
+final class VisualizerPanel extends FrameLayout {
+    static final int WIDTH_DP = 400;
+    private static final long RESTART_AFTER_MS = 500;
+    private static final int[] RESOLUTIONS = {0, 50, 75, 100};
+    /** The settings under each heading, in the order of visualizer_sections. */
+    private static final int[][] SECTIONS = {
+            {VisualizerOptions.ENABLED, VisualizerOptions.STYLE, VisualizerOptions.RESOLUTION, VisualizerOptions.PACE},
+            {VisualizerOptions.REACTION, VisualizerOptions.SENSITIVITY, VisualizerOptions.PUNCH, VisualizerOptions.SPEED},
+            {VisualizerOptions.COLORS, VisualizerOptions.NEGATIVE, VisualizerOptions.TRAILS, VisualizerOptions.LINES,
+                    VisualizerOptions.STROKE, VisualizerOptions.DISTORT},
+            {VisualizerOptions.SHAPES, VisualizerOptions.DEPTH, VisualizerOptions.WIRES, VisualizerOptions.SOLIDS},
+            {VisualizerOptions.PIPES, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS},
+    };
+
+    /** Whoever shows the panel and the visualizer. */
+    interface Host {
+        /** The running visualizer, or null. */
+        MusicVisual visual();
+
+        /** Puts a new visualizer with these settings in its place, or none when they have it off. */
+        void restartVisual(VisualizerOptions options);
+    }
+
+    private final Host host;
+    /** The preview where no special effect's row has the focus. */
+    private final int idlePreview;
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final TextView[] valueViews = new TextView[VisualizerOptions.COUNT];
+    private final String[][] labels = new String[VisualizerOptions.COUNT][];
+    private final String[] shapeNames;
+    private final TextView[] shapeViews;
+    private final SharedPreferences chosen;
+    private final ScrollView main;
+    private final ScrollView shapes;
+    private final TextView hint;
+    private final Runnable restart = this::restartNow;
+    private VisualizerOptions options;
+    private VisualizerOptions shown;
+    private int preview;
+    /** A restart is on its way. */
+    private boolean waiting;
+
+    VisualizerPanel(Context context, Host host, int idlePreview, int background) {
+        super(context);
+        this.host = host;
+        this.idlePreview = idlePreview;
+        preview = idlePreview;
+        chosen = context.getSharedPreferences(Config.VISUALIZER_NAME, Context.MODE_PRIVATE);
+        options = Config.visualizerOptions(context);
+        shown = options;
+        TypedArray names = getResources().obtainTypedArray(R.array.visualizer_lists);
+        for (int i = 0; i < VisualizerOptions.COUNT; i++) labels[i] = getResources().getStringArray(names.getResourceId(i, 0));
+        names.recycle();
+        shapeNames = getResources().getStringArray(R.array.visualizer_shape_names);
+        shapeViews = new TextView[shapeNames.length];
+        setBackgroundColor(background);
+
+        LinearLayout list = list();
+        list.addView(text(getString(R.string.visualizer_settings), 30, Color.WHITE));
+        hint = text(getString(R.string.visualizer_settings_hint), 14, 0xFFACB8C1);
+        list.addView(hint);
+        String[] sections = getResources().getStringArray(R.array.visualizer_sections);
+        for (int s = 0; s < SECTIONS.length; s++) {
+            TextView heading = text(sections[s], 16, 0xFFB9E7C7);
+            heading.setPadding(dp(4), dp(22), 0, dp(6));
+            list.addView(heading);
+            for (int setting : SECTIONS[s]) list.addView(row(setting));
+        }
+        View next = action(getString(R.string.visualizer_next), () -> {
+            if (host.visual() != null) host.visual().skip();
+        });
+        ((LinearLayout.LayoutParams) next.getLayoutParams()).topMargin = dp(26);
+        list.addView(next);
+        list.addView(action(getString(R.string.visualizer_reset), () -> {
+            chosen.edit().clear().apply();
+            changed();
+            hint.setText(R.string.visualizer_reset_done);
+        }));
+        main = scroll(list);
+
+        LinearLayout shapeList = list();
+        shapeList.addView(text(labels[VisualizerOptions.SHAPES][0], 30, Color.WHITE));
+        for (int i = 0; i < shapeNames.length; i++) shapeList.addView(shapeRow(i));
+        shapes = scroll(shapeList);
+        shapes.setVisibility(GONE);
+        refresh();
+    }
+
+    /** Puts the focus on the first row, for when the panel comes up. */
+    void open() {
+        hint.setText(R.string.visualizer_settings_hint);
+        main.scrollTo(0, 0);
+        ((View) valueViews[VisualizerOptions.ENABLED].getParent()).requestFocus();
+    }
+
+    /** Back: from the shapes to the settings. Returns false when there is nothing to go back to. */
+    boolean back() {
+        if (shapes.getVisibility() != VISIBLE) return false;
+        shapes.setVisibility(GONE);
+        main.setVisibility(VISIBLE);
+        ((View) valueViews[VisualizerOptions.SHAPES].getParent()).requestFocus();
+        return true;
+    }
+
+    /** For when the panel goes: the visualizer is its own again. */
+    void close() {
+        while (back());
+        handler.removeCallbacks(restart);
+        if (waiting) restartNow();
+        setPreview(MusicVisual.PREVIEW_OFF);
+    }
+
+    VisualizerOptions options() {
+        return options;
+    }
+
+    /** What a new visualizer should be showing. */
+    int preview() {
+        return preview;
+    }
+
+    private void restartNow() {
+        waiting = false;
+        shown = options;
+        host.restartVisual(options);
+    }
+
+    private ScrollView scroll(LinearLayout list) {
+        ScrollView scroll = new ScrollView(getContext());
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(list);
+        addView(scroll, new LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        return scroll;
+    }
+
+    private LinearLayout list() {
+        LinearLayout list = new LinearLayout(getContext());
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setPadding(dp(40), dp(32), dp(28), dp(40));
+        return list;
+    }
+
+    private View row(int setting) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        dress(row);
+        valueViews[setting] = fill(row, labels[setting][0]);
+        row.setOnClickListener(v -> {
+            if (setting == VisualizerOptions.SHAPES) showShapes();
+            else step(setting, 1);
+        });
+        row.setOnKeyListener((v, code, event) -> {
+            if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
+            if (event.getAction() == KeyEvent.ACTION_DOWN) {
+                if (setting != VisualizerOptions.SHAPES) step(setting, code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
+                else if (code == KeyEvent.KEYCODE_DPAD_RIGHT) showShapes();
+            }
+            return true;
+        });
+        row.setOnFocusChangeListener((v, focused) -> {
+            if (focused) setPreview(previewOf(setting));
+        });
+        return row;
+    }
+
+    private View shapeRow(int shape) {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        dress(row);
+        shapeViews[shape] = fill(row, shapeNames[shape]);
+        row.setOnClickListener(v -> toggle(shape));
+        row.setOnKeyListener((v, code, event) -> {
+            if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
+            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) toggle(shape);
+            return true;
+        });
+        return row;
+    }
+
+    /** Name and value into a row; returns the value's view. */
+    private TextView fill(LinearLayout row, String name) {
+        row.addView(text(name, 17, Color.WHITE), new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
+        TextView value = text("", 17, 0xFFB9E7C7);
+        row.addView(value);
+        return value;
+    }
+
+    private void showShapes() {
+        main.setVisibility(GONE);
+        shapes.setVisibility(VISIBLE);
+        shapes.scrollTo(0, 0);
+        ((View) shapeViews[0].getParent()).requestFocus();
+    }
+
+    private void toggle(int shape) {
+        int mask = options.get(VisualizerOptions.SHAPES) ^ 1 << shape;
+        // With no shape left there is nothing to draw: the last one stays.
+        if (mask != 0) save(VisualizerOptions.SHAPES, mask);
+    }
+
+    /** A special effect's row previews that effect, whatever else is on. */
+    private int previewOf(int setting) {
+        return setting == VisualizerOptions.PIPES ? MusicVisual.PREVIEW_PIPES
+                : setting == VisualizerOptions.NUMBERS ? MusicVisual.PREVIEW_NUMBERS
+                : setting == VisualizerOptions.FRACTALS ? MusicVisual.PREVIEW_FRACTALS : idlePreview;
+    }
+
+    private void setPreview(int wanted) {
+        if (wanted == preview) return;
+        preview = wanted;
+        if (host.visual() != null) host.visual().preview(wanted);
+    }
+
+    private View action(String label, Runnable run) {
+        TextView row = text(label, 17, Color.WHITE);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        dress(row);
+        row.setOnClickListener(v -> run.run());
+        return row;
+    }
+
+    private void dress(View row) {
+        row.setBackgroundResource(R.drawable.settings_choice_bg);
+        row.setPadding(dp(16), 0, dp(16), 0);
+        row.setFocusable(true);
+        row.setClickable(true);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(44));
+        lp.topMargin = dp(6);
+        row.setLayoutParams(lp);
+    }
+
+    private TextView text(String label, int sp, int color) {
+        TextView view = new TextView(getContext());
+        view.setText(label);
+        view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+        view.setTextColor(color);
+        return view;
+    }
+
+    private void step(int setting, int by) {
+        int now = options.get(setting);
+        int next;
+        if (setting == VisualizerOptions.RESOLUTION) {
+            int at = 0;
+            while (at < RESOLUTIONS.length - 1 && RESOLUTIONS[at] < now) at++;
+            next = RESOLUTIONS[Math.floorMod(at + by, RESOLUTIONS.length)];
+        } else {
+            next = Math.floorMod(now + by, VisualizerOptions.choices(setting));
+        }
+        save(setting, next);
+    }
+
+    private void save(int setting, int value) {
+        chosen.edit().putInt(VisualizerOptions.KEYS[setting], value).apply();
+        changed();
+    }
+
+    private void changed() {
+        SharedPreferences launcher = getContext().getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
+        // Home rebuilds with the new choices when it is next in front.
+        launcher.edit().putLong(Config.SETTINGS_REVISION_KEY, launcher.getLong(Config.SETTINGS_REVISION_KEY, 0) + 1).apply();
+        options = Config.visualizerOptions(getContext());
+        refresh();
+        handler.removeCallbacks(restart);
+        waiting = false;
+        boolean on = options.is(VisualizerOptions.ENABLED);
+        if (on != (host.visual() != null) || on && shown.needsRestart(options)) {
+            // After the last of a few quick presses.
+            waiting = true;
+            handler.postDelayed(restart, on ? RESTART_AFTER_MS : 0);
+        } else if (on) {
+            host.visual().options(options);
+        }
+    }
+
+    private void refresh() {
+        int on = options.get(VisualizerOptions.SHAPES);
+        for (int i = 0; i < VisualizerOptions.COUNT; i++) {
+            int v = options.get(i);
+            String label;
+            if (i == VisualizerOptions.RESOLUTION) {
+                label = v == 0 ? getString(R.string.visualizer_auto) : v + "%";
+            } else if (i == VisualizerOptions.SHAPES) {
+                label = getResources().getString(R.string.visualizer_shapes_state, Integer.bitCount(on), shapeNames.length);
+            } else {
+                label = labels[i][1 + v];
+            }
+            valueViews[i].setText(i == VisualizerOptions.SHAPES ? label + "  ›" : "‹  " + label + "  ›");
+        }
+        for (int i = 0; i < shapeViews.length; i++) {
+            shapeViews[i].setText((on >> i & 1) != 0 ? R.string.on : R.string.off);
+            shapeViews[i].setAlpha((on >> i & 1) != 0 ? 1f : 0.5f);
+        }
+    }
+
+    private String getString(int id) {
+        return getResources().getString(id);
+    }
+
+    private int dp(int v) {
+        return Math.round(v * getResources().getDisplayMetrics().density);
+    }
+}
