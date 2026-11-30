@@ -10,7 +10,8 @@ import java.util.Random;
  * together as something else. No GL.
  */
 final class Network {
-    static final int MAX = 84;
+    /** Points of the web and its forms; only a city has more. */
+    static final int WEB = 84;
     static final float REACH = 0.66f;
     static final int SIGNALS = 3;
     private static final float APART = 0.2f;
@@ -27,7 +28,9 @@ final class Network {
     static final int TWO = 10;
     static final int FORMS = 11;
     /** Buildings of the city, with eight corners each; the points left over are antennas. */
-    static final int TOWERS = 10;
+    static final int TOWERS = 20;
+    private static final int ANTENNAS = 4;
+    static final int MAX = TOWERS * 8 + ANTENNAS;
     static final float GROUND = -0.85f;
     /** How near points are linked in each form. */
     private static final float[] REACHES = {REACH, REACH, REACH, REACH, REACH, REACH, REACH, REACH, 0.3f, 0.6f, 0.5f};
@@ -79,11 +82,24 @@ final class Network {
     private int treePoints;
     /** The levels the towers go by, set from outside. */
     final float[] towers = new float[TOWERS];
+    int buildings = TOWERS;
+    final float[] planX = new float[TOWERS];
+    final float[] planZ = new float[TOWERS];
+    final float[] wide = new float[TOWERS];
+    private final float[] deep = new float[TOWERS];
+    private final float[] high = new float[TOWERS];
+    private final float[] gain = new float[TOWERS];
+    private final float[] taper = new float[TOWERS];
+    private final int[] antennaOf = new int[ANTENNAS];
+    private float street = 0.8f;
     /** Sparks on their way along links: from, to, and how far, 0 to 1. */
     final int[] packetFrom = new int[PACKETS];
     final int[] packetTo = new int[PACKETS];
     final float[] packetAt = new float[PACKETS];
     int packets;
+    private final float[] packetLeft = new float[PACKETS];
+    /** How many sparks have come by a point of late. */
+    private final float[] visits = new float[MAX];
 
     Network(Random random) {
         this.random = random;
@@ -103,6 +119,49 @@ final class Network {
         return n;
     }
 
+    /** Plans a city: how many buildings, from a hamlet to a big one, where, how wide and high, and how far they taper. */
+    private void build() {
+        int kind = random.nextInt(4);
+        int cols = kind == 0 ? 2 + random.nextInt(2) : kind == 3 ? 5 : 3 + random.nextInt(2);
+        int rows = kind == 0 ? 2 : kind == 3 ? 4 : 3;
+        int spots = cols * rows;
+        // Squares are left open here and there.
+        buildings = Math.min(TOWERS, spots - (kind == 0 ? 0 : random.nextInt(1 + spots / 4)));
+        street = Math.min(1.05f, 3.4f / cols);
+        // One with low houses, one with a few high towers in its middle, or all about alike.
+        float centre = random.nextFloat();
+        float low = 0.2f + 0.35f * random.nextFloat();
+        int spot = 0;
+        for (int k = 0; k < buildings; k++) {
+            // The spots that are left over are passed by at random.
+            while (spots - spot > buildings - k && random.nextInt(spots - spot) >= buildings - k) spot++;
+            float jitter = 0.14f * street;
+            planX[k] = (spot % cols - (cols - 1) / 2f) * street + (random.nextFloat() - 0.5f) * jitter;
+            planZ[k] = (spot / cols - (rows - 1) / 2f) * street * 0.95f + (random.nextFloat() - 0.5f) * jitter;
+            spot++;
+            wide[k] = street * (0.2f + 0.16f * random.nextFloat());
+            deep[k] = street * (0.2f + 0.16f * random.nextFloat());
+            float out = (float) Math.hypot(planX[k], planZ[k]) / 2f;
+            high[k] = low + 0.5f * random.nextFloat() + 0.6f * centre * Math.max(0f, 1f - out);
+            gain[k] = 0.7f + 0.9f * random.nextFloat() * (1f - 0.5f * centre * Math.min(1f, out));
+            int roof = random.nextInt(8);
+            taper[k] = roof == 0 ? 0.08f : roof < 3 ? 0.55f + 0.25f * random.nextFloat() : 1f;
+        }
+        for (int a = 0; a < ANTENNAS; a++) antennaOf[a] = a < (buildings + 1) / 3 ? random.nextInt(buildings) : -1;
+    }
+
+    private int cityPoints() {
+        int n = buildings * 8;
+        for (int of : antennaOf) if (of >= 0) n++;
+        return n;
+    }
+
+    /** Whether the form has a place for a point. */
+    private boolean belongs(int i) {
+        if (shape != CITY) return i < WEB;
+        return i < TOWERS * 8 ? i < buildings * 8 : antennaOf[i - TOWERS * 8] >= 0;
+    }
+
     /** A trunk that parts into three, each branch into two, and so on. */
     private void plant() {
         treePoints = 0;
@@ -111,7 +170,7 @@ final class Network {
 
     private void branch(int from, float x, float y, float z, float dx, float dy, float dz, int points, int depth) {
         for (int k = 0; k < points; k++) {
-            if (treePoints >= MAX) return;
+            if (treePoints >= WEB) return;
             if (from >= 0) {
                 x += dx * 0.2f;
                 y += dy * 0.2f;
@@ -159,6 +218,7 @@ final class Network {
         shapeFor = seconds;
         pull = 0f;
         growth = 0f;
+        if (shape == CITY) build();
         heart = random.nextInt(5) < 2;
     }
 
@@ -199,13 +259,15 @@ final class Network {
         time += dt * (0.4f + 0.9f * energy);
         form += dt * 0.07f;
         busy += (energy - busy) * (1f - (float) Math.exp(-dt / 2.5f));
-        int wanted = LEAST + Math.round((MAX - LEAST) * Math.min(1f, Math.max(0f, busy * 1.35f - 0.1f)));
+        int wanted = LEAST + Math.round((WEB - LEAST) * Math.min(1f, Math.max(0f, busy * 1.35f - 0.1f)));
         // A branch or a tower with a point missing would be broken.
-        if (shape == TREE || shape == CITY) wanted = MAX;
+        if (shape == TREE) wanted = WEB;
+        else if (shape == CITY) wanted = cityPoints();
         else if (shape != FREE) wanted = Math.max(LEAST_FORMED, wanted);
+        for (int i = 0; i < MAX; i++) if (alive[i] && !belongs(i)) alive[i] = false;
         int have = count();
         // One at a time, so it is seen to grow.
-        if (have < wanted && random.nextFloat() < dt * (shape == FREE ? 14f : 30f)) grow();
+        if (have < wanted && random.nextFloat() < dt * (shape == FREE ? 14f : shape == CITY ? 55f : 30f)) grow();
         else if (have > wanted && random.nextFloat() < dt * 6f) wither();
         float wide = REACHES[shape];
         reach += (wide - reach) * (1f - (float) Math.exp(-dt / 0.7f));
@@ -237,7 +299,7 @@ final class Network {
     private void grow() {
         int from = pick();
         for (int i = 0; i < MAX; i++) {
-            if (alive[i] || grown[i] > 0f) continue;
+            if (alive[i] || grown[i] > 0f || !belongs(i)) continue;
             alive[i] = true;
             for (int k = 0; k < 3; k++) {
                 pos[i * 3 + k] = pos[from * 3 + k] + (random.nextFloat() - 0.5f) * 0.05f;
@@ -280,7 +342,8 @@ final class Network {
             ax *= free;
             ay *= free;
             az *= free;
-            if (shape != FREE && pull > 0.01f) {
+            // One left over from a form with more points has no place in this one: it goes where it is.
+            if (shape != FREE && pull > 0.01f && belongs(i)) {
                 place(i, bass);
                 ax += (target[0] - x) * 22f * pull;
                 ay += (target[1] - y) * 22f * pull;
@@ -312,7 +375,7 @@ final class Network {
 
     /** Where a point belongs in the form, into target. */
     private void place(int i, float bass) {
-        float u = (i + 0.5f) / MAX;
+        float u = (i + 0.5f) / WEB;
         float t = time;
         switch (shape) {
             case GLOBE: {
@@ -352,7 +415,7 @@ final class Network {
                 // Two that come together and part again, as if dividing.
                 int cell = i % 2;
                 int k = i / 2;
-                float y = 1f - 2f * (k + 0.5f) / (MAX / 2f);
+                float y = 1f - 2f * (k + 0.5f) / (WEB / 2f);
                 float r = (float) Math.sqrt(1f - y * y);
                 float a = k * 2.39996f + t * 0.3f * (cell == 0 ? 1 : -1);
                 float apart = 0.65f + 0.35f * (float) Math.sin(t * 0.7f);
@@ -386,19 +449,18 @@ final class Network {
             }
             case CITY: {
                 boolean antenna = i >= TOWERS * 8;
-                int tower = antenna ? (i - TOWERS * 8) * 2 + 1 : i / 8;
+                int tower = antenna ? Math.max(0, antennaOf[i - TOWERS * 8]) : i / 8;
                 int corner = antenna ? 4 : i % 8;
-                float wide = 0.19f + 0.09f * own(tower, 0.618f);
-                float deep = 0.19f + 0.09f * own(tower, 0.414f);
-                float high = 0.3f + 0.5f * own(tower, 0.732f) + 1.45f * towers[tower];
-                at(planX(tower) + (antenna ? 0f : (corner & 1) == 0 ? -wide : wide),
-                        GROUND + ((corner & 4) == 0 ? 0f : high) + (antenna ? 0.28f : 0f),
-                        planZ(tower) + (antenna ? 0f : (corner & 2) == 0 ? -deep : deep));
+                float up = high[tower] + gain[tower] * towers[tower];
+                float in = (corner & 4) == 0 ? 1f : taper[tower];
+                at(planX[tower] + (antenna ? 0f : ((corner & 1) == 0 ? -wide[tower] : wide[tower]) * in),
+                        GROUND + ((corner & 4) == 0 ? 0f : up) + (antenna ? 0.26f : 0f),
+                        planZ[tower] + (antenna ? 0f : ((corner & 2) == 0 ? -deep[tower] : deep[tower]) * in));
                 break;
             }
             case TWO: {
                 int side = i % 2;
-                float y = 1f - 2f * (i / 2 + 0.5f) / (MAX / 2f);
+                float y = 1f - 2f * (i / 2 + 0.5f) / (WEB / 2f);
                 float r = (float) Math.sqrt(1f - y * y);
                 float a = i / 2 * 2.39996f + t * 0.5f * (side == 0 ? 1 : -1);
                 // They circle each other, now nearer and now farther.
@@ -420,22 +482,6 @@ final class Network {
         for (int k = 0; k < 3; k++) target[k] *= swell;
     }
 
-    /** A number of a building's own, 0 to 1. */
-    private static float own(int tower, float by) {
-        return (tower + 1) * by % 1f;
-    }
-
-    /** Where a building stands: four to a row, in three rows, with two places left open. */
-    static float planX(int tower) {
-        int spot = tower < 5 ? tower : tower < 9 ? tower + 1 : tower + 2;
-        return (spot % 4 - 1.5f) * 0.82f;
-    }
-
-    static float planZ(int tower) {
-        int spot = tower < 5 ? tower : tower < 9 ? tower + 1 : tower + 2;
-        return (spot / 4 - 1) * 0.82f;
-    }
-
     /** How firmly two points are linked, 0 for not at all to 1: by how near they are, in the city by what they are of. */
     float tie(int a, int b) {
         float city = shape == CITY ? pull : 0f;
@@ -452,12 +498,12 @@ final class Network {
         int corners = TOWERS * 8;
         if (b >= corners) {
             // An antenna, and the roof it is on.
-            return a < corners && a / 8 == (b - corners) * 2 + 1 && (a & 4) != 0 ? 0.5f : 0f;
+            return a < corners && a / 8 == antennaOf[b - corners] && (a & 4) != 0 ? 0.5f : 0f;
         }
         // The edges of a building join corners that differ one way only.
         if (a / 8 == b / 8) return Integer.bitCount(a % 8 ^ b % 8) == 1 ? 0.9f : 0f;
         // Streets.
-        return (a & 4) == 0 && (b & 4) == 0 && distance(a, b) < 0.5f ? 0.16f : 0f;
+        return (a & 4) == 0 && (b & 4) == 0 && distance(a, b) < street * 0.62f ? 0.16f : 0f;
     }
 
     private void at(float x, float y, float z) {
@@ -466,27 +512,59 @@ final class Network {
         target[2] = z;
     }
 
-    /** The sparks: more of them, and quicker, when it is busy. */
+    /**
+     * The sparks: more of them, and quicker, when it is busy. Each keeps its pace over long links and short, goes on more or
+     * less the way it was going, rather to where few have been, and after a while starts afresh in a quiet place: left to
+     * chance they would all end up where the points are closest together.
+     */
     private void traffic(float dt, float energy) {
         packets = Math.round(5 + (PACKETS - 5) * Math.min(1f, energy * 1.2f));
+        float forget = (float) Math.exp(-dt / 1.5f);
+        for (int i = 0; i < MAX; i++) visits[i] *= forget;
         for (int k = 0; k < packets; k++) {
-            packetAt[k] += dt * (1.6f + 5.5f * energy) * (0.7f + 0.6f * (k % 5) / 4f);
-            boolean lost = !linked(packetFrom[k], packetTo[k]);
+            int from = packetFrom[k];
+            int to = packetTo[k];
+            packetLeft[k] -= dt;
+            boolean lost = !linked(from, to);
+            float pace = (0.7f + 2.4f * energy) * (0.7f + 0.6f * (k % 5) / 4f);
+            packetAt[k] += dt * pace / Math.max(0.06f, distance(from, to));
             if (packetAt[k] < 1f && !lost) continue;
-            int from = lost ? pick() : packetTo[k];
-            int to = from;
-            // The first linked one from somewhere at random on.
-            int start = random.nextInt(MAX);
-            for (int n = 0; n < MAX; n++) {
-                int other = (start + n) % MAX;
-                if (other == packetFrom[k] || !linked(from, other)) continue;
-                to = other;
-                break;
+            if (lost || packetLeft[k] <= 0f) {
+                // The quietest of a few.
+                int best = pick();
+                for (int n = 0; n < 5; n++) {
+                    int other = pick();
+                    if (visits[other] < visits[best]) best = other;
+                }
+                packetFrom[k] = best;
+                packetTo[k] = onwards(best, -1);
+                packetLeft[k] = 1.5f + 3f * random.nextFloat();
+            } else {
+                packetFrom[k] = to;
+                packetTo[k] = onwards(to, from);
             }
-            packetFrom[k] = from;
-            packetTo[k] = to;
+            visits[packetTo[k]] += 1f;
             packetAt[k] = 0f;
         }
+    }
+
+    /** The point to go on to from one that was come to from another, or the same where there is no way on. */
+    private int onwards(int from, int came) {
+        int best = from;
+        float most = -99f;
+        for (int to = 0; to < MAX; to++) {
+            if (to == came || !linked(from, to)) continue;
+            float ahead = 0f;
+            if (came >= 0) {
+                for (int c = 0; c < 3; c++) ahead += (pos[from * 3 + c] - pos[came * 3 + c]) * (pos[to * 3 + c] - pos[from * 3 + c]);
+                ahead /= Math.max(0.01f, distance(came, from) * distance(from, to));
+            }
+            float worth = ahead - 1.1f * visits[to] + 1.3f * random.nextFloat() + 0.8f * distance(from, to);
+            if (worth <= most) continue;
+            most = worth;
+            best = to;
+        }
+        return best;
     }
 
     /** From one of the two networks across to the other, between the points of theirs that are nearest. */

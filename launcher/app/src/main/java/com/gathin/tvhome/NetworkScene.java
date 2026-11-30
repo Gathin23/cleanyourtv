@@ -7,7 +7,7 @@ import java.util.Random;
  * it, and now and then some panes of glass between points that are linked. Sometimes the eye rides along the links.
  */
 final class NetworkScene extends Scene {
-    private static final int MAX_LINES = 1500;
+    private static final int MAX_LINES = 2600;
     /** Links of one point at most, so a crowd stays a web. */
     private static final int MOST_LINKS = 6;
     private static final int PIECES = 4;
@@ -71,7 +71,7 @@ final class NetworkScene extends Scene {
         glass += ((glassy ? 1f : 0f) - glass) * rate(dt, 1.8f);
         for (int k = 0; k < Network.TOWERS; k++) {
             // The bass in the middle of the city.
-            float v = m.at(Math.min(0.8f, (float) Math.hypot(Network.planX(k), Network.planZ(k)) * 0.5f + 0.02f * k));
+            float v = m.at(Math.min(0.8f, (float) Math.hypot(net.planX[k], net.planZ[k]) * 0.45f + 0.013f * k));
             net.towers[k] += (v - net.towers[k]) * rate(dt, v > net.towers[k] ? 0.05f : 0.25f);
         }
         ride(m, dt);
@@ -162,7 +162,7 @@ final class NetworkScene extends Scene {
                     mix(m.color[2], m.color2[2], Math.min(1f, hot)));
         }
         if (city > 0.05f && net.shape() == Network.CITY) {
-            for (int tower = 0; tower < Network.TOWERS; tower++) windows(m, tower, px);
+            for (int tower = 0; tower < net.buildings; tower++) windows(m, tower, px);
         }
         for (int k = 0; k < net.packets; k++) spark(m, k, px);
         if (net.boltLight > 0.02f) bolt(m, px);
@@ -204,19 +204,21 @@ final class NetworkScene extends Scene {
             float vy = seen[(a + 4) * 4 + 1] - seen[a * 4 + 1];
             if (ux * vy - uy * vx <= 0f) continue;
             float tall = (float) Math.hypot(net.pos[(a + 4) * 3] - net.pos[a * 3], net.pos[(a + 4) * 3 + 1] - net.pos[a * 3 + 1]);
+            int cols = net.wide[tower] > 0.24f ? 4 : net.wide[tower] > 0.17f ? 3 : 2;
+            float gap = 0.92f / cols;
             int floors = Math.max(2, Math.min(14, (int) (tall / 0.135f)));
             for (int floor = 0; floor < floors; floor++) {
                 float v = (floor + 0.6f) / (floors + 0.2f);
-                for (int col = 0; col < 3; col++) {
+                for (int col = 0; col < cols; col++) {
                     float own = (tower * 0.37f + wall * 0.71f + floor * 0.618f + col * 0.414f) % 1f;
                     // Some go on and off in their own time, some with the music.
                     float on = ease(0.5f + 1.3f * (float) Math.sin(time * (0.2f + 0.5f * own) + own * 60f)) * (0.2f + 0.9f * up)
                             + ease((m.bass - 0.3f - 0.5f * own) * 3f) * 0.6f;
                     float light = on * city * net.grown[a] * 0.5f * (seen[a * 4 + 3] + seen[b * 4 + 3]);
                     if (light < 0.06f) continue;
-                    float left = 0.14f + 0.27f * col;
+                    float left = 0.04f + gap * (col + 0.2f);
                     wallSpot(a, b, left, v, 0);
-                    wallSpot(a, b, left + 0.17f, v, 4);
+                    wallSpot(a, b, left + gap * 0.6f, v, 4);
                     float half = px * 2.1f * seen[a * 4 + 2];
                     lines.add(spot[0], spot[1], half, light, spot[4], spot[5], half, light, mix(m.color2[0], 1f, 0.25f),
                             mix(m.color2[1], 0.9f, 0.25f), mix(m.color2[2], 0.7f, 0.25f));

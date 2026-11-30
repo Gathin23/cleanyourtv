@@ -44,12 +44,15 @@ public class NetworkTest {
             n.show(shape, 1000f);
             java.util.Arrays.fill(n.towers, 0.6f);
             for (int i = 0; i < 60 * 20; i++) n.update(1 / 60f, 0.5f, 0.3f, i % 30 == 0, 0.6f, false);
-            assertTrue(shape + " " + n.count(), n.count() >= 60);
+            assertTrue(shape + " " + n.count(), n.count() >= (shape == Network.CITY ? 30 : 60));
             float mean = 0;
             for (int i = 0; i < Network.MAX; i++) {
-                for (int k = 0; k < 3; k++) assertTrue(Math.abs(n.pos[i * 3 + k]) < 2.6f);
-                mean += Math.hypot(Math.hypot(n.pos[i * 3], n.pos[i * 3 + 1]), n.pos[i * 3 + 2]) / Network.MAX;
+                for (int k = 0; k < 3; k++) assertTrue(Math.abs(n.pos[i * 3 + k]) < 2.7f);
+                mean += Math.hypot(Math.hypot(n.pos[i * 3], n.pos[i * 3 + 1]), n.pos[i * 3 + 2]) * n.grown[i];
             }
+            float all = 0;
+            for (float g : n.grown) all += g;
+            mean /= all;
             assertTrue(shape + " " + mean, mean > 0.5f && mean < 1.8f);
             // Nothing hangs loose: most points have others within reach, but for the tips of a tree.
             int lonely = 0;
@@ -116,9 +119,11 @@ public class NetworkTest {
         n.show(Network.CITY, 1000f);
         n.towers[2] = 1f;
         for (int i = 0; i < 60 * 8; i++) n.update(1 / 60f, 0.5f, 0.2f, false, 0f, false);
-        int top = 2 * 8 + 4;
-        int low = 5 * 8 + 4;
-        assertTrue(n.pos[top * 3 + 1] + " " + n.pos[low * 3 + 1], n.pos[top * 3 + 1] > n.pos[low * 3 + 1] + 0.8f);
+        int top = (2 * 8 + 4) * 3 + 1;
+        float risen = n.pos[top];
+        n.towers[2] = 0f;
+        for (int i = 0; i < 60 * 4; i++) n.update(1 / 60f, 0.5f, 0.2f, false, 0f, false);
+        assertTrue(risen + " " + n.pos[top], risen > n.pos[top] + 0.5f);
     }
 
     @Test
@@ -126,10 +131,83 @@ public class NetworkTest {
         Network n = new Network(new Random(4));
         n.show(Network.CITY, 1000f);
         for (int i = 0; i < 60 * 12; i++) n.update(1 / 60f, 0.5f, 0.2f, false, 0f, false);
-        for (int tower = 0; tower < Network.TOWERS; tower++) {
+        for (int tower = 0; tower < n.buildings; tower++) {
             int edges = 0;
             for (int a = 0; a < 8; a++) for (int b = a + 1; b < 8; b++) if (n.tie(tower * 8 + a, tower * 8 + b) > 0.3f) edges++;
             assertTrue(tower + " " + edges, edges == 12);
+        }
+    }
+
+    @Test
+    public void everyCityIsAnotherAndAllOfThemFit() {
+        Network n = new Network(new Random(7));
+        java.util.Set<Integer> sizes = new java.util.HashSet<>();
+        java.util.Set<Float> places = new java.util.HashSet<>();
+        for (int c = 0; c < 60; c++) {
+            n.show(Network.CITY, 1000f);
+            sizes.add(n.buildings);
+            places.add(n.planX[0]);
+            assertTrue(n.buildings >= 4 && n.buildings <= Network.TOWERS);
+            for (int a = 0; a < n.buildings; a++) {
+                assertTrue(Math.abs(n.planX[a]) < 2.2f && Math.abs(n.planZ[a]) < 2.2f);
+                for (int b = 0; b < a; b++) {
+                    double d = Math.max(Math.abs(n.planX[a] - n.planX[b]), Math.abs(n.planZ[a] - n.planZ[b]));
+                    assertTrue(c + " " + d, d > 0.3);
+                }
+            }
+        }
+        assertTrue(sizes.size() >= 8 && places.size() > 50);
+        // From the biggest of them back to a web.
+        for (int i = 0; i < 60 * 15; i++) n.update(1 / 60f, 0.5f, 0.2f, i % 30 == 0, 0.5f, false);
+        n.show(Network.GLOBE, 1000f);
+        for (int i = 0; i < 60 * 15; i++) n.update(1 / 60f, 0.5f, 0.2f, i % 30 == 0, 0.5f, false);
+        for (int i = Network.WEB; i < Network.MAX; i++) assertTrue(n.grown[i] == 0f);
+    }
+
+    @Test
+    public void fromEveryFormToEveryOtherNothingBreaks() {
+        Random r = new Random(9);
+        Network n = new Network(r);
+        for (int from = 0; from < Network.FORMS; from++) {
+            for (int to = 0; to < Network.FORMS; to++) {
+                for (int shape : new int[] {from, to}) {
+                    n.show(shape, 1000f);
+                    for (int i = 0; i < 60 * 4; i++) {
+                        for (int k = 0; k < Network.TOWERS; k++) n.towers[k] = r.nextFloat();
+                        n.update(1 / 60f, 0.7f, 0.8f, i % 21 == 0, 0.9f, false);
+                    }
+                    for (float p : n.pos) assertTrue(from + " to " + to + ": " + p, Math.abs(p) < 8f);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void sparksAreAllOverAndNotInOnePlace() {
+        for (int shape = 0; shape < Network.FORMS; shape++) {
+            Network n = new Network(new Random(shape));
+            java.util.Arrays.fill(n.towers, 0.5f);
+            n.show(shape, 1000f);
+            for (int i = 0; i < 60 * 14; i++) n.update(1 / 60f, 0.8f, 0.5f, i % 24 == 0, 0.5f, false);
+            float apart = 0;
+            float crowd = 0;
+            int looks = 0;
+            int[] at = new int[Network.MAX];
+            for (int i = 0; i < 60 * 6; i++) {
+                n.update(1 / 60f, 0.8f, 0.5f, i % 24 == 0, 0.5f, false);
+                if (i % 20 != 0) continue;
+                java.util.Arrays.fill(at, 0);
+                java.util.Set<Integer> places = new java.util.HashSet<>();
+                int most = 0;
+                for (int k = 0; k < n.packets; k++) {
+                    places.add(n.packetTo[k]);
+                    most = Math.max(most, ++at[n.packetTo[k]]);
+                }
+                apart += places.size() / (float) n.packets;
+                crowd += most;
+                looks++;
+            }
+            assertTrue(shape + " apart " + apart / looks + " crowd " + crowd / looks, apart / looks > 0.55f && crowd / looks < 5f);
         }
     }
 }
