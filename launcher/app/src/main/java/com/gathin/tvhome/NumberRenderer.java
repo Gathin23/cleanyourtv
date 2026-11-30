@@ -19,7 +19,7 @@ import java.util.Random;
  * ambience trails. The grid is one surface that leans, swells with the spectrum and ripples with the beats, and bends
  * into a tunnel, a globe or a corridor and back. On the GL thread.
  */
-final class NumberRenderer {
+final class NumberRenderer extends Scene {
     private static final int GLYPH_W = 32;
     private static final int GLYPH_H = 48;
     private static final int ATLAS_COLS = 8;
@@ -132,6 +132,7 @@ final class NumberRenderer {
     private float ripple = 9f;
     private float rippleStrength;
     private final Random random;
+    private final float[] pale = new float[3];
     private int form;
     private int nextForm;
     private float formMix;
@@ -159,7 +160,7 @@ final class NumberRenderer {
         sway = random.nextFloat() * 20f;
     }
 
-    void init() {
+    @Override void init(int width, int height) {
         program = AmbienceRenderer.program(VS, FS);
         aPos = GLES20.glGetAttribLocation(program, "aPos");
         uCells = GLES20.glGetUniformLocation(program, "uCells");
@@ -189,14 +190,14 @@ final class NumberRenderer {
         atlas.recycle();
     }
 
-    void release() {
+    @Override void release() {
         GLES20.glDeleteTextures(2, textures, 0);
         GLES20.glDeleteProgram(program);
         GLES20.glDeleteProgram(wipeProgram);
     }
 
     /** A new kind of grid, flat to begin with, for when the numbers come up again. */
-    void restart() {
+    @Override void restart() {
         field.next();
         form = nextForm = 0;
         formMix = 0f;
@@ -235,7 +236,17 @@ final class NumberRenderer {
         formFor = nextForm == 0 ? 22f + random.nextFloat() * 10f : 14f + random.nextFloat() * 8f;
     }
 
-    void update(float dt, float[] bands, float energy, float bass, boolean beat, float strength) {
+    /** It wipes as it draws. */
+    @Override float wipe() {
+        return 0f;
+    }
+
+    @Override void update(Music m, float dt) {
+        float[] bands = m.bands;
+        float energy = m.energy;
+        float bass = m.bass;
+        boolean beat = m.beat;
+        float strength = m.strength;
         field.update(dt, bands, energy, bass, beat, strength);
         sway += dt * (0.15f + 0.5f * energy);
         changeForm(dt);
@@ -259,11 +270,15 @@ final class NumberRenderer {
         }
     }
 
-    /** Into the bound buffer, over what it showed the frame before; color and mark are r, g, b. */
-    void draw(int w, int h, float bass, float[] color, float[] mark) {
+    @Override void draw(Music m, int w, int h, boolean lite) {
+        float bass = m.bass;
+        float[] mark = m.color;
+        // The rest is nearly grey, so the marks are the colour in the picture.
+        float[] color = pale;
+        for (int c = 0; c < 3; c++) color[c] = 0.62f + 0.12f * mark[c];
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
-        wipe();
+        dim();
         GLES20.glUseProgram(program);
         upload.clear();
         upload.put(field.cells).position(0);
@@ -299,7 +314,7 @@ final class NumberRenderer {
     }
 
     /** What was there goes within a few frames: a short afterglow, no trails. */
-    private void wipe() {
+    private void dim() {
         GLES20.glUseProgram(wipeProgram);
         GLES20.glEnableVertexAttribArray(wipePos);
         GLES20.glVertexAttribPointer(wipePos, 2, GLES20.GL_FLOAT, false, 0, quad);

@@ -861,13 +861,27 @@ final class Config {
             case VisualizerOptions.PIPES: return often(string(json, "visualizer_pipes", "off"));
             case VisualizerOptions.NUMBERS: return often(string(json, "visualizer_numbers", "off"));
             case VisualizerOptions.FRACTALS: return often(string(json, "visualizer_fractals", "off"));
+            case VisualizerOptions.WORMHOLE: return often(string(json, "visualizer_wormhole", "off"));
+            case VisualizerOptions.WAVES: return often(string(json, "visualizer_waves", "off"));
+            case VisualizerOptions.GALAXY: return often(string(json, "visualizer_galaxy", "off"));
+            case VisualizerOptions.LASERS: return often(string(json, "visualizer_lasers", "off"));
+            case VisualizerOptions.FEEL: {
+                String word = string(json, "visualizer_feel", "balanced");
+                return "auto".equals(word) ? VisualizerOptions.AUTOMATIC : "calm".equals(word) ? VisualizerOptions.CALM
+                        : "hard".equals(word) ? VisualizerOptions.HARD : VisualizerOptions.BALANCED;
+            }
             default: return -1;
         }
     }
 
     private static int often(String word) {
-        return "only".equals(word) ? VisualizerOptions.ONLY : "sometimes".equals(word) ? VisualizerOptions.SOMETIMES
-                : VisualizerOptions.OFF;
+        switch (word) {
+            case "rarely": return VisualizerOptions.RARELY;
+            case "sometimes": return VisualizerOptions.SOMETIMES;
+            case "often": return VisualizerOptions.OFTEN;
+            case "only": return VisualizerOptions.ONLY;
+            default: return VisualizerOptions.OFF;
+        }
     }
 
     /** A round button left of Inputs that starts the screensaver (theme screensaver_pill); off by default. */

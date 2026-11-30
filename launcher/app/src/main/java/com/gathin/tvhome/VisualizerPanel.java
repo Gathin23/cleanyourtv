@@ -29,11 +29,13 @@ final class VisualizerPanel extends FrameLayout {
     /** The settings under each heading, in the order of visualizer_sections. */
     private static final int[][] SECTIONS = {
             {VisualizerOptions.ENABLED, VisualizerOptions.STYLE, VisualizerOptions.RESOLUTION, VisualizerOptions.PACE},
-            {VisualizerOptions.REACTION, VisualizerOptions.SENSITIVITY, VisualizerOptions.PUNCH, VisualizerOptions.SPEED},
+            {VisualizerOptions.FEEL, VisualizerOptions.REACTION, VisualizerOptions.SENSITIVITY, VisualizerOptions.PUNCH,
+                    VisualizerOptions.SPEED},
             {VisualizerOptions.COLORS, VisualizerOptions.NEGATIVE, VisualizerOptions.TRAILS, VisualizerOptions.LINES,
                     VisualizerOptions.STROKE, VisualizerOptions.DISTORT},
             {VisualizerOptions.SHAPES, VisualizerOptions.DEPTH, VisualizerOptions.WIRES, VisualizerOptions.SOLIDS},
-            {VisualizerOptions.PIPES, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS},
+            {VisualizerOptions.PIPES, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS, VisualizerOptions.WORMHOLE,
+                    VisualizerOptions.WAVES, VisualizerOptions.GALAXY, VisualizerOptions.LASERS},
     };
 
     /** Whoever shows the panel and the visualizer. */
@@ -224,9 +226,11 @@ final class VisualizerPanel extends FrameLayout {
 
     /** A special effect's row previews that effect, whatever else is on. */
     private int previewOf(int setting) {
-        return setting == VisualizerOptions.PIPES ? MusicVisual.PREVIEW_PIPES
-                : setting == VisualizerOptions.NUMBERS ? MusicVisual.PREVIEW_NUMBERS
-                : setting == VisualizerOptions.FRACTALS ? MusicVisual.PREVIEW_FRACTALS : idlePreview;
+        if (setting == VisualizerOptions.PIPES) return MusicVisual.PREVIEW_PIPES;
+        for (int scene = 1; scene < SceneShow.COUNT; scene++) {
+            if (SceneShow.OPTION[scene] == setting) return MusicVisual.PREVIEW_SCENE + scene;
+        }
+        return idlePreview;
     }
 
     private void setPreview(int wanted) {

@@ -32,6 +32,11 @@
     <string-array name="visualizer_pipes" translatable="false"><item>Pipes</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_numbers" translatable="false"><item>Numbers</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_fractals" translatable="false"><item>Fractals</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_feel" translatable="false"><item>Feel</item><item>Automatic</item><item>Calm</item><item>Balanced</item><item>Hard</item></string-array>
+    <string-array name="visualizer_wormhole" translatable="false"><item>Wormhole</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_waves" translatable="false"><item>Sound waves</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_galaxy" translatable="false"><item>Galaxy</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_lasers" translatable="false"><item>Lasers</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <!-- In VisualizerOptions' order. -->
     <array name="visualizer_lists" translatable="false">
         <item>@array/visualizer_enabled</item>
@@ -55,6 +60,11 @@
         <item>@array/visualizer_numbers</item>
         <item>@array/visualizer_fractals</item>
         <item>@array/visualizer_sensitivity</item>
+        <item>@array/visualizer_feel</item>
+        <item>@array/visualizer_wormhole</item>
+        <item>@array/visualizer_waves</item>
+        <item>@array/visualizer_galaxy</item>
+        <item>@array/visualizer_lasers</item>
     </array>
     <string-array name="visualizer_shape_names" translatable="false">
         <item>Circle</item><item>Sound wave</item><item>Spikes</item><item>Scribble</item><item>Petals</item><item>Spiral</item>

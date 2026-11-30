@@ -3,27 +3,37 @@ package com.gathin.tvhome;
 import java.util.Random;
 
 /**
- * When the numbers and the fractals come and go, one at a time: slowly in, for a good while the picture themselves, and
- * slowly out. The numbers also spend some time behind the main picture, now and then all of it; the fractals are too
- * busy for that and go straight up.
+ * When the scenes come and go, one at a time and in turn: slowly in, for a good while the picture themselves, and slowly
+ * out. Some also spend time behind the main picture, now and then all of it; the others go straight up.
  */
 final class SceneShow {
     static final int NONE = 0;
     static final int NUMBERS = 1;
     static final int FRACTALS = 2;
-    /** How strongly a scene shows while behind the main picture. */
-    private static final float[] BEHIND = {0f, 0.4f, 0.1f};
+    static final int WORMHOLE = 3;
+    static final int WAVES = 4;
+    static final int GALAXY = 5;
+    static final int LASERS = 6;
+    static final int COUNT = 7;
+    /** The setting for how often a scene comes up. */
+    static final int[] OPTION = {-1, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS, VisualizerOptions.WORMHOLE,
+            VisualizerOptions.WAVES, VisualizerOptions.GALAXY, VisualizerOptions.LASERS};
+    /** How strongly a scene shows while behind the main picture; those under a fifth only pass by there. */
+    private static final float[] BEHIND = {0f, 0.4f, 0.1f, 0.1f, 0.1f, 0.4f, 0.1f};
+    private static final float LEAST_BEHIND = 0.2f;
     private static final float FADE_S = 16f;
-    private static final float MAIN_MIN_S = 60f;
-    private static final float MAIN_MAX_S = 100f;
+    private static final float BRIEF_FADE_S = 5f;
+    private static final float BRIEF_RISE_S = 8f;
+    private static final float MAIN_MIN_S = 55f;
+    private static final float MAIN_MAX_S = 90f;
     private static final int ONLY_BEHIND_EVERY = 4;
     private static final int[] WEIGHTS = {0, 1, 3, 8, 8};
 
     private final Random random;
-    /** How often each comes up, as VisualizerOptions has it. */
-    private final int numbers;
-    private final int fractals;
+    /** By scene, how often it comes up, as VisualizerOptions has it. */
+    private final int[] often;
     private final boolean always;
+    private final int most;
     private int scene = NONE;
     /** 0 waiting, 1 fading in behind, 2 behind, 3 rising, 4 main, 5 sinking, 6 behind again, 7 fading out. */
     private int phase;
@@ -31,17 +41,26 @@ final class SceneShow {
     private float length;
     private boolean onlyBehind;
 
-    /** A scene that is the only one stays up all the time, the numbers before the fractals. */
-    SceneShow(int numbers, int fractals, Random random) {
-        this.numbers = numbers;
-        this.fractals = fractals;
+    /** often by scene. One that is the only one stays up all the time; several such share the time. */
+    SceneShow(int[] often, Random random) {
+        this.often = often.clone();
         this.random = random;
-        always = numbers == VisualizerOptions.ONLY || fractals == VisualizerOptions.ONLY;
+        int only = 0;
+        int max = 0;
+        for (int s = 1; s < COUNT; s++) {
+            if (often[s] == VisualizerOptions.ONLY) only++;
+            max = Math.max(max, often[s]);
+        }
+        most = max;
+        if (only > 0) {
+            for (int s = 1; s < COUNT; s++) if (often[s] != VisualizerOptions.ONLY) this.often[s] = 0;
+        }
+        always = only == 1;
         if (always) {
-            scene = numbers == VisualizerOptions.ONLY ? NUMBERS : FRACTALS;
+            for (int s = 1; s < COUNT; s++) if (often[s] == VisualizerOptions.ONLY) scene = s;
             enter(4);
         } else {
-            length = left = (20f + random.nextFloat() * 25f) * pause();
+            length = left = (15f + random.nextFloat() * 25f) * pause();
         }
     }
 
@@ -51,32 +70,45 @@ final class SceneShow {
         left -= dt;
         if (left > 0) return false;
         if (phase == 0) {
-            // With both, they take turns more often than not.
-            if (numbers == 0 || fractals == 0) scene = numbers != 0 ? NUMBERS : FRACTALS;
-            else if (numbers == fractals && scene != NONE && random.nextInt(4) != 0) scene = 3 - scene;
-            else scene = random.nextInt(WEIGHTS[numbers] + WEIGHTS[fractals]) < WEIGHTS[numbers] ? NUMBERS : FRACTALS;
-            onlyBehind = scene == NUMBERS && random.nextInt(ONLY_BEHIND_EVERY) == 0;
+            scene = pick();
+            onlyBehind = BEHIND[scene] >= LEAST_BEHIND && most != VisualizerOptions.ONLY && random.nextInt(ONLY_BEHIND_EVERY) == 0;
         }
         enter(phase == 2 && onlyBehind ? 7 : (phase + 1) % 8);
         return phase == 1;
     }
 
+    /** By how often each should come, and not the one that was just there while there are others. */
+    private int pick() {
+        int total = 0;
+        for (int s = 1; s < COUNT; s++) if (s != scene) total += WEIGHTS[often[s]];
+        if (total == 0) return scene;
+        int n = random.nextInt(total);
+        for (int s = 1; s < COUNT; s++) {
+            if (s == scene) continue;
+            n -= WEIGHTS[often[s]];
+            if (n < 0) return s;
+        }
+        return scene;
+    }
+
     private void enter(int next) {
         phase = next;
-        boolean brief = scene == FRACTALS;
+        boolean brief = BEHIND[scene] < LEAST_BEHIND;
         switch (next) {
             case 0: length = (40f + random.nextFloat() * 50f) * pause(); break;
             case 2: length = onlyBehind ? 25f + random.nextFloat() * 25f : brief ? 0.1f : 8f + random.nextFloat() * 8f; break;
             case 4: length = MAIN_MIN_S + random.nextFloat() * (MAIN_MAX_S - MAIN_MIN_S); break;
             case 6: length = brief ? 0.1f : 6f + random.nextFloat() * 8f; break;
-            default: length = brief && (next == 1 || next == 7) ? 5f : FADE_S; break;
+            case 3: case 5: length = brief ? BRIEF_RISE_S : FADE_S; break;
+            default: length = brief ? BRIEF_FADE_S : FADE_S; break;
         }
         left = length;
     }
 
+    /** How long to wait between shows, by the one that comes most often. */
     private float pause() {
-        int most = Math.max(numbers, fractals);
-        return most == VisualizerOptions.RARELY ? 3f : most == VisualizerOptions.OFTEN ? 0.35f : 1f;
+        return most == VisualizerOptions.RARELY ? 3f : most == VisualizerOptions.OFTEN ? 0.35f
+                : most == VisualizerOptions.ONLY ? 0.02f : 1f;
     }
 
     int scene() {

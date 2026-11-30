@@ -267,8 +267,8 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
                 if (++frames == MEASURE_FRAMES) {
                     long interval = (now - windowStart) / frames;
                     // The fractals give up pixels first: slowing down would stay for everything after them.
-                    boolean eased = renderer.heavyScene() && interval > frameMs + 1 && renderer.easeScene();
-                    if (eased) Log.i(TAG, "fractals took " + interval + " ms a frame, now at scale " + renderer.sceneScale());
+                    boolean eased = interval > frameMs + 1 && renderer.easeScene();
+                    if (eased) Log.i(TAG, "the scene took " + interval + " ms a frame, so it gets fewer pixels");
                     if (!eased && interval > frameMs * 13 / 10) {
                         if (frameMs < 33) frameMs = 33;
                         else renderer.setLite(true);

@@ -19,8 +19,8 @@ interface MusicVisual {
     /** The shapes only, as the settings page shows them. */
     int PREVIEW_MAIN = 0;
     int PREVIEW_PIPES = 1;
-    int PREVIEW_NUMBERS = 2;
-    int PREVIEW_FRACTALS = 3;
+    /** A scene of SceneShow, with its number added. */
+    int PREVIEW_SCENE = 10;
 
     /** Other settings, without starting over; only those VisualizerOptions.needsRestart() is fine with. */
     default void options(VisualizerOptions options) {}

@@ -38,8 +38,6 @@ final class AmbienceRenderer {
     private static final int[] PIPES_EVERY = {0, 10, 4, 2, 1};
     /** Of the presets with pipes, one in this many keeps its curve and wireframes too. */
     private static final int PIPES_MIXED_EVERY = 12;
-    /** The fractals are worked out pixel by pixel, so at part of the size. */
-    private static final float FRACTAL_SCALE = 0.67f;
     private static final int PIPE_COLORS = 2;
     private static final int OBJECT_SLOTS = 3;
     /** Of the presets that carry wireframes: one 75%, two 20%, three 5%. */
@@ -99,6 +97,9 @@ final class AmbienceRenderer {
             + "  float a = mix(clamp(max(c.r, max(c.g, c.b)) * 1.6, 0.0, 1.0) * uAlpha, 1.0, uOpaque);"
             + "  gl_FragColor = vec4(c * uAlpha, a);"
             + "}";
+
+    private static final String WIPE_FS = "precision mediump float; varying vec2 vUv; uniform float uBy;"
+            + "void main() { gl_FragColor = vec4(0.0, 0.0, 0.0, uBy); }";
 
     private static final class Preset {
         int shape;
@@ -175,16 +176,17 @@ final class AmbienceRenderer {
     /** The last few shapes, so they do not come straight back. */
     private final int[] recent = {-1, -1, -1, -1};
     private int recentAt;
-    /** visualizer_numbers, or null when off. */
-    private final NumberRenderer numbers;
-    /** visualizer_fractals, or null when off. */
-    private final FractalRenderer fractals;
-    /** When those two come and go, or null with neither. */
+    /** By SceneShow's number, or null where it is off. */
+    private final Scene[] scenes = new Scene[SceneShow.COUNT];
+    /** When they come and go, or null with none. */
     private final SceneShow show;
-    private final int[] numberTexture = new int[1];
-    private final int[] numberBuffer = new int[1];
-    private final float[] numberColor = new float[3];
-    private final float[] numberMark = new float[3];
+    private final Scene.Music music = new Scene.Music();
+    private final MusicFeel musicFeel = new MusicFeel();
+    private int wipeProgram;
+    private int wipePos;
+    private int wipeBy;
+    private final int[] sceneTexture = new int[1];
+    private final int[] sceneBuffer = new int[1];
     private final float[] pipeColors = new float[PIPE_COLORS * 3];
     private final SmoothLine line;
     private final float[] fine;
@@ -267,11 +269,15 @@ final class AmbienceRenderer {
         reaction = options.is(VisualizerOptions.REACTION) ? new MusicReaction() : null;
         tight = options.get(VisualizerOptions.REACTION) == VisualizerOptions.TIGHT;
         negative = new ColorNegative(options.is(VisualizerOptions.NEGATIVE), random);
-        int often = options.get(VisualizerOptions.NUMBERS);
-        int oftenFractals = options.get(VisualizerOptions.FRACTALS);
-        numbers = often != 0 ? new NumberRenderer(random) : null;
-        fractals = oftenFractals != 0 ? new FractalRenderer(random) : null;
-        show = numbers != null || fractals != null ? new SceneShow(often, oftenFractals, random) : null;
+        int[] often = new int[SceneShow.COUNT];
+        boolean any = false;
+        for (int k = 1; k < SceneShow.COUNT; k++) {
+            often[k] = options.get(SceneShow.OPTION[k]);
+            if (often[k] == 0) continue;
+            scenes[k] = scene(k);
+            any = true;
+        }
+        show = any ? new SceneShow(often, random) : null;
         pipes = options.is(VisualizerOptions.PIPES) ? new PipeRenderer(random) : null;
         int pieces = (POINTS - 1) * SMOOTH_STEPS;
         line = smoothLines ? new SmoothLine(pieces) : null;
@@ -279,6 +285,17 @@ final class AmbienceRenderer {
         now = randomPreset();
         previous = now;
         scheduleNext();
+    }
+
+    private Scene scene(int k) {
+        switch (k) {
+            case SceneShow.NUMBERS: return new NumberRenderer(random);
+            case SceneShow.FRACTALS: return new FractalRenderer(random);
+            case SceneShow.WORMHOLE: return new WormholeScene(random);
+            case SceneShow.WAVES: return new WavesScene(random);
+            case SceneShow.GALAXY: return new GalaxyScene(random);
+            default: return new LaserScene(random);
+        }
     }
 
     /** On the GL thread, with the context current, at the window surface's size. */
@@ -292,8 +309,12 @@ final class AmbienceRenderer {
         cgi.init();
         if (smoothLines) line.init();
         if (pipes != null) pipes.init();
-        if (numbers != null) numbers.init();
-        if (fractals != null) fractals.init(w, h, FRACTAL_SCALE);
+        for (Scene scene : scenes) if (scene != null) scene.init(w, h);
+        if (show != null) {
+            wipeProgram = program(QUAD_VS, WIPE_FS);
+            wipePos = GLES20.glGetAttribLocation(wipeProgram, "aPos");
+            wipeBy = GLES20.glGetUniformLocation(wipeProgram, "uBy");
+        }
         fbCos = GLES20.glGetUniformLocation(feedbackProgram, "uCos");
         fbSin = GLES20.glGetUniformLocation(feedbackProgram, "uSin");
         fbZoom = GLES20.glGetUniformLocation(feedbackProgram, "uZoom");
@@ -316,12 +337,12 @@ final class AmbienceRenderer {
         lineWidthMax = Math.max(1f, range[1]);
         GLES20.glGenTextures(2, textures, 0);
         GLES20.glGenFramebuffers(2, framebuffers, 0);
-        if (numbers != null) {
-            GLES20.glGenTextures(1, numberTexture, 0);
-            GLES20.glGenFramebuffers(1, numberBuffer, 0);
+        if (show != null) {
+            GLES20.glGenTextures(1, sceneTexture, 0);
+            GLES20.glGenFramebuffers(1, sceneBuffer, 0);
         }
-        for (int i = 0; i < (numbers != null ? 3 : 2); i++) {
-            int texture = i < 2 ? textures[i] : numberTexture[0];
+        for (int i = 0; i < (show != null ? 3 : 2); i++) {
+            int texture = i < 2 ? textures[i] : sceneTexture[0];
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture);
             GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, w, h, 0, GLES20.GL_RGBA,
                     GLES20.GL_UNSIGNED_BYTE, null);
@@ -329,7 +350,7 @@ final class AmbienceRenderer {
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
-            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, i < 2 ? framebuffers[i] : numberBuffer[0]);
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, i < 2 ? framebuffers[i] : sceneBuffer[0]);
             GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0,
                     GLES20.GL_TEXTURE_2D, texture, 0);
             GLES20.glClearColor(0, 0, 0, 1);
@@ -383,7 +404,10 @@ final class AmbienceRenderer {
             if (beat) punch = energy;
         }
         punch *= 0.88f;
-        float hard = options.scale(VisualizerOptions.PUNCH, 0.5f, 1.5f);
+        musicFeel.update(beat, reaction != null ? reaction.strength : energy, energy, dt);
+        int feeling = options.get(VisualizerOptions.FEEL);
+        float feel = feeling == VisualizerOptions.AUTOMATIC ? musicFeel.feel() : (feeling - VisualizerOptions.CALM) / 2f;
+        float hard = options.scale(VisualizerOptions.PUNCH, 0.5f, 1.5f) * MusicFeel.factor(feel, 0.55f, 1.25f);
         if (reaction != null) bass *= hard;
         float ownPunch = punch;
         punch *= hard;
@@ -395,8 +419,7 @@ final class AmbienceRenderer {
             now = randomPreset();
             morph = 0f;
             if (skipping && sceneStrength > 0.5f) {
-                if (sceneNow == SceneShow.NUMBERS) numbers.restart();
-                else fractals.restart();
+                scenes[sceneNow].restart();
             }
             scheduleNext();
         }
@@ -405,7 +428,7 @@ final class AmbienceRenderer {
         if (morphing) morph = Math.min(1f, morph + MORPH_PER_FRAME);
         float t = smooth(morph);
 
-        float fast = options.scale(VisualizerOptions.SPEED, 0.5f, 1.8f);
+        float fast = options.scale(VisualizerOptions.SPEED, 0.5f, 1.8f) * MusicFeel.factor(feel, 0.65f, 1.25f);
         float motion = (0.15f + 0.85f * energy) * fast;
         dt *= fast;
         float zoom = lerp(previous.zoom, now.zoom, t);
@@ -475,7 +498,7 @@ final class AmbienceRenderer {
         GLES20.glUniform1f(showOpaque, opaque && !behind ? 1f : 0f);
         if (behind) {
             GLES20.glUniform1f(showAlpha, level * maxAlpha * sceneStrength);
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, sceneNow == SceneShow.NUMBERS ? numberTexture[0] : fractals.texture());
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, scenes[sceneNow].texture() != 0 ? scenes[sceneNow].texture() : sceneTexture[0]);
             drawQuad(showPos);
             GLES20.glEnable(GLES20.GL_BLEND);
             GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE_MINUS_SRC_ALPHA);
@@ -502,18 +525,9 @@ final class AmbienceRenderer {
         skip = true;
     }
 
-    /** True while the picture is one that can be made cheaper by itself, see easeScene(). */
-    boolean heavyScene() {
-        return sceneStrength > 0f && sceneNow == SceneShow.FRACTALS;
-    }
-
-    /** Returns false when the scene is as cheap as it gets. */
+    /** Makes a picture that can be cheaper so; returns false when there is none, or none any more. */
     boolean easeScene() {
-        return fractals.smaller();
-    }
-
-    float sceneScale() {
-        return fractals.scale();
+        return sceneStrength > 0f && sceneNow != SceneShow.NONE && scenes[sceneNow].smaller();
     }
 
     void release() {
@@ -525,11 +539,11 @@ final class AmbienceRenderer {
         cgi.release();
         if (smoothLines) line.release();
         if (pipes != null) pipes.release();
-        if (fractals != null) fractals.release();
-        if (numbers != null) {
-            numbers.release();
-            GLES20.glDeleteFramebuffers(1, numberBuffer, 0);
-            GLES20.glDeleteTextures(1, numberTexture, 0);
+        for (Scene scene : scenes) if (scene != null) scene.release();
+        if (show != null) {
+            GLES20.glDeleteProgram(wipeProgram);
+            GLES20.glDeleteFramebuffers(1, sceneBuffer, 0);
+            GLES20.glDeleteTextures(1, sceneTexture, 0);
         }
     }
 
@@ -557,7 +571,7 @@ final class AmbienceRenderer {
         energy += (target - energy) * (target > energy ? 0.05f : 0.01f);
     }
 
-    /** The numbers or the fractals, if it is their time, into a buffer of their own. Returns whether it is. */
+    /** The scene whose time it is, if it is one's, into a buffer beside the trails. Returns whether it is. */
     private boolean drawScene(AudioCapture capture, float dt, boolean beat, float t) {
         boolean starts = false;
         int scene;
@@ -570,8 +584,8 @@ final class AmbienceRenderer {
             picture = show.picture();
         } else {
             // The settings': theirs alone, whatever the show would be doing.
-            scene = preview == MusicVisual.PREVIEW_NUMBERS && numbers != null ? SceneShow.NUMBERS
-                    : preview == MusicVisual.PREVIEW_FRACTALS && fractals != null ? SceneShow.FRACTALS : SceneShow.NONE;
+            int asked = preview - MusicVisual.PREVIEW_SCENE;
+            scene = asked > 0 && asked < scenes.length && scenes[asked] != null ? asked : SceneShow.NONE;
             strength = scene == SceneShow.NONE ? 0f : 1f;
             picture = 1f - strength;
         }
@@ -590,37 +604,60 @@ final class AmbienceRenderer {
         sceneStrength += Math.max(-most, Math.min(most, strength - sceneStrength));
         scenePicture += Math.max(-most, Math.min(most, picture - scenePicture));
         if (sceneStrength <= 0f || sceneNow == SceneShow.NONE) return false;
-        if (sceneNow == SceneShow.NUMBERS) {
-            if (starts) numbers.restart();
-            drawNumbers(capture, dt, beat, t);
-        } else {
-            if (starts) fractals.restart();
-            fractals.update(dt, capture.bands, energy, bass, beat, reaction != null ? reaction.strength : energy);
-            fractals.draw(Math.min(1f, 0.6f * bass + 0.6f * punch), lite);
+        Scene now = scenes[sceneNow];
+        if (starts) now.restart();
+        music.bands = capture.bands;
+        music.wave = capture.wave;
+        music.energy = energy;
+        music.bass = Math.min(1.2f, bass);
+        music.punch = punch;
+        music.beat = beat;
+        music.strength = reaction != null ? reaction.strength : energy;
+        sceneColors(t);
+        now.update(music, dt);
+        if (now.texture() == 0) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneBuffer[0]);
+            GLES20.glViewport(0, 0, w, h);
+            float by = starts ? 1f : now.wipe();
+            if (by > 0f) {
+                GLES20.glEnable(GLES20.GL_BLEND);
+                GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
+                GLES20.glUseProgram(wipeProgram);
+                GLES20.glUniform1f(wipeBy, by);
+                drawQuad(wipePos);
+            }
         }
+        now.draw(music, w, h, lite);
         return true;
     }
 
-    /** Into their own buffer, beside the trails. */
-    private void drawNumbers(AudioCapture capture, float dt, boolean beat, float t) {
-        numbers.update(dt, capture.bands, energy, bass, beat, reaction != null ? reaction.strength : energy);
-        colorFor(previous, 0);
-        System.arraycopy(rgba, 0, fromRgb, 0, 3);
-        colorFor(now, 0);
-        for (int c = 0; c < 3; c++) numberMark[c] = lerp(fromRgb[c], rgba[c], t);
-        // The marks are the one colour in the picture, so a pale palette lends them the current hue.
-        float most = Math.max(numberMark[0], Math.max(numberMark[1], numberMark[2]));
-        float least = Math.min(numberMark[0], Math.min(numberMark[1], numberMark[2]));
-        float pale = Math.max(0f, Math.min(1f, 1.6f - 2f * (most - least)));
-        hsv[0] = hue;
-        int vivid = Color.HSVToColor(hsv);
-        numberMark[0] = lerp(numberMark[0], Color.red(vivid) / 255f, pale);
-        numberMark[1] = lerp(numberMark[1], Color.green(vivid) / 255f, pale);
-        numberMark[2] = lerp(numberMark[2], Color.blue(vivid) / 255f, pale);
-        for (int c = 0; c < 3; c++) numberColor[c] = 0.62f + 0.12f * numberMark[c];
-        negative.apply(numberMark, 0);
-        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, numberBuffer[0]);
-        numbers.draw(w, h, bass, numberColor, numberMark);
+    /** The palette's first two colours for a scene: vivid, and apart from each other. */
+    private void sceneColors(float t) {
+        for (int k = 0; k < 2; k++) {
+            float[] out = k == 0 ? music.color : music.color2;
+            colorFor(previous, k);
+            System.arraycopy(rgba, 0, fromRgb, 0, 3);
+            colorFor(now, k);
+            for (int c = 0; c < 3; c++) out[c] = lerp(fromRgb[c], rgba[c], t);
+            // A pale palette lends the hue of the moment.
+            float most = Math.max(out[0], Math.max(out[1], out[2]));
+            float least = Math.min(out[0], Math.min(out[1], out[2]));
+            vivid(out, hue + 150f * k, Math.max(0f, Math.min(1f, 1.6f - 2f * (most - least))));
+        }
+        float apart = 0f;
+        for (int c = 0; c < 3; c++) apart += Math.abs(music.color[c] - music.color2[c]);
+        vivid(music.color2, hue + 150f, Math.max(0f, Math.min(1f, 1.6f - 2f * apart)));
+        negative.apply(music.color, 0);
+        negative.apply(music.color2, 0);
+    }
+
+    private void vivid(float[] rgb, float degrees, float by) {
+        if (by <= 0f) return;
+        hsv[0] = degrees % 360f;
+        int c = Color.HSVToColor(hsv);
+        rgb[0] = lerp(rgb[0], Color.red(c) / 255f, by);
+        rgb[1] = lerp(rgb[1], Color.green(c) / 255f, by);
+        rgb[2] = lerp(rgb[2], Color.blue(c) / 255f, by);
     }
 
     private void drawPipes(AudioCapture capture, float dt, boolean beat, float t) {

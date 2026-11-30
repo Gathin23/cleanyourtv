@@ -13,7 +13,7 @@ import java.util.Random;
  * and mixed into an earlier one, which smooths the finest filigree.
  * The bands of the fractal glow with the spectrum. On the GL thread.
  */
-final class FractalRenderer {
+final class FractalRenderer extends Scene {
     private static final int STEPS = 44;
 
     private static final String VS = "attribute vec2 aPos; varying highp vec2 vPos;"
@@ -70,6 +70,8 @@ final class FractalRenderer {
     private int front;
     private boolean second;
     private static final float LEAST = 0.3f;
+    /** Worked out pixel by pixel, so at part of the size. */
+    private static final float START_SCALE = 0.67f;
     private int fullW;
     private int fullH;
     private float scale;
@@ -92,11 +94,11 @@ final class FractalRenderer {
         quad.put(new float[] {-1, -1, 1, -1, -1, 1, 1, 1}).position(0);
     }
 
-    /** For a picture of this size; starts at the scale of it given the last time round, or this one. */
-    void init(int width, int height, float startScale) {
+    /** Starts at the scale it was down to the last time round. */
+    @Override void init(int width, int height) {
         fullW = width;
         fullH = height;
-        if (scale == 0f) scale = startScale;
+        if (scale == 0f) scale = START_SCALE;
         program = AmbienceRenderer.program(VS, FS);
         aPos = GLES20.glGetAttribLocation(program, "aPos");
         for (int i = 0; i < u.length; i++) u[i] = GLES20.glGetUniformLocation(program, UNIFORMS[i]);
@@ -132,7 +134,7 @@ final class FractalRenderer {
     }
 
     /** Fewer pixels, for a GPU that cannot keep up. Returns false when there are no more to spare. */
-    boolean smaller() {
+    @Override boolean smaller() {
         if (scale <= LEAST) return false;
         scale = Math.max(LEAST, scale * 0.9f);
         // The picture that shows stays until the first smaller one is done.
@@ -140,30 +142,31 @@ final class FractalRenderer {
         return true;
     }
 
-    float scale() {
-        return scale;
-    }
-
-    void release() {
+    @Override void release() {
         GLES20.glDeleteFramebuffers(2, buffers, 0);
         GLES20.glDeleteTextures(2, textures, 0);
         GLES20.glDeleteProgram(program);
     }
 
-    void restart() {
+    @Override void restart() {
         field.restart();
     }
 
-    int texture() {
+    @Override int texture() {
         return textures[front];
     }
 
-    void update(float dt, float[] bands, float energy, float bass, boolean beat, float strength) {
-        field.update(dt, bands, energy, bass, beat, strength);
+    @Override float wipe() {
+        return 0f;
+    }
+
+    @Override void update(Music m, float dt) {
+        field.update(dt, m.bands, m.energy, m.bass, m.beat, m.strength);
     }
 
     /** Half of the next picture, into its own buffer. */
-    void draw(float glow, boolean lite) {
+    @Override void draw(Music m, int ofW, int ofH, boolean lite) {
+        float glow = Math.min(1f, 0.6f * m.bass + 0.6f * m.punch);
         int back = 1 - front;
         if (!second) {
             if (resize) {
