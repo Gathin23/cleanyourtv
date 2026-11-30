@@ -160,6 +160,8 @@ final class AmbienceRenderer {
     /** visualizer_reaction "strong", or null for the classic thresholds. */
     private final MusicReaction reaction;
     private long reactedAt;
+    private final boolean tight;
+    private int beatsHeard;
     private final ColorNegative negative;
     /** visualizer_pipes, or null when off. */
     private final PipeRenderer pipes;
@@ -264,6 +266,7 @@ final class AmbienceRenderer {
         this.opaque = opaque;
         smoothLines = options.is(VisualizerOptions.LINES);
         reaction = options.is(VisualizerOptions.REACTION) ? new MusicReaction() : null;
+        tight = options.get(VisualizerOptions.REACTION) == VisualizerOptions.TIGHT;
         negative = new ColorNegative(options.is(VisualizerOptions.NEGATIVE), random);
         int often = options.get(VisualizerOptions.NUMBERS);
         int oftenFractals = options.get(VisualizerOptions.FRACTALS);
@@ -360,11 +363,20 @@ final class AmbienceRenderer {
         reactedAt = clock;
         boolean beat;
         if (reaction != null) {
-            reaction.update(capture.bands, capturing, dt);
+            if (tight) {
+                int heard = capture.beats;
+                reaction.updateTight(capture.bands, capturing, dt, heard != beatsHeard, capture.detector.strength);
+                beatsHeard = heard;
+                capture.detector.strictness = options.scale(VisualizerOptions.SENSITIVITY, 1.5f, 0.7f);
+            } else {
+                reaction.update(capture.bands, capturing, dt);
+            }
             energy = reaction.energy;
-            bass = reaction.bass;
+            bass = tight ? reaction.tightBass : reaction.bass;
             beat = reaction.beat;
-            if (beat) punch = 0.5f + 0.5f * reaction.strength;
+            float how = reaction.strength;
+            if (tight && reaction.growing()) punch = Math.max(punch, 0.15f + 0.85f * how);
+            else if (beat) punch = 0.5f + 0.5f * how;
         } else {
             trackEnergy(capture.bands);
             beat = bass > 0.3f && bass > bassAverage * 1.5f && energy > 0.25f;

@@ -16,7 +16,8 @@
     <string-array name="visualizer_style" translatable="false"><item>Style</item><item>Bars</item><item>Ambience</item></string-array>
     <string-array name="visualizer_resolution" translatable="false"><item>Sharpness</item></string-array>
     <string-array name="visualizer_lines" translatable="false"><item>Lines</item><item>Classic</item><item>Smooth</item></string-array>
-    <string-array name="visualizer_reaction" translatable="false"><item>Reaction</item><item>Classic</item><item>Strong</item></string-array>
+    <string-array name="visualizer_reaction" translatable="false"><item>Reaction</item><item>Classic</item><item>Strong</item><item>Tight</item></string-array>
+    <string-array name="visualizer_sensitivity" translatable="false"><item>Beats (with Tight)</item><item>Fewer</item><item>Normal</item><item>More</item></string-array>
     <string-array name="visualizer_punch" translatable="false"><item>Bass and beats</item><item>Soft</item><item>Normal</item><item>Hard</item></string-array>
     <string-array name="visualizer_speed" translatable="false"><item>Speed</item><item>Calm</item><item>Normal</item><item>Wild</item></string-array>
     <string-array name="visualizer_pace" translatable="false"><item>Changes effect</item><item>Often</item><item>Normal</item><item>Seldom</item></string-array>
@@ -54,6 +55,7 @@
         <item>@array/visualizer_pipes</item>
         <item>@array/visualizer_numbers</item>
         <item>@array/visualizer_fractals</item>
+        <item>@array/visualizer_sensitivity</item>
     </array>
     <string-array name="visualizer_shape_names" translatable="false">
         <item>Circle</item><item>Sound wave</item><item>Spikes</item><item>Scribble</item><item>Petals</item><item>Spiral</item>

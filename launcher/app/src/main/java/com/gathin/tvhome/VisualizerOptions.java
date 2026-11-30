@@ -27,10 +27,13 @@ final class VisualizerOptions {
     static final int PIPES = 17;
     static final int NUMBERS = 18;
     static final int FRACTALS = 19;
-    static final int COUNT = 20;
+    static final int SENSITIVITY = 20;
+    static final int COUNT = 21;
 
     static final int BARS = 0;
     static final int AMBIENCE = 1;
+    /** REACTION: the beats of a BeatDetector. */
+    static final int TIGHT = 2;
     /** How often an effect comes up. */
     static final int OFF = 0;
     static final int RARELY = 1;
@@ -42,10 +45,11 @@ final class VisualizerOptions {
 
     /** Under these names the Visualizer page saves them. */
     static final String[] KEYS = {"enabled", "style", "resolution", "lines", "reaction", "punch", "speed", "pace", "colors",
-            "negative", "trails", "stroke", "distort", "depth", "shapes", "wires", "solids", "pipes", "numbers", "fractals"};
+            "negative", "trails", "stroke", "distort", "depth", "shapes", "wires", "solids", "pipes", "numbers", "fractals",
+            "sensitivity"};
     /** How many values each has; 0 for those that are not a choice from a list. */
-    private static final int[] VALUES = {2, 2, 0, 2, 2, 3, 3, 3, 4, 2, 3, 3, 3, 4, 0, 3, 3, 5, 5, 5};
-    private static final int[] DEFAULTS = {0, BARS, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, ALL_SHAPES, 1, 1, OFF, OFF, OFF};
+    private static final int[] VALUES = {2, 2, 0, 2, 3, 3, 3, 3, 4, 2, 3, 3, 3, 4, 0, 3, 3, 5, 5, 5, 3};
+    private static final int[] DEFAULTS = {0, BARS, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, ALL_SHAPES, 1, 1, OFF, OFF, OFF, 1};
 
     private final int[] values = new int[COUNT];
     final int color;

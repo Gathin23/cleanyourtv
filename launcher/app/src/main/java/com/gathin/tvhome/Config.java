@@ -853,7 +853,10 @@ final class Config {
             // Never over 100: a 4K layer left a Sony VH1's display half switched to its 4K UI mode until a restart.
             case VisualizerOptions.RESOLUTION: return integer(json, "visualizer_resolution", 0, 0, 100);
             case VisualizerOptions.LINES: return "smooth".equals(string(json, "visualizer_lines", "classic")) ? 1 : 0;
-            case VisualizerOptions.REACTION: return "strong".equals(string(json, "visualizer_reaction", "classic")) ? 1 : 0;
+            case VisualizerOptions.REACTION: {
+                String word = string(json, "visualizer_reaction", "classic");
+                return "tight".equals(word) ? VisualizerOptions.TIGHT : "strong".equals(word) ? 1 : 0;
+            }
             case VisualizerOptions.NEGATIVE: return bool(json, "visualizer_negative", false) ? 1 : 0;
             case VisualizerOptions.PIPES: return often(string(json, "visualizer_pipes", "off"));
             case VisualizerOptions.NUMBERS: return often(string(json, "visualizer_numbers", "off"));

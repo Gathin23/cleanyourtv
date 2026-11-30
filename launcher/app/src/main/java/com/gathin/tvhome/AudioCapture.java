@@ -4,6 +4,8 @@ import android.Manifest;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.media.audiofx.Visualizer;
+import android.os.SystemClock;
+import android.util.Log;
 
 /**
  * The TV's output mix (audio session 0) as frequency bands and a waveform. Needs RECORD_AUDIO. Captured as played
@@ -23,8 +25,24 @@ final class AudioCapture implements Visualizer.OnDataCaptureListener {
     final float[] bands = new float[BANDS];
     /** -1 to 1 after the automatic gain. */
     final float[] wave = new float[CAPTURE_SIZE];
-    private Visualizer visualizer;
+    /** Reads the sound some ninety times a second instead of taking the twenty Android hands out, and finds beats in it. */
+    private final boolean tight;
+    final BeatDetector detector = new BeatDetector();
+    /** Beats found since the start. */
+    volatile int beats;
+    private static final long LOOK_MS = 11;
+    private static final double LOW_PASS_HZ = 130;
+    private volatile Visualizer visualizer;
+    private Thread looker;
     private float peak = MIN_PEAK;
+
+    AudioCapture() {
+        this(false);
+    }
+
+    AudioCapture(boolean tight) {
+        this.tight = tight;
+    }
 
     boolean start(Context ctx) {
         if (visualizer != null) return true;
@@ -39,8 +57,13 @@ final class AudioCapture implements Visualizer.OnDataCaptureListener {
             } catch (RuntimeException ignored) {
                 // Normalized capture still works, only louder on soft passages.
             }
-            visualizer.setDataCaptureListener(this, Visualizer.getMaxCaptureRate(), true, true);
+            if (!tight) visualizer.setDataCaptureListener(this, Visualizer.getMaxCaptureRate(), true, true);
             visualizer.setEnabled(true);
+            if (tight) {
+                Visualizer v = visualizer;
+                looker = new Thread(() -> look(v), "AudioLook");
+                looker.start();
+            }
             return true;
         } catch (RuntimeException e) {
             stop();
@@ -50,16 +73,71 @@ final class AudioCapture implements Visualizer.OnDataCaptureListener {
 
     void stop() {
         if (visualizer == null) return;
+        Visualizer closing = visualizer;
+        if (looker != null) {
+            // The looks end before what they look at goes.
+            visualizer = null;
+            try {
+                looker.join(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+            looker = null;
+        }
         try {
-            visualizer.setEnabled(false);
+            closing.setEnabled(false);
         } catch (RuntimeException ignored) {
             // Already released by the audio server; release() below still frees our side.
         }
-        visualizer.release();
+        closing.release();
         visualizer = null;
         java.util.Arrays.fill(bands, 0f);
         java.util.Arrays.fill(wave, 0f);
         peak = MIN_PEAK;
+    }
+
+    private void look(Visualizer v) {
+        byte[] sound = new byte[CAPTURE_SIZE];
+        byte[] fft = new byte[CAPTURE_SIZE];
+        long last = SystemClock.elapsedRealtimeNanos();
+        boolean other = false;
+        try {
+            int hz = v.getSamplingRate() / 1000;
+            while (visualizer == v) {
+                long now = SystemClock.elapsedRealtimeNanos();
+                if (v.getWaveForm(sound) == Visualizer.SUCCESS) {
+                    onWaveFormDataCapture(v, sound, hz);
+                    float dt = Math.max(0.001f, Math.min(0.1f, (now - last) / 1e9f));
+                    last = now;
+                    if (attack(sound, hz, dt)) beats++;
+                }
+                // The spectrum every other time: it is for the eye, which does not need it faster.
+                other = !other;
+                if (other && v.getFft(fft) == Visualizer.SUCCESS) onFftDataCapture(v, fft, hz);
+                long rest = LOOK_MS - (SystemClock.elapsedRealtimeNanos() - now) / 1_000_000;
+                if (rest > 0) SystemClock.sleep(rest);
+            }
+        } catch (RuntimeException e) {
+            Log.w("AudioCapture", "no more sound to look at", e);
+        }
+    }
+
+    private boolean attack(byte[] sound, int hz, float dt) {
+        double k = 1 - Math.exp(-2 * Math.PI * LOW_PASS_HZ / Math.max(8000, hz));
+        double one = 0;
+        double two = 0;
+        double low = 0;
+        double high = 0;
+        // The filter needs a moment to settle.
+        int from = sound.length / 5;
+        for (int i = 0; i < sound.length; i++) {
+            double x = ((sound[i] & 0xFF) - 128) / 128.0;
+            one += (x - one) * k;
+            two += (one - two) * k;
+            if (i >= from) low += two * two;
+            high += (x - one) * (x - one);
+        }
+        return detector.update((float) Math.sqrt(low / (sound.length - from)), (float) Math.sqrt(high / sound.length), dt);
     }
 
     float bass() {

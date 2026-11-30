@@ -34,7 +34,7 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
     private static final long LOW_RAM_BYTES = 3L << 30;
     private static final int MEASURE_FRAMES = 90;
 
-    private final AudioCapture capture = new AudioCapture();
+    private final AudioCapture capture;
     private final AudioManager audio;
     private final AmbienceRenderer renderer;
     private final boolean fullscreen;
@@ -71,6 +71,7 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
     AmbienceView(Context ctx, boolean fullscreen, VisualizerOptions options) {
         super(ctx);
         this.fullscreen = fullscreen;
+        capture = new AudioCapture(options.get(VisualizerOptions.REACTION) == VisualizerOptions.TIGHT);
         audio = ctx.getSystemService(AudioManager.class);
         renderer = new AmbienceRenderer(options, fullscreen ? 1f : 0.8f, fullscreen);
         int resolution = options.get(VisualizerOptions.RESOLUTION);

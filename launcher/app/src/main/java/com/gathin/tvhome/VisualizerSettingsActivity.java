@@ -30,7 +30,7 @@ public final class VisualizerSettingsActivity extends Activity {
     /** The settings under each heading, in the order of visualizer_sections. */
     private static final int[][] SECTIONS = {
             {VisualizerOptions.ENABLED, VisualizerOptions.STYLE, VisualizerOptions.RESOLUTION, VisualizerOptions.PACE},
-            {VisualizerOptions.REACTION, VisualizerOptions.PUNCH, VisualizerOptions.SPEED},
+            {VisualizerOptions.REACTION, VisualizerOptions.SENSITIVITY, VisualizerOptions.PUNCH, VisualizerOptions.SPEED},
             {VisualizerOptions.COLORS, VisualizerOptions.NEGATIVE, VisualizerOptions.TRAILS, VisualizerOptions.LINES,
                     VisualizerOptions.STROKE, VisualizerOptions.DISTORT},
             {VisualizerOptions.SHAPES, VisualizerOptions.DEPTH, VisualizerOptions.WIRES, VisualizerOptions.SOLIDS},

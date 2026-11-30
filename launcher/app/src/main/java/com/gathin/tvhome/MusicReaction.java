@@ -31,6 +31,32 @@ final class MusicReaction {
     private boolean armed = true;
     private boolean primed;
 
+    private static final float GROWS_S = 0.07f;
+    private float pump;
+    private float sinceHeard = 1f;
+
+    /** The beats come from a BeatDetector instead: whether there was one, and how hard the last one hits by now. */
+    void updateTight(float[] bands, boolean capturing, float dt, boolean heard, float how) {
+        update(bands, capturing, dt);
+        beat = heard && capturing;
+        sinceHeard = beat ? 0f : sinceHeard + dt;
+        pump *= (float) Math.exp(-dt / 0.14f);
+        if (growing()) {
+            strength = how;
+            pump = Math.max(pump, 0.15f + 0.85f * how);
+        }
+        // Every kick pumps, also where the bass itself never lets go.
+        tightBass = Math.max(pump, 0.4f * bass);
+    }
+
+    /** True while the last beat may still get stronger. */
+    boolean growing() {
+        return sinceHeard < GROWS_S;
+    }
+
+    /** bass as updateTight() has it. */
+    float tightBass;
+
     void update(float[] bands, boolean capturing, float dt) {
         float low = 0;
         float loud = 0;
