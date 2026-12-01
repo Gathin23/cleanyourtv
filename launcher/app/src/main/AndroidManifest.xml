@@ -187,6 +187,25 @@
             android:noHistory="true"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
+        <activity
+            android:name=".ThemePickerActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:screenOrientation="landscape" />
+
+        <!-- The Visualizer tile among the apps: the same screen, always with the music visualizer. -->
+        <activity-alias
+            android:name=".VisualizerTile"
+            android:targetActivity=".ClockActivity"
+            android:exported="true"
+            android:label="Visualizer"
+            android:banner="@drawable/visualizer_banner">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
         <!-- stock_home_redirect at boot: HomeKeyService opens this invisible activity once, so the screen behind
              it sends a window event when it closes (HomeKeyService.probeAtBoot). -->
         <activity

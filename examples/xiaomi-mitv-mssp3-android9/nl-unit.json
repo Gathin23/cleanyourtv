@@ -1,0 +1,13 @@
+{
+  "dock_apps": [
+    "com.stremio.one",
+    "com.google.android.youtube.tv",
+    "com.netflix.ninja",
+    "com.spotify.tv.android"
+  ],
+  "handle_view_inputs": true,
+  "launcher_settings_button": true,
+  "app_keys": [
+    "KEYCODE_PROG_BLUE:com.gathin.tvhome/.VisualizerTile"
+  ]
+}

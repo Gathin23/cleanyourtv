@@ -49,6 +49,8 @@ final class Config {
      * resume when it differs, however the settings were left (see MainActivity#onResume).
      */
     static final String SETTINGS_REVISION_KEY = "settings_revision";
+    /** off, bars or ambience, chosen in Launcher settings; a theme switch leaves it alone. */
+    static final String VISUALIZER_KEY = "visualizer_mode";
 
     /** True when Launcher settings changed something since Home was built at revision {@code seen}. */
     static boolean settingsChanged(long seen, long current) {
@@ -822,11 +824,19 @@ final class Config {
     }
 
     static boolean visualizer(Context ctx) {
+        String mode = visualizerMode(ctx);
+        if (mode != null) return !"off".equals(mode);
         JSONObject json = themeJson(ctx);
         return json != null && bool(json, "visualizer", false);
     }
 
+    static String visualizerMode(Context ctx) {
+        return ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE).getString(VISUALIZER_KEY, null);
+    }
+
     static String visualizerStyle(Context ctx) {
+        String mode = visualizerMode(ctx);
+        if (mode != null && !"off".equals(mode)) return mode;
         JSONObject json = themeJson(ctx);
         return json == null ? "bars" : string(json, "visualizer_style", "bars");
     }

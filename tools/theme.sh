@@ -4,6 +4,8 @@
 # directory and overlays config.json on its built-in config.xml; see themes/README.md for the keys.
 #
 # Usage: TV_HOST=192.168.1.50 tools/theme.sh themes/aurora
+#        THEME_LIBRARY=1 TV_HOST=... tools/theme.sh themes/glass    # store it for Launcher settings, Theme
+#        THEME_EXTRA=my-tv.json TV_HOST=... tools/theme.sh themes/glass    # with this TV's own keys on top
 #        TV_HOST=192.168.1.50 tools/theme.sh --reset        # remove the overlay, back to config.xml
 #
 # One argument, and --reset takes none: a second word is refused rather than dropped (see below). Exit status:
@@ -67,6 +69,10 @@ case "$THEME_ARG" in
   --reset|"") ;;
   /*|[A-Za-z]:[\\/]*) THEME_ARG="$(cd "$THEME_ARG" 2>/dev/null && { pwd -W 2>/dev/null || pwd; } || printf '%s' "$THEME_ARG")" ;;
   *) THEME_ARG="$(pwd -W 2>/dev/null || pwd)/$THEME_ARG" ;;
+esac
+case "${THEME_EXTRA:-}" in
+  ""|/*|[A-Za-z]:[\\/]*) ;;
+  *) THEME_EXTRA="$(pwd -W 2>/dev/null || pwd)/$THEME_EXTRA" ;;
 esac
 cd "$(dirname "$0")"
 # The address is the reader's to give, and a missing one is not a theme that could not be pushed: bash's own
@@ -232,8 +238,81 @@ if [ -d "$THEME/wallpapers" ]; then
   done
 fi
 
+# THEME_EXTRA=<file.json>: this TV's own keys (its dock, its Input button) laid over the theme's, so any theme
+# can be pushed or stored without losing them.
+CONFIG_SRC="$THEME/config.json"
+if [ -n "${THEME_EXTRA:-}" ]; then
+  [ -f "$THEME_EXTRA" ] || { echo "THEME_EXTRA names $THEME_EXTRA, which is not a file. Nothing was sent to the TV." >&2; exit 2; }
+  CONFIG_SRC="$(mktemp)"
+  trap 'rm -f "$CONFIG_SRC"' EXIT
+  "$PY" -I -c '
+import json, sys
+theme = json.load(open(sys.argv[1], encoding="utf-8-sig"))
+extra = json.load(open(sys.argv[2], encoding="utf-8-sig"))
+if not isinstance(extra, dict):
+    sys.exit("THEME_EXTRA is not a JSON object")
+theme.update(extra)
+json.dump(theme, open(sys.argv[3], "w", encoding="utf-8"), indent=2)
+' "$THEME/config.json" "$THEME_EXTRA" "$CONFIG_SRC" || { echo "Nothing was sent to the TV." >&2; exit 2; }
+fi
+
+# THEME_LIBRARY=1: store the theme on the TV under themes/<folder name>/ for Launcher settings' Theme row,
+# leaving the active theme and Home alone.
+if [ -n "${THEME_LIBRARY:-}" ]; then
+  LIB="themes/$(basename "$THEME")"
+  [[ "$(basename "$THEME")" =~ ^[a-z0-9_-]+$ ]] || { echo "a stored theme's folder name takes a-z, 0-9, '_' and '-'. Nothing was sent to the TV." >&2; exit 2; }
+  tv "content delete --uri $URI/$LIB 2>/dev/null; rm -rf $DIR/$LIB 2>/dev/null" >/dev/null || stopped "clearing $LIB"
+  tv --push "$CONFIG_SRC" "$(stage "$LIB/config.json")" >/dev/null
+  put_on "$LIB/config.json"
+  if [ -f "$THEME/wallpaper.jpg" ]; then
+    "$PY" -I b64push.py "$THEME/wallpaper.jpg" "$(stage "$LIB/wallpaper.jpg")" || stopped "$LIB/wallpaper.jpg"
+    put_on "$LIB/wallpaper.jpg"
+  fi
+  for NAME in $NAMES; do
+    "$PY" -I b64push.py "$THEME/wallpapers/$NAME" "$(stage "$LIB/wallpapers/$NAME")" || stopped "$LIB/wallpapers/$NAME"
+    put_on "$LIB/wallpapers/$NAME"
+  done
+  if [ -f "$THEME/wallpapers/captions.txt" ]; then
+    "$PY" -I b64push.py "$THEME/wallpapers/captions.txt" "$(stage "$LIB/wallpapers/captions.txt")" || stopped "$LIB/wallpapers/captions.txt"
+    put_on "$LIB/wallpapers/captions.txt"
+  fi
+  for N in $FX_FILES; do
+    [ -f "$THEME/fx/$N" ] || continue
+    "$PY" -I b64push.py "$THEME/fx/$N" "$(stage "$LIB/fx/$N")" || stopped "$LIB/fx/$N"
+    put_on "$LIB/fx/$N"
+  done
+  # The picker's preview and its few lines about the theme: the folder's screenshot, and its about.txt or else
+  # the start of its row in themes/README.md, found by the folder's name.
+  if [ -f "$THEME/screenshot.jpg" ]; then
+    "$PY" -I b64push.py "$THEME/screenshot.jpg" "$(stage "$LIB/screenshot.jpg")" || stopped "$LIB/screenshot.jpg"
+    put_on "$LIB/screenshot.jpg"
+  fi
+  ABOUT="$(mktemp)"
+  if [ -f "$THEME/about.txt" ]; then cp "$THEME/about.txt" "$ABOUT"; else "$PY" -I -c '
+import re, sys
+name = sys.argv[1]
+for line in open(sys.argv[2], encoding="utf-8"):
+    if line.startswith("| `%s/` |" % name):
+        text = line.split("|")[2].strip()
+        text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", text).replace("`", "")
+        if len(text) > 260:
+            cut = max(text.rfind(", ", 0, 260), text.rfind(". ", 0, 260))
+            text = text[:cut if cut > 120 else 260].rstrip(",. ") + "…"
+        open(sys.argv[3], "w", encoding="utf-8").write(text)
+        break
+' "$(basename "$THEME")" ../themes/README.md "$ABOUT"; fi
+  if [ -s "$ABOUT" ]; then
+    "$PY" -I b64push.py "$ABOUT" "$(stage "$LIB/about.txt")" || stopped "$LIB/about.txt"
+    put_on "$LIB/about.txt"
+  fi
+  rm -f "$ABOUT"
+  echo "stored"
+  echo "Theme $(basename "$THEME") is stored on the TV: pick it in Launcher settings, Theme."
+  exit 0
+fi
+
 tv "mkdir -p $DIR" >/dev/null 2>&1 || true
-tv --push "$THEME/config.json" "$TMP-config.json" >/dev/null
+tv --push "$CONFIG_SRC" "$TMP-config.json" >/dev/null
 put_on config.json
 if [ -f "$THEME/wallpaper.jpg" ]; then
   "$PY" -I b64push.py "$THEME/wallpaper.jpg" "$TMP-wallpaper.jpg" || stopped wallpaper.jpg
