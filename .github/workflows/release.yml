@@ -1,0 +1,60 @@
+name: Release
+
+# Every push to release becomes a GitHub release with the launcher APK, which the launcher's updater installs.
+# The APK is signed with the key the TVs already have (secret RELEASE_KEYSTORE_B64, base64 of debug.keystore):
+# Android refuses an update signed with any other key.
+on:
+  push:
+    branches: [release]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3.2.2
+        with:
+          packages: platforms;android-34 build-tools;34.0.0
+      - uses: gradle/actions/setup-gradle@748248ddd2a24f49513d8f472f81c3a07d4d50e1 # v4.4.4
+      - name: Signing key
+        env:
+          KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_B64 }}
+        run: |
+          test -n "$KEYSTORE" || { echo "::error::secret RELEASE_KEYSTORE_B64 is not set"; exit 1; }
+          mkdir -p "$RUNNER_TEMP/android"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/android/debug.keystore"
+          # The Android Gradle plugin reads its debug key from ANDROID_USER_HOME and makes a new one when it
+          # finds none there, which no TV would accept as an update.
+          echo "ANDROID_USER_HOME=$RUNNER_TEMP/android" >> "$GITHUB_ENV"
+      - name: Build
+        working-directory: launcher
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon -PversionCode=$((1000 + GITHUB_RUN_NUMBER)) assembleRelease
+      - name: Signed with the TVs' key
+        env:
+          EXPECTED: bf9999261cdab3223d5edd46b30ca605f0cd08323571fb4602cc48f8ab8c5c01
+        run: |
+          signed=$("$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs \
+            launcher/app/build/outputs/apk/release/app-release.apk | sed -n 's/.*SHA-256 digest: //p' | head -1)
+          test "$signed" = "$EXPECTED" || { echo "::error::signed with $signed, not the TVs' key"; exit 1; }
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          build=$((1000 + GITHUB_RUN_NUMBER))
+          cp launcher/app/build/outputs/apk/release/app-release.apk cleanyourtv-launcher.apk
+          gh release create "build-$build" cleanyourtv-launcher.apk --target "$GITHUB_SHA" --latest \
+            --title "Launcher build $build" --notes "$(git log -1 --format=%s)"

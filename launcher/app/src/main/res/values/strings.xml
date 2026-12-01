@@ -54,6 +54,27 @@
     <string name="rows_below_dock_label">Rows below dock</string>
     <string name="dock_opacity_label">Dock band opacity</string>
     <string name="wallpaper_label">Wallpaper</string>
+    <string name="theme_label" translatable="false">Theme</string>
+    <string name="update_state" translatable="false">Updates: build %1$d, %2$s</string>
+    <string name="update_current" translatable="false">up to date</string>
+    <string name="update_checking" translatable="false">checking…</string>
+    <string name="update_available" translatable="false">build %1$d available, press OK to install</string>
+    <string name="update_downloading" translatable="false">downloading build %1$d…</string>
+    <string name="update_title" translatable="false">Launcher update</string>
+    <string name="update_message" translatable="false">Build %1$d of the launcher is ready. Install it now? Android asks once more to confirm.</string>
+    <string name="update_install" translatable="false">Install</string>
+    <string name="update_later" translatable="false">Later</string>
+    <string name="update_failed" translatable="false">Update not installed: %1$s</string>
+    <string name="theme_state" translatable="false">Theme: %1$s</string>
+    <string name="theme_unknown" translatable="false">pushed from a computer</string>
+    <string name="theme_hint" translatable="false">Pick a look. Your dock, your buttons and the visualizer stay as they are.</string>
+    <string name="theme_current" translatable="false">%1$s · current</string>
+    <string name="theme_empty" translatable="false">No themes stored on this TV yet</string>
+    <string name="theme_failed" translatable="false">Could not switch theme</string>
+    <string name="visualizer_label" translatable="false">Music visualizer</string>
+    <string name="visualizer_state" translatable="false">Music visualizer: %1$s</string>
+    <string name="visualizer_bars" translatable="false">Bars</string>
+    <string name="visualizer_ambience" translatable="false">Ambience</string>
     <string name="wallpaper_state">Wallpaper: %1$s</string>
     <string name="wallpaper_none">None</string>
     <string name="wallpaper_applied">Wallpaper changed</string>

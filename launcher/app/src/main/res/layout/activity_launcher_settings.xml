@@ -108,9 +108,19 @@
         </LinearLayout>
 
         <TextView
-            android:id="@+id/wallpaperChoice"
+            android:id="@+id/themeChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="28dp" />
+
+        <TextView
+            android:id="@+id/wallpaperChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="10dp" />
+
+        <TextView
+            android:id="@+id/visualizerChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="10dp" />
 
         <TextView
             android:id="@+id/animationsChoice"
@@ -137,11 +147,10 @@
             android:visibility="gone" />
 
         <TextView
-            android:id="@+id/visualizerChoice"
+            android:id="@+id/updateChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="28dp"
-            android:visibility="gone"
-            android:text="@string/visualizer_settings" />
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/followThemeChoice"

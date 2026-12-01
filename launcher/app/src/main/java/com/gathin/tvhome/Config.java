@@ -828,20 +828,11 @@ final class Config {
         return visualizerOptions(ctx).is(VisualizerOptions.ENABLED);
     }
 
-    /** Whether the theme has the visualizer at all, switched on or off on the TV; without it there is no page for it. */
-    static boolean visualizerOffered(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json != null && bool(json, "visualizer", false);
-    }
-
     static VisualizerOptions visualizerOptions(Context ctx) {
         JSONObject read = themeJson(ctx);
         JSONObject json = read == null ? new JSONObject() : read;
-        boolean offered = bool(json, "visualizer", false);
         SharedPreferences chosen = ctx.getSharedPreferences(VISUALIZER_NAME, Context.MODE_PRIVATE);
-        return new VisualizerOptions(i -> themeOption(json, i),
-                // A theme without the visualizer is not overruled by a choice made under another.
-                i -> offered ? chosen.getInt(VisualizerOptions.KEYS[i], -1) : -1,
+        return new VisualizerOptions(i -> themeOption(json, i), i -> chosen.getInt(VisualizerOptions.KEYS[i], -1),
                 color(json, "visualizer_color", 0xFFFFFFFF), color(json, "visualizer_color_2", 0xFF6EC1FF));
     }
 

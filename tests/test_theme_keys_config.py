@@ -64,6 +64,7 @@ QUERIES_PACKAGE = re.compile(r'<package\s+android:name="([^"]+)"')
 EXEMPT = {
     "latitude": "docs/sky.md: the sky's place, a build setting no theme can move",
     "longitude": "docs/sky.md: the sky's place, a build setting no theme can move",
+    "update_repo": "themes/README.md, Updates: the fork whose releases the launcher installs, a build setting",
 }
 
 
@@ -248,15 +249,15 @@ class KeysTableCoversConfigXmlTest(unittest.TestCase):
                               f"package visibility hides it, so the fallback can never match")
 
     def test_the_exemption_is_still_right(self):
-        # latitude and longitude stay out of the table (tests/test_sky_place_note.py requires it), so
-        # they may only stay out while they are what that page describes: config.xml lines SkyView reads.
+        # latitude and longitude stay out of the table (tests/test_sky_place_note.py requires it), and
+        # update_repo is a build setting of the fork: each may only stay out while the launcher reads it.
         config = config_keys(self.config)
-        sky = SKY_VIEW.read_text(encoding="utf-8")
+        sources = "".join(p.read_text(encoding="utf-8") for p in SKY_VIEW.parent.glob("*.java"))
         for name in EXEMPT:
             with self.subTest(key=name):
                 self.assertIn(name, config, f"`{name}` is gone from config.xml: drop its EXEMPT entry")
-                self.assertIn(f"R.string.{name}", sky, f"SkyView.java no longer reads `{name}`: is the "
-                                                      f"docs/sky.md page still right?")
+                self.assertIn(f"R.string.{name}", sources, f"the launcher no longer reads `{name}`: is the "
+                                                          f"page its EXEMPT entry names still right?")
                 self.assertNotIn(name, table_keys(self.text),
                                  f"`{name}` is in the Keys table now: drop its EXEMPT entry")
 

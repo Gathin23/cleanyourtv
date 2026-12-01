@@ -71,6 +71,7 @@ updated. Add-ons with custom shell installers still need Bash; this native Windo
 | `twilight/` | Three original anime landscape wallpapers in `wallpapers/` (Mount Fuji twilight, seaside coastal train, ancient stone arch), rotating with caption under the buttons; frosted-glass dock at 60% opacity, ambient glow disabled so the artwork stays calm. See `twilight/CREDITS.md` | <img src="twilight/screenshot.jpg" width="320" alt="twilight theme"> |
 | `onyx/` | Deep `#0E0F12` OLED dark canvas with no wallpaper, greeting, or ambient glow; a 5-column dock with no band or title, rim-only focus highlight (`glass_style: rim`), no focus overshoot, icon-only top buttons, and the app library enabled. By [@socmarin](https://github.com/socmarin) | <img src="onyx/screenshot.jpg" width="320" alt="onyx theme"> |
 | `orba/` | The look of [Orba](https://github.com/btalal/orba), an OLED-friendly launcher: a midnight-blue wallpaper with cyan-to-violet light waves along the bottom edge, drawn in code, five floating tiles with no dock band, title or greeting, the focus glowing in each app's own colour with a soft halo and no overshoot, icon-only top buttons, rows that fade under the clock, and the clock over the waves after ten idle minutes | <img src="orba/screenshot.jpg" width="320" alt="orba theme"> |
+| `afterglow/` | Made for the music visualizer: three dark wallpapers of light rising out of black in the visualizer's colours (mint, tide and dusk, drawn in code by `make_wallpapers.py`), a new one every 30 minutes, no greeting, a 40% glass dock the visualizer shows through, a rim highlight, the app's own colour as its glow, round icon-only buttons and Ambience in mint and violet as its default | <img src="afterglow/screenshot.jpg" width="320" alt="afterglow theme"> |
 | `mlg/` | MLG montage, 2013: four wallpapers drawn in code by `make_wallpapers.py` (a green soda can, nacho chips, the illuminati with deal-with-it shades, hitmarkers, "420 BLAZE IT", a 360 no-scope scope), a new one every 10 minutes, a hitmarker that flashes on every move and "360 NO SCOPE" on OK. Bring your own sounds, see [Sound and sprite effects](#sound-and-sprite-effects) | <img src="mlg/screenshot.jpg" width="320" alt="mlg theme"> |
 
 Every theme folder has a `screenshot.jpg` of Home with that theme on a real TV. `tools/theme.sh` never
@@ -302,8 +303,12 @@ wallpapers above. `themes/mlg` ships its sprites but no sounds: add `fx/focus.mp
 
 ## Music visualizer
 
-With `visualizer` on, Home draws the music behind its tiles and the clock screensaver draws it full screen.
-It listens to the TV's own audio output, so it reacts to Spotify (cast to the TV with Spotify Connect),
+The visualizer is a launcher setting rather than part of a theme: Launcher settings, Music visualizer, picks
+Off, Bars or Ambience, and a theme switch leaves that choice alone. Until it is set there, a theme's
+`visualizer` and `visualizer_style` keys decide; `visualizer_color` and `visualizer_color_2` always come from
+the theme. When on, Home draws the music behind its tiles and the clock screensaver draws it full screen.
+The Visualizer tile among the apps opens the full-screen version at once, in Ambience when the setting is Off,
+and a remote button can do the same through `app_keys` with the `screensaver` action. It listens to the TV's own audio output, so it reacts to Spotify (cast to the TV with Spotify Connect),
 YouTube or Stremio playing on the TV, not to a phone streaming to a soundbar over Bluetooth. Protected video
 such as Netflix often bypasses the output mix and shows nothing. It needs the RECORD_AUDIO permission, which
 `launcher/build-and-install.sh` grants; after an install by hand run
@@ -317,6 +322,32 @@ translucent shaded solid in the curves' own colour grows inside them, morphing b
 and knots, with the lines running through it. It only runs while music plays. On TVs under 3 GB of
 RAM it renders at a third of the screen, otherwise half, and it drops to 30 fps and then a lighter mode when
 frames come in late. Home runs it at 30 fps; the screensaver at 60.
+
+## Several themes on one TV
+
+Store themes on the TV once, then switch between them with the remote in Launcher settings, Theme:
+
+```bash
+THEME_LIBRARY=1 TV_HOST=<tv ip> tools/theme.sh themes/glass
+```
+
+Each one goes to `themes/<folder name>/` on the TV without touching the theme on screen, with its `screenshot.jpg`
+as the picker's preview and a few lines about it: the folder's own `about.txt` when it has one, or else the start
+of its row in the table above. Picking one in the Theme screen copies it over the active theme, the same as a push, so the layout choices made in Launcher settings reset
+the way they do after any push. `THEME_EXTRA=<file.json>` lays that file's keys over the theme's `config.json`
+before it is sent, for keys that belong to the TV rather than the look: its dock, `handle_view_inputs`, or
+`launcher_settings_button`, which makes Home's Settings button open Launcher settings.
+`examples/xiaomi-mitv-mssp3-android9/nl-unit.json` is one such file.
+
+## Updates
+
+The fork's launcher keeps itself on the newest build of its `release` branch. Every push there becomes a GitHub
+release `build-<n>` with the APK (`.github/workflows/release.yml`, signed with the key in the repository secret
+`RELEASE_KEYSTORE_B64`, base64 of the `debug.keystore` the TVs were first installed with). Once a day Home asks
+GitHub for the latest release and offers a newer one; Launcher settings shows the build and checks on the spot.
+Android asks once more before it installs, since a launcher cannot install silently on a TV without a device
+owner, and the first time it also asks to let the launcher install apps. `update_repo` in `config.xml` names the
+repository; empty turns the updater off.
 
 ## Reduced motion
 

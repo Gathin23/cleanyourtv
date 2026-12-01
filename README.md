@@ -1,3 +1,33 @@
+# CleanYourTV, our fork
+
+A personal fork of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) by Niels and Dennie. It keeps
+upstream's debloat lists and launcher, and adds what we wanted on our own TVs:
+
+| | |
+|---|---|
+| **Themes on the TV** | Store several themes once, then switch with the remote in Launcher settings, Theme: preview cards and a few lines about each. `afterglow` is made for the visualizer. |
+| **Music visualizer** | Behind Home and full screen in the screensaver: bars, or Ambience, feedback trails in the style of the old Windows Media Player on the GPU, with morphing 2D and 3D shapes. A Visualizer tile and a remote button open it at once. |
+| **Theme effects** | Sounds and sprites per theme (`fx/`): a hitmarker on every move, an airhorn on OK. |
+| **Updates itself** | Every push to `release` becomes a signed build on GitHub; the TV offers it once a day and in Launcher settings, Updates. |
+
+### Branches
+
+`main` is our trunk and the default branch: work goes on a branch of its own and lands through a pull request, and
+upstream changes are synced into it. `release` only ever moves up to `main`, when Niels says so, and every move
+publishes a launcher build the TVs update to.
+
+### Getting it on a TV
+
+Follow upstream's steps below to open ADB and debloat, then build with `tools/docker-build.sh` and install with
+`launcher/build-and-install.sh` (Niels's TV: `examples/xiaomi-mitv-mssp3-android9/`, section "NL unit"). After
+`adb shell appops set com.gathin.tvhome REQUEST_INSTALL_PACKAGES allow` the launcher keeps itself up to date.
+Themes go on with `THEME_LIBRARY=1 TV_HOST=<tv ip> tools/theme.sh themes/<name>` (`themes/README.md`, "Several
+themes on one TV"). `CLAUDE.md` has the details for a coding assistant.
+
+---
+
+**Upstream's README follows.**
+
 <p align="center">
   <a href="https://cleanyour.tv"><img src="https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/docs/banner.png" alt="CleanYourTV. Your TV, minus the ads. Strip the bloatware from any Android TV or Google TV over Wi-Fi and replace the ad-filled home screen with a clean launcher that looks like an Apple TV. No root, no cable, nothing uninstalled, and a one-line restore." width="800"></a>
 </p>
@@ -284,7 +314,7 @@ set is in [Troubleshooting](docs/TROUBLESHOOTING.md).
 |---|---|
 | **Configure** | Dock order, hidden apps, Live TV app, 4 to 7 tiles per row, reduced motion. All in [`config.xml`](launcher/app/src/main/res/values/config.xml) |
 | **Settings on the TV** | Hold OK on Settings for launcher settings. Optional `launcher_settings_button` makes a normal click open them directly; TV settings remain on the settings page and their app tile. |
-| **Themes** | Background, wallpaper and layout from a `config.json` pushed over Wi-Fi, no rebuild. Thirty-four ship in [`themes/`](themes/), the built-in `default/` included |
+| **Themes** | Background, wallpaper and layout from a `config.json` pushed over Wi-Fi, no rebuild. Thirty-five ship in [`themes/`](themes/), the built-in `default/` included |
 | **31 languages** | Follows the TV's language, with a fully mirrored right-to-left layout for Hebrew |
 | **App library** | Optional: browse every installed app and add or remove Home shortcuts. See [the app library guide](docs/app-library.md) |
 | **Tile menu** | On by default (`tile_menu`): hold OK on a tile for Move and App info, plus Remove from Home when the app library is on. Off, holding OK opens App info |
