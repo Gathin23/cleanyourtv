@@ -57,8 +57,9 @@ category, from the JM launcher that was preloaded. The launcher in this reposito
 `MainActivity` answers `android.intent.category.HOME`, `DEFAULT` and `LEANBACK_LAUNCHER`, and
 `grep -rn HOME.JM launcher/` finds nothing - so from a clean checkout the Home key does not reach the
 launcher and lands on FallbackHome. The unit in this folder ran with a filter of its own added to the
-manifest, which is not in this repository; making such a filter part of the launcher is a change to the
-Home path and is open as #1799, and when it lands this note goes away.
+manifest, which is not in this repository. The request to make such a filter part of the launcher, #1799,
+was closed as completed with this note in place, so nothing here is waiting on it: on this firmware, treat
+the Home key as one the launcher never sees, whatever `cmd package set-home-activity` reports.
 
 ## Security
 This TV has `ro.adb.secure` unset, meaning port 5555 accepts any device on the network without
