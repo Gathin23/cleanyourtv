@@ -5,6 +5,8 @@
 # Second unit: the same product, device and firmware, Bulgaria (retail model not noted), in daily use for four
 # weeks from 2026-10-22. Its differences (setupwraith owning the saved Wi-Fi network, the packages its owner
 # also turned off) are in README.md.
+# Third unit: the same board and firmware under the JVC badge (BODRUM_Jvc), Italy, cleaned 2026-11-30 with this
+# list, reboot-checked; hours of use so far. Notes in README.md.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/toshiba-65ua2363dg/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/toshiba-65ua2363dg/debloat.txt com.google.android.tvlauncher
