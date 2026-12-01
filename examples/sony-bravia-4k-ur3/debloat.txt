@@ -166,3 +166,15 @@ com.google.android.videos
 # com.sonyericsson.dlna                        # DLNA media sharing (the drive is still found without it)
 # com.mediatek.wfd                             # Miracast
 # com.sony.dtv.networkapp.wifidirect           # Wi-Fi Direct
+
+# KJ-48A9S (Japan), five more, 2026-12-01: added one at a time, with a restart and checks after each (the USB
+# recording drive and its recordings, a broadcast key, HDMI inputs listed, no new crash). Less than a day so
+# far; voice, casting from an Apple device and TV notifications not tried. interactivetvutil and homekit are
+# persistent system apps: disabled, Android still starts them, with less in memory (about 20 to 6 MB and 10 to
+# 6 MB; "before" read after many hours up, "after" minutes after a restart). The KD-65XH8096 note above says
+# why its owner re-enabled interactivetvutil. Uncomment to use them.
+# com.sony.dtv.videoframeserver                # also KD-43XH8196, KD-65XH8096
+# com.sony.dtv.interactivetvutil.output
+# com.sony.dtv.notificationcenter              # Sony's Notifications screen
+# com.sony.dtv.interactivetvutil               # action and log collectors; persistent
+# com.sony.dtv.homekit                         # HomeKit; persistent. AirPlay's app stayed up without a crash loop
