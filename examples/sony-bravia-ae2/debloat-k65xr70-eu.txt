@@ -1,5 +1,5 @@
 # Sony K-65XR70 (BRAVIA 7, BRAVIA 4K AE2 / BRAVIA_AE2, MediaTek MT5897), European firmware
-# Android 12 (API 32), build STT2.231117.001 634040
+# Android 12, build STT2.231117.001 634040
 #
 # The owner's list, typed out on his own set in #4443 after he had lived with it: applied in one run,
 # the disabled list came back unchanged after a reboot, CleanYourTV was Home, and HDMI 3 and HDMI 4
