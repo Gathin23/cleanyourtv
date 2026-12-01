@@ -21,36 +21,55 @@ final class Posters {
     }
 
     /** The poster when this run of the app has loaded it before, else null. Does not block. */
-    Bitmap shown(boolean film, int mediaId) {
-        return shown.get(name(film, mediaId));
+    Bitmap shown(Config.Server server, boolean film, int mediaId) {
+        return shown.get(name(server.url, film, mediaId));
     }
 
     /** Blocking: call it off the main thread. Null when the server has no poster for this title. */
     Bitmap load(Config.Server server, boolean film, int mediaId) {
         Bitmap bitmap = read(server, film, mediaId);
-        if (bitmap != null) shown.put(name(film, mediaId), bitmap);
+        if (bitmap != null) shown.put(name(server.url, film, mediaId), bitmap);
         return bitmap;
     }
 
-    private static String name(boolean film, int mediaId) {
-        return (film ? "film-" : "series-") + mediaId + ".jpg";
+    /** The server's address is hashed in, so a poster cached for one library is not shown for another; the key is not part of it. */
+    static String name(String serverUrl, boolean film, int mediaId) {
+        return Integer.toHexString(serverUrl.hashCode()) + (film ? "-film-" : "-series-") + mediaId + ".jpg";
+    }
+
+    /** Writes next to the final name and renames, so an interrupted write never leaves a partial poster. */
+    static void store(File file, byte[] data) throws IOException {
+        File part = new File(file.getParentFile(), file.getName() + ".part");
+        try {
+            Files.write(part.toPath(), data);
+            if (!part.renameTo(file)) {
+                file.delete();
+                if (!part.renameTo(file)) throw new IOException("Cannot rename " + part + " to " + file);
+            }
+        } finally {
+            part.delete();
+        }
     }
 
     private Bitmap read(Config.Server server, boolean film, int mediaId) {
-        File file = new File(dir, name(film, mediaId));
+        File file = new File(dir, name(server.url, film, mediaId));
         // Half of the 250 px the server sends: a row draws the poster 40 dp wide.
         BitmapFactory.Options half = new BitmapFactory.Options();
         half.inSampleSize = 2;
-        // shortcut: a cached poster is never asked again; clear the app's cache for a new one, add an age check if that annoys
-        if (file.isFile()) return BitmapFactory.decodeFile(file.getPath(), half);
+        // shortcut: a cached poster that decodes is never asked again; clear the app's cache for a new one, add an age check if that annoys
+        if (file.isFile()) {
+            Bitmap cached = BitmapFactory.decodeFile(file.getPath(), half);
+            if (cached != null) return cached;
+            file.delete();
+        }
         Http.Reply reply = Http.get(server.url + "/api/v3/mediacover/" + mediaId + "/poster-250.jpg", server.key);
         if (!reply.ok()) return null;
         Bitmap bitmap = BitmapFactory.decodeByteArray(reply.data, 0, reply.data.length, half);
         if (bitmap != null && (dir.isDirectory() || dir.mkdirs())) {
             try {
-                Files.write(file.toPath(), reply.data);
+                store(file, reply.data);
             } catch (IOException e) {
-                // A full disk: the poster is asked again next time.
+                // A full disk or an interrupted write leaves no poster file, so it is asked again next time.
             }
         }
         return bitmap;
