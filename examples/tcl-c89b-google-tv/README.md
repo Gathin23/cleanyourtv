@@ -28,3 +28,18 @@ change that. `volume_pauses_filter` did, in part: tap volume once, and a hold
 within the next 4 seconds ramps; the mapped buttons work again once the pause
 ends. To use it, add `"volume_pauses_filter": true` to `config.json`, or set it
 in `launcher/app/src/main/res/values/config.xml` before building.
+
+## Fourth unit: TCL C855
+
+The C855 itself (`G08_4K_GB`, `UTT2.250416.001 AU02`), on Wi-Fi. Part of the
+list was applied in October 2026 and lived with for five weeks; the TCL
+tracking, promo and partner lines, the Android 14 ad services and the Ambient
+screensaver followed on 1 December 2026 in four batches, and the disabled set
+held across three reboots. The TV powers on to Home.
+
+Keep `com.tcl.suspension` enabled: it is the source panel the remote's Input
+button opens, and an earlier pass on this unit that disabled it left Input
+dead until it was re-enabled. The gear button works with this folder's
+keycode and `HOME_KEY_SERVICE=1`, and HomeKeyService came back on its own after
+each reboot once AUTO_START was saved. The saved Wi-Fi network belonged to the
+system rather than setupwraith, so it survived setupwraith being off.
