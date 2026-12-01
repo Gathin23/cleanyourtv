@@ -27,6 +27,7 @@ public class ImageActivity extends Activity {
     private WelcomeView preview;
     private String shownImage;
     private Bitmap shownBitmap;
+    private int cacheGen;
     private int previewW = 640, previewH = 360;
 
     @Override
@@ -126,11 +127,11 @@ public class ImageActivity extends Activity {
         preview.show(l, null);
         if (l.image.isEmpty()) return;
         String name = l.image;
-        int w = previewW, h = previewH;
+        int w = previewW, h = previewH, gen = cacheGen;
         new Thread(() -> {
             Bitmap b = Images.load(this, name, w * 2, h * 2);
             main.post(() -> {
-                if (name.equals(shownImage)) {
+                if (gen == cacheGen && name.equals(shownImage)) {
                     shownBitmap = b;
                     preview.show(Prefs.load(this), b);
                 }
@@ -159,6 +160,10 @@ public class ImageActivity extends Activity {
             page.subtitle.setText("That file isn't a PNG, JPEG or WebP picture under 15 MB.");
             return;
         }
+        // The file on disk may have changed under the same name: drop the cached preview and any decode in flight.
+        shownImage = null;
+        shownBitmap = null;
+        cacheGen++;
         change(x -> x.image = name);
     }
 }
