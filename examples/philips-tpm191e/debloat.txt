@@ -267,6 +267,23 @@
 #   uninstall sent over ADB; whether a remote press or the Store itself started it is not known, and it cannot
 #   be put back with tools/restore.sh. Read `dumpsys package <name>` rather than opening an unknown tile.
 # - net.cme.voyo.cz.tvapp, Voyo's package, now shows the Oneplay banner.
+#
+# Twelfth unit: Philips 65OLED894/12 (OLED), Austria, on the built-in Ethernet port. Same firmware as the lead
+# unit: STT2.230526.001, security patch 2025-11-01, fingerprint
+# Philips/PH9M_EA_5599/PH9M_EA_5599:12/STT2.230526.001/4215:user/release-keys. One session on 30 Nov 2026 with
+# one restart, not a several-day test; an owner-selected subset, applied in three small batches.
+# - From the list below: all of batch 1 except usagelogger and demome, which the TV_INPUT_HARDWARE guard skipped
+#   and which were left on (no override); all of batch 2; from batch 3 only youtube.tvmusic and dlna. Assistant,
+#   Prime Video, Play Movies, Play Games, TalkBack and the Play-Fi soft AP were kept by choice, and batch 4 was
+#   not applied: tvrecommendations stays on. The stock launcher was disabled after the reference launcher took Home.
+# - After the restart `pm list packages -d` matched the list from before it exactly.
+# - The firmware put org.droidtv.playtv on screen at power-on; power_on_home_always with HOME_KEY_SERVICE=1 had
+#   Home in front about four seconds later.
+# - Home Assistant's Android TV Remote integration (port 6466) came back about a minute after the restart and
+#   reported the new launcher as the current app; a notification from the Notifications for Android TV app
+#   (de.cyberdream.androidtv.notifications.google) showed over Home. Both apps were left enabled.
+# - The OLED logo (tvsystemui's GFXCaptureService, see the fourth unit) also covers the launcher's own idle
+#   clock: with home_idle_clock_minutes 4 the ClockActivity was in front, but the logo was drawn over it.
 
 # Batch 1: telemetry and retail demo
 org.droidtv.candeebug                     # "DAC" analytics uploader
