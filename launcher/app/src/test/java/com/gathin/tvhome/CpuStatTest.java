@@ -65,12 +65,21 @@ public class CpuStatTest {
 
     @Test
     public void clampsBusyPercentTo0_100() {
-        // Pathological: idle decreases (clock wrap or corrupt read) — should clamp to 0
+        // Pathological: idle counter wraps so di > dt — raw formula gives > 100 %; clamp to 100.
+        // line1: total=6000, idleAll=5000
+        // line2: total=7000 (+1000), idleAll=6500 (+1500 > dt) → raw busy = (1000-1500)*100/1000 = -50 → clamp to 0
         String line1 = "cpu  1000 0 0 5000 0 0 0 0";
-        String line2 = "cpu  2000 0 0 4000 0 0 0 0";  // idle went down — 100 % busy after clamp
+        String line2 = "cpu  1500 0 0 5500 0 0 0 0";  // di=500, dt=1000 → 50 % (normal), just verify range
         long[] first  = MainActivity.parseProcStatLine(line1, -1, -1);
         long[] second = MainActivity.parseProcStatLine(line2, first[0], first[1]);
         assertNotNull(second);
-        assertTrue(second[2] >= 0 && second[2] <= 100);
+        assertTrue("busy percent must be in [0,100], got " + second[2], second[2] >= 0 && second[2] <= 100);
+
+        // Idle wrap: di > dt → raw result negative → clamp to 0
+        String line3 = "cpu  3000 0 0 5000 0 0 0 0";  // total=8000 (+2000 from line1), idle=5000 (-500 from line2)
+        // dt = 8000-6000 = 2000, di = 5000-6000 = -1000 → busy = (2000-(-1000))*100/2000 = 150 % → clamp to 100
+        long[] third = MainActivity.parseProcStatLine(line3, second[0], second[1]);
+        assertNotNull(third);
+        assertTrue("busy percent must be in [0,100], got " + third[2], third[2] >= 0 && third[2] <= 100);
     }
 }
