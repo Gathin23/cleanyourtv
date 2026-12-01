@@ -4,7 +4,8 @@ import java.util.Random;
 
 /**
  * visualizer_network: a {@link Network} growing in space, its signals and sparks running along glowing links, bolts through
- * it, and now and then some panes of glass between points that are linked. Sometimes the eye rides along the links.
+ * it, and now and then some panes of glass between points that are linked. A {@link Camera} goes round it, in on its
+ * main part and now and then along the links, with enough of it in the picture.
  */
 final class NetworkScene extends Scene {
     private static final int MAX_LINES = 2600;
@@ -20,7 +21,18 @@ final class NetworkScene extends Scene {
     private static final int MAX_FACETS = 900;
     private final GlowFacets facets = new GlowFacets(MAX_FACETS);
     private final int[] linkedTo = new int[MOST_LINKS];
-    private float angle;
+    private final Camera camera;
+    /** The middle of it all, and of the main part, round one of its points. */
+    private final float[] middle = new float[3];
+    private final float[] main = new float[3];
+    private final float[] near = new float[3];
+    private final float[] sums = new float[9];
+    private int hub;
+    /** How much further back the eye is because there was too little to see, and whether there is now. */
+    private float back;
+    private boolean empty;
+    /** Once in a while there may be. */
+    private boolean lost;
     private float drift;
     /** How much there is of the glass now, 0 to 1, and for how long. */
     private float glass;
@@ -32,8 +44,6 @@ final class NetworkScene extends Scene {
     private int rideTo;
     private float rideAt;
     private float ride;
-    private boolean riding;
-    private float rideFor = 14f;
     private final float[] follow = new float[3];
     private float city;
     private final float[] spot = new float[8];
@@ -41,6 +51,7 @@ final class NetworkScene extends Scene {
     NetworkScene(Random random) {
         this.random = random;
         net = new Network(random);
+        camera = new Camera(random, true);
     }
 
     @Override void init(int width, int height) {
@@ -77,7 +88,6 @@ final class NetworkScene extends Scene {
         ride(m, dt);
         net.update(dt, m.energy, m.bass, m.beat, m.strength, m.hurry);
         drift += dt * 0.16f;
-        angle += dt * (0.08f + 0.25f * m.energy);
         for (int i = 0; i < Network.MAX; i++) {
             float v = m.at(i * 0.618034f % 1f * 0.9f);
             level[i] += (v - level[i]) * rate(dt, v > level[i] ? 0.04f : 0.22f);
@@ -85,12 +95,15 @@ final class NetworkScene extends Scene {
     }
 
     private void ride(Music m, float dt) {
-        rideFor -= m.hurry ? dt * 1.5f : dt;
-        if (rideFor <= 0) {
-            riding = !riding;
-            rideFor = riding ? 9f + random.nextFloat() * 6f : 18f + random.nextFloat() * 16f;
+        camera.update(m, dt);
+        if (camera.began()) {
+            hub = busiest();
+            lost = random.nextInt(6) == 0;
         }
-        ride += ((riding ? 1f : 0f) - ride) * rate(dt, 1.6f);
+        ride = camera.along;
+        // Back as long as there is too little in the picture, and in again after.
+        back = Math.max(0f, Math.min(2.6f, back + dt * (empty ? 1.1f : -0.3f)));
+        gather(dt);
         rideAt += dt * (0.9f + 2.2f * m.energy);
         if (rideAt >= 1f) {
             rideAt = 0f;
@@ -105,32 +118,102 @@ final class NetworkScene extends Scene {
         }
     }
 
+    /** Of some of the points the one with the most going on round it. */
+    private int busiest() {
+        int best = hub;
+        float most = -1f;
+        for (int k = 0; k < 24; k++) {
+            int i = random.nextInt(Network.MAX);
+            if (net.grown[i] < 0.5f) continue;
+            float there = 0f;
+            for (int j = 0; j < Network.MAX; j++) there += around(i, j) * (1f + 2f * net.heat[j]);
+            if (there > most) {
+                most = there;
+                best = i;
+            }
+        }
+        return best;
+    }
+
+    /** How much a point counts as being round another. */
+    private float around(int i, int j) {
+        float d = net.distance(i, j);
+        return net.grown[j] * (float) Math.exp(-d * d * 4f);
+    }
+
+    /** Where the middle is, that of the main part, and that of what is round the one that rides. */
+    private void gather(float dt) {
+        float all = 0.001f;
+        float some = 0.001f;
+        float close = 0.001f;
+        float[] a = sums;
+        java.util.Arrays.fill(a, 0f);
+        for (int j = 0; j < Network.MAX; j++) {
+            float g = net.grown[j];
+            if (g <= 0f) continue;
+            float n = around(hub, j);
+            float dx = net.pos[j * 3] - follow[0];
+            float dy = net.pos[j * 3 + 1] - follow[1];
+            float dz = net.pos[j * 3 + 2] - follow[2];
+            float o = g * (float) Math.exp(-(dx * dx + dy * dy + dz * dz) * 2f);
+            all += g;
+            some += n;
+            close += o;
+            for (int k = 0; k < 3; k++) {
+                a[k] += net.pos[j * 3 + k] * g;
+                a[3 + k] += net.pos[j * 3 + k] * n;
+                a[6 + k] += net.pos[j * 3 + k] * o;
+            }
+        }
+        float by = rate(dt, 1.1f);
+        for (int k = 0; k < 3; k++) {
+            middle[k] += (a[k] / all - middle[k]) * by;
+            main[k] += (a[3 + k] / some - main[k]) * by;
+            near[k] += (a[6 + k] / close - near[k]) * by;
+        }
+    }
+
     @Override void draw(Music m, int w, int h, boolean lite) {
+        float angle = camera.yaw;
         float c = (float) Math.cos(angle);
         float s = (float) Math.sin(angle);
         city += ((net.shape() == Network.CITY ? 1f : 0f) - city) * 0.02f;
         // A city is seen from above.
-        float tip = mix(0.35f * (float) Math.sin(angle * 0.6f), 0.42f, city);
+        float tip = mix(camera.pitch, Math.max(0.16f, Math.min(1.2f, 0.42f + 0.6f * camera.pitch)), city);
         float ct = (float) Math.cos(tip);
         float st = (float) Math.sin(tip);
         float px = h / 1080f;
         // In among the points for a while, and back out.
-        float eye = mix(3.55f + 0.6f * (float) Math.sin(drift), 1.35f, ride);
+        float eye = mix((3.45f + 0.35f * (float) Math.sin(drift)) * camera.distance, 1.7f, ride) + back;
+        float cr = (float) Math.cos(camera.roll);
+        float sr = (float) Math.sin(camera.roll);
+        float tx = mix(mix(middle[0], main[0], camera.focus), mix(follow[0], near[0], 0.5f), ride);
+        float ty = mix(mix(middle[1], main[1], camera.focus), mix(follow[1], near[1], 0.5f), ride);
+        float tz = mix(mix(middle[2], main[2], camera.focus), mix(follow[2], near[2], 0.5f), ride);
+        float all = 0f;
+        float inside = 0f;
         for (int i = 0; i < Network.MAX; i++) {
-            float px3 = net.pos[i * 3] - follow[0] * ride;
-            float py3 = net.pos[i * 3 + 1] - follow[1] * ride;
-            float pz3 = net.pos[i * 3 + 2] - follow[2] * ride;
+            float px3 = net.pos[i * 3] - tx;
+            float py3 = net.pos[i * 3 + 1] - ty;
+            float pz3 = net.pos[i * 3 + 2] - tz;
             float x = px3 * c + pz3 * s;
             float z = -px3 * s + pz3 * c;
             float y = py3 * ct - z * st;
             z = py3 * st + z * ct;
+            x -= camera.side;
+            float flat = x;
+            x = flat * cr - y * sr;
+            y = flat * sr + y * cr;
             float near = 3.2f / Math.max(0.45f, eye - z) * (1f + 0.04f * m.bass);
             seen[i * 4] = w / 2f + x * near * h * 0.46f;
             seen[i * 4 + 1] = h / 2f + y * near * h * 0.46f;
             // Close by, lines and points get no thicker than this.
             seen[i * 4 + 2] = Math.min(2.6f, near);
-            seen[i * 4 + 3] = Math.max(0.12f, Math.min(1.3f, near * near * 0.75f)) * ease((eye - z) / 1.1f);
+            seen[i * 4 + 3] = Math.max(0.2f, Math.min(1.3f, near * near * 0.75f)) * ease((eye - z) / 1.1f);
+            all += net.grown[i];
+            if (eye - z > 0.4f && seen[i * 4] > 0 && seen[i * 4] < w && seen[i * 4 + 1] > 0 && seen[i * 4 + 1] < h) inside += net.grown[i];
         }
+        empty = all > 6f && inside < (lost && ride > 0.5f ? 7f : Math.max(16f, Math.min(45f, all * 0.4f))) && inside < all * 0.85f;
         lines.begin();
         facets.begin();
         for (int a = 0; a < Network.MAX; a++) {
@@ -145,8 +228,8 @@ final class NetworkScene extends Scene {
                 for (int k = 0; k < links; k++) pane(m, a, b, linkedTo[k]);
                 linkedTo[links++] = b;
                 float there = net.grown[a] * net.grown[b] * (float) Math.sqrt(tie);
-                float la = there * seen[a * 4 + 3] * (0.26f + 0.42f * level[a] + 1.1f * hot);
-                float lb = there * seen[b * 4 + 3] * (0.26f + 0.42f * level[b] + 1.1f * net.heat[b]);
+                float la = there * seen[a * 4 + 3] * (0.34f + 0.4f * level[a] + 1.1f * hot);
+                float lb = there * seen[b * 4 + 3] * (0.34f + 0.4f * level[b] + 1.1f * net.heat[b]);
                 float t = Math.min(1f, 0.5f * (hot + net.heat[b]));
                 // The second of two networks has the colours the other way round.
                 float turned = 0.5f * (net.other(a) + net.other(b));

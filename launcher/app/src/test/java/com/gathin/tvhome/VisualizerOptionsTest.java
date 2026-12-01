@@ -31,4 +31,47 @@ public class VisualizerOptionsTest {
         assertFalse(a.needsRestart(new VisualizerOptions(i -> -1, i -> i == VisualizerOptions.SPEED ? 2 : -1, 0, 0)));
         assertTrue(a.needsRestart(new VisualizerOptions(i -> -1, i -> i == VisualizerOptions.FRACTALS ? 2 : -1, 0, 0)));
     }
+
+    @Test
+    public void shapesKnownOnlyToBeOnOrOffComeUpSometimes() {
+        VisualizerOptions o = new VisualizerOptions(i -> -1, i -> i == VisualizerOptions.SHAPES ? 1 << 2 | 1 << 20 : -1, 0, 0);
+        for (int k = 0; k < VisualizerOptions.SHAPE_COUNT; k++) {
+            assertEquals(k == 2 || k == 20 ? VisualizerOptions.SOMETIMES : VisualizerOptions.OFF, o.shape(k));
+        }
+    }
+
+    @Test
+    public void eachShapeIsKeptOnItsOwn() {
+        int[] saved = new int[VisualizerOptions.COUNT];
+        java.util.Arrays.fill(saved, -1);
+        for (int k = 0; k < VisualizerOptions.SHAPE_COUNT; k++) {
+            VisualizerOptions o = new VisualizerOptions(i -> -1, i -> saved[i], 0, 0);
+            saved[VisualizerOptions.settingOf(k)] = o.withShape(k, k % 5);
+        }
+        VisualizerOptions o = new VisualizerOptions(i -> -1, i -> saved[i], 0, 0);
+        for (int k = 0; k < VisualizerOptions.SHAPE_COUNT; k++) assertEquals(k % 5, o.shape(k));
+        java.util.Arrays.fill(saved, VisualizerOptions.OFTEN_SHAPES, VisualizerOptions.OFTEN_SHAPES + 3, 0);
+        VisualizerOptions none = new VisualizerOptions(i -> -1, i -> saved[i], 0, 0);
+        for (int k = 0; k < VisualizerOptions.SHAPE_COUNT; k++) assertEquals(VisualizerOptions.SOMETIMES, none.shape(k));
+        assertFalse(VisualizerOptions.valid(VisualizerOptions.OFTEN_SHAPES, 5));
+        assertFalse(VisualizerOptions.valid(VisualizerOptions.OFTEN_SHAPES, 1 << 21));
+    }
+
+    @Test
+    public void goingOnGoesThroughEveryChoiceAndBack() {
+        for (int setting = 0; setting < VisualizerOptions.COUNT; setting++) {
+            int n = VisualizerOptions.choices(setting);
+            if (n == 0) continue;
+            boolean[] seen = new boolean[n];
+            int v = 0;
+            for (int k = 0; k < n; k++) {
+                assertFalse(seen[v]);
+                seen[v] = true;
+                int next = VisualizerOptions.next(setting, v, 1);
+                assertEquals(v, VisualizerOptions.next(setting, next, -1));
+                v = next;
+            }
+            assertEquals(0, v);
+        }
+    }
 }

@@ -28,16 +28,19 @@ final class VisualizerPanel extends FrameLayout {
     private static final int[] RESOLUTIONS = {0, 50, 75, 100};
     /** The settings under each heading, in the order of visualizer_sections. */
     private static final int[][] SECTIONS = {
-            {VisualizerOptions.ENABLED, VisualizerOptions.STYLE, VisualizerOptions.RESOLUTION, VisualizerOptions.ADAPT, VisualizerOptions.PACE},
+            {VisualizerOptions.ENABLED, VisualizerOptions.STYLE, VisualizerOptions.RESOLUTION, VisualizerOptions.ADAPT},
             {VisualizerOptions.FEEL, VisualizerOptions.REACTION, VisualizerOptions.SENSITIVITY, VisualizerOptions.PUNCH,
                     VisualizerOptions.SPEED},
             {VisualizerOptions.COLORS, VisualizerOptions.NEGATIVE, VisualizerOptions.TRAILS, VisualizerOptions.LINES,
                     VisualizerOptions.STROKE, VisualizerOptions.DISTORT},
-            {VisualizerOptions.SHAPES, VisualizerOptions.RELIEF, VisualizerOptions.DEPTH, VisualizerOptions.WIRES, VisualizerOptions.SOLIDS},
-            {VisualizerOptions.ORDER, VisualizerOptions.TOGETHER, VisualizerOptions.FADE, VisualizerOptions.PIPES, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS, VisualizerOptions.WORMHOLE,
-                    VisualizerOptions.WAVES, VisualizerOptions.GALAXY, VisualizerOptions.LASERS, VisualizerOptions.INK,
-                    VisualizerOptions.NETWORK, VisualizerOptions.LAVA, VisualizerOptions.MACHINE},
+            {VisualizerOptions.SHAPES, VisualizerOptions.PACE, VisualizerOptions.RELIEF, VisualizerOptions.DEPTH, VisualizerOptions.WIRES, VisualizerOptions.SOLIDS},
+            {VisualizerOptions.STAY, VisualizerOptions.TOGETHER, VisualizerOptions.ORDER, VisualizerOptions.FADE},
     };
+    private static final int EFFECTS_SECTION = 4;
+    /** On their own page. */
+    private static final int[] EFFECTS = {VisualizerOptions.PIPES, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS,
+            VisualizerOptions.WORMHOLE, VisualizerOptions.WAVES, VisualizerOptions.GALAXY, VisualizerOptions.LASERS,
+            VisualizerOptions.INK, VisualizerOptions.NETWORK, VisualizerOptions.LAVA, VisualizerOptions.MACHINE};
 
     /** Whoever shows the panel and the visualizer. */
     interface Host {
@@ -60,6 +63,9 @@ final class VisualizerPanel extends FrameLayout {
     private final SharedPreferences chosen;
     private final ScrollView main;
     private final ScrollView shapes;
+    private final ScrollView effects;
+    private TextView effectsView;
+    private final String[] often;
     private final TextView hint;
     private final Runnable restart = this::restartNow;
     private VisualizerOptions options;
@@ -81,6 +87,7 @@ final class VisualizerPanel extends FrameLayout {
         names.recycle();
         shapeNames = getResources().getStringArray(R.array.visualizer_shape_names);
         shapeViews = new TextView[shapeNames.length];
+        often = getResources().getStringArray(R.array.visualizer_often);
         setBackgroundColor(background);
 
         LinearLayout list = list();
@@ -92,6 +99,7 @@ final class VisualizerPanel extends FrameLayout {
             TextView heading = text(sections[s], 16, 0xFFB9E7C7);
             heading.setPadding(dp(4), dp(22), 0, dp(6));
             list.addView(heading);
+            if (s == EFFECTS_SECTION) list.addView(effectsRow());
             for (int setting : SECTIONS[s]) list.addView(row(setting));
         }
         View next = action(getString(R.string.visualizer_next), () -> {
@@ -108,9 +116,16 @@ final class VisualizerPanel extends FrameLayout {
 
         LinearLayout shapeList = list();
         shapeList.addView(text(labels[VisualizerOptions.SHAPES][0], 30, Color.WHITE));
+        shapeList.addView(text(getString(R.string.visualizer_often_hint), 14, 0xFFACB8C1));
         for (int i = 0; i < shapeNames.length; i++) shapeList.addView(shapeRow(i));
         shapes = scroll(shapeList);
         shapes.setVisibility(GONE);
+        LinearLayout effectList = list();
+        effectList.addView(text(getString(R.string.visualizer_effects), 30, Color.WHITE));
+        effectList.addView(text(getString(R.string.visualizer_often_hint), 14, 0xFFACB8C1));
+        for (int setting : EFFECTS) effectList.addView(row(setting));
+        effects = scroll(effectList);
+        effects.setVisibility(GONE);
         refresh();
     }
 
@@ -121,12 +136,14 @@ final class VisualizerPanel extends FrameLayout {
         ((View) valueViews[VisualizerOptions.ENABLED].getParent()).requestFocus();
     }
 
-    /** Back: from the shapes to the settings. Returns false when there is nothing to go back to. */
+    /** Back: from the shapes or the effects to the settings. Returns false when there is nothing to go back to. */
     boolean back() {
-        if (shapes.getVisibility() != VISIBLE) return false;
+        boolean fromShapes = shapes.getVisibility() == VISIBLE;
+        if (!fromShapes && effects.getVisibility() != VISIBLE) return false;
         shapes.setVisibility(GONE);
+        effects.setVisibility(GONE);
         main.setVisibility(VISIBLE);
-        ((View) valueViews[VisualizerOptions.SHAPES].getParent()).requestFocus();
+        ((View) (fromShapes ? valueViews[VisualizerOptions.SHAPES] : effectsView).getParent()).requestFocus();
         return true;
     }
 
@@ -206,9 +223,19 @@ final class VisualizerPanel extends FrameLayout {
 
     /** The lines that say what each choice of a setting means, or 0 where the names say it all. */
     private static int notes(int setting) {
-        return setting == VisualizerOptions.ORDER ? R.array.visualizer_order_notes
-                : setting == VisualizerOptions.TOGETHER ? R.array.visualizer_together_notes
-                : setting == VisualizerOptions.FADE ? R.array.visualizer_fade_notes : 0;
+        switch (setting) {
+            case VisualizerOptions.ORDER: return R.array.visualizer_order_notes;
+            case VisualizerOptions.TOGETHER: return R.array.visualizer_together_notes;
+            case VisualizerOptions.FADE: return R.array.visualizer_fade_notes;
+            case VisualizerOptions.ADAPT: return R.array.visualizer_adapt_notes;
+            case VisualizerOptions.FEEL: return R.array.visualizer_feel_notes;
+            case VisualizerOptions.REACTION: return R.array.visualizer_reaction_notes;
+            case VisualizerOptions.SENSITIVITY: return R.array.visualizer_sensitivity_notes;
+            case VisualizerOptions.PACE: return R.array.visualizer_pace_notes;
+            case VisualizerOptions.STAY: return R.array.visualizer_stay_notes;
+            case VisualizerOptions.RELIEF: return R.array.visualizer_relief_notes;
+            default: return 0;
+        }
     }
 
     private View shapeRow(int shape) {
@@ -216,11 +243,32 @@ final class VisualizerPanel extends FrameLayout {
         row.setGravity(Gravity.CENTER_VERTICAL);
         dress(row);
         shapeViews[shape] = fill(row, shapeNames[shape]);
-        row.setOnClickListener(v -> toggle(shape));
+        row.setOnClickListener(v -> stepShape(shape, 1));
         row.setOnKeyListener((v, code, event) -> {
             if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
-            if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) toggle(shape);
+            if (event.getAction() == KeyEvent.ACTION_DOWN) stepShape(shape, code == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1);
             return true;
+        });
+        row.setOnFocusChangeListener((v, focused) -> {
+            if (focused) setPreview(MusicVisual.PREVIEW_SHAPE + shape);
+        });
+        return row;
+    }
+
+    /** The way to the effects' page. */
+    private View effectsRow() {
+        LinearLayout row = new LinearLayout(getContext());
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        dress(row);
+        effectsView = fill(row, getString(R.string.visualizer_effects));
+        row.setOnClickListener(v -> show(effects, (View) valueViews[EFFECTS[0]].getParent()));
+        row.setOnKeyListener((v, code, event) -> {
+            if (code != KeyEvent.KEYCODE_DPAD_LEFT && code != KeyEvent.KEYCODE_DPAD_RIGHT) return false;
+            if (event.getAction() == KeyEvent.ACTION_DOWN && code == KeyEvent.KEYCODE_DPAD_RIGHT) v.performClick();
+            return true;
+        });
+        row.setOnFocusChangeListener((v, focused) -> {
+            if (focused) setPreview(idlePreview);
         });
         return row;
     }
@@ -234,16 +282,23 @@ final class VisualizerPanel extends FrameLayout {
     }
 
     private void showShapes() {
-        main.setVisibility(GONE);
-        shapes.setVisibility(VISIBLE);
-        shapes.scrollTo(0, 0);
-        ((View) shapeViews[0].getParent()).requestFocus();
+        show(shapes, (View) shapeViews[0].getParent());
     }
 
-    private void toggle(int shape) {
-        int mask = options.get(VisualizerOptions.SHAPES) ^ 1 << shape;
+    private void show(ScrollView page, View first) {
+        main.setVisibility(GONE);
+        page.setVisibility(VISIBLE);
+        page.scrollTo(0, 0);
+        first.requestFocus();
+    }
+
+    private void stepShape(int shape, int by) {
+        int next = Math.floorMod(options.shape(shape) + by, often.length);
+        boolean others = false;
+        for (int k = 0; k < shapeNames.length; k++) others |= k != shape && options.shape(k) != VisualizerOptions.OFF;
         // With no shape left there is nothing to draw: the last one stays.
-        if (mask != 0) save(VisualizerOptions.SHAPES, mask);
+        if (next == VisualizerOptions.OFF && !others) next = Math.floorMod(next + by, often.length);
+        save(VisualizerOptions.settingOf(shape), options.withShape(shape, next));
     }
 
     /** A special effect's row previews that effect, whatever else is on. */
@@ -295,7 +350,7 @@ final class VisualizerPanel extends FrameLayout {
             while (at < RESOLUTIONS.length - 1 && RESOLUTIONS[at] < now) at++;
             next = RESOLUTIONS[Math.floorMod(at + by, RESOLUTIONS.length)];
         } else {
-            next = Math.floorMod(now + by, VisualizerOptions.choices(setting));
+            next = VisualizerOptions.next(setting, now, by);
         }
         save(setting, next);
     }
@@ -324,23 +379,33 @@ final class VisualizerPanel extends FrameLayout {
     }
 
     private void refresh() {
-        int on = options.get(VisualizerOptions.SHAPES);
+        int on = 0;
+        for (int i = 0; i < shapeViews.length; i++) {
+            int v = options.shape(i);
+            if (v != VisualizerOptions.OFF) on++;
+            shapeViews[i].setText("‹  " + often[v] + "  ›");
+            shapeViews[i].setAlpha(v != VisualizerOptions.OFF ? 1f : 0.5f);
+        }
+        int effectsOn = 0;
+        for (int setting : EFFECTS) {
+            boolean off = !options.is(setting);
+            if (!off) effectsOn++;
+            valueViews[setting].setAlpha(off ? 0.5f : 1f);
+        }
+        effectsView.setText(getResources().getString(R.string.visualizer_shapes_state, effectsOn, EFFECTS.length) + "  ›");
         for (int i = 0; i < VisualizerOptions.COUNT; i++) {
+            if (valueViews[i] == null) continue;
             int v = options.get(i);
             String label;
             if (i == VisualizerOptions.RESOLUTION) {
                 label = v == 0 ? getString(R.string.visualizer_auto) : v + "%";
             } else if (i == VisualizerOptions.SHAPES) {
-                label = getResources().getString(R.string.visualizer_shapes_state, Integer.bitCount(on), shapeNames.length);
+                label = getResources().getString(R.string.visualizer_shapes_state, on, shapeNames.length);
             } else {
                 label = labels[i][1 + v];
             }
             if (noteViews[i] != null) noteViews[i].setText(getResources().getStringArray(notes(i))[v]);
             valueViews[i].setText(i == VisualizerOptions.SHAPES ? label + "  ›" : "‹  " + label + "  ›");
-        }
-        for (int i = 0; i < shapeViews.length; i++) {
-            shapeViews[i].setText((on >> i & 1) != 0 ? R.string.on : R.string.off);
-            shapeViews[i].setAlpha((on >> i & 1) != 0 ? 1f : 0.5f);
         }
     }
 

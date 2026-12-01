@@ -157,6 +157,7 @@ final class LavaScene extends Scene {
 
     @Override void restart() {
         lava.restart();
+        colorsFor = 0f;
     }
 
     /** All of it is drawn over. */

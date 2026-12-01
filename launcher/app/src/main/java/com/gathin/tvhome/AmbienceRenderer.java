@@ -23,7 +23,12 @@ final class AmbienceRenderer {
     private static final int SHAPES = 21;
     /** Shapes from this index on are 3D curves, turned and drawn in perspective. */
     private static final int FIRST_3D = 15;
-    private static final float[] CHANCE_3D = {0f, 0.45f, 0.75f, 1f};
+    private static final float[] CHANCE_3D = {0f, 0.45f, 0.75f, 1f, 0.2f};
+    private static final float[] CHANCE_WIRES = {0f, 0.125f, 0.5f, 0.05f, 1f};
+    private static final float[] CHANCE_SOLID = {0f, 0.077f, 0.333f, 0.167f, 1f};
+    private static final int[] SHAPE_WEIGHTS = {0, 1, 3, 8, 8};
+    /** From when a beat may change a shape, and at the least and the most how long it stays, by PACE, in milliseconds. */
+    private static final long[][] STAYS = {{5_000, 6_000, 10_000}, {10_000, 15_000, 30_000}, {30_000, 40_000, 60_000}, {60_000, 70_000, 90_000}};
     /** Copies 1 to 5 of a 3D shape: each is as many times rarer than the one before as its own count. */
     private static final int[] COPIES_3D_WEIGHTS = {120, 60, 20, 5, 1};
     private static final float[] CUBE_PATH = path(new float[][] {
@@ -47,9 +52,6 @@ final class AmbienceRenderer {
     /** Pieces drawn between two points when smooth; the shapes made of spikes keep their straight lines. */
     private static final int SMOOTH_STEPS = 4;
     private static final int LISSAJOUS_LAG = 5;
-    private static final long MIN_PRESET_MS = 15_000;
-    private static final long MAX_PRESET_MS = 30_000;
-    private static final long BEAT_SWITCH_AFTER_MS = 10_000;
     private static final float[] PIPE_FADES = {1f, 2.5f, 18f};
     private static final float MORPH_PER_FRAME = 1f / 180f;
     private static final float[][] FADES = {
@@ -216,8 +218,14 @@ final class AmbienceRenderer {
     private int wipeProgram;
     private int wipePos;
     private int wipeBy;
-    private final int[] sceneTexture = new int[1];
-    private final int[] sceneBuffer = new int[1];
+    private final int[] sceneTexture = new int[2];
+    private final int[] sceneBuffer = new int[2];
+    /** Which of the two the scene has; the one that leaves has the other. */
+    private int layer;
+    private int leaving = SceneShow.NONE;
+    private float leavingStrength;
+    /** It is to start over with the next frame of it that shows. */
+    private boolean starting;
     private final float[] pipeColors = new float[PIPE_COLORS * 3];
     private final SmoothLine line;
     private final float[] fine;
@@ -314,7 +322,7 @@ final class AmbienceRenderer {
             any = true;
         }
         show = any ? new SceneShow(often, options.get(VisualizerOptions.TOGETHER), options.get(VisualizerOptions.FADE),
-                options.is(VisualizerOptions.ORDER), random) : null;
+                options.is(VisualizerOptions.ORDER), options.get(VisualizerOptions.STAY), random) : null;
         pipes = options.is(VisualizerOptions.PIPES) ? new PipeRenderer(random) : null;
         int pieces = (POINTS - 1) * SMOOTH_STEPS;
         line = smoothLines ? new SmoothLine(pieces) : null;
@@ -393,11 +401,11 @@ final class AmbienceRenderer {
         GLES20.glGenTextures(2, textures, 0);
         GLES20.glGenFramebuffers(2, framebuffers, 0);
         if (show != null) {
-            GLES20.glGenTextures(1, sceneTexture, 0);
-            GLES20.glGenFramebuffers(1, sceneBuffer, 0);
+            GLES20.glGenTextures(2, sceneTexture, 0);
+            GLES20.glGenFramebuffers(2, sceneBuffer, 0);
         }
-        for (int i = 0; i < (show != null ? 3 : 2); i++) {
-            int texture = i < 2 ? textures[i] : sceneTexture[0];
+        for (int i = 0; i < (show != null ? 4 : 2); i++) {
+            int texture = i < 2 ? textures[i] : sceneTexture[i - 2];
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, texture);
             GLES20.glTexImage2D(GLES20.GL_TEXTURE_2D, 0, GLES20.GL_RGBA, w, h, 0, GLES20.GL_RGBA,
                     GLES20.GL_UNSIGNED_BYTE, null);
@@ -405,7 +413,7 @@ final class AmbienceRenderer {
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_MAG_FILTER, GLES20.GL_LINEAR);
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_S, GLES20.GL_CLAMP_TO_EDGE);
             GLES20.glTexParameteri(GLES20.GL_TEXTURE_2D, GLES20.GL_TEXTURE_WRAP_T, GLES20.GL_CLAMP_TO_EDGE);
-            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, i < 2 ? framebuffers[i] : sceneBuffer[0]);
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, i < 2 ? framebuffers[i] : sceneBuffer[i - 2]);
             GLES20.glFramebufferTexture2D(GLES20.GL_FRAMEBUFFER, GLES20.GL_COLOR_ATTACHMENT0,
                     GLES20.GL_TEXTURE_2D, texture, 0);
             GLES20.glClearColor(0, 0, 0, 1);
@@ -423,8 +431,8 @@ final class AmbienceRenderer {
             nh = fullH;
         }
         if (nw == w && nh == h) return;
-        int[] old = {textures[0], textures[1], show != null ? sceneTexture[0] : 0};
-        int[] oldBuffers = {framebuffers[0], framebuffers[1], show != null ? sceneBuffer[0] : 0};
+        int[] old = {textures[0], textures[1], sceneTexture[0], sceneTexture[1]};
+        int[] oldBuffers = {framebuffers[0], framebuffers[1], sceneBuffer[0], sceneBuffer[1]};
         int was = current;
         w = nw;
         h = nh;
@@ -436,14 +444,14 @@ final class AmbienceRenderer {
         GLES20.glUseProgram(showProgram);
         GLES20.glUniform1f(showOpaque, 1f);
         GLES20.glUniform1f(showAlpha, 1f);
-        for (int k = 0; k < (show != null ? 2 : 1); k++) {
-            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, k == 0 ? framebuffers[0] : sceneBuffer[0]);
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, k == 0 ? old[was] : old[2]);
+        for (int k = 0; k < (show != null ? 3 : 1); k++) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, k == 0 ? framebuffers[0] : sceneBuffer[k - 1]);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, k == 0 ? old[was] : old[1 + k]);
             drawQuad(showPos);
         }
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
-        GLES20.glDeleteFramebuffers(old[2] != 0 ? 3 : 2, oldBuffers, 0);
-        GLES20.glDeleteTextures(old[2] != 0 ? 3 : 2, old, 0);
+        GLES20.glDeleteFramebuffers(show != null ? 4 : 2, oldBuffers, 0);
+        GLES20.glDeleteTextures(show != null ? 4 : 2, old, 0);
     }
 
     /** How small it may be drawn, as a part of the size it shows at. */
@@ -514,7 +522,7 @@ final class AmbienceRenderer {
         punch *= hard;
         long held = clock - presetAt;
         boolean skipping = skip;
-        if (skipping || morph >= 1f && (held > presetMs || (beat && held > BEAT_SWITCH_AFTER_MS * options.scale(VisualizerOptions.PACE, 0.5f, 2.5f) && random.nextInt(reaction != null ? 12 : 3) == 0))) {
+        if (skipping || morph >= 1f && (held > presetMs || (beat && held > STAYS[options.get(VisualizerOptions.PACE)][0] && random.nextInt(reaction != null ? 12 : 3) == 0))) {
             skip = false;
             previous = now;
             now = randomPreset();
@@ -611,23 +619,24 @@ final class AmbienceRenderer {
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         boolean over = behind && always();
         float picture = over ? 1f - 0.45f * sceneStrength : behind ? scenePicture : 1f;
+        boolean crossing = behind && leaving != SceneShow.NONE && !always();
         // With both at once the scene shines through a dimmer picture, where otherwise it would be buried.
-        if (behind && picture > 0f) {
+        if (behind && (picture > 0f || crossing)) {
             GLES20.glUseProgram(bothProgram);
             GLES20.glUniform1i(bothTex, 0);
             GLES20.glUniform1i(bothScene, 1);
-            GLES20.glUniform1f(bothAlpha, level * maxAlpha * picture);
+            GLES20.glUniform1f(bothAlpha, level * maxAlpha * (crossing ? leavingStrength : picture));
             GLES20.glUniform1f(bothSceneAlpha, level * maxAlpha * sceneStrength);
-            GLES20.glUniform1f(bothOver, over ? 1f : 0f);
+            GLES20.glUniform1f(bothOver, over || crossing ? 1f : 0f);
             GLES20.glActiveTexture(GLES20.GL_TEXTURE1);
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, sceneLayer());
             GLES20.glActiveTexture(GLES20.GL_TEXTURE0);
-            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[next]);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, crossing ? layerOf(leaving, 1 - layer) : textures[next]);
             drawQuad(bothPos);
         } else {
             GLES20.glUseProgram(showProgram);
             GLES20.glUniform1f(showOpaque, opaque && !behind ? 1f : 0f);
-            GLES20.glUniform1f(showAlpha, level * maxAlpha * (behind ? sceneStrength : 1f));
+            GLES20.glUniform1f(showAlpha, level * maxAlpha * (behind ? sceneStrength : show != null ? scenePicture : 1f));
             GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, behind ? sceneLayer() : textures[next]);
             drawQuad(showPos);
         }
@@ -638,6 +647,8 @@ final class AmbienceRenderer {
     }
 
     void options(VisualizerOptions options) {
+        // Other colours come with another shape: the next one, then, at once.
+        if (options.get(VisualizerOptions.COLORS) != this.options.get(VisualizerOptions.COLORS)) skip = true;
         this.options = options;
     }
 
@@ -674,8 +685,8 @@ final class AmbienceRenderer {
         for (Scene scene : scenes) if (scene != null) scene.release();
         if (show != null) {
             GLES20.glDeleteProgram(wipeProgram);
-            GLES20.glDeleteFramebuffers(1, sceneBuffer, 0);
-            GLES20.glDeleteTextures(1, sceneTexture, 0);
+            GLES20.glDeleteFramebuffers(2, sceneBuffer, 0);
+            GLES20.glDeleteTextures(2, sceneTexture, 0);
         }
     }
 
@@ -705,31 +716,44 @@ final class AmbienceRenderer {
 
     /** The scene whose time it is, if it is one's, into a buffer beside the trails. Returns whether it is. */
     private boolean drawScene(AudioCapture capture, float dt, float real, boolean beat, float t) {
-        boolean starts = false;
         int scene;
         float strength;
         float picture;
+        int goes = SceneShow.NONE;
         if (preview == MusicVisual.PREVIEW_OFF) {
-            starts = show.update(real) && show.scene() == sceneNow;
+            if (show.update(real) && show.scene() == sceneNow) starting = true;
             scene = show.showing() ? show.scene() : SceneShow.NONE;
             strength = show.strength();
             picture = show.picture();
+            goes = show.leaving();
         } else {
             // The settings': theirs alone, whatever the show would be doing.
             int asked = preview - MusicVisual.PREVIEW_SCENE;
             scene = asked > 0 && asked < scenes.length && scenes[asked] != null ? asked : SceneShow.NONE;
             strength = scene == SceneShow.NONE ? 0f : 1f;
             picture = always() ? 1f : 1f - strength;
+            // From one preview to the next without the shapes in between.
+            if (scene != sceneNow && scene != SceneShow.NONE && !always()) goes = sceneNow;
         }
         if (scene != sceneNow) {
-            if (sceneStrength <= 0f) {
+            if (sceneStrength > 0f && goes == sceneNow && goes != SceneShow.NONE && picture <= 0f && scenePicture <= 0f) {
+                // The one there goes as the other comes, each in a buffer of its own.
+                boolean back = scene == leaving;
+                float was = back ? leavingStrength : 0f;
+                leaving = sceneNow;
+                leavingStrength = sceneStrength;
+                layer = 1 - layer;
+                sceneNow = scene;
+                sceneStrength = was;
+                changes++;
+                starting = !back;
+            } else if (sceneStrength <= 0f) {
                 sceneNow = scene;
                 changes++;
-                starts = true;
+                starting = true;
             } else {
                 // The one there goes first.
                 strength = 0f;
-                // From one preview to the next without the shapes in between.
                 if (preview != MusicVisual.PREVIEW_OFF) picture = scene != SceneShow.NONE && !always() ? 0f : 1f;
             }
         }
@@ -737,9 +761,14 @@ final class AmbienceRenderer {
         float most = real / (preview == MusicVisual.PREVIEW_OFF && options.get(VisualizerOptions.FADE) == 2 ? 0.1f : SCENE_SWITCH_S);
         sceneStrength += Math.max(-most, Math.min(most, strength - sceneStrength));
         scenePicture += Math.max(-most, Math.min(most, picture - scenePicture));
-        if (sceneStrength <= 0f || sceneNow == SceneShow.NONE) return false;
-        Scene now = scenes[sceneNow];
-        if (starts) now.restart();
+        if (leaving != SceneShow.NONE) {
+            float gone = preview == MusicVisual.PREVIEW_OFF && show.leaving() == leaving ? show.leavingStrength() : 0f;
+            leavingStrength += Math.max(-most, Math.min(most, gone - leavingStrength));
+            // Nor with the shapes, there is no room for a third.
+            if (leavingStrength <= 0f || scenePicture > 0f) leaving = SceneShow.NONE;
+        }
+        boolean comes = sceneStrength > 0f && sceneNow != SceneShow.NONE;
+        if (!comes && leaving == SceneShow.NONE) return false;
         music.bands = capture.bands;
         music.wave = capture.wave;
         music.energy = energy;
@@ -750,11 +779,21 @@ final class AmbienceRenderer {
         music.speed = dt / real;
         music.strength = reaction != null ? reaction.strength : energy;
         sceneColors(t);
-        now.update(music, dt);
-        if (now.texture() == 0) {
-            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneBuffer[0]);
+        if (leaving != SceneShow.NONE) drawScene(scenes[leaving], 1 - layer, dt, false);
+        if (comes) {
+            if (starting) scenes[sceneNow].restart();
+            drawScene(scenes[sceneNow], layer, dt, starting);
+            starting = false;
+        }
+        return true;
+    }
+
+    private void drawScene(Scene scene, int into, float dt, boolean starts) {
+        scene.update(music, dt);
+        if (scene.texture() == 0) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, sceneBuffer[into]);
             GLES20.glViewport(0, 0, w, h);
-            float by = starts ? 1f : now.wipe();
+            float by = starts ? 1f : scene.wipe();
             if (by > 0f) {
                 GLES20.glEnable(GLES20.GL_BLEND);
                 GLES20.glBlendFunc(GLES20.GL_SRC_ALPHA, GLES20.GL_ONE_MINUS_SRC_ALPHA);
@@ -763,26 +802,27 @@ final class AmbienceRenderer {
                 drawQuad(wipePos);
             }
         }
-        now.draw(music, w, h, lite);
-        return true;
+        scene.draw(music, w, h, lite);
     }
 
     /** The palette's first two colours for a scene: vivid, and apart from each other. */
     private void sceneColors(float t) {
+        float lend = lerp(ColorSchemes.is(previous.palette) ? 0f : 1f, ColorSchemes.is(now.palette) ? 0f : 1f, t);
         for (int k = 0; k < 2; k++) {
             float[] out = k == 0 ? music.color : music.color2;
-            colorFor(previous, k);
+            // Of a ready-made one the colour across from it, so the two stand out.
+            colorFor(previous, ColorSchemes.is(previous.palette) ? 2 * k : k);
             System.arraycopy(rgba, 0, fromRgb, 0, 3);
-            colorFor(now, k);
+            colorFor(now, ColorSchemes.is(now.palette) ? 2 * k : k);
             for (int c = 0; c < 3; c++) out[c] = lerp(fromRgb[c], rgba[c], t);
-            // A pale palette lends the hue of the moment.
+            // A pale palette lends the hue of the moment, but a ready-made one is as it is meant.
             float most = Math.max(out[0], Math.max(out[1], out[2]));
             float least = Math.min(out[0], Math.min(out[1], out[2]));
-            vivid(out, hue + 150f * k, Math.max(0f, Math.min(1f, 1.6f - 2f * (most - least))));
+            vivid(out, hue + 150f * k, lend * Math.max(0f, Math.min(1f, 1.6f - 2f * (most - least))));
         }
         float apart = 0f;
         for (int c = 0; c < 3; c++) apart += Math.abs(music.color[c] - music.color2[c]);
-        vivid(music.color2, hue + 150f, Math.max(0f, Math.min(1f, 1.6f - 2f * apart)));
+        vivid(music.color2, hue + 150f, lend * Math.max(0f, Math.min(1f, 1.6f - 2f * apart)));
         negative.apply(music.color, 0);
         negative.apply(music.color2, 0);
     }
@@ -797,7 +837,11 @@ final class AmbienceRenderer {
     }
 
     private int sceneLayer() {
-        return scenes[sceneNow].texture() != 0 ? scenes[sceneNow].texture() : sceneTexture[0];
+        return layerOf(sceneNow, layer);
+    }
+
+    private int layerOf(int scene, int in) {
+        return scenes[scene].texture() != 0 ? scenes[scene].texture() : sceneTexture[in];
     }
 
     private boolean always() {
@@ -1000,6 +1044,12 @@ final class AmbienceRenderer {
         rgba[0] = Color.red(c) / 255f;
         rgba[1] = Color.green(c) / 255f;
         rgba[2] = Color.blue(c) / 255f;
+        float ready = lerp(ColorSchemes.is(previous.palette) ? 1f : 0f, ColorSchemes.is(now.palette) ? 1f : 0f, t);
+        if (ready > 0f) {
+            System.arraycopy(rgba, 0, fromRgb, 0, 3);
+            colorFor(ColorSchemes.is(now.palette) ? now : previous, 2 + k);
+            for (int i = 0; i < 3; i++) rgba[i] = lerp(fromRgb[i], rgba[i], ready);
+        }
         rgba[3] = presence * 0.5f;
         if (smoothLines) {
             for (int i = 0; i < objectPoints.length; i += 2) {
@@ -1270,6 +1320,10 @@ final class AmbienceRenderer {
                 c = Color.HSVToColor(hsv);
                 break;
             default:
+                if (ColorSchemes.is(p.palette)) {
+                    c = ColorSchemes.at(p.palette, time * 0.3f + copy);
+                    break;
+                }
                 hsv[0] = (hue + copy * 360f / Math.max(1, p.symmetry) * 0.25f) % 360f;
                 c = Color.HSVToColor(hsv);
                 break;
@@ -1298,8 +1352,7 @@ final class AmbienceRenderer {
         p.zoom = 1.01f + random.nextFloat() * 0.04f;
         p.turn = (random.nextBoolean() ? 1 : -1) * (0.2f + random.nextFloat() * 2.2f);
         p.warp = random.nextBoolean() ? 0f : 0.8f + random.nextFloat() * 2.5f;
-        int colors = options.get(VisualizerOptions.COLORS);
-        p.palette = colors == 0 ? random.nextInt(3) : colors - 1;
+        p.palette = ColorSchemes.palette(options.get(VisualizerOptions.COLORS), random);
         p.strokeBase = 0.8f + random.nextFloat() * 1.8f;
         p.fade = random.nextInt(FADES.length);
         p.petals = 3 + random.nextInt(6);
@@ -1318,9 +1371,9 @@ final class AmbienceRenderer {
         p.turnX = (random.nextBoolean() ? 1 : -1) * (0.15f + random.nextFloat() * 0.45f);
         p.turnY = (random.nextBoolean() ? 1 : -1) * (0.2f + random.nextFloat() * 0.6f);
         int solids = options.get(VisualizerOptions.SOLIDS);
-        if (solids != 0 && random.nextInt(solids == 1 ? 13 : 3) == 0) p.cgi = CgiRenderer.Look.random(random);
+        if (random.nextFloat() < CHANCE_SOLID[solids]) p.cgi = CgiRenderer.Look.random(random);
         int wires = options.get(VisualizerOptions.WIRES);
-        if (wires != 0 && random.nextInt(wires == 1 ? 8 : 2) == 0) {
+        if (random.nextFloat() < CHANCE_WIRES[wires]) {
             int count = weighted(OBJECT_COUNT_WEIGHTS);
             for (int k = 0; k < count; k++) {
                 p.object[k] = random.nextInt(WireObjects.ALL.length);
@@ -1350,11 +1403,18 @@ final class AmbienceRenderer {
 
     /** One of the shapes that are on, 3D as often as asked, and not one of the last few when there are enough others. */
     private int randomShape() {
-        int on = options.get(VisualizerOptions.SHAPES);
+        if (preview >= MusicVisual.PREVIEW_SHAPE) return preview - MusicVisual.PREVIEW_SHAPE;
+        int on = 0;
+        int only = 0;
+        for (int k = 0; k < SHAPES; k++) {
+            int often = options.shape(k);
+            if (often != VisualizerOptions.OFF) on |= 1 << k;
+            if (often == VisualizerOptions.ONLY) only |= 1 << k;
+        }
         int flat = on & ((1 << FIRST_3D) - 1);
         int deep = on & -(1 << FIRST_3D);
         boolean wantDeep = random.nextFloat() < CHANCE_3D[options.get(VisualizerOptions.DEPTH)];
-        int from = wantDeep ? deep : flat;
+        int from = only != 0 ? only : wantDeep ? deep : flat;
         if (from == 0) from = on;
         int fresh = from;
         int keep = Math.min(recent.length, Integer.bitCount(from) / 2);
@@ -1363,9 +1423,11 @@ final class AmbienceRenderer {
             if (shape >= 0) fresh &= ~(1 << shape);
         }
         if (fresh == 0) fresh = from;
-        int pick = random.nextInt(Integer.bitCount(fresh));
-        int shape = 0;
-        while ((fresh >> shape & 1) == 0 || pick-- > 0) shape++;
+        int total = 0;
+        for (int k = 0; k < SHAPES; k++) if ((fresh >> k & 1) != 0) total += SHAPE_WEIGHTS[options.shape(k)];
+        int pick = random.nextInt(total);
+        int shape = -1;
+        while (pick >= 0) if ((fresh >> ++shape & 1) != 0) pick -= SHAPE_WEIGHTS[options.shape(shape)];
         recent[recentAt] = shape;
         recentAt = (recentAt + 1) % recent.length;
         return shape;
@@ -1389,8 +1451,8 @@ final class AmbienceRenderer {
 
     private void scheduleNext() {
         presetAt = SystemClock.uptimeMillis();
-        presetMs = (long) ((MIN_PRESET_MS + random.nextFloat() * (MAX_PRESET_MS - MIN_PRESET_MS))
-                * options.scale(VisualizerOptions.PACE, 0.5f, 2.5f));
+        long[] stay = STAYS[options.get(VisualizerOptions.PACE)];
+        presetMs = stay[1] + (long) (random.nextFloat() * (stay[2] - stay[1]));
     }
 
     static int program(String vertex, String fragment) {

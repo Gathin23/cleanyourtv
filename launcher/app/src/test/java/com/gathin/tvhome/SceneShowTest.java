@@ -198,4 +198,52 @@ public class SceneShowTest {
             assertTrue("" + gone, gone < (often[2] == VisualizerOptions.ONLY ? 400 : 1));
         }
     }
+
+    @Test
+    public void effectsStayAsLongAsIsSet() {
+        float[][] range = {{15f, 30f}, {30f, 55f}, {55f, 90f}, {90f, 150f}};
+        for (int stay = 0; stay < range.length; stay++) {
+            SceneShow s = new SceneShow(new int[] {0, 2, 2, 2, 0, 0, 0, 0, 0, 0, 0}, 0, 2, false, stay, new Random(5));
+            float main = 0;
+            int times = 0;
+            for (int f = 0; f < 60 * 3600; f++) {
+                s.update(1 / 60f);
+                if (s.strength() == 1f) {
+                    main += 1 / 60f;
+                } else if (main > 0f) {
+                    assertTrue(main + " " + stay, main > range[stay][0] - 0.5f && main < range[stay][1] + 0.5f);
+                    main = 0;
+                    times++;
+                }
+            }
+            assertTrue("" + times, times > 5);
+        }
+    }
+
+    @Test
+    public void oneSceneGoesAsTheNextComes() {
+        for (int fade = 0; fade < 3; fade++) {
+            SceneShow s = new SceneShow(new int[] {0, 4, 4, 0, 0, 0, 0, 0, 0, 0, 0}, 0, fade, false, 0, new Random(5));
+            int crossed = 0;
+            int last = SceneShow.NONE;
+            for (int f = 0; f < 60 * 600; f++) {
+                int before = s.scene();
+                s.update(1 / 60f);
+                if (s.leaving() == SceneShow.NONE) {
+                    last = SceneShow.NONE;
+                    continue;
+                }
+                if (last == SceneShow.NONE) {
+                    crossed++;
+                    assertEquals(before, s.leaving());
+                    assertTrue(s.strength() < 0.2f);
+                }
+                last = s.leaving();
+                assertTrue(s.scene() != s.leaving());
+                assertEquals(0f, s.picture(), 0f);
+                assertEquals(1f, s.strength() + s.leavingStrength(), 1e-4f);
+            }
+            assertTrue("" + crossed, crossed > 5);
+        }
+    }
 }

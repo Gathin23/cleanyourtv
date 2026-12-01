@@ -3,52 +3,61 @@
 <resources>
     <string name="visualizer_settings" translatable="false">Visualizer</string>
     <string name="visualizer_settings_hint" translatable="false">Left and Right change a setting. Play music to see it.</string>
-    <string name="visualizer_next" translatable="false">Show another effect</string>
-    <string name="visualizer_reset" translatable="false">Reset everything to the theme</string>
-    <string name="visualizer_reset_done" translatable="false">Back to the theme</string>
+    <string name="visualizer_next" translatable="false">Show something else</string>
+    <string name="visualizer_reset" translatable="false">Reset to the theme</string>
+    <string name="visualizer_reset_done" translatable="false">Reset to the theme, done</string>
+    <string name="visualizer_effects" translatable="false">Effects</string>
+    <string name="visualizer_often_hint" translatable="false">How often each one appears. Back returns.</string>
     <string name="visualizer_auto" translatable="false">Automatic</string>
     <string name="visualizer_shapes_state" translatable="false">%1$d of %2$d</string>
-    <string-array name="visualizer_sections" translatable="false">
-        <item>General</item><item>Music</item><item>Look</item><item>Shapes</item><item>Special effects</item>
-    </string-array>
+    <string-array name="visualizer_sections" translatable="false"><item>General</item><item>Music</item><item>Look</item><item>Shapes</item><item>Effects</item></string-array>
     <string-array name="visualizer_enabled" translatable="false"><item>Visualizer</item><item>Off</item><item>On</item></string-array>
     <string-array name="visualizer_style" translatable="false"><item>Style</item><item>Bars</item><item>Ambience</item></string-array>
-    <string-array name="visualizer_resolution" translatable="false"><item>Sharpness</item></string-array>
-    <string-array name="visualizer_lines" translatable="false"><item>Lines</item><item>Classic</item><item>Smooth</item></string-array>
-    <string-array name="visualizer_reaction" translatable="false"><item>Reaction</item><item>Classic</item><item>Strong</item><item>Tight</item></string-array>
-    <string-array name="visualizer_sensitivity" translatable="false"><item>Beats (with Tight)</item><item>Fewer</item><item>Normal</item><item>More</item></string-array>
-    <string-array name="visualizer_punch" translatable="false"><item>Bass and beats</item><item>Soft</item><item>Normal</item><item>Hard</item></string-array>
-    <string-array name="visualizer_speed" translatable="false"><item>Speed</item><item>Calm</item><item>Normal</item><item>Wild</item></string-array>
-    <string-array name="visualizer_pace" translatable="false"><item>Changes effect</item><item>Often</item><item>Normal</item><item>Seldom</item></string-array>
-    <string-array name="visualizer_colors" translatable="false"><item>Colours</item><item>All kinds</item><item>Rainbow</item><item>The theme\'s two</item><item>Opposites</item></string-array>
-    <string-array name="visualizer_negative" translatable="false"><item>Negative colours</item><item>Off</item><item>Now and then</item></string-array>
+    <string-array name="visualizer_resolution" translatable="false"><item>Resolution</item></string-array>
+    <string-array name="visualizer_lines" translatable="false"><item>Line style</item><item>Basic</item><item>Smooth</item></string-array>
+    <string-array name="visualizer_reaction" translatable="false"><item>Beat detection</item><item>Basic</item><item>Strong</item><item>Precise</item></string-array>
+    <string-array name="visualizer_sensitivity" translatable="false"><item>Beat sensitivity</item><item>Low</item><item>Normal</item><item>High</item></string-array>
+    <string-array name="visualizer_punch" translatable="false"><item>Bass and beat strength</item><item>Low</item><item>Normal</item><item>High</item></string-array>
+    <string-array name="visualizer_speed" translatable="false"><item>Speed</item><item>Slow</item><item>Normal</item><item>Fast</item></string-array>
+    <string-array name="visualizer_pace" translatable="false"><item>Shape duration</item><item>Short</item><item>Medium</item><item>Long</item><item>Extra long</item></string-array>
+    <string-array name="visualizer_colors" translatable="false"><item>Colours</item><item>Mixed</item><item>Rainbow</item><item>Theme colours</item><item>Opposites</item><item>Fire</item><item>Ocean</item><item>Neon</item><item>Sunset</item><item>Forest</item><item>Ice</item><item>Candy</item><item>All schemes</item></string-array>
+    <string-array name="visualizer_negative" translatable="false"><item>Inverted colours</item><item>Off</item><item>Sometimes</item></string-array>
     <string-array name="visualizer_trails" translatable="false"><item>Trails</item><item>Short</item><item>Normal</item><item>Long</item></string-array>
     <string-array name="visualizer_stroke" translatable="false"><item>Line thickness</item><item>Thin</item><item>Normal</item><item>Thick</item></string-array>
-    <string-array name="visualizer_distort" translatable="false"><item>Distortion</item><item>Off</item><item>Normal</item><item>Strong</item></string-array>
-    <string-array name="visualizer_depth" translatable="false"><item>3D shapes</item><item>Off</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_distort" translatable="false"><item>Distortion</item><item>Off</item><item>Normal</item><item>High</item></string-array>
+    <string-array name="visualizer_depth" translatable="false"><item>3D shapes</item><item>Off</item><item>Sometimes</item><item>Often</item><item>Only</item><item>Rarely</item></string-array>
     <string-array name="visualizer_shapes" translatable="false"><item>Shapes</item></string-array>
-    <string-array name="visualizer_wires" translatable="false"><item>Wireframes</item><item>Off</item><item>Sometimes</item><item>Often</item></string-array>
-    <string-array name="visualizer_solids" translatable="false"><item>Glowing solids</item><item>Off</item><item>Rarely</item><item>Often</item></string-array>
+    <string-array name="visualizer_wires" translatable="false"><item>Wireframes</item><item>Off</item><item>Sometimes</item><item>Often</item><item>Rarely</item><item>Always</item></string-array>
+    <string-array name="visualizer_solids" translatable="false"><item>Glowing solids</item><item>Off</item><item>Rarely</item><item>Often</item><item>Sometimes</item><item>Always</item></string-array>
     <string-array name="visualizer_pipes" translatable="false"><item>Pipes</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_numbers" translatable="false"><item>Numbers</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_fractals" translatable="false"><item>Fractals</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
-    <string-array name="visualizer_feel" translatable="false"><item>Feel</item><item>Automatic</item><item>Calm</item><item>Balanced</item><item>Hard</item></string-array>
+    <string-array name="visualizer_feel" translatable="false"><item>Energy</item><item>Automatic</item><item>Low</item><item>Normal</item><item>High</item></string-array>
     <string-array name="visualizer_wormhole" translatable="false"><item>Wormhole</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_waves" translatable="false"><item>Sound waves</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_galaxy" translatable="false"><item>Galaxy</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_lasers" translatable="false"><item>Lasers</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
-    <string-array name="visualizer_relief" translatable="false"><item>Depth</item><item>Off</item><item>Normal</item><item>Strong</item></string-array>
+    <string-array name="visualizer_relief" translatable="false"><item>Perspective</item><item>Off</item><item>Normal</item><item>High</item></string-array>
     <string-array name="visualizer_ink" translatable="false"><item>Ink</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_network" translatable="false"><item>Network</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_lava" translatable="false"><item>Lava lamp</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_machine" translatable="false"><item>Machine</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
-    <string-array name="visualizer_adapt" translatable="false"><item>Less sharp when it is busy</item><item>Never</item><item>Down to 70%</item><item>Down to 50%</item></string-array>
-    <string-array name="visualizer_together" translatable="false"><item>Mix with the shapes</item><item>No</item><item>Sometimes</item><item>Always</item></string-array>
-    <string-array name="visualizer_together_notes" translatable="false"><item>Shapes leave before an effect comes</item><item>May blend with or sit behind shapes</item><item>Chaos: shapes over an effect, all the time</item></string-array>
-    <string-array name="visualizer_order" translatable="false"><item>Order</item><item>Alternate</item><item>Mixed</item></string-array>
-    <string-array name="visualizer_order_notes" translatable="false"><item>Shapes come between two effects</item><item>Effects can also follow each other</item></string-array>
-    <string-array name="visualizer_fade" translatable="false"><item>Fade time</item><item>Long</item><item>Short</item><item>None</item></string-array>
-    <string-array name="visualizer_fade_notes" translatable="false"><item>Effects take 8 to 16 seconds to change</item><item>Effects take 2 to 5 seconds to change</item><item>Effects change almost at once</item></string-array>
+    <string-array name="visualizer_adapt" translatable="false"><item>Adaptive resolution</item><item>Off</item><item>Down to 70%</item><item>Down to 50%</item></string-array>
+    <string-array name="visualizer_together" translatable="false"><item>Mix effects and shapes</item><item>Never</item><item>Sometimes</item><item>Always</item></string-array>
+    <string-array name="visualizer_together_notes" translatable="false"><item>Shapes leave before an effect comes</item><item>Shapes can blend with an effect</item><item>Shapes over an effect, all the time</item></string-array>
+    <string-array name="visualizer_order" translatable="false"><item>Effect order</item><item>Alternate</item><item>Mixed</item></string-array>
+    <string-array name="visualizer_order_notes" translatable="false"><item>Always shapes between two effects</item><item>Effects can also follow each other</item></string-array>
+    <string-array name="visualizer_fade" translatable="false"><item>Transitions</item><item>Long</item><item>Short</item><item>None</item></string-array>
+    <string-array name="visualizer_fade_notes" translatable="false"><item>Effects take 8 to 16 seconds to come and go</item><item>Effects take 2 to 5 seconds to come and go</item><item>Effects come and go almost at once</item></string-array>
+    <string-array name="visualizer_adapt_notes" translatable="false"><item>Slows down when it gets too heavy</item><item>Gets a little softer before it slows down</item><item>Gets softer before it slows down</item></string-array>
+    <string-array name="visualizer_feel_notes" translatable="false"><item>Follows how busy the music is</item><item>Slower and gentler</item><item>In between</item><item>Faster and harder</item></string-array>
+    <string-array name="visualizer_reaction_notes" translatable="false"><item>Gentle, reacts to loud bass</item><item>Reacts to changes in the sound</item><item>Follows the rhythm as closely as it can</item></string-array>
+    <string-array name="visualizer_sensitivity_notes" translatable="false"><item>Fewer beats, for Precise only</item><item>For Precise only</item><item>More beats, for Precise only</item></string-array>
+    <string-array name="visualizer_pace_notes" translatable="false"><item>Shapes stay 5 to 10 seconds</item><item>Shapes stay 10 to 30 seconds</item><item>Shapes stay 30 to 60 seconds</item><item>Shapes stay 60 to 90 seconds</item></string-array>
+    <string-array name="visualizer_relief_notes" translatable="false"><item>Shapes are flat</item><item>Shapes tilt, near parts are thicker</item><item>Shapes tilt a lot, near parts are much thicker</item></string-array>
+    <string-array name="visualizer_stay" translatable="false"><item>Effect duration</item><item>Short</item><item>Medium</item><item>Long</item><item>Extra long</item></string-array>
+    <string-array name="visualizer_stay_notes" translatable="false"><item>Effects stay 15 to 30 seconds</item><item>Effects stay 30 to 55 seconds</item><item>Effects stay 55 to 90 seconds</item><item>Effects stay 90 to 150 seconds</item></string-array>
+    <string-array name="visualizer_often" translatable="false"><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <!-- In VisualizerOptions' order. -->
     <array name="visualizer_lists" translatable="false">
         <item>@array/visualizer_enabled</item>
@@ -86,6 +95,10 @@
         <item>@array/visualizer_lava</item>
         <item>@array/visualizer_machine</item>
         <item>@array/visualizer_adapt</item>
+        <item>@array/visualizer_stay</item>
+        <item>@array/visualizer_often</item>
+        <item>@array/visualizer_often</item>
+        <item>@array/visualizer_often</item>
     </array>
     <string-array name="visualizer_shape_names" translatable="false">
         <item>Circle</item><item>Sound wave</item><item>Spikes</item><item>Scribble</item><item>Petals</item><item>Spiral</item>

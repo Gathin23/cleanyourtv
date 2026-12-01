@@ -29,8 +29,9 @@ final class SceneShow {
     private static final float FADE_S = 16f;
     private static final float BRIEF_FADE_S = 5f;
     private static final float BRIEF_RISE_S = 8f;
-    private static final float MAIN_MIN_S = 55f;
-    private static final float MAIN_MAX_S = 90f;
+    /** How long one is the picture itself, at least and at most, by STAY, and how the time between them goes along. */
+    private static final float[][] STAYS = {{15f, 30f, 0.3f}, {30f, 55f, 0.6f}, {55f, 90f, 1f}, {90f, 150f, 1.5f}};
+    private static final int USUAL = 2;
     /** Long, short, next to none. */
     private static final float[] FADES = {1f, 0.3f, 0.03f};
     private static final float CHAIN = 0.45f;
@@ -44,6 +45,7 @@ final class SceneShow {
     /** The main picture never leaves, and there is always a scene under it. */
     private final boolean chaos;
     private final int fade;
+    private final float[] stay;
     /** Scenes may follow each other, and the time between them differs more. */
     private final boolean mixed;
     private final boolean always;
@@ -55,8 +57,9 @@ final class SceneShow {
     /** The last few, the latest first. */
     private final int[] recent = new int[3];
     /** 0 waiting, 1 fading in behind, 2 behind, 3 rising, 4 main, 5 sinking, 6 behind again, 7 fading out,
-     *  8 going for another scene, 9 coming after one. */
+     *  8 going for another scene, 9 coming after one, 10 coming as another goes. */
     private int phase;
+    private int from = NONE;
     private float left;
     private float length;
     private boolean onlyBehind;
@@ -66,6 +69,11 @@ final class SceneShow {
      * other comes; fade is how long that takes, as VisualizerOptions has it. One that is the only one stays up all the time; several such share the time.
      */
     SceneShow(int[] often, int together, int fade, boolean mixed, Random random) {
+        this(often, together, fade, mixed, USUAL, random);
+    }
+
+    SceneShow(int[] often, int together, int fade, boolean mixed, int stay, Random random) {
+        this.stay = STAYS[stay];
         this.often = often.clone();
         this.together = together != VisualizerOptions.APART;
         chaos = together == VisualizerOptions.ALWAYS;
@@ -104,6 +112,13 @@ final class SceneShow {
             return false;
         }
         if (phase == 4 && another()) {
+            if (!chaos) {
+                from = scene;
+                scene = take();
+                onlyBehind = false;
+                enter(10);
+                return true;
+            }
             enter(8);
             return false;
         }
@@ -118,7 +133,7 @@ final class SceneShow {
             enter(9);
             return true;
         }
-        if (phase == 9) {
+        if (phase >= 9) {
             enter(4);
             return false;
         }
@@ -169,8 +184,8 @@ final class SceneShow {
     private void enter(int next) {
         phase = next;
         boolean brief = behind() < LEAST_BEHIND;
-        if (next == 8 || next == 9) {
-            length = left = FADES[fade] * BRIEF_RISE_S / 2;
+        if (next >= 8) {
+            length = left = FADES[fade] * (next == 10 ? BRIEF_RISE_S : BRIEF_RISE_S / 2);
             return;
         }
         if (next == 3 || next == 5) {
@@ -186,7 +201,7 @@ final class SceneShow {
         switch (next) {
             case 0: length = (40f + random.nextFloat() * 50f) * pause(); break;
             case 2: length = onlyBehind ? 25f + random.nextFloat() * 25f : brief ? 0.1f : 8f + random.nextFloat() * 8f; break;
-            case 4: length = MAIN_MIN_S + random.nextFloat() * (MAIN_MAX_S - MAIN_MIN_S); break;
+            case 4: length = stay[0] + random.nextFloat() * (stay[1] - stay[0]); break;
             case 6: length = shapesJoin ? 18f + random.nextFloat() * 25f : brief ? 0.1f : 6f + random.nextFloat() * 8f; break;
             default: length = FADES[fade] * (brief ? BRIEF_FADE_S : FADE_S); break;
         }
@@ -197,7 +212,7 @@ final class SceneShow {
     private float pause() {
         if (chaos) return 0.03f;
         float differs = mixed ? 0.2f + 1.6f * random.nextFloat() : 1f;
-        return differs * (most == VisualizerOptions.RARELY ? 3f : most == VisualizerOptions.OFTEN ? 0.35f
+        return stay[2] * differs * (most == VisualizerOptions.RARELY ? 3f : most == VisualizerOptions.OFTEN ? 0.35f
                 : most == VisualizerOptions.ONLY ? 0.02f : 1f);
     }
 
@@ -209,6 +224,15 @@ final class SceneShow {
         return scene;
     }
 
+    /** The scene that goes as this one comes, or NONE, and how strongly it still shows. */
+    int leaving() {
+        return phase == 10 ? from : NONE;
+    }
+
+    float leavingStrength() {
+        return phase == 10 ? 1f - through() : 0f;
+    }
+
     boolean showing() {
         return phase != 0;
     }
@@ -217,7 +241,7 @@ final class SceneShow {
     float strength() {
         float t = through();
         if (phase == 8) return 1f - t;
-        if (phase == 9) return t;
+        if (phase == 9 || phase == 10) return t;
         float behind = behind();
         // Apart, the scene has the second half of the way in and the first of the way out.
         if (!together) t = phase == 5 ? half(progress() * 2f) : half(progress() * 2f - 1f);

@@ -89,10 +89,13 @@ final class GalaxyScene extends Scene {
     private float time;
     private float burst;
     private float burstSpeed;
-    private float angle;
+    private final Camera camera;
+    private final float[] lean = new float[16];
+    private final float[] leaning = new float[16];
 
     GalaxyScene(Random random) {
         this.random = random;
+        camera = new Camera(random, false);
         for (int i = 0; i < POINTS * 4; i++) seeds.put(random.nextFloat());
         seeds.position(0);
     }
@@ -132,7 +135,7 @@ final class GalaxyScene extends Scene {
             }
         }
         time += dt * (0.5f + 1.5f * m.energy);
-        angle += dt * (0.07f + 0.25f * m.energy);
+        camera.update(m, dt);
         // Thrown out by a kick, drawn back like on a spring that hardly overshoots.
         if (m.beat) burstSpeed += 1.5f + 4.5f * m.strength;
         for (int step = 0; step < 4; step++) {
@@ -149,8 +152,19 @@ final class GalaxyScene extends Scene {
 
     @Override void draw(Music m, int w, int h, boolean lite) {
         Matrix.perspectiveM(proj, 0, 50f, w / (float) h, 0.1f, 30f);
-        Matrix.setLookAtM(view, 0, 3.0f * (float) Math.sin(angle), 1.7f + 0.9f * (float) Math.sin(angle * 0.63f),
-                3.0f * (float) Math.cos(angle), 0, 0, 0, 0, 1, 0);
+        // Usually a little from above.
+        float up = Math.max(-1.2f, Math.min(1.35f, 0.42f + 0.8f * camera.pitch));
+        float far = 3.5f * camera.distance;
+        float sin = (float) Math.sin(camera.yaw);
+        float cos = (float) Math.cos(camera.yaw);
+        float flat = far * (float) Math.cos(up);
+        // To the side of it, the look goes along.
+        float ax = camera.side * cos;
+        float az = -camera.side * sin;
+        Matrix.setLookAtM(view, 0, flat * sin + ax, far * (float) Math.sin(up), flat * cos + az, ax * 0.6f, 0, az * 0.6f, 0, 1, 0);
+        Matrix.setRotateM(lean, 0, (float) Math.toDegrees(camera.roll), 0, 0, 1);
+        Matrix.multiplyMM(leaning, 0, lean, 0, view, 0);
+        System.arraycopy(leaning, 0, view, 0, 16);
         GLES20.glUseProgram(program);
         GLES20.glEnable(GLES20.GL_BLEND);
         GLES20.glBlendFunc(GLES20.GL_ONE, GLES20.GL_ONE);
