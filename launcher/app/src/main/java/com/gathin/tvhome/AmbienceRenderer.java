@@ -330,6 +330,7 @@ final class AmbienceRenderer {
             case SceneShow.GALAXY: return new GalaxyScene(random);
             case SceneShow.LASERS: return new LaserScene(random);
             case SceneShow.INK: return new InkScene(random);
+            case SceneShow.LAVA: return new LavaScene(random);
             default: return new NetworkScene(random);
         }
     }
@@ -690,6 +691,7 @@ final class AmbienceRenderer {
         music.punch = punch;
         music.hurry = preview != MusicVisual.PREVIEW_OFF;
         music.beat = beat;
+        music.speed = dt / real;
         music.strength = reaction != null ? reaction.strength : energy;
         sceneColors(t);
         now.update(music, dt);

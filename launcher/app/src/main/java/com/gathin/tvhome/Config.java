@@ -867,6 +867,7 @@ final class Config {
             case VisualizerOptions.LASERS: return often(string(json, "visualizer_lasers", "off"));
             case VisualizerOptions.INK: return often(string(json, "visualizer_ink", "off"));
             case VisualizerOptions.NETWORK: return often(string(json, "visualizer_network", "off"));
+            case VisualizerOptions.LAVA: return often(string(json, "visualizer_lava", "off"));
             case VisualizerOptions.RELIEF: {
                 String word = string(json, "visualizer_depth", "off");
                 return "strong".equals(word) ? 2 : "normal".equals(word) ? 1 : 0;

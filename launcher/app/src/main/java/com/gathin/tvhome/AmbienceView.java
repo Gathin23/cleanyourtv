@@ -261,6 +261,7 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
             long slowedAt = 0;
             int slowedFor = 0;
             long tryAfter = PATIENCE_MS;
+            int settling = 2;
             while (running) {
                 if (!renderer.frame(capture, capturing && started)) {
                     EGL14.eglSwapBuffers(display, surface);
@@ -272,9 +273,11 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
                 if (++frames == MEASURE_FRAMES) {
                     long interval = (now - windowStart) / frames;
                     // The fractals give up pixels first: slowing down would stay for everything after them.
-                    boolean eased = interval > frameMs + 1 && renderer.easeScene();
+                    // Getting going takes longer than what comes after it.
+                    settling--;
+                    boolean eased = settling <= 0 && interval > frameMs + 1 && renderer.easeScene();
                     if (eased) Log.i(TAG, "the scene took " + interval + " ms a frame, so it gets fewer pixels");
-                    if (!eased && interval > frameMs * 13 / 10) {
+                    if (!eased && settling <= 0 && interval > frameMs * 13 / 10) {
                         if (frameMs < 33) frameMs = 33;
                         else renderer.setLite(true);
                         slowedAt = now;

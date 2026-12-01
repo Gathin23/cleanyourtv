@@ -11,6 +11,8 @@ abstract class Scene {
         float punch;
         boolean beat;
         float strength;
+        /** How much faster than the clock update()'s dt goes. */
+        float speed = 1f;
         /** On show in the settings: through all its versions, quickly and in order. */
         boolean hurry;
         /** Two colours that go together and stand out from each other, r, g, b. */

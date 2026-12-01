@@ -40,6 +40,7 @@
     <string-array name="visualizer_relief" translatable="false"><item>Depth</item><item>Off</item><item>Normal</item><item>Strong</item></string-array>
     <string-array name="visualizer_ink" translatable="false"><item>Ink</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_network" translatable="false"><item>Network</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
+    <string-array name="visualizer_lava" translatable="false"><item>Lava lamp</item><item>Off</item><item>Rarely</item><item>Sometimes</item><item>Often</item><item>Only</item></string-array>
     <string-array name="visualizer_together" translatable="false"><item>Mix with the shapes</item><item>No</item><item>Sometimes</item><item>Always</item></string-array>
     <string-array name="visualizer_together_notes" translatable="false"><item>Shapes leave before an effect comes</item><item>May blend with or sit behind shapes</item><item>Chaos: shapes over an effect, all the time</item></string-array>
     <string-array name="visualizer_order" translatable="false"><item>Order</item><item>Alternate</item><item>Mixed</item></string-array>
@@ -80,6 +81,7 @@
         <item>@array/visualizer_together</item>
         <item>@array/visualizer_fade</item>
         <item>@array/visualizer_order</item>
+        <item>@array/visualizer_lava</item>
     </array>
     <string-array name="visualizer_shape_names" translatable="false">
         <item>Circle</item><item>Sound wave</item><item>Spikes</item><item>Scribble</item><item>Petals</item><item>Spiral</item>
