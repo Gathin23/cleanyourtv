@@ -277,3 +277,29 @@ added here.
   Its Home-key fallback needs key filtering ([#2779](https://github.com/Gathin23/cleanyourtv/issues/2779)).
 - **Undo:** set the two app-ops back to `default`, run `cmd appops write-settings` again, and switch the helper
   off in Settings > Accessibility.
+
+## A 43-inch unit that reports `MiTV-MZTU1` (29 November 2026)
+
+Another 43-inch owner report ([#4635](https://github.com/Gathin23/cleanyourtv/issues/4635)) does not carry the
+identity the rest of this page describes: its Android model is `MiTV-MZTU1`, not `MiTV-MZTU0` / `river`, and
+its build is `UKN1.240806.017.V816.0.26.6.8.3.UZTMBTV` on Android TV 14. Model and build are the ones
+[issue #3368](https://github.com/Gathin23/cleanyourtv/issues/3368) diagnosed on a 55-inch A Pro 2026
+(`stepup`, MediaTek MT5873, the same build string), so what these sets share is the retail name and the
+`V816.0.26.6.8.3` firmware line, not the panel, the board or the chip.
+
+On that unit [the 2026 list](../../examples/xiaomi-tv-a-pro-2026/debloat.txt) was applied with
+`tools/disable.ps1`, after which the set detected no USB device at all, and `tools/restore.ps1` on the same
+list did not bring the port back. That is the trap
+[TROUBLESHOOTING](../TROUBLESHOOTING.md#working-on-the-tv) covers under **"USB devices go dead while USB
+debugging is on"**: this build's `/vendor/etc/init/hw/init.common.usb.rc` loads the dual-role `mtu3` controller
+as a gadget whenever `persist.sys.usb.config=adb`, and as a host only at `none`, so ADB and a USB host port
+cannot both be on; #3368 found the port still dead after re-enabling every package that set's list had
+disabled. The three packages his report names as disabled - `com.iwedia.tvinput`,
+`com.mediatek.dtv.tvinput.isdbtuner` and `com.mediatek.dtv.tvinput.atsctuner` - are the ones the list's own
+header records as already off at the factory, not lines it switches off.
+
+The report carries no `getprop persist.sys.usb.config`, no kernel-log `mtu3_dev_en` line, no `/dev/bus/usb`
+listing and no `dumpsys usb | grep host_connected` from that set, so its board is identified by model and
+build here, and the USB behaviour above is the build's known one rather than a reading taken on his unit. No
+list is added for `MiTV-MZTU1`, and the warning further up holds in this direction too: a shared retail name
+does not make the hardware interchangeable.
