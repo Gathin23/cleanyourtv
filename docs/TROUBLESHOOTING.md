@@ -952,6 +952,11 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   Thomson 40FG2S14W (Expressluck `nagata`, Android TV 14 `UKNV.260317.001`) and both fallbacks are there,
   but that boot has not been tried ([notes](devices/thomson-40fg2s14w.md),
   [#1350](https://github.com/Gathin23/cleanyourtv/issues/1350)).
+  The boot that settles it has to be a real one: the remote's power button puts most sets in standby, where
+  Android never restarts, so a handover can look right for weeks and the first `reboot` or mains power cycle
+  is the one that goes black, with user 0 left in `BOOTING` (a projector woken from fast standby for three
+  weeks, [#4478](https://github.com/Gathin23/cleanyourtv/issues/4478),
+  [notes](devices/xgimi-z9x-dohko-android14.md)).
 - **Stuck on the boot animation after the launcher change, ADB gone** (JVC LT-43N7115, CVTE
   `TP.SK706S.PC822`, Android 11, [#741](https://github.com/Gathin23/cleanyourtv/discussions/741)): the stock
   launcher `com.cvte.tv.launcher.space` was disabled and a remote-key helper enabled before one reboot.
