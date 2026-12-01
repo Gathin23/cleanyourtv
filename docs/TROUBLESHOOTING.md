@@ -45,6 +45,19 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   name or with the `android.settings.APPLICATION_DEVELOPMENT_SETTINGS` action. Install an app that
   opens activities by name (Activity Launcher) from the Play Store, open that screen and switch on
   USB debugging there. When no app can open it either, see the carrier-box bullet above.
+- **Fire TV: the switch is called "ADB debugging", not "USB debugging", and the quick start's menu does not
+  lead to it.** On a Fire TV stick or box the page is Settings > My Fire TV > Developer options >
+  **ADB debugging**, on Fire OS 6, 7 and 8 alike. Where that Developer options entry is not in the menu yet,
+  Settings > My Fire TV > About and seven presses of select on the first entry add it
+  ([the 2018 4K stick's header](../examples/amazon-fire-tv-stick-4k-2018/debloat.txt) for Fire OS 6,
+  [the 2023 one](../examples/amazon-fire-tv-stick-4k-2023/debloat.txt) for 8). A Fire TV *television* keeps the
+  same switches under Settings > Device & Software > Developer options
+  ([the Insignia note](devices/insignia-ns55f301na22-aftdct31.md)). The port is 5555 and `ro.adb.secure=1`, so the
+  TV asks for the authorisation prompt and there is no pairing code to type. A data cable into the stick's USB
+  port carries ADB too, but for the stock `adb -d shell` only: every script here speaks TCP
+  ([#2950](https://github.com/Gathin23/cleanyourtv/issues/2950)). Switch it off again in that same menu, or from the
+  shell with `settings put global adb_enabled 0`, which closes 5555
+  ([the Lite's header](../examples/amazon-fire-tv-stick-lite-2020/debloat.txt)).
 - **The firmware's own `ADB debug` switch and Android's Developer options both exist, and Android's
   pairing never completes while the vendor switch is on.** On a
   [Magcubic HY300 PRO (not the Plus)](https://github.com/Gathin23/cleanyourtv/issues/4296), Android 14,
