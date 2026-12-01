@@ -37,7 +37,6 @@ public final class LauncherSettingsActivity extends Activity {
     private TextView wallpaperChoice;
     private TextView themeChoice;
     private TextView visualizerChoice;
-    private static final String[] VISUALIZER_MODES = {"off", "bars", "ambience"};
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
@@ -129,7 +128,7 @@ public final class LauncherSettingsActivity extends Activity {
         themeChoice = findViewById(R.id.themeChoice);
         themeChoice.setOnClickListener(v -> showThemePicker());
         visualizerChoice = findViewById(R.id.visualizerChoice);
-        visualizerChoice.setOnClickListener(v -> showVisualizerPicker());
+        visualizerChoice.setOnClickListener(v -> open(new Intent(this, VisualizerSettingsActivity.class)));
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
         animationsChoice = findViewById(R.id.animationsChoice);
@@ -268,29 +267,6 @@ public final class LauncherSettingsActivity extends Activity {
         finish();
     }
 
-    private void showVisualizerPicker() {
-        String[] labels = {getString(R.string.off), getString(R.string.visualizer_bars),
-                getString(R.string.visualizer_ambience)};
-        int checked = java.util.Arrays.asList(VISUALIZER_MODES).indexOf(visualizerMode());
-        new AlertDialog.Builder(this)
-                .setTitle(R.string.visualizer_label)
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
-                    dialog.dismiss();
-                    choices.edit().putString(Config.VISUALIZER_KEY, VISUALIZER_MODES[which]).apply();
-                    changed();
-                    refresh();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    /** The saved mode, else what the active theme sets. */
-    private String visualizerMode() {
-        String mode = Config.visualizerMode(this);
-        if (mode != null) return mode;
-        return Config.visualizer(this) ? Config.visualizerStyle(this) : "off";
-    }
-
     /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
     private void showOpenOnStartPicker() {
         PackageManager pm = getPackageManager();
@@ -391,9 +367,10 @@ public final class LauncherSettingsActivity extends Activity {
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
         String theme = ThemeLibrary.current(this);
         themeChoice.setText(getString(R.string.theme_state, theme != null ? theme : getString(R.string.theme_unknown)));
-        String mode = visualizerMode();
-        visualizerChoice.setText(getString(R.string.visualizer_state, getString("bars".equals(mode)
-                ? R.string.visualizer_bars : "ambience".equals(mode) ? R.string.visualizer_ambience : R.string.off)));
+        VisualizerOptions visual = Config.visualizerOptions(this);
+        visualizerChoice.setText(getString(R.string.visualizer_state, getString(!visual.is(VisualizerOptions.ENABLED)
+                ? R.string.off : visual.get(VisualizerOptions.STYLE) == VisualizerOptions.AMBIENCE
+                ? R.string.visualizer_ambience : R.string.visualizer_bars)));
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 
@@ -402,6 +379,13 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains("animations") || choices.contains("advanced_effects")
                 || choices.contains(Config.WALLPAPER_CHOICE_KEY) || choices.contains(Config.DOCK_OPACITY_KEY)
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        // Back from the Visualizer page, whose choices the Visualizer row shows.
+        refresh();
     }
 
     private void open(Intent intent) {

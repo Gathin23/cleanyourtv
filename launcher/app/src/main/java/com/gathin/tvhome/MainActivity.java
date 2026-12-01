@@ -882,6 +882,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         });
         btnLibraryTop.setVisibility(cfg.libraryButton && cfg.appLibrary ? View.VISIBLE : View.GONE);
         addTopBarApps(cfg.topBarApps, cfg.launchActions);
+        if (Config.screensaverPill(this)) addScreensaverPill();
         iconOnlyButtons = cfg.iconOnlyButtons;
         topMenu = cfg.topMenu;
         wifiIconOnly = iconOnlyButtons && cfg.wifiLabelWidth <= 0;
@@ -939,7 +940,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
             }
-            int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
+            int firstButton = screensaverPill != null ? screensaverPill.getId()
+                    : btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
@@ -2689,6 +2691,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             bar.addView(button, bar.indexOfChild(getResources().getBoolean(R.bool.rtl_menu_bar) ? btnVpn : btnWifi));
             topAppButtons.add(button);
         }
+    }
+
+    /** The bar's first button when screensaver_pill is on, else null. */
+    private View screensaverPill;
+
+    /** screensaver_pill: a round button left of Inputs that starts the TV's screensaver at once. */
+    private void addScreensaverPill() {
+        ViewGroup bar = findViewById(R.id.topButtons);
+        TextView button = (TextView) getLayoutInflater().inflate(R.layout.top_app_button, bar, false);
+        button.setId(View.generateViewId());
+        button.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_screensaver, 0, 0, 0);
+        button.setContentDescription(getString(R.string.dream_name));
+        button.setOnClickListener(v -> open(RemoteKeys.screensaver(this)));
+        button.setOnLongClickListener(v -> {
+            open(new Intent(this, VisualizerSettingsActivity.class));
+            return true;
+        });
+        // Before Inputs; the Hebrew bar runs the other way, so after it there.
+        bar.addView(button, bar.indexOfChild(btnInputs) + (getResources().getBoolean(R.bool.rtl_menu_bar) ? 1 : 0));
+        screensaverPill = button;
+        topAppButtons.add(button);   // shares the pills' key guard and focus effect
     }
 
     @Override public void onLibraryUp() {

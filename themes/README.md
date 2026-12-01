@@ -171,7 +171,29 @@ A new key needs one there in the same pull request.
 | `wallpaper_order` | `shuffle` or `sequential` | How a collection advances. `shuffle` (the default, and what launchers did before this key existed) avoids repeating the current picture; `sequential` walks the folder in filename order and wraps at the end. An unknown value falls back to `shuffle` |
 | `fx_volume` | 0 to 100 | Level of the theme's `fx/` sounds (see [Sound and sprite effects](#sound-and-sprite-effects)); 100 by default |
 | `visualizer` | bool | A music visualizer behind Home and in the clock screensaver, see [Music visualizer](#music-visualizer) (`false` by default) |
+| `screensaver_pill` | bool | A round moon button left of Inputs that starts the TV's screensaver at once, or the launcher's clock where the firmware has no shortcut for it (`false` by default) |
 | `visualizer_style` | `bars` or `ambience` | Spectrum bars, or feedback trails in the style of the old Windows Media Player (`bars` by default) |
+| `visualizer_resolution` | 0 to 100 | Percent of the screen's width and height `ambience` renders at, sharper as it goes up and heavier on the GPU. On a 4K TV that runs apps at 1080p, 100 is 1080p; 0, the default, is a third of the screen on TVs under 3 GB of RAM and half otherwise |
+| `visualizer_adapt` | 50 to 100 | 70 or 50: how far, in percent of that, `ambience` may go down by itself while frames come late, rather than slow down; 100, the default, for never |
+| `visualizer_lines` | `classic` or `smooth` | `smooth` rounds the curves of `ambience` between their points and gives lines and dots soft edges instead of stair steps (`classic` by default) |
+| `visualizer_reaction` | `classic`, `strong` or `tight` | `strong` measures beats and energy against the music itself, so `ambience` also reacts to loud, compressed songs; `tight` listens more often and goes by each beat's attack, for fast music such as techno and hardcore (`classic` by default) |
+| `visualizer_pipes` | `off`, `sometimes` or `only` | See-through glowing pipes roaming freely through 3D space, as one of `ambience`'s effects: busier music brings more of them, and each goes at the pace of its own part of the spectrum (`off` by default) |
+| `visualizer_numbers` | `off`, `sometimes` or `only` | A grid of counting numbers that now and then comes up slowly behind `ambience`, takes its place for a minute or so and goes again, with primes, sequences and other patterns in a second colour, flat or as a tunnel, a globe or a corridor (`off` by default) |
+| `visualizer_fractals` | `off`, `sometimes` or `only` | Fractals that take the place of `ambience` for a minute or so now and then: Julia and Mandelbrot sets and others, one bending into the next, their shape and colours moved by the music (`off` by default) |
+| `visualizer_wormhole` | `off`, `rarely`, `sometimes`, `often` or `only` | Flying through a bending tunnel of glowing rings, as one of the scenes that take `ambience`'s place for a minute or so (`off` by default) |
+| `visualizer_waves` | `off`, `rarely`, `sometimes`, `often` or `only` | The sound as mountain ridges, swinging strings and spreading rings, bending into each other (`off` by default) |
+| `visualizer_galaxy` | `off`, `rarely`, `sometimes`, `often` or `only` | Thousands of points that form galaxies, globes, knots and more, thrown apart by the beats (`off` by default) |
+| `visualizer_lasers` | `off`, `rarely`, `sometimes`, `often` or `only` | Fans of laser beams whose patterns change with the beat, without strobing (`off` by default) |
+| `visualizer_ink` | `off`, `rarely`, `sometimes`, `often` or `only` | Coloured ink swirling in a fluid, with jets shot in by the beats (`off` by default) |
+| `visualizer_network` | `off`, `rarely`, `sometimes`, `often` or `only` | A web of points that grows with the music, with signals and bolts running along its links (`off` by default) |
+| `visualizer_lava` | `off`, `rarely`, `sometimes`, `often` or `only` | The screen as a lava lamp: wax that the bass heats and the beats shake (`off` by default) |
+| `visualizer_machine` | `off`, `rarely`, `sometimes`, `often` or `only` | A flight through a machine of gears and pistons in large dots and a handful of colours (`off` by default) |
+| `visualizer_depth` | `off`, `normal` or `strong` | Turns the shapes of `ambience` in space: near lines thicker and brighter, far ones thinner and dimmer; best with `visualizer_lines` `smooth` (`off` by default) |
+| `visualizer_together` | `true`, `false` or `always` | Scenes and pipes of `ambience` may be behind, mixed and cross-faded with its shapes; `false` keeps them apart, one gone before the other comes, and `always` has both all the time (`true` by default) |
+| `visualizer_fade` | `long`, `short` or `off` | How long the scenes and pipes of `ambience` take to come and go (`long` by default) |
+| `visualizer_order` | `alternate` or `mixed` | `mixed` lets scenes of `ambience` follow each other without its shapes between them (`alternate` by default) |
+| `visualizer_feel` | `auto`, `calm`, `balanced` or `hard` | How hard `ambience` takes the music; `auto` goes by the music itself (`balanced` by default) |
+| `visualizer_negative` | bool | Now and then the lines of `ambience` fade to their opposite colours and back; the background and the trails stay as they are (`false` by default) |
 | `visualizer_color` | `#RRGGBB` | First visualizer colour; white by default |
 | `visualizer_color_2` | `#RRGGBB` | Second visualizer colour; `#6EC1FF` by default |
 | `wallpaper_dim` | 0 to 90 | Black overlay over wallpaper images, in percent; 0 by default and no shade view at all |

@@ -49,8 +49,6 @@ final class Config {
      * resume when it differs, however the settings were left (see MainActivity#onResume).
      */
     static final String SETTINGS_REVISION_KEY = "settings_revision";
-    /** off, bars or ambience, chosen in Launcher settings; a theme switch leaves it alone. */
-    static final String VISUALIZER_KEY = "visualizer_mode";
 
     /** True when Launcher settings changed something since Home was built at revision {@code seen}. */
     static boolean settingsChanged(long seen, long current) {
@@ -823,32 +821,83 @@ final class Config {
         return json == null ? 100 : integer(json, "fx_volume", 100, 0, 100);
     }
 
+    /** The Visualizer page's choices, see VisualizerOptions. */
+    static final String VISUALIZER_NAME = "visualizer";
+
     static boolean visualizer(Context ctx) {
-        String mode = visualizerMode(ctx);
-        if (mode != null) return !"off".equals(mode);
-        JSONObject json = themeJson(ctx);
-        return json != null && bool(json, "visualizer", false);
+        return visualizerOptions(ctx).is(VisualizerOptions.ENABLED);
     }
 
-    static String visualizerMode(Context ctx) {
-        return ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE).getString(VISUALIZER_KEY, null);
+    static VisualizerOptions visualizerOptions(Context ctx) {
+        JSONObject read = themeJson(ctx);
+        JSONObject json = read == null ? new JSONObject() : read;
+        SharedPreferences chosen = ctx.getSharedPreferences(VISUALIZER_NAME, Context.MODE_PRIVATE);
+        return new VisualizerOptions(i -> themeOption(json, i), i -> chosen.getInt(VisualizerOptions.KEYS[i], -1),
+                color(json, "visualizer_color", 0xFFFFFFFF), color(json, "visualizer_color_2", 0xFF6EC1FF));
     }
 
-    static String visualizerStyle(Context ctx) {
-        String mode = visualizerMode(ctx);
-        if (mode != null && !"off".equals(mode)) return mode;
-        JSONObject json = themeJson(ctx);
-        return json == null ? "bars" : string(json, "visualizer_style", "bars");
+    /** A theme's value for a setting as VisualizerOptions numbers it, or -1. */
+    private static int themeOption(JSONObject json, int setting) {
+        switch (setting) {
+            case VisualizerOptions.ENABLED: return bool(json, "visualizer", false) ? 1 : 0;
+            case VisualizerOptions.STYLE: return "ambience".equals(string(json, "visualizer_style", "bars")) ? 1 : 0;
+            // Never over 100: a 4K layer left a Sony VH1's display half switched to its 4K UI mode until a restart.
+            case VisualizerOptions.RESOLUTION: return integer(json, "visualizer_resolution", 0, 0, 100);
+            case VisualizerOptions.LINES: return "smooth".equals(string(json, "visualizer_lines", "classic")) ? 1 : 0;
+            case VisualizerOptions.REACTION: {
+                String word = string(json, "visualizer_reaction", "classic");
+                return "tight".equals(word) ? VisualizerOptions.TIGHT : "strong".equals(word) ? 1 : 0;
+            }
+            case VisualizerOptions.NEGATIVE: return bool(json, "visualizer_negative", false) ? 1 : 0;
+            case VisualizerOptions.PIPES: return often(string(json, "visualizer_pipes", "off"));
+            case VisualizerOptions.NUMBERS: return often(string(json, "visualizer_numbers", "off"));
+            case VisualizerOptions.FRACTALS: return often(string(json, "visualizer_fractals", "off"));
+            case VisualizerOptions.WORMHOLE: return often(string(json, "visualizer_wormhole", "off"));
+            case VisualizerOptions.WAVES: return often(string(json, "visualizer_waves", "off"));
+            case VisualizerOptions.GALAXY: return often(string(json, "visualizer_galaxy", "off"));
+            case VisualizerOptions.LASERS: return often(string(json, "visualizer_lasers", "off"));
+            case VisualizerOptions.INK: return often(string(json, "visualizer_ink", "off"));
+            case VisualizerOptions.NETWORK: return often(string(json, "visualizer_network", "off"));
+            case VisualizerOptions.LAVA: return often(string(json, "visualizer_lava", "off"));
+            case VisualizerOptions.MACHINE: return often(string(json, "visualizer_machine", "off"));
+            case VisualizerOptions.ADAPT: {
+                int least = integer(json, "visualizer_adapt", 100, 50, 100);
+                return least <= 60 ? 2 : least < 100 ? 1 : 0;
+            }
+            case VisualizerOptions.RELIEF: {
+                String word = string(json, "visualizer_depth", "off");
+                return "strong".equals(word) ? 2 : "normal".equals(word) ? 1 : 0;
+            }
+            case VisualizerOptions.TOGETHER: return "always".equals(string(json, "visualizer_together", "")) ? VisualizerOptions.ALWAYS
+                    : bool(json, "visualizer_together", true) ? 1 : 0;
+            case VisualizerOptions.ORDER: return "mixed".equals(string(json, "visualizer_order", "alternate")) ? 1 : 0;
+            case VisualizerOptions.FADE: {
+                String word = string(json, "visualizer_fade", "long");
+                return "off".equals(word) ? 2 : "short".equals(word) ? 1 : 0;
+            }
+            case VisualizerOptions.FEEL: {
+                String word = string(json, "visualizer_feel", "balanced");
+                return "auto".equals(word) ? VisualizerOptions.AUTOMATIC : "calm".equals(word) ? VisualizerOptions.CALM
+                        : "hard".equals(word) ? VisualizerOptions.HARD : VisualizerOptions.BALANCED;
+            }
+            default: return -1;
+        }
     }
 
-    static int visualizerColor(Context ctx) {
-        JSONObject json = themeJson(ctx);
-        return json == null ? 0xFFFFFFFF : color(json, "visualizer_color", 0xFFFFFFFF);
+    private static int often(String word) {
+        switch (word) {
+            case "rarely": return VisualizerOptions.RARELY;
+            case "sometimes": return VisualizerOptions.SOMETIMES;
+            case "often": return VisualizerOptions.OFTEN;
+            case "only": return VisualizerOptions.ONLY;
+            default: return VisualizerOptions.OFF;
+        }
     }
 
-    static int visualizerColor2(Context ctx) {
+    /** A round button left of Inputs that starts the screensaver (theme screensaver_pill); off by default. */
+    static boolean screensaverPill(Context ctx) {
         JSONObject json = themeJson(ctx);
-        return json == null ? 0xFF6EC1FF : color(json, "visualizer_color_2", 0xFF6EC1FF);
+        return json != null && bool(json, "screensaver_pill", false);
     }
 
     private static JSONObject readOverlay(Context ctx, File file, boolean mounted) {

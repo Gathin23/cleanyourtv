@@ -38,10 +38,9 @@ public class ClockActivity extends Activity {
         scene.useHomeWallpaper(this);
         boolean tile = getComponentName().getClassName().endsWith(".VisualizerTile");
         if (tile || Config.visualizer(this)) {
-            String style = Config.visualizer(this) ? Config.visualizerStyle(this) : "ambience";
             View content = findViewById(R.id.dreamContent);
             ViewGroup root = (ViewGroup) content.getParent();
-            visualizer = MusicVisual.create(this, true, style);
+            visualizer = MusicVisual.create(this, true);
             visualizer.setOnPlayingChanged(playing -> scene.setShown(!playing));
             root.addView(visualizer.view(), root.indexOfChild(content), new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
