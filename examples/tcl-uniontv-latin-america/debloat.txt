@@ -67,6 +67,24 @@
 # owner chose power_on_home with HOME_KEY_SERVICE=1, which landed on Home after a reboot, and accepted the cost
 # seen on the L40S6500 above: holding Volume Up moves one step per press. Tested the same day.
 #
+# Also confirmed 2026-11-29 on a TCL 32S615 (32", EU), the second EU unit: persist.tcl.client_type
+# TCL-EU-RT2841-S1 as the 32S5209K, on an earlier build than it (builder.20201203.103024, TCL software
+# V8-R41KT01-LF1V364, security patch 2020-11-01), Wi-Fi only. Applied with tools/disable.sh in four batches with
+# screenshots between them: every active line here that was installed (com.tcl.partnercustomizer.resource,
+# com.tcl.dashboard, com.tcl.waterfall.overseas, Red Bull TV and Twitch were not), both TVINPUT_ALLOW lines
+# included, which disabled cleanly. Kept by choice: katniss, speech.pumpkin and com.google.android.tts (Assistant
+# wanted), Prime Video, YouTube, Chromecast and the firmware updater; Netflix, commented out below, was turned off
+# too. After a reboot every disabled package stayed disabled except com.tcl.usercenter, which came back on (as on
+# the L40S6500), Wi-Fi reconnected by itself and Home came up on launcher/. launcher/ installed with
+# build-and-install.sh, Home confirmed with mResumedActivity; D-pad from all four edges checked, HDMI 2 opened from
+# the Inputs menu, and on the real remote Input, Settings, the YouTube and Prime Video buttons and the mic
+# (Assistant) worked, and a video played. It opens com.tcl.tv at every boot too; the owner kept that (no
+# HOME_KEY_SERVICE). Tested the same day. Two things seen on this unit:
+# - HDMI 1 was missing from the launcher's Inputs menu because it is hidden in the TV's own input settings
+#   (`settings get secure tv_input_hidden_inputs` names it); the launcher leaves hidden inputs out. Unhide it in
+#   the TV's Settings, not in the launcher.
+# - The Wi-Fi pill keeps saying "Wi-Fi": the Location writes in the Wi-Fi pill note below did not stick here.
+#
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-uniontv-latin-america/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-uniontv-latin-america/debloat.txt
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
@@ -78,7 +96,9 @@
 # Live TV app: com.tcl.tv (keep it, it owns tuner/HDMI playback; its TVActivity has a leanback entry, so
 # launcher/ needs live_tv_package com.tcl.tv - and hidden_apps needs com.tcl.tv added too, or it still
 # shows as a duplicate grid tile alongside the Inputs menu's "Live TV" row; the default hidden_apps only
-# excludes the placeholder com.mediatek.wwtv.tvcenter). Keep com.tcl.tvinput, com.tcl.tvpassthrough (the
+# excludes the placeholder com.mediatek.wwtv.tvcenter. A Live TV tile wanted in dock_apps stays out of
+# hidden_apps, which keeps an app off the dock as well; docked, it is not repeated in the grid, as on the
+# 32S615 unit). Keep com.tcl.tvinput, com.tcl.tvpassthrough (the
 # HDMI TvInputServices) and com.tcl.sourcemananger (source key / input panel). Inputs come from the
 # standard TvInputManager, so the launcher's Inputs menu lists them with the default config, but the HDMI
 # port states land on the wrong port (the empty HDMI 1 reads Connected): set inputs_cec_state_only true
@@ -93,6 +113,16 @@
 # +network`, then restart the launcher) - unlike config.xml's show_network_pill comment, which only
 # mentions this gate on Android 14. Ask before turning system Location on; it is a privacy-relevant change
 # beyond the app's own permission grant.
+# On the 32S615 unit those writes did not stick: location_mode read 3, but within about 10 ms of each
+# `+network` the system itself (uid 1000 in logcat) wrote `-network` back. The network provider there is
+# Google's (`dumpsys location`: network com.google.android.gms), and it waits for Google's "location accuracy"
+# consent; `+gps` was kept but counts for nothing, as no gps provider is registered. Settings > Device
+# Preferences > Location > "Use Wi-Fi to estimate location" opens that consent dialog
+# (com.google.android.gms/com.google.android.location.network.NetworkConsentActivity), and agreeing lets Google
+# collect the TV's Wi-Fi and sensor signals for its location service - more than the launcher needs, so ask
+# about that too. That owner declined and the pill says "Wi-Fi". Undo the failed writes with
+# `settings put secure location_providers_allowed -gps` and `settings delete secure location_mode` (unset there
+# before, with location_providers_allowed empty).
 #
 # Differences from the Thomson list, which keeps these three: com.tcl.partnercustomizer,
 # com.tcl.copydatatotv and com.tcl.common.terminalmanagerplus were disabled here with the remote, HDMI
