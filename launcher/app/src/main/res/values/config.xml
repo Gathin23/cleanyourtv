@@ -389,6 +389,10 @@
          HDMI 1 as connected and a device on HDMI 2 nowhere, while its CEC device list stays right. A device without
          CEC then shows no state at all. Off by default. Can also be set with "inputs_cec_state_only" in a theme. -->
     <bool name="inputs_cec_state_only">false</bool>
+    <!-- Opacity in percent (20-100) of the top-right buttons (Inputs, network, Settings) while focus is elsewhere;
+         they fade up to full when focus moves onto them. 100, the default, keeps them solid. A theme can set
+         "top_buttons_opacity": 40. -->
+    <integer name="top_buttons_opacity">100</integer>
     <!-- Names under every tile, not only the focused one: unfocused names stay dimmed, the focused one is full white.
          With dock_row the band grows down to hold the dock's names too. -->
     <bool name="always_show_names">false</bool>

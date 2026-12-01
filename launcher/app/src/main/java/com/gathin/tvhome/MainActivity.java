@@ -833,6 +833,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         }
 
+        // top_buttons_opacity: the top-right buttons rest faded and come up to full while one of them has focus.
+        if (cfg.topButtonsOpacity < 100) {
+            View topButtons = findViewById(R.id.topButtons);
+            float idle = cfg.topButtonsOpacity / 100f;
+            topButtons.setAlpha(idle);
+            getWindow().getDecorView().getViewTreeObserver().addOnGlobalFocusChangeListener((oldFocus, newFocus) -> {
+                boolean wasTop = within(topButtons, oldFocus);
+                boolean isTop = within(topButtons, newFocus);
+                if (wasTop != isTop) topButtons.animate().alpha(isTop ? 1f : idle).setDuration(180).start();
+            });
+        }
+
         btnInputs = findViewById(R.id.btnInputs);
         View btnSettings = findViewById(R.id.btnSettings);
         btnInputs.setOnClickListener(v -> showInputs());
@@ -987,6 +999,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (savedInstanceState == null && !openLauncherSettingsIfAsked(getIntent()) && !openLibraryIfAsked(getIntent())) {
             openInputsIfAsked(getIntent());
         }
+    }
+
+    /** Whether {@code view} is {@code parent} or sits inside it. */
+    private static boolean within(View parent, View view) {
+        for (View v = view; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+            if (v == parent) return true;
+        }
+        return false;
     }
 
     /**
