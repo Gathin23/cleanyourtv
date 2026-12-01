@@ -190,6 +190,10 @@
          with TV settings, Display, Network, Apps (re-enable an app) and Launcher settings, over whatever is on screen.
          Both keys can also be set from a theme's config.json ("settings_key_keycodes": [83]). -->
     <bool name="settings_key_panel">false</bool>
+    <!-- true: the on-screen Settings button on Home opens the same quick settings panel too, instead of the TV's
+         Settings (hold OK on it still opens the launcher menu). Off by default; independent of settings_key_panel,
+         which covers the remote's keys only. Also "settings_button_panel" in a theme's config.json. -->
+    <bool name="settings_button_panel">false</bool>
     <!-- true: those Settings buttons clear the TV Settings task before opening Settings (with settings_key_panel off).
          On some MediaTek boards KEYCODE_SETTINGS is also a global key: com.mediatek.tv.service opens Display & Sound in
          the same task before the helper sees the press, so Settings stacked on it and Back landed there (Skyworth
