@@ -1,0 +1,66 @@
+# BenQ GP520 projector (SDMC-built, model BenQGP01, device khandala, MediaTek m7632), Android TV 11 (SDK 30),
+# Google TV launcher, firmware RTMA.250416.017, security patch 2025-05-01.
+# The odm and system_ext layers identify as Dangbei DBOX02 (ro.product.odm.name Dangbei_DBOX02); only the product
+# layer is renamed BenQ_GP01. docs/devices/dangbei-dbox02.md is the same base on another build.
+#
+# Apply:   TV_HOST=<projector ip> tools/disable.sh examples/benq-gp520/debloat.txt
+# Undo:    TV_HOST=<projector ip> tools/restore.sh examples/benq-gp520/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Status: applied by hand with `pm disable-user --user 0` on 2026-10-23 (not with tools/disable.sh) and lived with
+# since. Rebooted several times: every package below stayed disabled, Home came up on the installed launcher, and
+# Wi-Fi came back on its own. This unit used two third-party launchers as Home in that time (a 54 KB apps-and-
+# inputs home, then a Google TV-style home); the Clean Your TV launcher was not installed on it.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx. HOME claimants on stock: launcherx,
+# com.google.android.tungsten.setupwraith/.RecoveryActivity and com.android.tv.settings/.system.FallbackHome.
+# launcherx is not an active line below: install the new launcher and set it as Home first
+# (launcher/build-and-install.sh does the handover), then apply this list.
+#
+# Known quirks on this firmware:
+# - Wait at least 15 s after a package change before rebooting or cutting power. Rebooted 2 s and 6 s after a
+#   `pm disable-user`, the change was lost (the package came back enabled); after 12 s it was kept.
+# - com.google.android.katniss (Assistant, voice search) cannot be kept disabled: com.mediatek.wwtv.tvcenter
+#   re-enables it within about a second whenever the Input button cold-starts tvcenter. tvcenter owns the inputs
+#   panel, so keep it (checked again 2026-11-29: re-enabled 0.7 s after the Input button cold-started tvcenter).
+#   If you'd rather the Assistant had no microphone, revoking it holds across reboots instead (the owner's choice
+#   on this unit, not part of the list):
+#     pm revoke com.google.android.katniss android.permission.RECORD_AUDIO
+#     appops set com.google.android.katniss RECORD_AUDIO ignore
+#   The voice-search button then shows a microphone prompt: choose "Deny & don't ask again". Choosing Allow
+#   gives the mic back. Undo (tools/restore.sh does not do this one):
+#     pm grant com.google.android.katniss android.permission.RECORD_AUDIO
+#     appops set com.google.android.katniss RECORD_AUDIO allow
+# - The remote's Settings (gear) and profile buttons go dead without launcherx; README.md has the full button map.
+# - Classic ADB on port 5555 over Wi-Fi (Settings > System > Developer options > USB debugging).
+# - Switch USB debugging off again when you are done and check with tools/adb-closed.py <projector ip>.
+#
+# KEEP, even though some names look like bloat:
+# - com.sdmc.remotecontrolservice: the remote's own accessibility service; leave it in
+#   enabled_accessibility_services when a launcher adds its own helper.
+# - com.mediatek.wwtv.tvcenter (Input button, inputs panel) and com.mediatek.tv.service (the hotkey service that
+#   answers YouTube, Prime Video, Netflix and the BenQ buttons).
+# - com.sdmc.kt: zoom, auto focus and keystone (the zoom and screen-adjustment buttons).
+# - The other com.sdmc.* packages (Bluetooth, factory and key tools, media player): none were touched.
+
+# Batch 1: telemetry and partner plumbing
+com.google.android.feedback
+com.google.android.partnersetup         # Google partner attribution pings
+
+# Batch 2: unused system extras
+com.google.android.apps.tv.dreamx       # Google TV ambient mode
+com.android.printspooler                # printing; nothing on a projector prints
+com.google.android.play.games
+
+# This set has these off; uncomment the ones you don't use.
+# com.amazon.amazonvideo.livingroom     # Prime Video; the remote's Prime Video button then does nothing
+# com.google.android.youtube.tvmusic    # YouTube Music
+# uk.co.freeview.tifbridge              # Freeview (UK) TV input bridge; only off because the owner has no use for it
+
+# Batch 3: launcher handover. setupwraith's RecoveryActivity claims HOME behind launcherx and takes Home once
+# launcherx is off. It can own the Wi-Fi saved during first setup: check
+# `dumpsys wifi | grep -o 'cname=[^ ]*'`, and if it names setupwraith, forget the network and join it again in
+# Settings > Network & Internet first, or disabling it deletes the network.
+# On this unit every saved network was owned by android.uid.system:1000; Wi-Fi stayed connected.
+# On Google TV, casting (Chromecast built-in) stops without setupwraith; comment out its line to keep casting.
+com.google.android.tungsten.setupwraith
