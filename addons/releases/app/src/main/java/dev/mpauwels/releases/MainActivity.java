@@ -36,8 +36,8 @@ import java.util.concurrent.Executors;
  * The tile and module card open this: what was added last, what Sonarr and Radarr release today, and what comes
  * in the next days, as past, present and future. Today is the lit panel, with a link to the queue at its foot.
  * OK on the link opens the Downloads view, and Back closes it. A title has no action of its own. It
- * reads the servers each time this screen opens, then the queue once a minute while the screen shows, and never
- * in the background.
+ * reads the servers each time this screen opens and again when the day changes, then the queue once a minute
+ * while the screen shows, and never in the background.
  */
 public class MainActivity extends Activity {
     private static final int PAPER = Row.PAPER, QUIET = Row.QUIET, GREEN = 0xFF7BD88F, RED = 0xFFFF6B5E, AMBER = 0xFFF0C05A;
@@ -68,14 +68,16 @@ public class MainActivity extends Activity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService net = Executors.newSingleThreadExecutor();
     private Posters posters;
-    private TextView title;
+    private TextView title, date;
     private LinearLayout page, home, downloads;
     private Column added, today, coming, going, blocked;
     private Config config;
     /** The Downloads view shows instead of the three columns. */
     private boolean open;
-    /** Counts the times the screen opened: work that an earlier time started is dropped. */
+    /** Counts the full reads: work that an earlier read started is dropped. */
     private volatile int run;
+    /** The day the lists were last read for without a problem; null until then. */
+    private LocalDate readDay;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -89,7 +91,8 @@ public class MainActivity extends Activity {
         LinearLayout header = new LinearLayout(this);
         title = Row.text(this, getString(R.string.app_name), 26, PAPER);
         header.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        header.addView(Row.text(this, longDate(LocalDate.now()), 14, QUIET));
+        date = Row.text(this, longDate(LocalDate.now()), 14, QUIET);
+        header.addView(date);
         page.addView(header);
 
         home = new LinearLayout(this);
@@ -147,7 +150,13 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        reload();
+    }
+
+    private void reload() {
         int mine = ++run;
+        LocalDate day = LocalDate.now();
+        date.setText(longDate(day));
         for (Column c : new Column[] {added, today, coming, going, blocked}) {
             c.rows.removeAllViews();
             c.foot.removeAllViews();
@@ -158,7 +167,6 @@ public class MainActivity extends Activity {
             note(today.rows, "No server is set. Run addons/releases/setup.sh on a computer.", 13, QUIET);
             return;
         }
-        LocalDate day = LocalDate.now();
         ZoneId zone = ZoneId.systemDefault();
         today.count.setText("reading…");
         net.execute(() -> {
@@ -166,16 +174,21 @@ public class MainActivity extends Activity {
             main.post(() -> {
                 if (mine != run || isFinishing()) return;
                 show(config, page, day, mine);
+                if (page.problems.isEmpty()) readDay = day;
                 showQueue(page, mine);
                 refreshLater(mine);
             });
         });
     }
 
-    /** Reads the queue again after a while, for as long as this screen shows. A read that fails keeps the old list. */
+    /** Reads the queue again after a while, for as long as this screen shows. A queue read that fails keeps the old list; a new day or an unread day brings a full read. */
     private void refreshLater(int mine) {
         main.postDelayed(() -> {
             if (mine != run) return;
+            if (!LocalDate.now().equals(readDay)) {
+                reload();
+                return;
+            }
             net.execute(() -> {
                 Page page = new Page();
                 readQueue(config.radarr, config.sonarr, page);
