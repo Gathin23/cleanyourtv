@@ -176,8 +176,14 @@ brings back the five that were disabled; the rest come back with
   `handle_view_inputs` alone: `logcat` showed `GlobalKeyReceiver` starting
   `com.google.android.tvlauncher/.inputs.InputsPanelActivity` by name and failing with `ActivityNotFound`.
   `INPUT_KEY_SERVICE=1` fixed it; holding Volume Up still repeats.
-- The theme is `themes/mlg` with `handle_view_inputs` and this owner's `dock_apps`, pushed with
-  `tools/theme.sh`. Its sounds are the owner's own files in `fx/` (see `themes/README.md`).
+- Seven themes are stored on the TV for Launcher settings' Theme row (afterglow, glass, cinematic, ridgelines,
+  onyx, minimal and the owner's mlg with its sounds), each with this unit's keys from
+  [`nl-unit.json`](nl-unit.json) laid over it: the dock, `handle_view_inputs`, `launcher_settings_button` so
+  Home's Settings button opens Launcher settings, and the remote's blue button opening the Visualizer tile:
+  `THEME_LIBRARY=1 THEME_EXTRA=examples/xiaomi-mitv-mssp3-android9/nl-unit.json TV_HOST=<tv ip> tools/theme.sh themes/glass`.
+  The four colour buttons send KEYCODE_PROG_RED to KEYCODE_PROG_BLUE (183 to 186) and nothing on this
+  firmware handles them; with `INPUT_KEY_SERVICE=1` the blue one works inside apps too.
+- Launcher settings, Music visualizer, is set to Ambience on this unit, so it stays on across themes.
 - Screensaver: `adb shell settings put secure screensaver_components com.gathin.tvhome/.ClockDream`. With
   Ambient off and no screensaver set, the TV goes straight to sleep after the screen timeout.
 - The visualizer needs `adb shell pm grant com.gathin.tvhome android.permission.RECORD_AUDIO`, which

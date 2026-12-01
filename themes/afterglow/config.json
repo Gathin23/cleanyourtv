@@ -1,0 +1,21 @@
+{
+  "columns": 5,
+  "background_color": "#000000",
+  "wallpaper": true,
+  "show_greeting": false,
+  "dock_title": false,
+  "dock_glass": true,
+  "dock_opacity": 40,
+  "ambient_glow": true,
+  "app_glow": true,
+  "glass_style": "rim",
+  "icon_only_buttons": true,
+  "icon_only_inputs": true,
+  "focus_overshoot": false,
+  "visualizer": true,
+  "visualizer_style": "ambience",
+  "visualizer_color": "#7CFFCB",
+  "visualizer_color_2": "#8A5CFF",
+  "wallpaper_rotation_minutes": 30,
+  "wallpaper_order": "sequential"
+}
