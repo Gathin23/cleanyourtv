@@ -145,3 +145,31 @@ com.google.android.apps.tv.launcherx
 # - com.mediatek.dtv.tvinput.dvbtuner: disabled without TVINPUT_ALLOW, then enabled again by the firmware at every
 #   boot. Leave it in the list commented out; disabling it again after each boot does nothing lasting.
 # - HDMI inputs, Component and Composite listed in the launcher's Inputs menu after both reboots; HDMI 2 played.
+#
+# ---------------------------------------------------------------------------------------------------------------
+# Fifth set, Philips 55OLED849/12 (OLED, "Philips Google TV TA5", PH1M_WW_9972, UKN2.241117.001/3000669, security
+# patch 2026-07-05, Philips SW TPM231WW_R.201.100.228.214), France, Wi-Fi, broadcast TV watched through the tuner.
+# Applied 2026-12-01 in six small batches with a screenshot after each and two cold reboots; every package stayed
+# disabled and Home came back on this launcher each time. Not yet lived with for days.
+# The saved Wi-Fi networks belonged to android.uid.system, not setupwraith, so setupwraith went off first (launcherx
+# still Home) and launcher/build-and-install.sh then took Home and disabled launcherx; no network was re-added.
+# Differences on that set (README.md has the details):
+# - Kept by choice: Netflix and Prime Video (batch 1), the three AirPlay packages. Kept because the tuner is in use:
+#   org.droidtv.hbbtvopapp (batch 2) and the whole broadcast group.
+# - org.droidtv.demome: skipped by tools/disable.sh's input-driver check, as on the third and fourth sets.
+#   ru.ivi.client was already disabled from the factory; com.google.android.onetimeinitializer is not on that set.
+# - dreamx off after the screensaver was set to com.gathin.tvhome/.ClockDream, as on the third set.
+# - Also off there, from the commented lines in this file: com.google.android.feedback,
+#   org.droidtv.tv.frameworklogger, com.google.android.katniss (the mic button then does nothing),
+#   com.google.android.apps.mediashell and com.mediatek.dialservice (Chromecast, by choice),
+#   org.droidtv.contentexplorer, org.droidtv.dlna, com.disney.disneyplus, com.apple.atve.androidtv.appletv and
+#   com.boosteroidtv.streaming.
+# Also disabled on that set, beyond this list. Uncomment what you want too:
+# org.droidtv.oemtabprovider                  # "Philips" promo tab of the Google TV home; nothing to show once launcherx is off
+# org.droidtv.ipcontrol                       # LAN control of volume and Ambilight; JointSpace (1925/1926) is org.droidtv.xtv. Keep it for Home Assistant
+# fr.m6.m6replay                              # M6+
+# fr.tf1.mytf1                                # TF1+
+# tv.arte.plus7                               # ARTE
+# com.plexapp.android                         # Plex
+# com.spotify.tv.android                      # Spotify
+# com.nousguide.android.rbtv                  # Red Bull TV
