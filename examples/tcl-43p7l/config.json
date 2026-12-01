@@ -1,0 +1,32 @@
+{
+  "dock_apps": [
+    "com.tcl.tv",
+    "com.google.android.youtube.tv",
+    "com.android.vending",
+    "com.android.tv.settings"
+  ],
+  "hidden_apps": [
+    "com.tcl.dashboard",
+    "com.tcl.suspension",
+    "com.tcl.magiconnectfree"
+  ],
+  "live_tv_package": "com.tcl.tv",
+  "launch_actions": [
+    "com.tcl.tv=input:com.tcl.tvinput/.TvPassThroughService/HW15"
+  ],
+  "app_labels": [
+    "com.tcl.tv=HDMI 1"
+  ],
+  "app_banners": [
+    "com.tcl.tv=banner_tv"
+  ],
+  "app_keys": [
+    "4065:com.google.android.youtube.tv",
+    "4062:input:com.tcl.tvinput/.TvPassThroughService/HW15",
+    "4099:input:com.tcl.tvinput/.TvPassThroughService/HW15"
+  ],
+  "settings_key_keycodes": [83],
+  "always_show_names": true,
+  "focus_overshoot": false,
+  "app_glow": true
+}
