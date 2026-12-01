@@ -7,20 +7,20 @@ one-topic rules) does not apply.
 
 ## Branches
 
-- `main` mirrors upstream. Only ever sync it from Gathin23/cleanyourtv; never commit fork work to it.
-- `release` is the fork's trunk and its default branch. Niels decides what lands there. An agent never pushes to
-  `release` and never merges into it: work goes on its own branch (`niels/...`, `dennie-...`) and ends in a pull
-  request into `release`, which Niels merges.
-- Upstream changes reach `release` by syncing `main`, then a pull request from `main` into `release`.
+- `main` is the fork's trunk and its default branch. Work goes on its own branch (`niels/...`, `dennie-...`) and
+  lands on `main` through a pull request. Upstream changes are synced into `main` too.
+- `release` is what the TVs run. It only ever moves to `main` (a fast-forward, `git push fork fork/main:release`),
+  never takes a merge of its own, and Niels decides when it moves.
 
 ## Releases and the updater
 
-Every push to `release` runs `.github/workflows/release.yml`: it builds the launcher with
+Every move of `release` runs `.github/workflows/release.yml`: it builds the launcher with
 `-PversionCode=1000+<run number>`, checks that the APK carries the TVs' certificate (SHA-256 `bf9999261c...`), and
 publishes it as the GitHub release `build-<n>`. The key is the repository secret `RELEASE_KEYSTORE_B64`, the same
 key the local Docker build uses (volume `cleanyourtv-gradle`), so local builds and CI builds update each other.
 
-On the TV, `Updater` checks once a day when Home appears and in Launcher settings' Updates row, downloads the APK
+On the TV, `Updater` checks once a day when Home appears (a check only counts once GitHub answered, and an
+update found after Home was left is offered on the next return) and in Launcher settings' Updates row, downloads the APK
 and hands it to Android's installer. This TV has no device owner, so Android always asks to confirm. Its Install
 button ignores keys injected over adb: a person has to press it on the remote.
 

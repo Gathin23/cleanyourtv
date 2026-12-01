@@ -1072,7 +1072,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void offerUpdate(Updater.Release release) {
-        if (!resumed || isFinishing()) return;
+        if (!resumed || isFinishing()) {
+            Updater.keep(release);
+            return;
+        }
         new AlertDialog.Builder(this)
                 .setTitle(R.string.update_title)
                 .setMessage(getString(R.string.update_message, release.versionCode))
