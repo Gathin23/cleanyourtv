@@ -1,0 +1,6 @@
+{
+  "tv": "Homatics Box 4K V2 (SEI, SEID00BHMG, device HPH, Amlogic S905X5M)",
+  "os": "Google TV 14",
+  "brand": "Homatics",
+  "notes": "Google feedback, Privacy Sandbox modules, Health Connect, partner auto-installs and setup helpers, Play Games, TalkBack and TTS, ambient mode, printing and the calendar, contacts and dictionary providers, setupwraith (owned the Wi-Fi saved during setup); YouTube, Netflix, Assistant, Chromecast, phone remote, remote DFU, Play Services, Play Store and GSF off by choice, left commented out; without Play Services the Check Update button disappears; launcherx went only after another launcher held Home (disabling it while it was Home boot-looped); sdksandbox boot-looped; Wireless debugging switches itself off at every reboot and port 5555 is closed after one; 21 packages; reboot-checked"
+}
