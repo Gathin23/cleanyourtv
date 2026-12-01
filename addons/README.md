@@ -109,13 +109,24 @@ sdk.dir=C:/Users/<user name>/AppData/Local/Android/Sdk
 </details>
 
 Or let `tools/manage.py` do it the creator's way: it lists every add-on with its screenshot, shows which are on
-the TV, and installs, updates or removes one by running the add-on's own `install.sh` or `build-and-install.sh`
-(or the three steps above when it has none):
+the TV, and installs or updates one by running the add-on's own `install.sh` or `build-and-install.sh` (or the
+three steps above when it has none):
 ```bash
 tools/venv/bin/python -I tools/manage.py list addons
 TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py status
 TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py install weather
 ```
+
+To take one off, use the add-on's own `--uninstall` where it has one. `manage.py remove <add-on>` sends
+`pm uninstall <package>` and nothing else, so the app goes and whatever it set on the TV still points at it:
+six add-ons put something back first - the screensaver the TV had before it was installed (`haunted`,
+`koi-pond`, `news-screensaver`, `photo-screensaver`, `tatami`) or the service it added to the accessibility
+list (`sleep-timer`).
+```bash
+TV_HOST=<tv ip> addons/tatami/install.sh --uninstall
+TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py remove weather
+```
+`tv-static`, `wake-app` and `startup-branding` take `--uninstall` as well; theirs is that same `pm uninstall`.
 
 ## Rules
 
