@@ -1,6 +1,6 @@
 {
-  "tv": "TCL 55S450G / 55S450G-CA (G03_4K_US_NF_DB, BeyondTV4, AR24), US / CA",
+  "tv": "TCL 55S450G / 55S450G-CA / 43S450G (G03_4K_US_NF_DB, BeyondTV4, AR24), US / CA",
   "os": "Google TV 11",
   "brand": "TCL",
-  "notes": "AR24, not the 55S546 GTV93 list: two units (US, CA 55S450G-CA); TCL telemetry, promos, TCL Channel and TCL+ off; TCL voice off by choice; firmware updater kept; launcherx off and both key helpers required, held volume still ramps; setupwraith did not own the active Wi-Fi; lived with 8-10 November 2026 (first unit), reboot-checked 28 November 2026 (second unit); [device note](../docs/devices/tcl-55s450g.md); 25 packages"
+  "notes": "AR24, not the 55S546 GTV93 list: three units (US 55S450G, CA 55S450G-CA, US 43S450G); TCL telemetry, promos, TCL Channel and TCL+ off; TCL voice off by choice; firmware updater kept; launcherx off and both key helpers required, held volume still ramps; setupwraith did not own the active Wi-Fi on the first two units, while on the 43S450G it owned the setup Wi-Fi (forget and re-join in Settings first); lived with 8-10 November 2026 (first unit), reboot-checked 28 November 2026 (second unit), lived with 28-29 November 2026 (third unit, with unused streaming apps also off by choice, commented out); [device note](../docs/devices/tcl-55s450g.md); 25 packages"
 }

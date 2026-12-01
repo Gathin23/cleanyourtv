@@ -1,4 +1,4 @@
-# TCL 55S450G / 55S450G-CA (US & Canada retail models; Android reports "Smart TV", device BeyondTV4, product G03_4K_US_NF_DB),
+# TCL 55S450G / 55S450G-CA / 43S450G (US & Canada retail models; Android reports "Smart TV", device BeyondTV4, product G03_4K_US_NF_DB),
 # Google TV on Android 11 (SDK 30), build RP1A.200622.001 incremental AR24, security patch 2023-03-05.
 # Fingerprint: TCL/G03_4K_US_NF_DB/BeyondTV4:11/RP1A.200622.001/AR24:user/release-keys
 # Same G03 / rtd288o platform as examples/tcl-55s546-us (GTV93) and examples/tcl-g03-google-tv.
@@ -25,6 +25,15 @@
 # below (plus the commented-out optional group) stayed disabled across reboots with the reference
 # launcher (v3.6), examples/tcl-g03-google-tv/config.json, both key helpers bound, ClockDream,
 # Chromecast, Google voice and Private DNS working.
+# Third unit (US 43S450G): disabled 2026-11-28, reboot-checked and used through 2026-11-29 (nothing
+# re-enabled). All 25 active packages below were installed and stayed disabled across reboot. Unlike
+# the first two units, the saved setup Wi-Fi belonged to com.google.android.tungsten.setupwraith:
+# forgetting and re-joining Wi-Fi in Settings moved ownership to com.android.tv.settings
+# (android.uid.system), after which disabling setupwraith kept Wi-Fi. Reference launcher (v3.6) with
+# HOME_KEY_SERVICE=1, INPUT_KEY_SERVICE=1, examples/tcl-g03-google-tv/config.json, ClockDream, real
+# remote buttons (including held volume ramp) and AdGuard Private DNS all worked; also disabled
+# com.tcl.channelplus, com.tcl.ui_mediaCenter, com.google.android.youtube.tvmusic, com.sling,
+# com.espn.score_center and com.hulu.livingroomplus by choice.
 #
 # Kept: com.tcl.tv, com.tcl.tvinput, com.tcl.suspension (Input source panel), com.tcl.settings,
 # com.tcl.system.server, com.tcl.providers.config, com.tcl.initsetup, com.tcl.tcl_bt_rcu_service,
@@ -99,3 +108,6 @@ com.google.android.apps.tv.launcherx
 # com.netflix.ninja                         # Netflix
 # com.google.android.youtube.tvmusic        # YouTube Music
 # com.tcl.browser                           # TCL web browser
+# com.sling                                 # Sling TV (off by choice on the US 43S450G)
+# com.espn.score_center                     # ESPN (off by choice on the US 43S450G)
+# com.hulu.livingroomplus                   # Hulu (off by choice on the US 43S450G)
