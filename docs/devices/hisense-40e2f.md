@@ -1,8 +1,9 @@
 # Hisense VIDAA_TV / MTK9255 (China, Android 9): HDMI and casting
 
 Owner-observed notes for the China-market Vidaa set whose debloat list ships as
-[`examples/hisense-40e2f/debloat.txt`](../../examples/hisense-40e2f/debloat.txt): 23 packages applied on
-2026-11-28, reboot-checked four times, with the owner's HDMI, Live TV, casting and remote checks passing
+[`examples/hisense-40e2f/debloat.txt`](../../examples/hisense-40e2f/debloat.txt): 22 packages in that list
+applied on 2026-11-28 (23 with the OTA updater, which this owner had off on his own set), reboot-checked
+four times, with the owner's HDMI, Live TV, casting and remote checks passing
 afterwards. Everything below was read off the set with ADB, apart from the two remote-controlled steps.
 
 | Field | Observed value |
