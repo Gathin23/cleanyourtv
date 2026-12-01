@@ -317,6 +317,16 @@ before it is sent, for keys that belong to the TV rather than the look: its dock
 `launcher_settings_button`, which makes Home's Settings button open Launcher settings.
 `examples/xiaomi-mitv-mssp3-android9/nl-unit.json` is one such file.
 
+## Updates
+
+The fork's launcher keeps itself on the newest build of its `release` branch. Every push there becomes a GitHub
+release `build-<n>` with the APK (`.github/workflows/release.yml`, signed with the key in the repository secret
+`RELEASE_KEYSTORE_B64`, base64 of the `debug.keystore` the TVs were first installed with). Once a day Home asks
+GitHub for the latest release and offers a newer one; Launcher settings shows the build and checks on the spot.
+Android asks once more before it installs, since a launcher cannot install silently on a TV without a device
+owner, and the first time it also asks to let the launcher install apps. `update_repo` in `config.xml` names the
+repository; empty turns the updater off.
+
 ## Reduced motion
 
 `"reduced_motion": true` keeps the look but calms the movement and draws far fewer frames: the

@@ -154,6 +154,11 @@ public final class LauncherSettingsActivity extends Activity {
                         .show();
             }
         });
+        TextView updateChoice = findViewById(R.id.updateChoice);
+        if (Updater.enabled(this)) {
+            updateChoice.setVisibility(View.VISIBLE);
+            checkForUpdate(updateChoice);
+        }
         openOnStartChoice = findViewById(R.id.openOnStartChoice);
         if (config.openOnStartChoice) {
             openOnStartChoice.setVisibility(View.VISIBLE);
@@ -227,6 +232,29 @@ public final class LauncherSettingsActivity extends Activity {
     }
 
     private static final int THEME_PICKER_REQUEST = 1;
+
+    private void checkForUpdate(TextView row) {
+        int installed = Updater.installedVersion(this);
+        row.setText(getString(R.string.update_state, installed, getString(R.string.update_checking)));
+        row.setOnClickListener(null);
+        Updater.check(this, release -> {
+            if (isFinishing()) return;
+            if (release == null) {
+                row.setText(getString(R.string.update_state, installed, getString(R.string.update_current)));
+                row.setOnClickListener(v -> checkForUpdate(row));
+                return;
+            }
+            row.setText(getString(R.string.update_state, installed,
+                    getString(R.string.update_available, release.versionCode)));
+            row.setOnClickListener(v -> {
+                row.setText(getString(R.string.update_state, installed,
+                        getString(R.string.update_downloading, release.versionCode)));
+                Updater.install(this, release, started -> {
+                    if (!started) checkForUpdate(row);
+                });
+            });
+        });
+    }
 
     private void showThemePicker() {
         startActivityForResult(new Intent(this, ThemePickerActivity.class), THEME_PICKER_REQUEST);
