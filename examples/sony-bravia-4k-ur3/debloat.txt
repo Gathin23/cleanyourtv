@@ -6,6 +6,14 @@
 # Apple TV: its further-reaching list is debloat-display-only.txt (AirPlay/Vewd crash-loop warning there).
 # Fifth unit: KD-43XH8196 (XH81 2020, EU), same BRAVIA_UR3_EU build QTG3.200305.006.S97 662301.
 # Sixth unit: KD-65XH8096 (XH80 2020, EU), same BRAVIA_UR3_EU build, 2.2 GB RAM, remote RMF-TX500E.
+# Seventh unit: KJ-48A9S (A9S OLED, Japan), firmware BRAVIA_UR3_JP-user 10 QTG3.200305.006.S97 662301.
+#
+# RECORDING TO A USB DRIVE? KEEP com.mediatek.dmagent (it is not in this list; other Sony lists disable it).
+# On the KJ-48A9S, with it disabled the recorder answered "registered USB HDD could not be detected". A drive
+# already attached kept working until the next power-up or replug, so the cause is easy to miss. Re-disabling
+# packages in rounds, with a restart each time, isolated it: dmagent off, drive not listed (also after a
+# five-minute wait); the same set with dmagent on, drive listed. com.sony.huey.dlna.module was left on in the
+# working sets and was not tested apart, so keep it too until someone has.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sony-bravia-4k-ur3/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sony-bravia-4k-ur3/debloat.txt
@@ -74,6 +82,14 @@
 # answers KEYCODE_TV otherwise; Input, gear and Home are unchanged. The cost, as on the VH22, AE2 and VU3: held
 # volume steps once per press while the helper is bound (volume_pauses_filter was not tried).
 # Status: KD-65XH8096 one day so far (2026-11-15).
+# KJ-48A9S: 9 of the active lines below are off there (the assistant three, promos, Sony Select,
+# recommendations, YouTube Music, Play Games and Play Movies were left on), plus usercontext, the Sony
+# bug-report uploader, hotel mode, RS-232 support, Discover feeds, partner auto-installs, the stock launcher
+# customiser, seeds.auth and seeds.iot.remotestart from the blocks at the end, and the commented block of its
+# own. A custom launcher is Home there, not the reference one. 4K, BS and CS tuning and the USB recording
+# drive were checked after restarts with the final set.
+# Status: KJ-48A9S with this set in daily use since 2026-11-17 (13 days); still disabled after a restart on
+# 2026-11-30.
 # Not yet lived with for weeks; if something breaks, re-enable with `pm enable <package>`
 # and please report it.
 
@@ -132,3 +148,34 @@ com.google.android.videos
 # com.sony.dtv.seeds.iot.remotestart
 # com.sony.dtv.seeds.auth                      # Sony "seeds" account link for the two above
 # com.apple.atve.sony.appletv                  # Apple TV app, unused there
+
+# KJ-48A9S (Japan) only, disabled by choice and restart-checked there. Uncomment to use them.
+# com.sony.dtv.b2b.prosettings                 # professional mode settings
+# com.sony.dtv.b2b.importexport                # professional mode import/export
+# com.sony.dtv.b2b.noderuntime.normal          # hotel-mode Node.js runtime
+# com.sony.dtv.b2b.noderuntime.privilege
+# com.sony.dtv.b2b.noderuntimeextension.node_20_11_1
+# com.sony.dtv.sonyloglevelsettingsys          # system log level tool
+# com.sony.dtv.smartmediaapp                   # Sony media promo app
+# com.sony.dtv.frame                           # photo frame
+# com.sony.dtv.helpguidecontents               # on-screen help guide
+# com.sony.dtv.osat.music                      # Sony music player (plays music from USB)
+# com.sony.dtv.actvilaplayer                   # acTVila player (Japanese video service, closed)
+# jp.sony.regbravia                            # Japanese product registration
+# com.sony.huey.dlna.renderersettings          # DLNA renderer settings (the drive is still found without it)
+# com.sonyericsson.dlna                        # DLNA media sharing (the drive is still found without it)
+# com.mediatek.wfd                             # Miracast
+# com.sony.dtv.networkapp.wifidirect           # Wi-Fi Direct
+
+# KJ-48A9S (Japan), five more, 2026-12-01: added one at a time, with a restart and checks after each (the USB
+# recording drive and its recordings, a broadcast key, HDMI inputs listed, no new crash). Later the same day,
+# all five off: AirPlay from an iPhone (music and video) and the voice remote's microphone (recording into a
+# third-party app) worked; the Assistant button and TV notifications not tried. interactivetvutil and homekit are
+# persistent system apps: disabled, Android still starts them, with less in memory (about 20 to 6 MB and 10 to
+# 6 MB; "before" read after many hours up, "after" minutes after a restart). The KD-65XH8096 note above says
+# why its owner re-enabled interactivetvutil. Uncomment to use them.
+# com.sony.dtv.videoframeserver                # also KD-43XH8196, KD-65XH8096
+# com.sony.dtv.interactivetvutil.output
+# com.sony.dtv.notificationcenter              # Sony's Notifications screen
+# com.sony.dtv.interactivetvutil               # action and log collectors; persistent
+# com.sony.dtv.homekit                         # HomeKit; persistent. AirPlay's app stayed up without a crash loop
