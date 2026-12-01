@@ -19,7 +19,10 @@ final class GlowLines {
             + "varying highp vec2 vLocal; varying highp float vLen; varying highp vec4 vEnds; varying vec3 vColor;"
             + "void main() {"
             + "  vec2 d = aB.xy - aA.xy; float len = length(d); vec2 dir = len > 0.0001 ? d / len : vec2(1.0, 0.0);"
-            + "  float r = max(aA.z, aB.z) * (1.0 + 4.0 * uGlow) + 1.5; float along = mix(-r, len + r, aCorner.x);"
+            + "  float h = max(max(aA.z, aB.z), 0.5);"
+            // Only as far out as the glow comes to half a step of brightness; beyond that it is nothing but work.
+            + "  float seen = 1.0 - min(0.9, pow(0.0019 / max(0.0019, 0.4 * uGlow * max(aA.w, aB.w)), 0.3333));"
+            + "  float r = max(h + 1.0, (h * (1.0 + 4.0 * uGlow) + 1.0) * seen) + 0.5; float along = mix(-r, len + r, aCorner.x);"
             + "  vec2 p = aA.xy + dir * along + vec2(-dir.y, dir.x) * aCorner.y * r;"
             + "  vLocal = vec2(along, aCorner.y * r); vLen = len; vEnds = vec4(aA.zw, aB.zw); vColor = aColor;"
             + "  gl_Position = vec4(p / uRes * 2.0 - 1.0, 0.0, 1.0);"
@@ -42,6 +45,8 @@ final class GlowLines {
     private final FloatBuffer buffer;
     private final ShortBuffer indices;
     private int count;
+    private float width = Float.MAX_VALUE / 4;
+    private float height = Float.MAX_VALUE / 4;
     private int program;
     private int aA;
     private int aB;
@@ -89,6 +94,9 @@ final class GlowLines {
     void add(float x0, float y0, float half0, float light0, float x1, float y1, float half1, float light1,
              float r, float g, float b) {
         if (count >= max || light0 <= 0.004f && light1 <= 0.004f) return;
+        // Nothing of it in the picture, its glow included.
+        float r5 = Math.max(half0, half1) * 5f + 2f;
+        if (Math.max(x0, x1) < -r5 || Math.min(x0, x1) > width + r5 || Math.max(y0, y1) < -r5 || Math.min(y0, y1) > height + r5) return;
         int o = count * 4 * STRIDE;
         for (int corner = 0; corner < 4; corner++) {
             data[o] = x0;
@@ -111,6 +119,9 @@ final class GlowLines {
 
     /** Everything added since begin(). glow 0 to 1; sum adds overlapping light up. */
     void draw(int w, int h, float glow, boolean sum) {
+        // For the next time round.
+        width = w;
+        height = h;
         if (count == 0) return;
         buffer.clear();
         buffer.put(data, 0, count * 4 * STRIDE);

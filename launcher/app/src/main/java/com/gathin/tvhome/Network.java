@@ -33,7 +33,7 @@ final class Network {
     static final int MAX = TOWERS * 8 + ANTENNAS;
     static final float GROUND = -0.85f;
     /** How near points are linked in each form. */
-    private static final float[] REACHES = {REACH, REACH, REACH, REACH, REACH, REACH, REACH, REACH, 0.3f, 0.6f, 0.5f};
+    private static final float[] REACHES = {REACH, REACH, REACH, REACH, REACH, REACH, REACH, REACH, 0.4f, 0.6f, 0.5f};
     static final int PACKETS = 40;
     /** A form needs a good many points to be made out. */
     private static final int LEAST_FORMED = 70;
@@ -79,6 +79,7 @@ final class Network {
     private float growth;
     private final float[] tree = new float[MAX * 3];
     private final int[] treeFrom = new int[MAX];
+    private final int[] treeDepth = new int[MAX];
     private int treePoints;
     /** The levels the towers go by, set from outside. */
     final float[] towers = new float[TOWERS];
@@ -158,41 +159,69 @@ final class Network {
 
     /** Whether the form has a place for a point. */
     private boolean belongs(int i) {
+        if (shape == TREE) return i < treePoints;
         if (shape != CITY) return i < WEB;
         return i < TOWERS * 8 ? i < buildings * 8 : antennaOf[i - TOWERS * 8] >= 0;
     }
 
-    /** A trunk that parts into three, each branch into two, and so on. */
+    /** How long the pieces of a branch are, and how many, from the trunk out. */
+    private static final float[] TWIG = {0.19f, 0.19f, 0.18f, 0.17f, 0.16f, 0.14f};
+    private static final int[] JOINTS = {4, 3, 2, 2, 1, 1};
+
+    /** A tree, another each time: a trunk that parts into branches, each into more, level by level until points run out. */
     private void plant() {
         treePoints = 0;
-        branch(-1, 0f, -1.5f, 0f, 0f, 1f, 0f, 5, 0);
-    }
-
-    private void branch(int from, float x, float y, float z, float dx, float dy, float dz, int points, int depth) {
-        for (int k = 0; k < points; k++) {
-            if (treePoints >= WEB) return;
-            if (from >= 0) {
-                x += dx * 0.2f;
-                y += dy * 0.2f;
-                z += dz * 0.2f;
+        // Branches that are still to come: where from, which way, how far out.
+        int[] from = new int[MAX];
+        int[] level = new int[MAX];
+        float[] way = new float[MAX * 3];
+        int head = 0;
+        int tail = 1;
+        from[0] = -1;
+        way[1] = 1f;
+        while (head < tail && treePoints < MAX) {
+            int at = from[head];
+            int depth = level[head];
+            float dx = way[head * 3];
+            float dy = way[head * 3 + 1];
+            float dz = way[head * 3 + 2];
+            head++;
+            float x = at < 0 ? 0f : tree[at * 3];
+            float y = at < 0 ? -1.45f : tree[at * 3 + 1];
+            float z = at < 0 ? 0f : tree[at * 3 + 2];
+            for (int k = 0; k < JOINTS[depth] && treePoints < MAX; k++) {
+                if (at >= 0) {
+                    // Crooked, as branches are.
+                    dx += (random.nextFloat() - 0.5f) * 0.22f;
+                    dz += (random.nextFloat() - 0.5f) * 0.22f;
+                    x += dx * TWIG[depth];
+                    y += dy * TWIG[depth];
+                    z += dz * TWIG[depth];
+                }
+                tree[treePoints * 3] = x;
+                tree[treePoints * 3 + 1] = y;
+                tree[treePoints * 3 + 2] = z;
+                treeFrom[treePoints] = Math.max(0, at);
+                treeDepth[treePoints] = depth;
+                at = treePoints++;
             }
-            tree[treePoints * 3] = x;
-            tree[treePoints * 3 + 1] = y;
-            tree[treePoints * 3 + 2] = z;
-            treeFrom[treePoints] = Math.max(0, from);
-            from = treePoints++;
-        }
-        if (depth == 3) return;
-        int parts = depth == 0 ? 3 : 2;
-        float round = depth * 1.1f + x * 2f;
-        for (int p = 0; p < parts; p++) {
-            float a = round + p * 6.2832f / parts;
-            float out = depth == 0 ? 0.75f : 0.6f;
-            float nx = dx + (float) Math.cos(a) * out;
-            float ny = dy * 0.8f + 0.25f;
-            float nz = dz + (float) Math.sin(a) * out;
-            float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-            branch(from, x, y, z, nx / l, ny / l, nz / l, depth == 0 ? 4 : 3, depth + 1);
+            if (depth == JOINTS.length - 1) continue;
+            int parts = depth == 0 ? 4 : depth == 1 ? 2 + random.nextInt(2) : 2;
+            float round = random.nextFloat() * 6.2832f;
+            for (int p = 0; p < parts && tail < MAX; p++) {
+                float a = round + p * 6.2832f / parts + (random.nextFloat() - 0.5f) * 0.7f;
+                float out = (depth == 0 ? 0.85f : 0.65f) * (0.75f + 0.5f * random.nextFloat());
+                float nx = dx + (float) Math.cos(a) * out;
+                float ny = dy * 0.8f + 0.22f;
+                float nz = dz + (float) Math.sin(a) * out;
+                float l = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
+                from[tail] = at;
+                level[tail] = depth + 1;
+                way[tail * 3] = nx / l;
+                way[tail * 3 + 1] = ny / l;
+                way[tail * 3 + 2] = nz / l;
+                tail++;
+            }
         }
     }
 
@@ -219,6 +248,7 @@ final class Network {
         pull = 0f;
         growth = 0f;
         if (shape == CITY) build();
+        if (shape == TREE) plant();
         heart = random.nextInt(5) < 2;
     }
 
@@ -261,13 +291,13 @@ final class Network {
         busy += (energy - busy) * (1f - (float) Math.exp(-dt / 2.5f));
         int wanted = LEAST + Math.round((WEB - LEAST) * Math.min(1f, Math.max(0f, busy * 1.35f - 0.1f)));
         // A branch or a tower with a point missing would be broken.
-        if (shape == TREE) wanted = WEB;
+        if (shape == TREE) wanted = treePoints;
         else if (shape == CITY) wanted = cityPoints();
         else if (shape != FREE) wanted = Math.max(LEAST_FORMED, wanted);
         for (int i = 0; i < MAX; i++) if (alive[i] && !belongs(i)) alive[i] = false;
         int have = count();
         // One at a time, so it is seen to grow.
-        if (have < wanted && random.nextFloat() < dt * (shape == FREE ? 14f : shape == CITY ? 55f : 30f)) grow();
+        if (have < wanted && random.nextFloat() < dt * (shape == FREE ? 14f : shape == CITY || shape == TREE ? 55f : 30f)) grow();
         else if (have > wanted && random.nextFloat() < dt * 6f) wither();
         float wide = REACHES[shape];
         reach += (wide - reach) * (1f - (float) Math.exp(-dt / 0.7f));
@@ -442,7 +472,7 @@ final class Network {
                 int p = i % treePoints;
                 int out = 2 + (int) (growth * treePoints);
                 while (p >= out && p > 0) p = treeFrom[p];
-                float high = tree[p * 3 + 1] + 1.5f;
+                float high = tree[p * 3 + 1] + 1.45f;
                 at(tree[p * 3] + 0.06f * high * (float) Math.sin(t * 1.1f + high),
                         tree[p * 3 + 1] + 0.2f, tree[p * 3 + 2] + 0.06f * high * (float) Math.cos(t * 0.9f + high));
                 break;
@@ -489,6 +519,16 @@ final class Network {
         if (city < 1f) {
             float d = distance(a, b);
             t = d > reach ? 0f : (1f - d / reach) * (1f - city);
+        }
+        if (shape == TREE && pull > 0f) {
+            // Along the branches only, thinner the farther out.
+            t *= 1f - pull;
+            int later = Math.max(a, b);
+            if (later < treePoints && treeFrom[later] == Math.min(a, b)) {
+                // None right across the picture while the points are still on their way.
+                float near = Math.max(0f, Math.min(1f, (0.6f - distance(a, b)) / 0.2f));
+                t += pull * near * (0.95f - 0.14f * treeDepth[later]);
+            }
         }
         if (city > 0.05f) t += cityTie(Math.min(a, b), Math.max(a, b)) * city;
         return t;

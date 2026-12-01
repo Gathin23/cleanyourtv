@@ -39,10 +39,15 @@ final class SceneShow {
     /** By scene, how often it comes up, as VisualizerOptions has it. */
     private final int[] often;
     private final boolean together;
+    /** The main picture never leaves, and there is always a scene under it. */
+    private final boolean chaos;
     private final int fade;
     /** Scenes may follow each other, and the time between them differs more. */
     private final boolean mixed;
     private final boolean always;
+    /** Only these scenes, but the main picture comes over them now and then. */
+    private final boolean shapesJoin;
+    private final boolean single;
     private final int most;
     private int scene = NONE;
     /** The last few, the latest first. */
@@ -58,9 +63,10 @@ final class SceneShow {
      * often by scene; together lets scenes be behind and cross over with the main picture, without it one goes before the
      * other comes; fade is how long that takes, as VisualizerOptions has it. One that is the only one stays up all the time; several such share the time.
      */
-    SceneShow(int[] often, boolean together, int fade, boolean mixed, Random random) {
+    SceneShow(int[] often, int together, int fade, boolean mixed, Random random) {
         this.often = often.clone();
-        this.together = together;
+        this.together = together != VisualizerOptions.APART;
+        chaos = together == VisualizerOptions.ALWAYS;
         this.fade = fade;
         this.mixed = mixed;
         this.random = random;
@@ -74,7 +80,9 @@ final class SceneShow {
         if (only > 0) {
             for (int s = 1; s < COUNT; s++) if (often[s] != VisualizerOptions.ONLY) this.often[s] = 0;
         }
-        always = only == 1;
+        shapesJoin = only > 0 && this.together && !chaos;
+        single = only == 1;
+        always = single && !shapesJoin;
         if (always) {
             for (int s = 1; s < COUNT; s++) if (often[s] == VisualizerOptions.ONLY) scene = s;
             enter(4);
@@ -88,8 +96,18 @@ final class SceneShow {
         if (always) return false;
         left -= dt;
         if (left > 0) return false;
+        if (phase == 6 && shapesJoin && single) {
+            // It was there all along.
+            enter(3);
+            return false;
+        }
         if (phase == 4 && another()) {
             enter(8);
+            return false;
+        }
+        // The only one there is stays.
+        if (phase == 4 && chaos) {
+            enter(4);
             return false;
         }
         if (phase == 8) {
@@ -104,7 +122,7 @@ final class SceneShow {
         }
         if (phase == 0) {
             scene = take();
-            onlyBehind = behind() >= LEAST_BEHIND && most != VisualizerOptions.ONLY && random.nextInt(ONLY_BEHIND_EVERY) == 0;
+            onlyBehind = behind() >= LEAST_BEHIND && most != VisualizerOptions.ONLY && !chaos && random.nextInt(ONLY_BEHIND_EVERY) == 0;
         }
         enter(phase == 2 && onlyBehind ? 7 : (phase + 1) % 8);
         return phase == 1;
@@ -112,7 +130,7 @@ final class SceneShow {
 
     /** Whether another scene comes straight after this one. */
     private boolean another() {
-        return (most == VisualizerOptions.ONLY || mixed && random.nextFloat() < CHAIN) && pick() != scene;
+        return (chaos || (most == VisualizerOptions.ONLY && !shapesJoin) || (mixed || shapesJoin) && random.nextFloat() < CHAIN) && pick() != scene;
     }
 
     /** By how often each should come, and not one of the last few while there are others. */
@@ -167,7 +185,7 @@ final class SceneShow {
             case 0: length = (40f + random.nextFloat() * 50f) * pause(); break;
             case 2: length = onlyBehind ? 25f + random.nextFloat() * 25f : brief ? 0.1f : 8f + random.nextFloat() * 8f; break;
             case 4: length = MAIN_MIN_S + random.nextFloat() * (MAIN_MAX_S - MAIN_MIN_S); break;
-            case 6: length = brief ? 0.1f : 6f + random.nextFloat() * 8f; break;
+            case 6: length = shapesJoin ? 18f + random.nextFloat() * 25f : brief ? 0.1f : 6f + random.nextFloat() * 8f; break;
             default: length = FADES[fade] * (brief ? BRIEF_FADE_S : FADE_S); break;
         }
         left = length;
@@ -175,13 +193,14 @@ final class SceneShow {
 
     /** How long to wait between shows, by the one that comes most often. */
     private float pause() {
+        if (chaos) return 0.03f;
         float differs = mixed ? 0.2f + 1.6f * random.nextFloat() : 1f;
         return differs * (most == VisualizerOptions.RARELY ? 3f : most == VisualizerOptions.OFTEN ? 0.35f
                 : most == VisualizerOptions.ONLY ? 0.02f : 1f);
     }
 
     private float behind() {
-        return together ? BEHIND[scene] : 0f;
+        return !together ? 0f : shapesJoin ? Math.max(0.4f, BEHIND[scene]) : BEHIND[scene];
     }
 
     int scene() {
@@ -214,6 +233,7 @@ final class SceneShow {
     /** 0 to 1: how strongly the main picture shows over it. */
     float picture() {
         float t = through();
+        if (chaos) return 1f;
         if (phase >= 8) return 0f;
         if (!together) t = phase == 5 ? half(progress() * 2f - 1f) : half(progress() * 2f);
         return phase == 3 ? 1 - t : phase == 4 ? 0f : phase == 5 ? t : 1f;

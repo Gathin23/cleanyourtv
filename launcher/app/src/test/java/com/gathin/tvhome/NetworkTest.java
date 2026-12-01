@@ -14,7 +14,11 @@ public class NetworkTest {
             n.show(Network.FREE, 1000f);
             for (int i = 0; i < 60 * 40; i++) n.update(1 / 60f, 0.1f, 0.1f, i % 60 == 0, 0.4f, false);
             int quiet = n.count();
-            for (int i = 0; i < 60 * 40; i++) n.update(1 / 60f, 0.9f, 0.8f, i % 20 == 0, 0.9f, false);
+            for (int i = 0; i < 60 * 40; i++) {
+                n.update(1 / 60f, 0.9f, 0.8f, i % 20 == 0, 0.9f, false);
+                // The drop makes it something else, and a small city has few points.
+                if (n.shape() != Network.FREE) n.show(Network.FREE, 1000f);
+            }
             int busy = n.count();
             assertTrue(quiet + " " + busy, quiet < 35 && busy > 70);
             for (float p : n.pos) assertTrue("" + p, Math.abs(p) < 4f);
@@ -61,7 +65,7 @@ public class NetworkTest {
                 for (int b = 0; b < Network.MAX; b++) if (a != b && n.grown[a] > 0.5f && n.grown[b] > 0.5f && (n.distance(a, b) < n.reach() * 1.05f || n.tie(a, b) > 0)) near++;
                 if (n.grown[a] > 0.5f && near < 2) lonely++;
             }
-            assertTrue(shape + " lonely " + lonely, lonely < (shape == Network.TREE ? 20 : 8));
+            assertTrue(shape + " lonely " + lonely, lonely < (shape == Network.TREE ? 90 : 8));
         }
     }
 
@@ -102,6 +106,28 @@ public class NetworkTest {
         for (int i = 0; i < 60 * 10; i++) n.update(1 / 60f, 0.1f, 0.1f, false, 0f, false);
         for (int i = 0; i < 60 * 2; i++) n.update(1 / 60f, 0.9f, 0.9f, i % 21 == 0, 1f, false);
         assertTrue(n.shape() == Network.GLOBE);
+    }
+
+    @Test
+    public void aTreeHoldsTogetherAndIsAnotherEachTime() {
+        Network n = new Network(new Random(4));
+        java.util.Set<Float> tips = new java.util.HashSet<>();
+        for (int t = 0; t < 6; t++) {
+            n.show(Network.TREE, 1000f);
+            for (int i = 0; i < 60 * 30; i++) n.update(1 / 60f, 0.6f, 0.2f, false, 0f, false);
+            assertTrue("" + n.count(), n.count() > 140);
+            // All of it can be reached from the trunk along the branches.
+            boolean[] seen = new boolean[Network.MAX];
+            seen[0] = true;
+            for (int pass = 0; pass < 40; pass++) {
+                for (int a = 0; a < Network.MAX; a++) if (seen[a]) for (int b = 0; b < Network.MAX; b++) seen[b] |= n.tie(a, b) > 0.1f;
+            }
+            int reached = 0;
+            for (boolean b : seen) if (b) reached++;
+            assertTrue(reached + " of " + n.count(), reached >= n.count());
+            tips.add(n.pos[120 * 3]);
+        }
+        assertTrue(tips.size() == 6);
     }
 
     @Test

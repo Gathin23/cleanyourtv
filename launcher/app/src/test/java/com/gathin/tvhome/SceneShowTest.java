@@ -10,7 +10,7 @@ import java.util.Random;
 public class SceneShowTest {
     @Test
     public void scenesComeAndGoSlowlyAndTakeTurns() {
-        SceneShow s = new SceneShow(new int[] {0, 2, 2, 2, 2, 2, 2, 2, 2}, true, 0, false, new Random(8));
+        SceneShow s = new SceneShow(new int[] {0, 2, 2, 2, 2, 2, 2, 2, 2}, 1, 0, false, new Random(8));
         float strength = s.strength();
         float picture = s.picture();
         float[] longest = new float[SceneShow.COUNT];
@@ -34,7 +34,7 @@ public class SceneShowTest {
     @Test
     public void aSceneThatIsOffNeverComes() {
         for (int seed = 0; seed < 20; seed++) {
-            SceneShow s = new SceneShow(new int[] {0, 0, 2, 0, 1, 0, 0, 0, 0}, true, 0, false, new Random(seed));
+            SceneShow s = new SceneShow(new int[] {0, 0, 2, 0, 1, 0, 0, 0, 0}, 1, 0, false, new Random(seed));
             for (int f = 0; f < 60 * 400; f++) {
                 s.update(1 / 60f);
                 assertTrue(s.scene() == SceneShow.NONE || s.scene() == SceneShow.FRACTALS || s.scene() == SceneShow.WAVES);
@@ -44,7 +44,7 @@ public class SceneShowTest {
 
     @Test
     public void onlyShowsNothingElse() {
-        SceneShow s = new SceneShow(new int[] {0, 2, 4, 2, 0, 0, 0, 0, 0}, true, 0, false, new Random(8));
+        SceneShow s = new SceneShow(new int[] {0, 2, 4, 2, 0, 0, 0, 0, 0}, 0, 0, false, new Random(8));
         for (int f = 0; f < 60 * 300; f++) s.update(1 / 60f);
         assertEquals(SceneShow.FRACTALS, s.scene());
         assertEquals(1f, s.strength(), 0f);
@@ -53,7 +53,7 @@ public class SceneShowTest {
 
     @Test
     public void theSameSceneNeverComesTwiceRunning() {
-        SceneShow s = new SceneShow(new int[] {0, 1, 2, 3, 2, 1, 3, 0, 0}, true, 0, false, new Random(4));
+        SceneShow s = new SceneShow(new int[] {0, 1, 2, 3, 2, 1, 3, 0, 0}, 1, 0, false, new Random(4));
         int last = 0;
         for (int f = 0; f < 30 * 60 * 90; f++) {
             if (s.update(1 / 30f)) {
@@ -65,7 +65,7 @@ public class SceneShowTest {
 
     @Test
     public void severalOnlyScenesShareTheTime() {
-        SceneShow s = new SceneShow(new int[] {0, 4, 2, 4, 2, 0, 4, 0, 0}, true, 0, false, new Random(4));
+        SceneShow s = new SceneShow(new int[] {0, 4, 2, 4, 2, 0, 4, 0, 0}, 1, 0, false, new Random(4));
         java.util.Set<Integer> seen = new java.util.HashSet<>();
         for (int f = 0; f < 30 * 60 * 40; f++) {
             s.update(1 / 30f);
@@ -77,7 +77,7 @@ public class SceneShowTest {
     @Test
     public void apartTheyAreNeverTogether() {
         for (int fade = 0; fade < 3; fade++) {
-            SceneShow s = new SceneShow(new int[] {0, 2, 2, 2, 2, 2, 2, 2, 2}, false, fade, false, new Random(6));
+            SceneShow s = new SceneShow(new int[] {0, 2, 2, 2, 2, 2, 2, 2, 2}, 0, fade, false, new Random(6));
             float main = 0;
             boolean back = false;
             for (int f = 0; f < 60 * 60 * 30; f++) {
@@ -94,7 +94,7 @@ public class SceneShowTest {
     public void aShorterFadeIsShorter() {
         float[] fading = new float[3];
         for (int fade = 0; fade < 3; fade++) {
-            SceneShow s = new SceneShow(new int[] {0, 0, 2, 0, 0, 0, 0, 0, 0}, true, fade, false, new Random(6));
+            SceneShow s = new SceneShow(new int[] {0, 0, 2, 0, 0, 0, 0, 0, 0}, 1, fade, false, new Random(6));
             for (int f = 0; f < 60 * 60 * 10; f++) {
                 s.update(1 / 60f);
                 if (s.strength() > 0.01f && s.strength() < 0.99f) fading[fade] += 1 / 60f;
@@ -105,7 +105,7 @@ public class SceneShowTest {
 
     /** How often a scene came straight after another, and how often with the shapes between. */
     private int[] follows(boolean mixed, boolean together, int[] often) {
-        SceneShow s = new SceneShow(often, together, 1, mixed, new Random(12));
+        SceneShow s = new SceneShow(often, together ? 1 : 0, 1, mixed, new Random(12));
         int[] n = new int[2];
         int last = 0;
         for (int f = 0; f < 30 * 60 * 240; f++) {
@@ -137,7 +137,7 @@ public class SceneShowTest {
 
     @Test
     public void theLastThreeDoNotComeBackWhileThereAreOthers() {
-        SceneShow s = new SceneShow(new int[] {0, 2, 1, 3, 2, 3, 2, 2, 2}, false, 1, true, new Random(3));
+        SceneShow s = new SceneShow(new int[] {0, 2, 1, 3, 2, 3, 2, 2, 2}, 0, 1, true, new Random(3));
         int[] last = new int[3];
         int shows = 0;
         for (int f = 0; f < 30 * 60 * 120; f++) {
@@ -153,10 +153,49 @@ public class SceneShowTest {
     @Test
     public void twoScenesSimplyTakeTurnsAndOneComesAgain() {
         for (int[] often : new int[][] {{0, 2, 0, 3, 0, 0, 0, 0, 0}, {0, 0, 2, 0, 0, 0, 0, 0, 0}}) {
-            SceneShow s = new SceneShow(often, true, 1, true, new Random(3));
+            SceneShow s = new SceneShow(often, 1, 1, true, new Random(3));
             int shows = 0;
             for (int f = 0; f < 30 * 60 * 60; f++) if (s.update(1 / 30f)) shows++;
             assertTrue("" + shows, shows > 10);
+        }
+    }
+
+    @Test
+    public void alwaysHasBothAllTheTime() {
+        for (int[] often : new int[][] {{0, 2, 2, 2, 2, 2, 2, 2, 2}, {0, 0, 0, 0, 1, 0, 0, 0, 0}}) {
+            SceneShow s = new SceneShow(often, VisualizerOptions.ALWAYS, 1, false, new Random(5));
+            float without = 0;
+            java.util.Set<Integer> seen = new java.util.HashSet<>();
+            for (int f = 0; f < 60 * 60 * 30; f++) {
+                s.update(1 / 60f);
+                assertEquals(1f, s.picture(), 0f);
+                if (f > 60 * 30 && s.strength() < 0.3f) without += 1 / 60f;
+                if (s.showing()) seen.add(s.scene());
+            }
+            // Only while one goes for the next.
+            assertTrue("" + without, without < 60 * 30 * 0.05f);
+            assertTrue(seen.size() == (often[1] == 0 ? 1 : 8));
+        }
+    }
+
+    @Test
+    public void shapesJoinTheOnlySceneWhenTheyMayMix() {
+        for (int[] often : new int[][] {{0, 2, 2, 2, 0, 2, 0, 2, 4}, {0, 2, 4, 2, 0, 0, 0, 2, 4}}) {
+            SceneShow s = new SceneShow(often, 1, 0, false, new Random(5));
+            float alone = 0;
+            float joined = 0;
+            float gone = 0;
+            for (int f = 0; f < 60 * 60 * 40; f++) {
+                s.update(1 / 60f);
+                if (f < 60 * 60) continue;
+                assertTrue(often[s.scene()] == VisualizerOptions.ONLY);
+                if (s.picture() < 0.1f) alone += 1 / 60f;
+                if (s.picture() > 0.9f) joined += 1 / 60f;
+                if (s.strength() < 0.05f) gone += 1 / 60f;
+            }
+            assertTrue(alone + " " + joined + " " + gone, alone > 600 && joined > 200 && alone > joined);
+            // One by itself never goes; several make room for each other.
+            assertTrue("" + gone, gone < (often[2] == VisualizerOptions.ONLY ? 400 : 1));
         }
     }
 }

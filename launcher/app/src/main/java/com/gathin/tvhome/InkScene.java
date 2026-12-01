@@ -28,10 +28,10 @@ final class InkScene extends Scene {
 
     private static final String VS = "attribute vec2 aPos; varying highp vec2 vUv;"
             + "void main() { vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }";
-    private static final String CARRY_FS =
-            "precision highp float; varying highp vec2 vUv; uniform sampler2D uInk; uniform float uAspect; uniform float uDt;"
-            + "uniform float uTime; uniform float uDrift; uniform float uKeep; uniform vec4 uWhirl[" + Vortices.MAX + "];"
-            + "uniform vec4 uSplat[" + SPLATS + "]; uniform vec2 uSize[" + SPLATS + "]; uniform vec3 uTint[" + SPLATS + "];"
+    /** The fluid moves nearly alike from one pixel to the next, so where the ink comes from is worked out on a grid. */
+    private static final String CARRY_VS =
+            "attribute vec2 aPos; varying highp vec2 vFrom; varying highp vec2 vPlace; uniform float uAspect; uniform float uDt;"
+            + "uniform float uTime; uniform float uDrift; uniform vec4 uWhirl[" + Vortices.MAX + "];"
             + "vec2 flow(vec2 p) {"
             + "  vec2 v = vec2(0.0);"
             + "  for (int i = 0; i < " + Vortices.MAX + "; i++) {"
@@ -45,18 +45,26 @@ final class InkScene extends Scene {
             + "  float l = length(v); return l > 1.6 ? v * 1.6 / l : v;"
             + "}"
             + "void main() {"
-            + "  vec2 p = vec2(vUv.x * uAspect, vUv.y);"
-            + "  vec2 from = p - flow(p) * uDt;"
-            + "  vec2 uv = vec2(from.x / uAspect, from.y);"
+            + "  vec2 uv = aPos * 0.5 + 0.5; vec2 p = vec2(uv.x * uAspect, uv.y); vec2 from = p - flow(p) * uDt;"
+            + "  vPlace = p; vFrom = vec2(from.x / uAspect, from.y); gl_Position = vec4(aPos, 0.0, 1.0);"
+            + "}";
+    private static final String CARRY_FS =
+            "precision highp float; varying highp vec2 vFrom; varying highp vec2 vPlace; uniform sampler2D uInk;"
+            + "uniform float uKeep; uniform float uCount;"
+            + "uniform vec4 uSplat[" + SPLATS + "]; uniform vec2 uSize[" + SPLATS + "]; uniform vec3 uTint[" + SPLATS + "];"
+            + "void main() {"
+            + "  vec2 p = vPlace; vec2 uv = vFrom;"
             + "  vec3 c = texture2D(uInk, uv).rgb;"
             + "  vec2 edge = smoothstep(vec2(0.0), vec2(0.01), uv) * smoothstep(vec2(0.0), vec2(0.01), 1.0 - uv);"
             + "  float most = max(c.r, max(c.g, c.b));"
             + "  c = max(c * (uKeep - 0.0035 * most) - 0.0007, 0.0) * edge.x * edge.y;"
             + "  for (int i = 0; i < " + SPLATS + "; i++) {"
+            + "    if (float(i) >= uCount) break;"
             + "    vec2 a = uSplat[i].xy; vec2 b = uSplat[i].zw - a; vec2 q = p - a;"
             // Along the way from one end to the other, so something quick leaves a line and not dots.
             + "    vec2 d = q - b * clamp(dot(q, b) / max(dot(b, b), 0.000001), 0.0, 1.0);"
-            + "    float k = uSize[i].y * exp(-dot(d, d) * uSize[i].x); float full = max(c.r, max(c.g, c.b));"
+            + "    float far = dot(d, d) * uSize[i].x; if (far > 12.0) continue;"
+            + "    float k = uSize[i].y * exp(-far); float full = max(c.r, max(c.g, c.b));"
             // Where there is plenty already it takes the place of what is there, instead of piling up to white.
             + "    c = mix(c + uTint[i] * k, mix(c, uTint[i], min(1.0, k * 1.5)), smoothstep(0.45, 0.9, full));"
             + "  }"
@@ -84,6 +92,11 @@ final class InkScene extends Scene {
     private final float[] splats = new float[SPLATS * 4];
     private final float[] sizesOf = new float[SPLATS * 2];
     private final float[] tints = new float[SPLATS * 3];
+    /** The same, only those that give any ink now. */
+    private final float[] giving = new float[SPLATS * 4];
+    private final float[] givingSizes = new float[SPLATS * 2];
+    private final float[] givingTints = new float[SPLATS * 3];
+    private final Grid grid = new Grid(128, 72);
     private final float[] level = new float[EMITTERS];
     /** Strokes: where they are and which way they go, how long still, how strong, how fast they bend. */
     private final float[] strokeX = new float[STROKES];
@@ -102,8 +115,8 @@ final class InkScene extends Scene {
     private float styleFor = 12f;
     private float spin;
     private int side;
-    private final int[] carry = new int[10];
-    private static final String[] CARRY = {"uAspect", "uDt", "uTime", "uDrift", "uKeep", "uWhirl", "uSplat", "uTint", "uInk", "uSize"};
+    private final int[] carry = new int[11];
+    private static final String[] CARRY = {"uAspect", "uDt", "uTime", "uDrift", "uKeep", "uWhirl", "uSplat", "uTint", "uInk", "uSize", "uCount"};
     private int carryProgram;
     private int carryPos;
     private int lookProgram;
@@ -132,7 +145,7 @@ final class InkScene extends Scene {
         fullW = width;
         fullH = height;
         aspect = width / (float) height;
-        carryProgram = AmbienceRenderer.program(VS, CARRY_FS);
+        carryProgram = AmbienceRenderer.program(CARRY_VS, CARRY_FS);
         carryPos = GLES20.glGetAttribLocation(carryProgram, "aPos");
         for (int i = 0; i < CARRY.length; i++) carry[i] = GLES20.glGetUniformLocation(carryProgram, CARRY[i]);
         lookProgram = AmbienceRenderer.program(VS, LOOK_FS);
@@ -393,6 +406,7 @@ final class InkScene extends Scene {
         size(back);
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, buffers[back]);
         GLES20.glViewport(0, 0, sizes[back * 2], sizes[back * 2 + 1]);
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         GLES20.glUseProgram(carryProgram);
         GLES20.glUniform1f(carry[0], aspect);
         GLES20.glUniform1f(carry[1], step);
@@ -400,17 +414,27 @@ final class InkScene extends Scene {
         GLES20.glUniform1f(carry[3], drift);
         GLES20.glUniform1f(carry[4], (float) Math.exp(-step / 7f));
         GLES20.glUniform4fv(carry[5], Vortices.MAX, vortices.data, 0);
-        GLES20.glUniform4fv(carry[6], SPLATS, splats, 0);
-        GLES20.glUniform3fv(carry[7], SPLATS, tints, 0);
+        int count = 0;
+        for (int i = 0; i < SPLATS; i++) {
+            if (sizesOf[i * 2 + 1] <= 0f) continue;
+            System.arraycopy(splats, i * 4, giving, count * 4, 4);
+            System.arraycopy(sizesOf, i * 2, givingSizes, count * 2, 2);
+            System.arraycopy(tints, i * 3, givingTints, count * 3, 3);
+            count++;
+        }
+        GLES20.glUniform4fv(carry[6], SPLATS, giving, 0);
+        GLES20.glUniform3fv(carry[7], SPLATS, givingTints, 0);
         GLES20.glUniform1i(carry[8], 0);
-        GLES20.glUniform2fv(carry[9], SPLATS, sizesOf, 0);
+        GLES20.glUniform2fv(carry[9], SPLATS, givingSizes, 0);
+        GLES20.glUniform1f(carry[10], count);
         GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, textures[front]);
-        cover(carryPos);
+        grid.draw(carryPos);
         front = back;
 
         size(2);
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, buffers[2]);
         GLES20.glViewport(0, 0, sizes[4], sizes[5]);
+        GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         GLES20.glUseProgram(lookProgram);
         GLES20.glUniform2f(lookPixel, 1f / sizes[front * 2], 1f / sizes[front * 2 + 1]);
         GLES20.glUniform1f(lookPump, m.bass);

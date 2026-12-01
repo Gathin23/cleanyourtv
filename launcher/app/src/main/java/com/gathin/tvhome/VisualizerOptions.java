@@ -45,6 +45,9 @@ final class VisualizerOptions {
     static final int AMBIENCE = 1;
     /** REACTION: the beats of a BeatDetector. */
     static final int TIGHT = 2;
+    /** TOGETHER: scenes and shapes one after the other, mixing now and then, or both all the time. */
+    static final int APART = 0;
+    static final int ALWAYS = 2;
     /** FEEL: by the music itself, or one of the three. */
     static final int AUTOMATIC = 0;
     static final int CALM = 1;
@@ -65,7 +68,7 @@ final class VisualizerOptions {
             "sensitivity", "feel", "wormhole", "waves", "galaxy", "lasers",
             "relief", "ink", "network", "together", "fade", "order"};
     /** How many values each has; 0 for those that are not a choice from a list. */
-    private static final int[] VALUES = {2, 2, 0, 2, 3, 3, 3, 3, 4, 2, 3, 3, 3, 4, 0, 3, 3, 5, 5, 5, 3, 4, 5, 5, 5, 5, 3, 5, 5, 2, 3, 2};
+    private static final int[] VALUES = {2, 2, 0, 2, 3, 3, 3, 3, 4, 2, 3, 3, 3, 4, 0, 3, 3, 5, 5, 5, 3, 4, 5, 5, 5, 5, 3, 5, 5, 3, 3, 2};
     private static final int[] DEFAULTS = {0, BARS, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, ALL_SHAPES, 1, 1, OFF, OFF, OFF, 1,
             BALANCED, OFF, OFF, OFF, OFF, 0, OFF, OFF, 1, 0, 0};
 

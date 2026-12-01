@@ -20,7 +20,7 @@ final class SmoothLine {
             + "void main() {"
             + "  vec2 a = place(aSeg.xy); vec2 d = place(aSeg.zw) - a; float len = length(d);"
             + "  vec2 dir = len > 0.0001 ? d / len : vec2(1.0, 0.0); float r = uHalf * max(aNear.x, aNear.y) + 1.0; vNear = aNear;"
-            + "  float along = mix(-r, len + r, aCorner.x);"
+            + "  float along = aCorner.x > 0.75 ? len + r : aCorner.x > 0.25 ? 0.0 : -r;"
             + "  vec2 p = a + dir * along + vec2(-dir.y, dir.x) * aCorner.y * r;"
             + "  vLocal = vec2(along, aCorner.y * r); vLen = len;"
             + "  gl_Position = vec4(p / uRes * 2.0 - 1.0, 0.0, 1.0);"
@@ -42,6 +42,9 @@ final class SmoothLine {
     private final float[] segments;
     private final FloatBuffer segmentBuffer;
     private final FloatBuffer corners;
+    /** All but the first without their round start, which the end of the one before has covered already. */
+    private final FloatBuffer joined;
+    private boolean strip;
     private final ShortBuffer indices;
     private int count;
     private int program;
@@ -64,14 +67,18 @@ final class SmoothLine {
         nearBuffer = ByteBuffer.allocateDirect(nears.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
         segmentBuffer = ByteBuffer.allocateDirect(segments.length * 4).order(ByteOrder.nativeOrder()).asFloatBuffer();
         corners = ByteBuffer.allocateDirect(maxSegments * 32).order(ByteOrder.nativeOrder()).asFloatBuffer();
+        joined = ByteBuffer.allocateDirect(maxSegments * 32).order(ByteOrder.nativeOrder()).asFloatBuffer();
         indices = ByteBuffer.allocateDirect(maxSegments * 12).order(ByteOrder.nativeOrder()).asShortBuffer();
         for (int i = 0; i < maxSegments; i++) {
             corners.put(new float[] {0, -1, 0, 1, 1, -1, 1, 1});
+            float start = i == 0 ? 0f : 0.5f;
+            joined.put(new float[] {start, -1, start, 1, 1, -1, 1, 1});
             int v = i * 4;
             indices.put(new short[] {(short) v, (short) (v + 1), (short) (v + 2),
                     (short) (v + 2), (short) (v + 1), (short) (v + 3)});
         }
         corners.position(0);
+        joined.position(0);
         indices.position(0);
     }
 
@@ -98,6 +105,7 @@ final class SmoothLine {
 
     /** near, if there is one, has for every point how near it is as the first of a pair: 1 for neither near nor far. */
     void strip(float[] points, int n, float[] near) {
+        strip = true;
         deep = near != null;
         if (deep) {
             for (int i = 0; i < Math.min(maxSegments, n - 1); i++) {
@@ -114,6 +122,7 @@ final class SmoothLine {
 
     /** points x, y pairs, every two points a line of their own. */
     void pairs(float[] points, int lines) {
+        strip = false;
         deep = false;
         count = Math.min(maxSegments, lines);
         for (int i = 0; i < count; i++) segment(i, points, i * 4);
@@ -146,7 +155,7 @@ final class SmoothLine {
             GLES20.glVertexAttrib2f(posNear, 1f, 1f);
         }
         GLES20.glEnableVertexAttribArray(posCorner);
-        GLES20.glVertexAttribPointer(posCorner, 2, GLES20.GL_FLOAT, false, 0, corners);
+        GLES20.glVertexAttribPointer(posCorner, 2, GLES20.GL_FLOAT, false, 0, strip ? joined : corners);
     }
 
     /** cos and sin carry the scale as well as the turn. */
@@ -190,5 +199,58 @@ final class SmoothLine {
         out[o++] = in[n * 2 - 2];
         out[o++] = in[n * 2 - 1];
         return o / 2;
+    }
+
+    /**
+     * Leaves out the points a straight line would miss by next to nothing, so that thick lines are not hundreds of tiny
+     * pieces on top of each other. near, if there is one, goes along. In place; returns how many are left.
+     */
+    static int simplify(float[] points, float[] near, int n, float tolerance) {
+        if (n < 3) return n;
+        float most = tolerance * tolerance;
+        int kept = 1;
+        int from = 0;
+        float fromX = points[0];
+        float fromY = points[1];
+        float fromNear = near == null ? 0f : near[0];
+        while (from < n - 1) {
+            int to = from + 1;
+            while (to + 1 < n && to + 1 - from <= LONGEST && straight(points, near, fromX, fromY, fromNear, from, to + 1, most)) to++;
+            from = to;
+            fromX = points[to * 2];
+            fromY = points[to * 2 + 1];
+            points[kept * 2] = fromX;
+            points[kept * 2 + 1] = fromY;
+            if (near != null) {
+                fromNear = near[to * 2];
+                near[kept * 2] = fromNear;
+            }
+            kept++;
+        }
+        return kept;
+    }
+
+    private static final int LONGEST = 16;
+
+    private static boolean straight(float[] points, float[] near, float x, float y, float n0, int from, int to, float most) {
+        float dx = points[to * 2] - x;
+        float dy = points[to * 2 + 1] - y;
+        float l = dx * dx + dy * dy;
+        if (l < 1e-6f) return false;
+        float dn = near == null ? 0f : near[to * 2] - n0;
+        float last = 0f;
+        for (int k = from + 1; k < to; k++) {
+            float px = points[k * 2] - x;
+            float py = points[k * 2 + 1] - y;
+            float t = (px * dx + py * dy) / l;
+            // Never back on itself.
+            if (t < last || t > 1f) return false;
+            last = t;
+            float ex = px - dx * t;
+            float ey = py - dy * t;
+            if (ex * ex + ey * ey > most) return false;
+            if (near != null && Math.abs(near[k * 2] - (n0 + dn * t)) > 0.03f * near[k * 2]) return false;
+        }
+        return true;
     }
 }

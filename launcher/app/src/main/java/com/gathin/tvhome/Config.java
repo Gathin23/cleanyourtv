@@ -871,7 +871,8 @@ final class Config {
                 String word = string(json, "visualizer_depth", "off");
                 return "strong".equals(word) ? 2 : "normal".equals(word) ? 1 : 0;
             }
-            case VisualizerOptions.TOGETHER: return bool(json, "visualizer_together", true) ? 1 : 0;
+            case VisualizerOptions.TOGETHER: return "always".equals(string(json, "visualizer_together", "")) ? VisualizerOptions.ALWAYS
+                    : bool(json, "visualizer_together", true) ? 1 : 0;
             case VisualizerOptions.ORDER: return "mixed".equals(string(json, "visualizer_order", "alternate")) ? 1 : 0;
             case VisualizerOptions.FADE: {
                 String word = string(json, "visualizer_fade", "long");

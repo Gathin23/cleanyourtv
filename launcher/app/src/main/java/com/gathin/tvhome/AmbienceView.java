@@ -32,6 +32,8 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
     /** Long enough for the renderer to fade the trails out before the surface goes. */
     private static final long HIDE_AFTER_MS = 1500;
     private static final long LOW_RAM_BYTES = 3L << 30;
+    private static final long PATIENCE_MS = 10_000;
+    private static final long MOST_PATIENCE_MS = 300_000;
     private static final int MEASURE_FRAMES = 90;
 
     private final AudioCapture capture;
@@ -256,6 +258,9 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
             long windowStart = SystemClock.uptimeMillis();
             int frames = 0;
             long next = windowStart;
+            long slowedAt = 0;
+            int slowedFor = 0;
+            long tryAfter = PATIENCE_MS;
             while (running) {
                 if (!renderer.frame(capture, capturing && started)) {
                     EGL14.eglSwapBuffers(display, surface);
@@ -272,7 +277,18 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
                     if (!eased && interval > frameMs * 13 / 10) {
                         if (frameMs < 33) frameMs = 33;
                         else renderer.setLite(true);
+                        slowedAt = now;
+                        slowedFor = renderer.changes();
+                        // Each time it turns out too much, longer until the next try.
+                        tryAfter = Math.min(MOST_PATIENCE_MS, tryAfter * 2);
                         Log.i(TAG, width + "x" + height + " took " + interval + " ms a frame, slowing down");
+                    }
+                    // What was too much may be over by now, but not while the same is still on: trying makes it stutter.
+                    if (frameMs > baseFrameMs && !eased && now - slowedAt > tryAfter && renderer.changes() != slowedFor) {
+                        frameMs = baseFrameMs;
+                        renderer.setLite(false);
+                        slowedAt = now;
+                        Log.i(TAG, "trying full speed again");
                     }
                     frames = 0;
                     windowStart = now;
