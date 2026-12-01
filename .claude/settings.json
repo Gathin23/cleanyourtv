@@ -1,0 +1,35 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(tools/docker-build.sh)",
+      "Bash(tools/docker-build.sh:*)",
+      "Bash(tools/venv/bin/python -m unittest:*)",
+      "Bash(tools/venv/bin/python -I tools/tv.py --screenshot:*)",
+      "Bash(adb connect:*)",
+      "Bash(adb disconnect:*)",
+      "Bash(adb devices:*)",
+      "Bash(adb install -r launcher/app/build/outputs/apk/release/app-release.apk)",
+      "Bash(adb shell input keyevent:*)",
+      "Bash(adb shell am start:*)",
+      "Bash(adb shell dumpsys:*)",
+      "Bash(adb shell logcat:*)",
+      "Bash(adb shell settings get:*)",
+      "Bash(adb shell pm list:*)",
+      "Bash(adb shell top:*)",
+      "Bash(adb shell pidof:*)",
+      "Bash(adb exec-out screencap:*)",
+      "Bash(gh run list:*)",
+      "Bash(gh run watch:*)",
+      "Bash(gh run view:*)",
+      "Bash(gh release list:*)",
+      "Bash(gh release download:*)",
+      "Bash(gh pr list:*)",
+      "Bash(gh pr view:*)",
+      "Bash(gh pr create:*)",
+      "Bash(git fetch:*)",
+      "Bash(git status:*)",
+      "Bash(git log:*)",
+      "Bash(git diff:*)"
+    ]
+  }
+}

@@ -21,3 +21,6 @@ bench-results/
 *.aab
 launcher/hs_err_pid*.log
 launcher/replay_pid*.log
+
+# Per-checkout notes for Claude Code (addresses on the home network)
+CLAUDE.local.md
