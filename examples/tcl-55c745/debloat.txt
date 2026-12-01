@@ -4,7 +4,8 @@
 # alongside Stremio and a third-party YouTube client).
 #
 # Tested on one set, 21 October 2026. Disabled by hand with `pm disable-user --user 0`, one call each, in five
-# batches plus two follow-ups, with a screenshot after each batch. All 50 packages below survived two reboots.
+# batches plus two follow-ups, with a screenshot after each batch. All 50 packages it disabled survived two
+# reboots; this list sends 49 packages, with `com.mediatek.backgrounddetection` commented out below (#4499).
 # launcherx and setupwraith were disabled afterwards, once the new launcher was confirmed as Home. YouTube
 # (via SmartTube), Live TV, the HDMI input list, the Source key QuickPanel, D-pad navigation and the physical
 # remote's Home/Input buttons were all checked.
