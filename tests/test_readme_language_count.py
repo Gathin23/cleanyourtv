@@ -69,9 +69,16 @@ def front_pages(root=ROOT):
     return sorted(p for p in root.glob("README*.md") if p.is_file())
 
 
+# Ukrainian inflects the noun by the number: 1, 21, 31 мова; 2-4, 22-24, 32-34 мови; 5-20, 25-30 мов.
+# tools/gen_tables.py writes the right form for the count, so a page at 32 says `мови`; read every form
+# as the one word the table carries, or adding a language fails this file on a correct page.
+SAME_WORD = {"мови": "мова", "мов": "мова"}
+
+
 def rows(text):
     """[(number, word)] for every `| **N word** |` row on a page, in page order."""
-    return [(int(m.group(1)), m.group(2).strip()) for m in ROW.finditer(text)]
+    return [(int(m.group(1)), SAME_WORD.get(w, w))
+            for m in ROW.finditer(text) for w in [m.group(2).strip()]]
 
 
 def claimed(text, word):
@@ -165,6 +172,13 @@ class TheReader(unittest.TestCase):
                 "oʻngdan chapga joylashuv |")
         self.assertEqual(31, claimed(text, "til"))
         self.assertIsNone(claimed(text, "dil"))
+
+    def test_every_ukrainian_plural_is_read(self):
+        """31 мова, 32 мови and 35 мов are the same row: the noun follows the number."""
+        for number, word in ((31, "мова"), (32, "мови"), (35, "мов")):
+            with self.subTest(word=word):
+                text = f"| **{number} {word}** | Мова лончера відповідає мові телевізора |"
+                self.assertEqual(number, claimed(text, "мова"))
 
     def test_a_step_row_is_not_a_language_row(self):
         text = "| **1. On the TV** | Settings → About → press OK on **Build** seven times |"
