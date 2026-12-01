@@ -33,13 +33,23 @@ jobs:
           KEYSTORE: ${{ secrets.RELEASE_KEYSTORE_B64 }}
         run: |
           test -n "$KEYSTORE" || { echo "::error::secret RELEASE_KEYSTORE_B64 is not set"; exit 1; }
-          mkdir -p ~/.android
-          echo "$KEYSTORE" | base64 -d > ~/.android/debug.keystore
+          mkdir -p "$RUNNER_TEMP/android"
+          echo "$KEYSTORE" | base64 -d > "$RUNNER_TEMP/android/debug.keystore"
+          # The Android Gradle plugin reads its debug key from ANDROID_USER_HOME and makes a new one when it
+          # finds none there, which no TV would accept as an update.
+          echo "ANDROID_USER_HOME=$RUNNER_TEMP/android" >> "$GITHUB_ENV"
       - name: Build
         working-directory: launcher
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon -PversionCode=$((1000 + GITHUB_RUN_NUMBER)) assembleRelease
+      - name: Signed with the TVs' key
+        env:
+          EXPECTED: bf9999261cdab3223d5edd46b30ca605f0cd08323571fb4602cc48f8ab8c5c01
+        run: |
+          signed=$("$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs \
+            launcher/app/build/outputs/apk/release/app-release.apk | sed -n 's/.*SHA-256 digest: //p' | head -1)
+          test "$signed" = "$EXPECTED" || { echo "::error::signed with $signed, not the TVs' key"; exit 1; }
       - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
