@@ -35,6 +35,9 @@ public final class LauncherSettingsActivity extends Activity {
     private static final String[] CLOCK_FORMATS = {"system", "12", "24"};
     private final TextView[] clockChoices = new TextView[CLOCK_FORMATS.length];
     private TextView wallpaperChoice;
+    private TextView themeChoice;
+    private TextView visualizerChoice;
+    private static final String[] VISUALIZER_MODES = {"off", "bars", "ambience"};
     private TextView animationsChoice;
     private TextView advancedChoice;
     private TextView followThemeChoice;
@@ -123,6 +126,10 @@ public final class LauncherSettingsActivity extends Activity {
             reverseRow(dockChoices);
             reverseRow(clockChoices);
         }
+        themeChoice = findViewById(R.id.themeChoice);
+        themeChoice.setOnClickListener(v -> showThemePicker());
+        visualizerChoice = findViewById(R.id.visualizerChoice);
+        visualizerChoice.setOnClickListener(v -> showVisualizerPicker());
         wallpaperChoice = findViewById(R.id.wallpaperChoice);
         wallpaperChoice.setOnClickListener(v -> showWallpaperPicker());
         animationsChoice = findViewById(R.id.animationsChoice);
@@ -217,6 +224,43 @@ public final class LauncherSettingsActivity extends Activity {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private static final int THEME_PICKER_REQUEST = 1;
+
+    private void showThemePicker() {
+        startActivityForResult(new Intent(this, ThemePickerActivity.class), THEME_PICKER_REQUEST);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != THEME_PICKER_REQUEST || resultCode != RESULT_OK) return;
+        changed();
+        finish();
+    }
+
+    private void showVisualizerPicker() {
+        String[] labels = {getString(R.string.off), getString(R.string.visualizer_bars),
+                getString(R.string.visualizer_ambience)};
+        int checked = java.util.Arrays.asList(VISUALIZER_MODES).indexOf(visualizerMode());
+        new AlertDialog.Builder(this)
+                .setTitle(R.string.visualizer_label)
+                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                    dialog.dismiss();
+                    choices.edit().putString(Config.VISUALIZER_KEY, VISUALIZER_MODES[which]).apply();
+                    changed();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** The saved mode, else what the active theme sets. */
+    private String visualizerMode() {
+        String mode = Config.visualizerMode(this);
+        if (mode != null) return mode;
+        return Config.visualizer(this) ? Config.visualizerStyle(this) : "off";
     }
 
     /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
@@ -317,6 +361,11 @@ public final class LauncherSettingsActivity extends Activity {
                         : wallpaperCurrent != null ? wallpaperCurrent
                         : getString(R.string.wallpaper_theme_default)));
         openOnStartChoice.setText(getString(R.string.open_on_start_state, openOnStartLabel()));
+        String theme = ThemeLibrary.current(this);
+        themeChoice.setText(getString(R.string.theme_state, theme != null ? theme : getString(R.string.theme_unknown)));
+        String mode = visualizerMode();
+        visualizerChoice.setText(getString(R.string.visualizer_state, getString("bars".equals(mode)
+                ? R.string.visualizer_bars : "ambience".equals(mode) ? R.string.visualizer_ambience : R.string.off)));
         followThemeChoice.setSelected(!hasOnTvChoices());
     }
 

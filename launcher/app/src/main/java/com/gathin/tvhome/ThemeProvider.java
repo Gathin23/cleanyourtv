@@ -44,6 +44,8 @@ public class ThemeProvider extends ContentProvider {
     @Override
     public int delete(Uri uri, String selection, String[] selectionArgs) {
         File dir = Config.dir(getContext());
+        String stored = ThemeFiles.libraryTheme(uri.getPathSegments());
+        if (dir != null && stored != null) return ThemeLibrary.deleteTree(new File(new File(dir, ThemeFiles.LIBRARY), stored));
         if (dir != null && ThemeFiles.isCollection(uri.getPathSegments())) {
             File[] images = new File(dir, ThemeFiles.WALLPAPERS).listFiles((d, name) -> ThemeFiles.collectionImage(name));
             int n = 0;

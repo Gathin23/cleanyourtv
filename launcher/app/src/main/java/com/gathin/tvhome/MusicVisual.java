@@ -15,9 +15,13 @@ interface MusicVisual {
     void setOnPlayingChanged(java.util.function.Consumer<Boolean> listener);
 
     static MusicVisual create(Context ctx, boolean fullscreen) {
+        return create(ctx, fullscreen, Config.visualizerStyle(ctx));
+    }
+
+    static MusicVisual create(Context ctx, boolean fullscreen, String style) {
         int color = Config.visualizerColor(ctx);
         int color2 = Config.visualizerColor2(ctx);
-        return "ambience".equals(Config.visualizerStyle(ctx))
+        return "ambience".equals(style)
                 ? new AmbienceView(ctx, fullscreen, color, color2)
                 : new VisualizerView(ctx, fullscreen, color, color2);
     }
