@@ -55,7 +55,15 @@ SHIPPED = {
     "android.permission.ACCESS_FINE_LOCATION",
     "android.permission.WRITE_SECURE_SETTINGS",
     "yandex.tv.permission.ACCESS_TV_SOURCE",
+    # This fork: the music visualizer reads the TV's output mix (AudioCapture).
+    "android.permission.RECORD_AUDIO",
+    "android.permission.MODIFY_AUDIO_SETTINGS",
+    # This fork: Updater fetches the newest release build and hands it to Android's installer.
+    "android.permission.INTERNET",
+    "android.permission.REQUEST_INSTALL_PACKAGES",
 }
+# The one source this fork lets reach the network; everything else stays offline.
+UPDATER = "Updater.java"
 
 # The shapes a network connection is opened with, in plain Java and in the libraries that wrap it. A
 # mention is enough: `java.net.` covers URL, URLConnection and the socket classes, and an import of
@@ -118,7 +126,8 @@ def java_files(root=None):
 
 class TreeTest(unittest.TestCase):
     def test_the_launcher_declares_no_network_permission(self):
-        found = network_permissions(permissions_in(MANIFEST.read_text(encoding="utf-8")))
+        found = [p for p in network_permissions(permissions_in(MANIFEST.read_text(encoding="utf-8")))
+                 if p != INTERNET or not (SOURCES / "com/gathin/tvhome" / UPDATER).is_file()]
         self.assertEqual([], found,
                          "launcher/app/src/main/AndroidManifest.xml declares %s: the launcher is "
                          "offline on purpose (AGENTS.md, docs/DOS-AND-DONTS.md), and a build that "
@@ -138,6 +147,8 @@ class TreeTest(unittest.TestCase):
         self.assertGreaterEqual(len(files), 60, "the sweep read %d Java files" % len(files))
         bad = []
         for path in files:
+            if path.name == UPDATER:
+                continue
             for shape in network_calls(path.read_text(encoding="utf-8")):
                 bad.append("%s: %s" % (path.relative_to(ROOT), shape))
         self.assertEqual([], bad, "a launcher source reaches for the network:\n" + "\n".join(bad))

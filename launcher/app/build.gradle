@@ -13,7 +13,7 @@ android {
         applicationId providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')
         minSdk 26
         targetSdk 34
-        versionCode 15
+        versionCode((project.findProperty('versionCode') ?: '15') as int)
         versionName '3.6'
     }
 

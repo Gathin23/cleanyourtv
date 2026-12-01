@@ -36,6 +36,8 @@
 
     <!-- The TV's Live TV / tuner app, offered at the end of the Inputs menu. Leave empty to omit. -->
     <string name="live_tv_package" translatable="false">com.mediatek.wwtv.tvcenter</string>
+    <!-- owner/repo whose GitHub releases the launcher updates itself from (Updater); empty turns that off. -->
+    <string name="update_repo" translatable="false">UHHHHHHHHHHHHHH/cleanyourtv</string>
 
     <!-- Open the Live TV app above the first time Home comes up after the TV is switched on, for sets that are
          mostly used for broadcast TV. Once per boot: Home after that stays Home. Can also be set with
