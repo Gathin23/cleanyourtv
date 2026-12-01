@@ -10,6 +10,7 @@ import android.opengl.EGLConfig;
 import android.opengl.EGLContext;
 import android.opengl.EGLDisplay;
 import android.opengl.EGLSurface;
+import android.opengl.GLES20;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.SurfaceHolder;
@@ -34,7 +35,8 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
     private static final long LOW_RAM_BYTES = 3L << 30;
     private static final long PATIENCE_MS = 10_000;
     private static final long MOST_PATIENCE_MS = 300_000;
-    private static final int MEASURE_FRAMES = 90;
+    private static final int MEASURE_FRAMES = 45;
+    private static final float VSYNC_MS = 16.7f;
 
     private final AudioCapture capture;
     private final AudioManager audio;
@@ -261,30 +263,56 @@ final class AmbienceView extends FrameLayout implements MusicVisual {
             long slowedAt = 0;
             int slowedFor = 0;
             long tryAfter = PATIENCE_MS;
-            int settling = 2;
+            int settling = 4;
+            int late = 0;
+            Resolution resolution = new Resolution();
             while (running) {
+                resolution.limit(renderer.smallest());
+                renderer.scale(resolution.scale());
+                boolean probe = resolution.wantsProbe();
+                if (probe) GLES20.glFinish();
+                long start = System.nanoTime();
                 if (!renderer.frame(capture, capturing && started)) {
                     EGL14.eglSwapBuffers(display, surface);
                     SystemClock.sleep(100);
                     continue;
                 }
+                if (probe) {
+                    long made = System.nanoTime();
+                    GLES20.glFinish();
+                    float before = resolution.scale();
+                    resolution.probed((System.nanoTime() - start) / 1e6f, (made - start) / 1e6f, Math.max(frameMs, VSYNC_MS));
+                    if (resolution.scale() != before) Log.i(TAG, "there is room, drawing at " + resolution.scale());
+                }
                 EGL14.eglSwapBuffers(display, surface);
                 long now = SystemClock.uptimeMillis();
                 if (++frames == MEASURE_FRAMES) {
-                    long interval = (now - windowStart) / frames;
-                    // The fractals give up pixels first: slowing down would stay for everything after them.
+                    float took = (now - windowStart) / (float) frames;
                     // Getting going takes longer than what comes after it.
                     settling--;
-                    boolean eased = settling <= 0 && interval > frameMs + 1 && renderer.easeScene();
-                    if (eased) Log.i(TAG, "the scene took " + interval + " ms a frame, so it gets fewer pixels");
-                    if (!eased && settling <= 0 && interval > frameMs * 13 / 10) {
+                    float due = Math.max(frameMs, VSYNC_MS);
+                    boolean eased = false;
+                    if (settling <= 0) {
+                        // Fewer pixels first: slowing down would stay for what comes after.
+                        if (!renderer.ownSize()) {
+                            eased = resolution.frames(took, due, took * frames / 1000f, renderer.changes());
+                            if (eased) Log.i(TAG, "frames took " + took + " ms, drawing at " + resolution.scale());
+                        }
+                        if (!eased && took > due + 1.3f && renderer.easeScene()) {
+                            eased = true;
+                            Log.i(TAG, "the scene took " + took + " ms a frame, so it gets fewer pixels");
+                        }
+                        late = !eased && took > due * 1.28f ? late + 1 : 0;
+                    }
+                    if (late == 2) {
+                        late = 0;
                         if (frameMs < 33) frameMs = 33;
                         else renderer.setLite(true);
                         slowedAt = now;
                         slowedFor = renderer.changes();
                         // Each time it turns out too much, longer until the next try.
                         tryAfter = Math.min(MOST_PATIENCE_MS, tryAfter * 2);
-                        Log.i(TAG, width + "x" + height + " took " + interval + " ms a frame, slowing down");
+                        Log.i(TAG, width + "x" + height + " took " + took + " ms a frame, slowing down");
                     }
                     // What was too much may be over by now, but not while the same is still on: trying makes it stutter.
                     if (frameMs > baseFrameMs && !eased && now - slowedAt > tryAfter && renderer.changes() != slowedFor) {

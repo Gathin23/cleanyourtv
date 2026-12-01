@@ -255,8 +255,11 @@ final class AmbienceRenderer {
     private final int[] textures = new int[2];
     private final int[] framebuffers = new int[2];
     private int current;
+    /** What is drawn at, and what it shows at. */
     private int w;
     private int h;
+    private int fullW;
+    private int fullH;
     private float lineWidthMax = 1f;
     /** Widths and sizes were tuned on a 480-pixel-wide buffer. */
     private float pxScale = 1f;
@@ -338,8 +341,8 @@ final class AmbienceRenderer {
 
     /** On the GL thread, with the context current, at the window surface's size. */
     void init(int width, int height) {
-        w = width;
-        h = height;
+        w = fullW = width;
+        h = fullH = height;
         pxScale = w / 480f;
         feedbackProgram = program(FEEDBACK_VS, FEEDBACK_FS);
         shapeProgram = program(SHAPE_VS, SHAPE_FS);
@@ -381,6 +384,12 @@ final class AmbienceRenderer {
         float[] range = new float[2];
         GLES20.glGetFloatv(GLES20.GL_ALIASED_LINE_WIDTH_RANGE, range, 0);
         lineWidthMax = Math.max(1f, range[1]);
+        layers();
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+    }
+
+    /** The trails' and the scene's buffers, black, at the size that is drawn at. */
+    private void layers() {
         GLES20.glGenTextures(2, textures, 0);
         GLES20.glGenFramebuffers(2, framebuffers, 0);
         if (show != null) {
@@ -403,6 +412,52 @@ final class AmbienceRenderer {
             GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         }
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+    }
+
+    /** Draws at a part of the size it shows at from here on; what there is goes along. */
+    void scale(float part) {
+        int nw = Math.max(2, Math.round(fullW * part / 2f) * 2);
+        int nh = Math.max(2, Math.round(fullH * part / 2f) * 2);
+        if (part >= 1f) {
+            nw = fullW;
+            nh = fullH;
+        }
+        if (nw == w && nh == h) return;
+        int[] old = {textures[0], textures[1], show != null ? sceneTexture[0] : 0};
+        int[] oldBuffers = {framebuffers[0], framebuffers[1], show != null ? sceneBuffer[0] : 0};
+        int was = current;
+        w = nw;
+        h = nh;
+        pxScale = w / 480f;
+        layers();
+        current = 0;
+        GLES20.glDisable(GLES20.GL_BLEND);
+        GLES20.glViewport(0, 0, w, h);
+        GLES20.glUseProgram(showProgram);
+        GLES20.glUniform1f(showOpaque, 1f);
+        GLES20.glUniform1f(showAlpha, 1f);
+        for (int k = 0; k < (show != null ? 2 : 1); k++) {
+            GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, k == 0 ? framebuffers[0] : sceneBuffer[0]);
+            GLES20.glBindTexture(GLES20.GL_TEXTURE_2D, k == 0 ? old[was] : old[2]);
+            drawQuad(showPos);
+        }
+        GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
+        GLES20.glDeleteFramebuffers(old[2] != 0 ? 3 : 2, oldBuffers, 0);
+        GLES20.glDeleteTextures(old[2] != 0 ? 3 : 2, old, 0);
+    }
+
+    /** How small it may be drawn, as a part of the size it shows at. */
+    float smallest() {
+        switch (options.get(VisualizerOptions.ADAPT)) {
+            case 1: return 0.7f;
+            case 2: return 0.5f;
+            default: return 1f;
+        }
+    }
+
+    /** All that shows is a scene that has a buffer of its own, whatever size the others are. */
+    boolean ownSize() {
+        return covered && sceneNow != SceneShow.NONE && scenes[sceneNow].texture() != 0;
     }
 
     /** No warp and at most two kaleidoscope copies, for a GPU that cannot hold 30 fps otherwise. */
@@ -550,7 +605,7 @@ final class AmbienceRenderer {
 
         boolean behind = show != null && drawScene(capture, dt, real, beat, t);
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
-        GLES20.glViewport(0, 0, w, h);
+        GLES20.glViewport(0, 0, fullW, fullH);
         GLES20.glDisable(GLES20.GL_BLEND);
         GLES20.glClearColor(0, 0, 0, 0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
@@ -626,7 +681,7 @@ final class AmbienceRenderer {
 
     private void clearAll() {
         GLES20.glBindFramebuffer(GLES20.GL_FRAMEBUFFER, 0);
-        GLES20.glViewport(0, 0, w, h);
+        GLES20.glViewport(0, 0, fullW, fullH);
         GLES20.glClearColor(0, 0, 0, 0);
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT);
         for (int fb : framebuffers) {

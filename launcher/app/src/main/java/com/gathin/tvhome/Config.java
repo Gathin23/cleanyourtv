@@ -869,6 +869,10 @@ final class Config {
             case VisualizerOptions.NETWORK: return often(string(json, "visualizer_network", "off"));
             case VisualizerOptions.LAVA: return often(string(json, "visualizer_lava", "off"));
             case VisualizerOptions.MACHINE: return often(string(json, "visualizer_machine", "off"));
+            case VisualizerOptions.ADAPT: {
+                int least = integer(json, "visualizer_adapt", 100, 50, 100);
+                return least <= 60 ? 2 : least < 100 ? 1 : 0;
+            }
             case VisualizerOptions.RELIEF: {
                 String word = string(json, "visualizer_depth", "off");
                 return "strong".equals(word) ? 2 : "normal".equals(word) ? 1 : 0;

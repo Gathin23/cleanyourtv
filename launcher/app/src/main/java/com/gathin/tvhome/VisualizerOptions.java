@@ -41,7 +41,8 @@ final class VisualizerOptions {
     static final int ORDER = 31;
     static final int LAVA = 32;
     static final int MACHINE = 33;
-    static final int COUNT = 34;
+    static final int ADAPT = 34;
+    static final int COUNT = 35;
 
     static final int BARS = 0;
     static final int AMBIENCE = 1;
@@ -68,11 +69,11 @@ final class VisualizerOptions {
     static final String[] KEYS = {"enabled", "style", "resolution", "lines", "reaction", "punch", "speed", "pace", "colors",
             "negative", "trails", "stroke", "distort", "depth", "shapes", "wires", "solids", "pipes", "numbers", "fractals",
             "sensitivity", "feel", "wormhole", "waves", "galaxy", "lasers",
-            "relief", "ink", "network", "together", "fade", "order", "lava", "machine"};
+            "relief", "ink", "network", "together", "fade", "order", "lava", "machine", "adapt"};
     /** How many values each has; 0 for those that are not a choice from a list. */
-    private static final int[] VALUES = {2, 2, 0, 2, 3, 3, 3, 3, 4, 2, 3, 3, 3, 4, 0, 3, 3, 5, 5, 5, 3, 4, 5, 5, 5, 5, 3, 5, 5, 3, 3, 2, 5, 5};
+    private static final int[] VALUES = {2, 2, 0, 2, 3, 3, 3, 3, 4, 2, 3, 3, 3, 4, 0, 3, 3, 5, 5, 5, 3, 4, 5, 5, 5, 5, 3, 5, 5, 3, 3, 2, 5, 5, 3};
     private static final int[] DEFAULTS = {0, BARS, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, ALL_SHAPES, 1, 1, OFF, OFF, OFF, 1,
-            BALANCED, OFF, OFF, OFF, OFF, 0, OFF, OFF, 1, 0, 0, OFF, OFF};
+            BALANCED, OFF, OFF, OFF, OFF, 0, OFF, OFF, 1, 0, 0, OFF, OFF, 0};
 
     private final int[] values = new int[COUNT];
     final int color;
