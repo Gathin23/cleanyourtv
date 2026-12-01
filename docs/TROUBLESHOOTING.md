@@ -733,6 +733,23 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   image). Read a list for both names before applying it.
   If a set is already stuck and still answers ADB, `pm enable` each of those packages and reboot;
   if ADB is gone too, a factory reset from the recovery menu is usually the only way back.
+- **The TV restarts on its own every few minutes while it is on Ethernet, and the debloat is not the
+  cause**, seen on a Motorola SWTV-24AE-4K (Skyworth `eleonas`, MediaTek MT5896 `merak`, Google TV 14,
+  build `UKN7.260716.014`, kernel `5.15.192-android14-11`,
+  [discussions/4396](https://github.com/Gathin23/cleanyourtv/discussions/4396)); the report says it is
+  the same board and build as [examples/motorola-swtv-24ae-4k](../examples/motorola-swtv-24ae-4k/debloat.txt).
+  The first restart came before anything was disabled, and every one is recorded as
+  `kernel_panic,fatal_exception_in_interrupt` in `getprop persist.sys.boot.reason.history`, while
+  `dumpsys dropbox --print SYSTEM_LAST_KMSG` shows the same trace each time, in the receive path of the
+  built-in Ethernet driver - `mtk_dtv_gmac_napi_poll_rx ... [mtk_gmac_mt5896]`, `skb_release_data` above
+  it, then `Kernel panic - not syncing: Fatal exception in interrupt`. A closed MediaTek module is
+  reachable by no list, restore or setting, so undo nothing on the strength of a restart alone: read the
+  boot reason first, and take a `kernel_panic` there as the firmware's, not the batch's. On that set four
+  panics came on the cable within 2 to 12 minutes of a boot, none came in about 1.5 hours on Wi-Fi, and
+  none in the 48 minutes after the cable was pulled again, so the way through is Wi-Fi with the LAN
+  socket left empty until a firmware update; a USB adapter on the kernel's `r8152` or `aqc111` driver is
+  the untested alternative. A restart that property does not explain, on a set that has just taken a
+  list, is the bullet below.
 - **The TV restarts in a loop after a debloat**, seen once, on a Haier H50H5F (Google TV 14,
   MediaTek, [#1578](https://github.com/Gathin23/cleanyourtv/issues/1578)). What the agent disabled
   is not known. The reply on the issue names eight packages from the disabled-package list attached
