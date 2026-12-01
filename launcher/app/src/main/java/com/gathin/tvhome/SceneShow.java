@@ -17,13 +17,14 @@ final class SceneShow {
     static final int INK = 7;
     static final int NETWORK = 8;
     static final int LAVA = 9;
-    static final int COUNT = 10;
+    static final int MACHINE = 10;
+    static final int COUNT = 11;
     /** The setting for how often a scene comes up. */
     static final int[] OPTION = {-1, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS, VisualizerOptions.WORMHOLE,
             VisualizerOptions.WAVES, VisualizerOptions.GALAXY, VisualizerOptions.LASERS,
-            VisualizerOptions.INK, VisualizerOptions.NETWORK, VisualizerOptions.LAVA};
+            VisualizerOptions.INK, VisualizerOptions.NETWORK, VisualizerOptions.LAVA, VisualizerOptions.MACHINE};
     /** How strongly a scene shows while behind the main picture; those under a fifth only pass by there. */
-    private static final float[] BEHIND = {0f, 0.4f, 0.1f, 0.1f, 0.1f, 0.4f, 0.1f, 0.1f, 0.35f, 0.1f};
+    private static final float[] BEHIND = {0f, 0.4f, 0.1f, 0.1f, 0.1f, 0.4f, 0.1f, 0.1f, 0.35f, 0.1f, 0.1f};
     private static final float LEAST_BEHIND = 0.2f;
     private static final float FADE_S = 16f;
     private static final float BRIEF_FADE_S = 5f;

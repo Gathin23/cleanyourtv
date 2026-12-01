@@ -331,6 +331,7 @@ final class AmbienceRenderer {
             case SceneShow.LASERS: return new LaserScene(random);
             case SceneShow.INK: return new InkScene(random);
             case SceneShow.LAVA: return new LavaScene(random);
+            case SceneShow.MACHINE: return new MachineScene(random);
             default: return new NetworkScene(random);
         }
     }

@@ -36,7 +36,7 @@ final class VisualizerPanel extends FrameLayout {
             {VisualizerOptions.SHAPES, VisualizerOptions.RELIEF, VisualizerOptions.DEPTH, VisualizerOptions.WIRES, VisualizerOptions.SOLIDS},
             {VisualizerOptions.ORDER, VisualizerOptions.TOGETHER, VisualizerOptions.FADE, VisualizerOptions.PIPES, VisualizerOptions.NUMBERS, VisualizerOptions.FRACTALS, VisualizerOptions.WORMHOLE,
                     VisualizerOptions.WAVES, VisualizerOptions.GALAXY, VisualizerOptions.LASERS, VisualizerOptions.INK,
-                    VisualizerOptions.NETWORK, VisualizerOptions.LAVA},
+                    VisualizerOptions.NETWORK, VisualizerOptions.LAVA, VisualizerOptions.MACHINE},
     };
 
     /** Whoever shows the panel and the visualizer. */

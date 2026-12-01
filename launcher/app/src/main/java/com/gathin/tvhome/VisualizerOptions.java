@@ -40,7 +40,8 @@ final class VisualizerOptions {
     static final int FADE = 30;
     static final int ORDER = 31;
     static final int LAVA = 32;
-    static final int COUNT = 33;
+    static final int MACHINE = 33;
+    static final int COUNT = 34;
 
     static final int BARS = 0;
     static final int AMBIENCE = 1;
@@ -67,11 +68,11 @@ final class VisualizerOptions {
     static final String[] KEYS = {"enabled", "style", "resolution", "lines", "reaction", "punch", "speed", "pace", "colors",
             "negative", "trails", "stroke", "distort", "depth", "shapes", "wires", "solids", "pipes", "numbers", "fractals",
             "sensitivity", "feel", "wormhole", "waves", "galaxy", "lasers",
-            "relief", "ink", "network", "together", "fade", "order", "lava"};
+            "relief", "ink", "network", "together", "fade", "order", "lava", "machine"};
     /** How many values each has; 0 for those that are not a choice from a list. */
-    private static final int[] VALUES = {2, 2, 0, 2, 3, 3, 3, 3, 4, 2, 3, 3, 3, 4, 0, 3, 3, 5, 5, 5, 3, 4, 5, 5, 5, 5, 3, 5, 5, 3, 3, 2, 5};
+    private static final int[] VALUES = {2, 2, 0, 2, 3, 3, 3, 3, 4, 2, 3, 3, 3, 4, 0, 3, 3, 5, 5, 5, 3, 4, 5, 5, 5, 5, 3, 5, 5, 3, 3, 2, 5, 5};
     private static final int[] DEFAULTS = {0, BARS, 0, 0, 0, 1, 1, 1, 0, 0, 1, 1, 1, 1, ALL_SHAPES, 1, 1, OFF, OFF, OFF, 1,
-            BALANCED, OFF, OFF, OFF, OFF, 0, OFF, OFF, 1, 0, 0, OFF};
+            BALANCED, OFF, OFF, OFF, OFF, 0, OFF, OFF, 1, 0, 0, OFF, OFF};
 
     private final int[] values = new int[COUNT];
     final int color;
@@ -115,7 +116,7 @@ final class VisualizerOptions {
     /** True when going over to the other takes a new visualizer rather than a word to the running one. */
     boolean needsRestart(VisualizerOptions other) {
         for (int i : new int[] {STYLE, RESOLUTION, LINES, REACTION, NEGATIVE, PIPES, NUMBERS, FRACTALS, WORMHOLE, WAVES,
-                GALAXY, LASERS, INK, NETWORK, LAVA, TOGETHER, FADE, ORDER}) {
+                GALAXY, LASERS, INK, NETWORK, LAVA, MACHINE, TOGETHER, FADE, ORDER}) {
             if (values[i] != other.values[i]) return true;
         }
         return color != other.color || color2 != other.color2;

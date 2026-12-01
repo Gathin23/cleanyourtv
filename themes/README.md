@@ -185,6 +185,7 @@ A new key needs one there in the same pull request.
 | `visualizer_ink` | `off`, `rarely`, `sometimes`, `often` or `only` | Coloured ink swirling in a fluid, with jets shot in by the beats (`off` by default) |
 | `visualizer_network` | `off`, `rarely`, `sometimes`, `often` or `only` | A web of points that grows with the music, with signals and bolts running along its links (`off` by default) |
 | `visualizer_lava` | `off`, `rarely`, `sometimes`, `often` or `only` | The screen as a lava lamp: wax that the bass heats and the beats shake (`off` by default) |
+| `visualizer_machine` | `off`, `rarely`, `sometimes`, `often` or `only` | A flight through a machine of gears and pistons in large dots and a handful of colours (`off` by default) |
 | `visualizer_depth` | `off`, `normal` or `strong` | Turns the shapes of `ambience` in space: near lines thicker and brighter, far ones thinner and dimmer; best with `visualizer_lines` `smooth` (`off` by default) |
 | `visualizer_together` | `true`, `false` or `always` | Scenes and pipes of `ambience` may be behind, mixed and cross-faded with its shapes; `false` keeps them apart, one gone before the other comes, and `always` has both all the time (`true` by default) |
 | `visualizer_fade` | `long`, `short` or `off` | How long the scenes and pipes of `ambience` take to come and go (`long` by default) |
