@@ -68,6 +68,13 @@ Fai clic su **Impostazioni** per le impostazioni della TV. Tieni premuto OK per 
 - **Riavvia…** mentre `HomeKeyService` è in esecuzione, che apre il menu di accensione del sistema (un launcher non può
   riavviare la TV da solo).
 
+**Il menu del riquadro.** Con `tile_menu` (attivo di serie dalla 3.3), tenendo premuto OK su un riquadro - o premendo il
+tasto Menu del telecomando - si apre un piccolo menu: **Aggiungi al dock** su un riquadro fuori dal dock,
+**Sostituisci con un'altra app** su uno che ne fa già parte (entrambi con `dock_row`), poi **Sposta**, **Rimuovi da
+Home** (con la libreria app) e **Info app** dove il firmware ha quella pagina. Aggiungi al dock chiede un posto nel dock
+e ci mette l'app; Sostituisci chiede invece l'app, e le due si scambiano di posto. Indietro torna un passo indietro, e
+dal primo passo esce dal menu. Un posto vuoto nel dock non ha menu.
+
 La pagina del launcher ha queste righe, dall'alto in basso:
 
 - **Riordina le app**, solo con `launcher_settings_button`, la stessa del menu.
