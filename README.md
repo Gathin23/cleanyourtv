@@ -12,9 +12,9 @@ upstream's debloat lists and launcher, and adds what we wanted on our own TVs:
 
 ### Branches
 
-`main` mirrors upstream and is only ever synced from it. `release` is our trunk and the default branch: work goes on
-a branch of its own and lands through a pull request that Niels merges. Each merge publishes a launcher build the
-TVs update to.
+`main` is our trunk and the default branch: work goes on a branch of its own and lands through a pull request, and
+upstream changes are synced into it. `release` only ever moves up to `main`, when Niels says so, and every move
+publishes a launcher build the TVs update to.
 
 ### Getting it on a TV
 
