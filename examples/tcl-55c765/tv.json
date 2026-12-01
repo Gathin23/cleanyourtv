@@ -1,0 +1,6 @@
+{
+  "tv": "TCL 55C765X1 (Smart TV Pro, G08, G08_4K_GB, MediaTek tcl9618)",
+  "os": "Google TV 14",
+  "brand": "TCL",
+  "notes": "Same build (AU02) as the 55C745 and Q7C lists, a more conservative household: TCL promos, home pushes, Channel+/waterfall, account, cleaner, log capture, Android 14 ad and privacy services, manual/repair/hearing apps, Alexa, duplicate webviews; YouTube, Netflix, AirPlay, Miracast, Chromecast, game bar and Play Games kept; T-Solo, the USB media player and four streaming apps commented out as optional; `com.tcl.tv` kept (the only HDMI handler, hide it instead); launcherx and setupwraith off on Ethernet; port 5555 opened with USB debugging alone (Wireless debugging is Wi-Fi only); every remote button's keycode in the README (TV 4001, Prime 4099, Web 4159, TCL Channel 4020, TCL Home 4137); Assistant fails without launcherx; Accounts page through a long press; reboot-checked twice"
+}
