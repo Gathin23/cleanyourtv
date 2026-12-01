@@ -1,3 +1,33 @@
+# CleanYourTV, our fork
+
+A personal fork of [Gathin23/cleanyourtv](https://github.com/Gathin23/cleanyourtv) by Niels and Dennie. It keeps
+upstream's debloat lists and launcher, and adds what we wanted on our own TVs:
+
+| | |
+|---|---|
+| **Themes on the TV** | Store several themes once, then switch with the remote in Launcher settings, Theme: preview cards and a few lines about each. `afterglow` is made for the visualizer. |
+| **Music visualizer** | Behind Home and full screen in the screensaver: bars, or Ambience, feedback trails in the style of the old Windows Media Player on the GPU, with morphing 2D and 3D shapes. A Visualizer tile and a remote button open it at once. |
+| **Theme effects** | Sounds and sprites per theme (`fx/`): a hitmarker on every move, an airhorn on OK. |
+| **Updates itself** | Every push to `release` becomes a signed build on GitHub; the TV offers it once a day and in Launcher settings, Updates. |
+
+### Branches
+
+`main` mirrors upstream and is only ever synced from it. `release` is our trunk and the default branch: work goes on
+a branch of its own and lands through a pull request that Niels merges. Each merge publishes a launcher build the
+TVs update to.
+
+### Getting it on a TV
+
+Follow upstream's steps below to open ADB and debloat, then build with `tools/docker-build.sh` and install with
+`launcher/build-and-install.sh` (Niels's TV: `examples/xiaomi-mitv-mssp3-android9/`, section "NL unit"). After
+`adb shell appops set com.gathin.tvhome REQUEST_INSTALL_PACKAGES allow` the launcher keeps itself up to date.
+Themes go on with `THEME_LIBRARY=1 TV_HOST=<tv ip> tools/theme.sh themes/<name>` (`themes/README.md`, "Several
+themes on one TV"). `CLAUDE.md` has the details for a coding assistant.
+
+---
+
+**Upstream's README follows.**
+
 <p align="center">
   <a href="https://cleanyour.tv"><img src="https://raw.githubusercontent.com/Gathin23/cleanyourtv/main/docs/banner.png" alt="CleanYourTV. Your TV, minus the ads. Strip the bloatware from any Android TV or Google TV over Wi-Fi and replace the ad-filled home screen with a clean launcher that looks like an Apple TV. No root, no cable, nothing uninstalled, and a one-line restore." width="800"></a>
 </p>

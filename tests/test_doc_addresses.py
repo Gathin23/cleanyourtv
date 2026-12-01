@@ -47,7 +47,8 @@ HOME_FOLDER = re.compile(
 def pages(root):
     """Every page, list and script a reader copies a command from, in a stable order."""
     root = Path(root)
-    found = [path for path in root.glob("*.md")]
+    # CLAUDE.local.md is a checkout's own notes for Claude Code, gitignored, so its address never ships.
+    found = [path for path in root.glob("*.md") if path.name != "CLAUDE.local.md"]
     found += [path for path in (root / "tools").glob("*.md")]
     for folder in FOLDERS:
         found += [path for path in (root / folder).rglob("*")
