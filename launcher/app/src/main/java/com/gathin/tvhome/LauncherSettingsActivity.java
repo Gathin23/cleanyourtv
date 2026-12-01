@@ -381,6 +381,13 @@ public final class LauncherSettingsActivity extends Activity {
                 || choices.contains(Config.CLOCK_FORMAT_KEY) || choices.contains(OpenOnStart.KEY);
     }
 
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        // Back from the Visualizer page, whose choices the Visualizer row shows.
+        refresh();
+    }
+
     private void open(Intent intent) {
         try {
             startActivity(intent);
