@@ -61,7 +61,10 @@
 #   "Failed to find provider info for com.xiaomi.aicr.action.provider"). It was disabled here at first.
 # - MemAvailable went from about 1.57 GB to 1.77 GB with the stock launcher still running (measured
 #   while TV Manager was also disabled).
-# - A firmware update may re-enable some of these; apply the list again afterwards.
+# - A firmware update may re-enable some of these; apply the list again afterwards. It may also not
+#   come up at all: one owner's OTA to HyperOS 4 on this list did not boot, and the set returned only
+#   after its user data was cleared. A factory reset taken before the update is the order that worked:
+#   docs/firmware-updates.md#when-the-update-does-not-boot
 # Input routes, Xiaomi settings intents and app discovery on this platform:
 # docs/devices/xiaomi-mitv-mftr0-freeguy.txt.
 
