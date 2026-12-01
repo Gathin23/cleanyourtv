@@ -243,6 +243,5 @@ the fifth unit), Android 14, on Wi-Fi, nothing in USB, audio through a soundbar.
   these weeks. `mediashell`'s freezer state (fourth unit) was not checked.
 - **Live TV and the HDMI inputs** still switch from the Input menu.
 - **Wireless debugging after a reboot:** as in the notes, it turns itself off. It also showed "IP address
-  unavailable" while the set was on Wi-Fi, until it was switched off and on again; `adb tcpip 5555` did not
-  survive the reboot either. Pairing with a code worked.
+  unavailable" while the set was on Wi-Fi, until it was switched off and on again. Pairing with a code worked.
 - **Private DNS** (`dns.adguard-dns.com`) works on this set; YouTube and the other apps play with it on.

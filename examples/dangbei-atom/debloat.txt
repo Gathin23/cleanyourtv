@@ -74,12 +74,13 @@ com.mstar.android.tv.disclaimercustomization    # setup-only disclaimer screen
 com.google.android.apps.nbu.smartconnect.tv     # Google TV data meter / connectivity add-on, phenotype hooks (added later)
 
 # Batch 2: preloaded and streaming apps (owner's choice)
-com.netflix.ninja
-com.amazon.amazonvideo.livingroom               # Prime Video
-com.google.android.youtube.tvmusic
-com.google.android.youtube.tv                   # replaced by another YouTube client (added later)
-com.google.android.videos                      # Google TV / Play Movies
-com.google.android.play.games
+# The streaming apps were off on this set, the owner's choice; they stay on unless you remove the #.
+# com.netflix.ninja
+# com.amazon.amazonvideo.livingroom               # Prime Video
+# com.google.android.youtube.tvmusic
+# com.google.android.youtube.tv                   # replaced by another YouTube client (added later)
+# com.google.android.videos                      # Google TV / Play Movies
+# com.google.android.play.games
 com.google.android.tts
 com.dangbei.lerad.videoposter                   # Dangbei's local video player / poster wall
 # com.google.android.marvin.talkback            # disabled here, but the firmware re-enables it at every boot

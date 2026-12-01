@@ -58,5 +58,6 @@ com.tcl.t_solo                         # Bluetooth "listen alone"
 #com.google.android.tv.remote.service   # Assistant mic button and the phone remote
 
 # Only after the new launcher is installed and Home (see Order above).
+# Disabling setupwraith gives Home back but costs Chromecast/casting; keep it if you cast.
 com.google.android.tungsten.setupwraith
 com.google.android.apps.tv.launcherx

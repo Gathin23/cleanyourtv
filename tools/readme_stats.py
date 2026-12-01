@@ -102,7 +102,7 @@ try:
 except ImportError:
     sys.exit("readme_stats.py needs Pillow: tools/venv/bin/pip install -r tools/requirements-perf.txt")
 
-STATS = [("522", "TV MODELS"), ("142", "BRANDS"), ("32", "LANGUAGES"), ("567 KB", "LAUNCHER")]
+STATS = [("529", "TV MODELS"), ("145", "BRANDS"), ("32", "LANGUAGES"), ("575 KB", "LAUNCHER")]
 W, H = 1600, 240
 img = Image.new("RGB", (W, H), "#15181e"); d = ImageDraw.Draw(img)
 def f(size, wt):

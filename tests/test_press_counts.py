@@ -172,7 +172,7 @@ def coverage_numbers(text):
 def card_totals(alt):
     """(TV models, brands) the card's alt text states, in the order gen_tables.py writes them.
 
-    The alt text reads "387 TV models · 103 brands · 31 languages · 567 KB launcher" in each page's own
+    The alt text reads "387 TV models · 103 brands · 31 languages · 575 KB launcher" in each page's own
     words, and tools/gen_tables.py's counts() rewrites those numbers in place from examples/*/tv.json, so
     the first two integers are the tree's totals wherever the words around them were translated.
     """
