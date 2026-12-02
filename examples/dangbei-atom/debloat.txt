@@ -48,10 +48,12 @@
 #   hotkey service turns into Amazon's AMAZON_BUTTON intent. KEY_F6 (BUTTON_8) opens the projector menu and
 #   KEY_F7 autofocus, both through com.sdmc.service. There is no Input button, and with katniss off the
 #   Assistant button sends no key event at all.
-# - With Netflix and Prime disabled, app_keys in config.json maps 265 and scan:63 to other apps (and 190, the
-#   YouTube button, to another YouTube client), with INPUT_KEY_SERVICE=1. The bound key-filtering helper costs
-#   held-key repeat: held Volume Up moves one step instead of ramping, as on the BenQ GV32 and the TCL G09
-#   (docs/devices/tcl-55p71b-g09-key-repeat.md). The owner kept the buttons.
+# - app_keys in config.json maps 265 (Netflix), scan:63 (Prime Video) and 190 (YouTube) to other apps, with
+#   INPUT_KEY_SERVICE=1; it was written for this set, where those three were off. A mapped button opens its
+#   app even when the button's own app is installed and enabled, and the three are commented out below now, so
+#   drop those entries from config.json if you keep Netflix, Prime Video and YouTube. The bound key-filtering
+#   helper costs held-key repeat: held Volume Up moves one step instead of ramping, as on the BenQ GV32 and
+#   the TCL G09 (docs/devices/tcl-55p71b-g09-key-repeat.md). The owner kept the buttons.
 # - The remapped buttons died again within days, with no reboot involved (uptime 20 days). com.sdmc.service
 #   watches free memory every 20 s (logcat SdmcServiceManager_TAG "可用内存", 430-550 MB here) and on a dip
 #   force-stops every non-system app in one sweep (am_kill "stop ... due to from pid <com.sdmc.service>"), the
