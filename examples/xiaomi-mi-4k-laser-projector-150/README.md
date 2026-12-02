@@ -5,9 +5,9 @@ This is a different board from the MiProjM05 / `eva` in `examples/formovie-mproj
 Xiaomi Smart Projector L1 Pro (C045RGN / `tianshan`), a MediaTek Android 14 model in
 `examples/xiaomi-smart-projector-l1-pro-tianshan`.
 
-The debloat list was applied in small batches and checked after a reboot on 30 November 2026. Home, Wi-Fi,
-HDMI picture, autofocus, manual keystone and the physical remote's Home and Back buttons worked. It is a
-same-day test so far; live with it for several more days before submitting the list.
+The debloat list was applied in small batches on 30 November 2026 and lived with afterwards; it was checked
+again on 2 December 2026. Home, Wi-Fi, HDMI picture, autofocus, manual keystone and the physical remote's Home
+and Back buttons worked, and nothing re-enabled itself across reboots.
 
 ## Apply, launcher handover and undo
 
