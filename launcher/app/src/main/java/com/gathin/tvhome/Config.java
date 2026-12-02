@@ -911,23 +911,44 @@ final class Config {
     private static final Object SYNC_LOCK = new Object();
 
     static void syncFile(File src, File dst) {
-        if (src == null || !src.isFile()) return;
+        syncFile(src, dst, null);
+    }
+
+    static void syncFile(File src, File dst, Runnable onOpen) {
+        if (src == null || dst == null || !src.isFile()) return;
         if (dst.isFile() && dst.length() == src.length() && dst.lastModified() == src.lastModified()) return;
         synchronized (SYNC_LOCK) {
+            if (!src.isFile()) return;
+            // Snapshot length and mtime before opening so concurrent truncation or atomic replacement cannot publish stale or partial bytes.
+            long expectedLength = src.length();
+            long expectedModified = src.lastModified();
+            if (dst.isFile() && dst.length() == expectedLength && dst.lastModified() == expectedModified) return;
             File parent = dst.getParentFile();
             if (parent == null) return;
             File tmp = new File(parent, dst.getName() + ".tmp");
+            long copied = 0;
             try (InputStream in = new FileInputStream(src);
                  FileOutputStream out = new FileOutputStream(tmp)) {
+                if (onOpen != null) onOpen.run();
                 byte[] buf = new byte[8192];
                 int n;
-                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                while ((n = in.read(buf)) != -1) {
+                    if (n > 0) {
+                        out.write(buf, 0, n);
+                        copied += n;
+                    }
+                }
                 out.flush();
             } catch (IOException ignored) {
                 tmp.delete();
                 return;
             }
-            tmp.setLastModified(src.lastModified());
+            if (!src.isFile() || copied != expectedLength
+                    || src.length() != expectedLength || src.lastModified() != expectedModified) {
+                tmp.delete();
+                return;
+            }
+            tmp.setLastModified(expectedModified);
             if (!tmp.renameTo(dst)) {
                 tmp.delete();
             }
