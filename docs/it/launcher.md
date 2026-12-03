@@ -28,7 +28,7 @@ La compilazione legge una sola proprietà di progetto, `launcherApplicationId`
 ([`launcher/app/build.gradle`](../../launcher/app/build.gradle)), e risponde `com.gathin.tvhome` quando non le
 viene passata. Esiste perché alcuni firmware accettano come Home solo un nome di pacchetto che hanno in
 elenco, quindi quegli apparecchi si compilano con un altro id: `com.ts.launcher` su uno Xiaomi del mercato
-cinese, `com.coocaa.cleanhome` su un Coocaa. `launcher/build-and-install.sh` compila e installa l'id
+cinese, `com.coocaa.tvhome` su un Coocaa. `launcher/build-and-install.sh` compila e installa l'id
 predefinito, e accetta anche l'altro da sé:
 `LAUNCHER_APPLICATION_ID=com.ts.launcher launcher/build-and-install.sh`
 (il gemello PowerShell ha `-LauncherApplicationId`) compila l'APK sotto quell'id e lo indirizza nei passi
