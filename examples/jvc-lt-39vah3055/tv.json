@@ -1,0 +1,6 @@
+{
+  "tv": "Vestel-built Android TV (device tokyo, MediaTek), firmware brand \"My\", build RTOC.250820.001",
+  "os": "Android TV 11",
+  "brand": "Vestel",
+  "notes": "Vestel reporter, speed-up cleaner, demo mode, FAST ad channels (`com.cltv.fast` disabled, needs TVINPUT_ALLOW=1), recommendation rows, Google feedback and partner setup; `com.mediatek.wwtv.mediaplayer` kept (TV_INPUT_HARDWARE guard); stock Home com.google.android.tvlauncher; one reboot held; provisional"
+}
