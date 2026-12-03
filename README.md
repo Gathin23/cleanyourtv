@@ -212,6 +212,7 @@ tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpap
 | [`tools/screendiff.py`](tools/screendiff.py) | Compares a before and an after screenshot pixel by pixel, leaving out the clock or anything you mask, and writes the pair with your Wi-Fi name blurred. Optional, like the trace tools. [Guide](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Writes this season's F1 calendar into a theme for race-weekend mode, from the free Jolpica API. |
 | [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Builds a shrunk release (about 575 KB), installs it, switches Home, and rolls back if Home does not land on it. |
+| [`tools/subset_font.py`](tools/subset_font.py) | Rewrites the launcher's font at the weights `res/font/outfit*.xml` asks for, keeping **every** codepoint the original carried — installed app labels and theme greetings are drawn at runtime, so none can be predicted away. `--check` verifies the committed file against the pinned original and fails by name on any character it lost; `--verify-outlines` compares every outline and advance weight by weight. Regeneration is byte-for-byte reproducible. Needs `fontTools` (`pip install fonttools`); run it only when the font changes. |
 
 The scripts never leave the TV without a Home app: they only disable a stock launcher they recognise,
 and skip the Home app in a list until another launcher answers HOME. Your own lists can live outside
