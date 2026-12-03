@@ -32,7 +32,8 @@ import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from test_drift_check import FAKE_TV  # noqa: E402  (the simulated TV check.py already runs against)
+from test_drift_check import (  # noqa: E402  (the simulated TV check.py already runs against)
+    FAKE_TV, NO_CMD, home_process)
 
 ROOT = Path(__file__).resolve().parents[1]
 README = ROOT / "README.md"
@@ -168,6 +169,25 @@ class CheckExitCodeTest(unittest.TestCase):
         result = self.run_check(str(self.list_path))
         self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
         self.assertIn("could not reach the TV", result.stderr)
+
+    def test_a_tv_that_cannot_name_its_home_is_2(self):
+        # No `cmd` (before Android 7) and no Home process in dumpsys: Home could not be read, which is
+        # not drift. A report of "Home is nothing" was exit 1, the code a weekly job reads as drift (#795).
+        for process in ("", "  mHomeProcess: null\n"):
+            for flags in ((), ("--fix",)):
+                with self.subTest(home_process=process, flags=flags):
+                    self.tv(home=NO_CMD, home_process=process)
+                    result = self.run_check(*flags, str(self.list_path))
+                    self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                    self.assertIn("could not read which app owns Home", result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertEqual(result.stdout, "", "a report for a run that could not read Home")
+                    self.assertEqual([], self.commands_sent())
+
+    def test_a_tv_that_reads_home_from_dumpsys_is_not_2(self):
+        self.tv(home=NO_CMD, home_process=home_process(CUSTOM))
+        result = self.run_check(str(self.list_path))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_list_that_is_not_there_is_2(self):
         self.tv()

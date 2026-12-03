@@ -50,6 +50,9 @@ def answer(command):
         return "".join(f"package:{name}\n" for name in state["disabled"])
     if command.startswith("dumpsys wifi"):
         return state.get("wifi", "")
+    if command.startswith("dumpsys activity"):
+        # What a TV before Android 7 prints for the app holding Home (#795): the line the state names.
+        return state.get("home_process", "")
     if command.startswith("dumpsys package "):
         return dumpsys_package(command.split()[-1])
     if command == "getprop ro.build.version.sdk":
@@ -451,6 +454,30 @@ class DriftCheckTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("could not reach the TV", result.stderr)
 
+    def test_a_firmware_without_cmd_reads_home_from_dumpsys(self):
+        # `cmd` arrived with Android 7. Before it the Home query answers the shell's own error, and every
+        # run reported "Home is nothing" as drift, exit 1 (#795). `dumpsys activity` names the app on Home.
+        self.tv(home=NO_CMD, home_process=home_process(CUSTOM))
+        result = self.run_check(str(self.list_path))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Home is {CUSTOM}", result.stdout)
+        self.assertEqual(self.sent(), [])
+
+    def test_a_home_read_from_dumpsys_is_drift_when_the_list_disables_it(self):
+        self.tv(home=NO_CMD, home_process=home_process(STOCK))
+        result = self.run_check(str(self.list_path))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"Home is {STOCK}, which this list disables", result.stdout)
+        self.assertEqual(self.sent(), [])
+
+    def test_a_tv_whose_cmd_says_nothing_answers_home_is_still_drift(self):
+        # The TV's own "No activity found" is an answer, not a failure to read, and dumpsys does not
+        # overrule it: Home is nothing, drift, exit 1.
+        self.tv(home="No activity found", home_process=home_process(CUSTOM))
+        result = self.run_check(str(self.list_path))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("Home is nothing (no component answers HOME)", result.stdout)
+
     def test_a_hand_edited_list_stops_before_the_tv(self):
         self.write_list(["com.example.music", "com.example.store; reboot"])
         self.tv(disabled=[STOCK])
@@ -473,6 +500,14 @@ BASE = ["com.example.music", "com.example.store", STOCK, CUSTOM]
 FALLBACK = "com.tcl.keycustomfunctionservice/.FallbackHome"
 # Xiaomi's factory test, which answers HOME on a Mi TV 4A.
 FACTORY = "com.duokan.factorytest/.FactoryLauncher"
+# Android before 7 has no `cmd`: the shell answers its own error to the Home query (#795).
+NO_CMD = "/system/bin/sh: cmd: not found"
+
+
+def home_process(package):
+    """The line `dumpsys activity` prints for the app holding Home; the pid has letters, as in
+    tests/test_home_guard.py."""
+    return f"  mHomeProcess: ProcessRecord{{52f4a5c8 2f4b:{package}/u0a56}}\n"
 
 
 if __name__ == "__main__":
