@@ -1,0 +1,6 @@
+{
+  "tv": "WiMiUS G2 projector (SDMC, coorg, MediaTek), build UKN7.260716.024",
+  "os": "Google TV 14",
+  "brand": "WiMiUS",
+  "notes": "Google feedback and partner setup, ad services, partner rows, retail demo; keystone and SDMC remote services kept; launcherx and setupwraith left on (setupwraith owns the setup Wi-Fi), the launcher takes Home through stock_home_redirect with key_filter off; Wireless debugging only; one reboot held; provisional"
+}
