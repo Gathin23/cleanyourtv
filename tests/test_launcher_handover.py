@@ -110,7 +110,7 @@ def run(command):
             return FOREIGN + "\n"
         # A setup stub such as Allwinner's com.softwinner.provision answers Home ahead of the stock
         # launcher until set-home-activity names ours (#3471).
-        if state["stub_home"] and state["home"] == STOCK:
+        if state["stub_home"] and (state["home"] == STOCK or state["stub_keeps_home"]):
             return state["stub_home"] + "\n"
         # A disabled package is not a HOME candidate, so the answer falls back to the chooser.
         if state["stock_disabled"] and state["home"] == STOCK:
@@ -189,6 +189,7 @@ class HandoverTest(unittest.TestCase):
             "foreign_home": False,
             "stub_home": "",
             "stub_claimants": [],
+            "stub_keeps_home": False,
             "commands": [],
         }
         state.update(overrides)
@@ -346,6 +347,14 @@ class HandoverTest(unittest.TestCase):
         self.assertTrue(state["stock_disabled"])
         self.assertFalse(any("com.softwinner.provision" in c for c in state["commands"]
                              if "pm disable-user" in c), "the setup stub is never disabled")
+
+    def test_setup_stub_that_keeps_home_is_rolled_back(self):
+        # If the stub still answers Home after set-home-activity, the usual Home check rolls back.
+        result, state = self.handover(stub_home=SETUP_STUB, stub_claimants=[STOCK_HOME], stub_keeps_home=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Home resolves to com.softwinner.provision/.DefaultActivity, not to the new launcher", result.stderr)
+        self.assertNotIn("Installed.", result.stdout)
+        self.assertFalse(state["stock_disabled"], "the stock launcher must be re-enabled on rollback")
 
     def test_setup_stub_with_two_known_stock_launchers_still_refuses(self):
         result, state = self.handover(stub_home=SETUP_STUB, stub_claimants=[
