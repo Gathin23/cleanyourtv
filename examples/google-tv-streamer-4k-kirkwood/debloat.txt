@@ -43,6 +43,29 @@
 #     # wait ~30 s, then check logcat -d -s cast_shell for "Created singleton instance of ClientAuthSigner"
 #     pm disable-user --user 0 com.google.android.tungsten.setupwraith
 #   Do not press HOME while setupwraith is enabled: RecoveryActivity may claim it (see below).
+# - Second consequence of disabling setupwraith on this build (#4721): the persistent system app
+#   com.google.android.audioproxy (/system_ext/priv-app/AudioProxyControl) reads that same Cast
+#   credential provider, so with the wizard disabled DeviceDataLoader.ensure() returns null and
+#   AudioProxyControlService.onStartCommand (action com.google.android.audioproxy.CREATE_MULTICHANNEL_SERVICE)
+#   throws from createVideoGroupComponents -> Preconditions.checkNotNull(...). The service is started
+#   from ExternalSpeakerSliceProvider.onSlicePinned, so opening Settings > Display & Sound is enough
+#   (SetupActivity, DemoVideoActivity and the spatial-audio screens too), and the sticky restart turned
+#   one trigger into five crashes in 36 s here. RescueParty then reached
+#   RESET_SETTINGS_UNTRUSTED_DEFAULTS (`getprop sys.rescue_boot_count` answered 1) and every setting
+#   written from the shell was back to its default: private_dns_mode null,
+#   enabled_accessibility_services null (so InputKeyService off and the app buttons dead again),
+#   screensaver_components back to dreamx. Disabled packages are untouched, and the next levels are a
+#   reboot and then the factory-reset prompt.
+#   Check it with `dumpsys dropbox | grep system_app_crash` after opening the sound page, and
+#   `getprop sys.rescue_boot_count` after a boot.
+#   Way out on this build: `pm disable-user --user 0 com.google.android.audioproxy`. The persistent
+#   process still starts at boot, but its provider and service no longer resolve (`content query` on
+#   com.google.android.audioproxy.external_speaker.sliceprovider answers "Could not find provider",
+#   `cmd package query-services -a com.google.android.audioproxy.CREATE_MULTICHANNEL_SERVICE` answers
+#   "No services found"), and Settings > Display & Sound then logs no new crash. HDMI audio, YouTube,
+#   the remote's mic button and the mapped app buttons keep working. The cost is Nest speakers: they can
+#   no longer be used as this TV's speakers. When you undo it, re-enable setupwraith first, audioproxy
+#   second.
 # - If setupwraith is enabled and it wins HOME, RecoveryActivity runs as a DETACHED root task and
 #   the first home transition kills the system, roughly every 47 s:
 #     FATAL EXCEPTION IN SYSTEM PROCESS: android.display
