@@ -29,8 +29,8 @@
 # global-key receivers); the Netflix key opens the Netflix app through com.mstar.netflixobserver inside
 # com.mediatek.tv.service, with com.netflix.ninja commented out below it stays dead when that goes.
 # What opens at power-on was not checked from the outside (ADB was closed first); the DEXP AI PONT note
-# (examples/dexp-a651) says the firmware starts its Live TV app at power-on, and launcher/config.xml has
-# power_on_home + HOME_KEY_SERVICE for that.
+# (examples/dexp-a651) says the firmware starts its Live TV app at power-on, and `power_on_home` in the
+# launcher's config.xml (launcher/app/src/main/res/values/config.xml), with HOME_KEY_SERVICE=1, is how.
 #
 # Factory and test packages present on the board (com.homwee.factory, com.mediatek.tv.factorykey):
 # never launch one to look (PROMPT.md). Both were read with `dumpsys package` only. com.homwee.factory
