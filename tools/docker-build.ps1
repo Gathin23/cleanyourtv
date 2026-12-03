@@ -56,8 +56,12 @@ if ($Missing) {
     if ($LASTEXITCODE -ne 0) { throw 'docker build failed' }
 }
 
+# The caller's uid on Linux and macOS, as in the shell twin, so the build output is not owned by root. Windows
+# PowerShell 5.1 has no $IsLinux or $IsMacOS, and pwsh on Windows sets both false: Docker Desktop needs no --user.
+$userArgs = @()
+if ($IsLinux -or $IsMacOS) { $userArgs = @('--user', "$(id -u):$(id -g)") }
 # The whole repository is mounted: an add-on's gradlew may call ../../launcher/gradlew.
-docker run --rm --platform $Platform @keyArgs -v "${Root}:/repo" -v "${Volume}:/gradle" -w "/repo/$Project" `
+docker run --rm --platform $Platform @userArgs @keyArgs -v "${Root}:/repo" -v "${Volume}:/gradle" -w "/repo/$Project" `
     -e "ANDROID_USER_HOME=$KeyDir" $Image sh ./gradlew --no-daemon --console=plain @Tasks
 if ($LASTEXITCODE -ne 0) { throw 'gradle failed in the container' }
 
