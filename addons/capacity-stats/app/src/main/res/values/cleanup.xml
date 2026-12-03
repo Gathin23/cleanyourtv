@@ -1,0 +1,19 @@
+<resources>
+    <string name="close_apps">Close background apps</string>
+    <string name="exceptions">Exceptions</string>
+    <string name="exceptions_title">Exceptions · checked apps stay open</string>
+    <string name="app_settings">App settings</string>
+    <string name="settings_title">Select app · then Force stop in Settings</string>
+    <string name="settings_missing">This TV cannot open app details. Open Settings → Apps manually.</string>
+    <string name="save">Save</string>
+    <string name="review">Review</string>
+    <string name="choose_close">Running TV apps · select to close</string>
+    <string name="app_protected"> · protected</string>
+    <string name="app_excepted"> · exception</string>
+    <string name="app_manual"> · Settings</string>
+    <string name="no_candidates">No matching running TV apps. Cached processes count as running. Home and essential services remain protected.</string>
+    <string name="cleanup_unsupported">Android 14 and newer prevent this app from closing other apps.</string>
+    <string name="cleanup_playing">Audio playback is active. Stop playback before closing background apps.</string>
+    <string name="cleanup_preview">Request background-process closure for these apps? Unsaved state may be lost. Some firmware blocks requests silently. Use App settings → Force stop for a manual closure. Data and disk caches are preserved.</string>
+    <string name="cleanup_result">Requests sent: %1$d · Permission errors: %2$d\nAvailable RAM: %3$d → %4$d MiB\nClosure is not confirmed. Firmware may ignore requests or restart apps. If an app remains open, use App settings → Force stop. The RAM change is a system snapshot, not guaranteed memory freed.</string>
+</resources>
