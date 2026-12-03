@@ -486,6 +486,11 @@
          "show_stats": true. Nothing is read, and the clock does not move, while this is false. -->
     <bool name="show_stats">false</bool>
 
+    <!-- A Wallpaper pill beside Settings that opens Launcher settings' wallpaper picker straight away, for a theme
+         with a wallpapers/ collection to pick from (no pill without one). Can also be set with
+         "wallpaper_button": true in a theme's config.json. -->
+    <bool name="wallpaper_button">false</bool>
+
     <!-- Each team's next game in the F1 panel's place under the clock, rotating with the theme's F1 weekend: the package
          of an add-on that publishes them (the Game Day add-on: io.github.justinnewman.gameday; contract in docs/modules.md).
          Empty = off: nothing is read or watched. The launcher only reads what the add-on publishes and never goes

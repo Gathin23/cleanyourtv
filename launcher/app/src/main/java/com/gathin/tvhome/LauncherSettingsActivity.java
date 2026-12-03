@@ -46,6 +46,10 @@ public final class LauncherSettingsActivity extends Activity {
     private boolean animations;
     private boolean advancedEffects;
 
+    /** Opened by the wallpaper_button pill: straight into the wallpaper picker, closing with it. */
+    static final String EXTRA_PICK_WALLPAPER = "pick_wallpaper";
+    private boolean pickOnly;
+
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -173,6 +177,11 @@ public final class LauncherSettingsActivity extends Activity {
         findViewById(R.id.tvSettingsChoice).setOnClickListener(v ->
                 open(SystemSettings.intent(this, Settings.ACTION_SETTINGS)));
         refresh();
+        if (pickOnly = getIntent().getBooleanExtra(EXTRA_PICK_WALLPAPER, false)) {
+            findViewById(android.R.id.content).setAlpha(0f);
+            showWallpaperPicker();
+            return;
+        }
         if (config.launcherSettingsButton) reorderChoice.requestFocus();
         else columnChoices[Math.max(0, Math.min(columns - 4, 3))].requestFocus();
     }
@@ -209,7 +218,9 @@ public final class LauncherSettingsActivity extends Activity {
                     changed();
                     Toast.makeText(this, R.string.wallpaper_applied, Toast.LENGTH_SHORT).show();
                     refresh();
+                    if (pickOnly) finish();
                 })
+                .setOnDismissListener(d -> { if (pickOnly) finish(); })
                 .setNeutralButton(R.string.wallpaper_theme_default, (dialog, which) -> {
                     choices.edit().remove(Config.WALLPAPER_CHOICE_KEY).apply();
                     changed();

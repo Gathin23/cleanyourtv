@@ -855,6 +855,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             else if (buttonPanel) open(new Intent(this, QuickSettingsActivity.class));
             else open(systemIntent(Settings.ACTION_SETTINGS));
         });
+        View btnWallpaper = findViewById(R.id.btnWallpaper);
+        File themeDir = Config.dir(this);
+        if (cfg.wallpaperButton && themeDir != null && !WallpaperRotation.images(new File(themeDir, "wallpapers")).isEmpty()) {
+            btnWallpaper.setVisibility(View.VISIBLE);
+            btnWallpaper.setOnClickListener(v -> startActivityForResult(new Intent(this, LauncherSettingsActivity.class)
+                    .putExtra(LauncherSettingsActivity.EXTRA_PICK_WALLPAPER, true), LAUNCHER_SETTINGS_REQUEST));
+        }
         btnReorder = findViewById(R.id.btnReorder);
         btnReorder.setOnClickListener(v -> toggleReorder());
         btnReorder.setVisibility(cfg.reorderButton ? View.VISIBLE : View.GONE);
@@ -937,9 +944,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnSettings.setOnKeyListener(pillKeys);
         btnReorder.setOnKeyListener(pillKeys);
         btnLibraryTop.setOnKeyListener(pillKeys);
+        btnWallpaper.setOnKeyListener(pillKeys);
         for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
         if (advancedEffects) {
-            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
+            List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnWallpaper, btnSettings));
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
