@@ -1,10 +1,14 @@
 package com.gathin.tvhome;
 
 import android.content.res.Resources;
+import android.icu.text.SimpleDateFormat;
+import android.icu.util.ULocale;
 
 import java.util.Calendar;
+import java.util.Date;
 
-/** Solar Hijri (Shamsi) date with localized month names, without ICU: the arithmetic is small and stable. */
+/** Solar Hijri (Shamsi) date with localized month names, without ICU: the arithmetic is small and stable. A theme that names
+ * another language for the line (shamsi_locale) gets ICU's Persian calendar instead, which brings that language's names and digits. */
 final class Shamsi {
 
     private static final int[] MONTHS = {
@@ -21,6 +25,16 @@ final class Shamsi {
         Calendar c = Calendar.getInstance();
         int[] j = toJalali(c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1, c.get(Calendar.DAY_OF_MONTH));
         return j[2] + " " + res.getString(MONTHS[j[1] - 1]) + " " + j[0];
+    }
+
+    /** In another language from Android's Persian calendar, e.g. "پنجشنبه ۱۲ آذر ۱۴۰۵" for fa and "EEEE d MMMM y". */
+    static String today(Resources res, String languageTag, String pattern) {
+        try {
+            return new SimpleDateFormat(pattern, ULocale.forLanguageTag(languageTag).setKeywordValue("calendar", "persian"))
+                    .format(new Date());
+        } catch (IllegalArgumentException badPattern) {
+            return today(res);
+        }
     }
 
     /** Gregorian to Jalali, the 33-year-cycle algorithm used by jalaali-js. Returns {year, month, day}. */

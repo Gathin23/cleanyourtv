@@ -214,6 +214,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config.xml inputs_cec_state_only: only CEC device rows show a connection state, bare HDMI ports none. */
     private boolean inputsCecStateOnly;
     private boolean shamsi;
+    private String shamsiLocale, shamsiFormat;
     /** greeting_name: said after the greeting, which is shown in capitals. */
     private String greetingName = "";
     /** Optional time-of-day backdrop (config.xml, sky_intensity); 0 keeps it hidden. */
@@ -593,6 +594,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         inputsConnectedOnly = cfg.inputsConnectedOnly;
         inputsCecStateOnly = cfg.inputsCecStateOnly;
         shamsi = cfg.shamsiDate;
+        shamsiLocale = cfg.shamsiLocale;
+        shamsiFormat = cfg.shamsiFormat;
         lunarDate = findViewById(R.id.lunarDate);
         lunar = cfg.lunarDate;
         lunarOffset = Lunar.offsetFor(cfg.lunarUtcOffset, Locale.getDefault());
@@ -2813,7 +2816,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     : getString(R.string.greeting_with_name, getString(res), greetingName));
             greeting.setTextColor(greetingColor);
         }
-        if (shamsi) shamsiDate.setText(Shamsi.today(getResources()));
+        if (shamsi) shamsiDate.setText(shamsiLocale.isEmpty() ? Shamsi.today(getResources())
+                : Shamsi.today(getResources(), shamsiLocale, shamsiFormat));
         if (lunar) lunarDate.setText(Lunar.today(getResources(), lunarOffset));
     }
 
