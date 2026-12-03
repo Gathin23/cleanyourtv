@@ -115,9 +115,20 @@ if (-not $StockLauncher) {
         # -StockLauncher, instead of leaving the reader to find them by hand (#3471).
         $candidatesRaw = (& $py -I ..\tools\tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME') -join "`n"
         $candidates = if ($LASTEXITCODE -eq 0) { (($candidatesRaw -split "`n") | ForEach-Object { if ($_ -match '([A-Za-z0-9_.]+)/') { $Matches[1] } } | Sort-Object -Unique) -join ' ' } else { '' }
-        $msg = "Home currently resolves to '$homePkg', which is not a stock launcher this script knows (android = launcher chooser, com.google.android.tungsten.setupwraith = setup wizard, see README Troubleshooting; anything else = another launcher is the default)."
-        if ($candidates) { $msg += "`nHOME candidates on this TV: $candidates" }
-        throw "$msg`nRun again with -StockLauncher <package to disable> or -StockLauncher none."
+        # A setup stub (a package ending in .provision, like Allwinner's com.softwinner.provision) can still
+        # answer Home ahead of the stock launcher. Take the one known stock launcher among the claimants,
+        # if there is exactly one; otherwise refuse as below (#3471).
+        $found = @()
+        if ($homePkg -like '*.provision') { $found = @($knownStock | Where-Object { (" $candidates ").Contains(" $_ ") }) }
+        if ($found.Count -eq 1) {
+            $StockLauncher = $found[0]
+            Write-Host "Home resolves to the setup stub $homePkg, which still claims Home; the stock launcher among the candidates is $StockLauncher."
+        }
+        else {
+            $msg = "Home currently resolves to '$homePkg', which is not a stock launcher this script knows (android = launcher chooser, com.google.android.tungsten.setupwraith = setup wizard, see README Troubleshooting; anything else = another launcher is the default)."
+            if ($candidates) { $msg += "`nHOME candidates on this TV: $candidates" }
+            throw "$msg`nRun again with -StockLauncher <package to disable> or -StockLauncher none."
+        }
     }
 }
 Write-Host "Stock launcher: $StockLauncher"

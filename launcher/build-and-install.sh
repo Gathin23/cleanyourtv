@@ -139,14 +139,29 @@ if [ -z "${STOCK_LAUNCHER:-}" ]; then
         # STOCK_LAUNCHER=, instead of leaving the reader to find them by hand (#3471).
         CLAIMANTS=$("$PY" -I ../tools/tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME' \
           | tr -d '\r' | grep -o '[A-Za-z0-9_.]*/' | tr -d / | sort -u 2>/dev/null) || CLAIMANTS=""
-        echo "ERROR: Home currently resolves to '${HOME_PKG:-nothing}', which is not a stock launcher this script knows." >&2
-        echo "  android                                  = Android's launcher chooser (two launchers tie); pick a default on the TV first" >&2
-        echo "  com.google.android.tungsten.setupwraith  = Google TV's setup wizard; see README, Troubleshooting" >&2
-        echo "  anything else                            = another launcher is the default" >&2
-        if [ -n "$CLAIMANTS" ]; then
-          echo "HOME candidates on this TV: $(printf '%s' "$CLAIMANTS" | tr '\n' ' ')" >&2
+        # A setup stub (a package ending in .provision, like Allwinner's com.softwinner.provision) can still
+        # answer Home ahead of the stock launcher. Take the one known stock launcher among the claimants,
+        # if there is exactly one; otherwise refuse as below (#3471).
+        FOUND=""; N=0
+        case $HOME_PKG in
+          *.provision)
+            for k in $KNOWN_STOCK_LAUNCHERS; do
+              if printf '%s\n' "$CLAIMANTS" | grep -qx "$k"; then FOUND=$k; N=$((N + 1)); fi
+            done ;;
+        esac
+        if [ "$N" -eq 1 ]; then
+          STOCK_LAUNCHER=$FOUND
+          echo "Home resolves to the setup stub $HOME_PKG, which still claims Home; the stock launcher among the candidates is $STOCK_LAUNCHER."
+        else
+          echo "ERROR: Home currently resolves to '${HOME_PKG:-nothing}', which is not a stock launcher this script knows." >&2
+          echo "  android                                  = Android's launcher chooser (two launchers tie); pick a default on the TV first" >&2
+          echo "  com.google.android.tungsten.setupwraith  = Google TV's setup wizard; see README, Troubleshooting" >&2
+          echo "  anything else                            = another launcher is the default" >&2
+          if [ -n "$CLAIMANTS" ]; then
+            echo "HOME candidates on this TV: $(printf '%s' "$CLAIMANTS" | tr '\n' ' ')" >&2
+          fi
+          echo "Run again with STOCK_LAUNCHER=<package to disable> or STOCK_LAUNCHER=none." >&2; exit 1
         fi
-        echo "Run again with STOCK_LAUNCHER=<package to disable> or STOCK_LAUNCHER=none." >&2; exit 1
       fi ;;
   esac
 fi
