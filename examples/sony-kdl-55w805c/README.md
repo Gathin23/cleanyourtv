@@ -93,3 +93,25 @@ the set had no screensaver. Aerial Views from the Play Store works as one:
 ```bash
 TV_HOST=<tv ip> tools/tv.py "settings put secure screensaver_components com.neilturner.aerialviews/.ui.screensaver.DreamActivity"
 ```
+
+## The retail 43-inch KDL-43W808C, same board and firmware
+
+The retail `KD-43W808C` (SVP-DTV15, Android TV 7.0 / API 24, EU firmware 5.433) is a second set on this board.
+The owner's report carries no package list, so this folder still ships one list - the one above, which ran on the
+55-inch set - and the Android 8 floor on the launcher applies to the 43-inch set unchanged.
+
+- 19 `pm disable-user --user 0` lines persisted across the report's verification reboot. One session, not a week of use.
+- The Inputs pill on that set, with the hardware IDs `dumpsys tv_input` gives:
+
+| Menu entry | Input session | What was verified |
+| --- | --- | --- |
+| HDMI 1/MHL | `ExternalTvInputService/HDMI100008`, the CEC child of HW2 | Selected: the external stick's picture and sound |
+| HDMI 2 | HW3 | Listed only |
+| HDMI 3 | HW4 | Listed only |
+| HDMI 4/ARC | HW5 | Listed only |
+| AV 1, AV 2/Component | HW6, HW8 | Both listed, neither routed |
+| Live TV | the tuner services are present | Listed only |
+
+- The physical Source button opens Sony's own selector, and no accessibility key helper was involved. Home from
+  HDMI came back to `com.gathin.tvhome/.MainActivity`, and `screencap` over the HDMI input returned zero bytes,
+  as it does on other sets.
