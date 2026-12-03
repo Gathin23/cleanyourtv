@@ -624,7 +624,7 @@ final class PanchangEngine {
             vratRuleEn = "Morning sacred bath, Pitru Tarpan, Peepal worship & lamp lighting.";
         } else if (!isShukla && pakshaTithiNum == 4) {
             hasVratBanner = true;
-            boolean karwa = (monthIndex == 7);
+            boolean karwa = !isAdhikMaas && (monthIndex == 7);
             vratTitleHi = karwa ? "करवा चौथ एवं संकष्टी चतुर्थी व्रत" : "संकष्टी गणेश चतुर्थी व्रत";
             vratTitleEn = karwa ? "Karwa Chauth & Sankashti Chaturthi Vrat" : "Sankashti Ganesh Chaturthi Vrat";
             vratRuleHi = "चन्द्रोदय समय: " + moonriseFormatted + " — रात्रि में चन्द्र दर्शन एवं अर्घ्य के पश्चात् व्रत पारण।";
@@ -686,7 +686,8 @@ final class PanchangEngine {
             double sunSidereal, int weekdayIndex, List<String> hi, List<String> en) {
         boolean major = false;
 
-        if (date.getMonthValue() == 1 && (date.getDayOfMonth() == 14 || (date.getDayOfMonth() == 15 && sunSidereal >= 270.0 && sunSidereal < 271.2))) {
+        if (date.getMonthValue() == 1 && ((date.getDayOfMonth() == 14 && sunSidereal >= 269.7)
+                || (date.getDayOfMonth() == 15 && sunSidereal >= 270.0 && sunSidereal < 270.7))) {
             hi.add("मकर संक्रांति / उत्तरायण");
             en.add("Makar Sankranti / Uttarayan");
             major = true;
