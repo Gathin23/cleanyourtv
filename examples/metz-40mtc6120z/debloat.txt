@@ -4,6 +4,7 @@
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/metz-40mtc6120z/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/metz-40mtc6120z/debloat.txt
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# USB debugging opens network ADB on port 5555 on this set: switch it off again when you are done.
 #
 # Stock launcher: com.google.android.tvlauncher (Leanback), disabled by launcher/build-and-install.sh once the
 # new launcher is Home. Live TV / HDMI: com.mediatek.wwtv.tvcenter (kept; it also opens at every cold boot).
@@ -39,12 +40,13 @@ com.mstar.android.tv.disclaimercustomization  # disclaimer popups
 com.google.android.boot.appsplashscreen       # boot app splash
 com.google.android.syncadapters.calendar      # calendar sync
 
-# Streaming apps and services the owner did not use (comment out what you use)
-com.amazon.amazonvideo.livingroom             # Prime Video
-com.google.android.youtube.tv                 # YouTube; the remote's YouTube button then does nothing (README.md)
-com.google.android.youtube.tvmusic            # YouTube Music
+# Streaming apps and services. The owner also disabled Prime Video, YouTube, YouTube Music and the remote updater;
+# they stay on unless you remove the #. Comment out the rest if you use them.
+# com.amazon.amazonvideo.livingroom             # Prime Video
+# com.google.android.youtube.tv                 # YouTube; the remote's YouTube button then does nothing (README.md)
+# com.google.android.youtube.tvmusic            # YouTube Music
 com.google.android.katniss                    # Google Assistant / voice search (~74 MB RAM on this set)
-com.airoha.ble.ota                            # "RC Upgrade": remote firmware updater; pairing still works
+# com.airoha.ble.ota                            # "RC Upgrade": remote firmware updater; pairing still works
 com.google.android.play.games                 # Play Games
 
 # Stock home recommendations (apply after the new launcher is Home)

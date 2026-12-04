@@ -52,7 +52,7 @@ com.android.cts.ctsshim                         # Android test shim
 com.android.cts.priv.ctsshim                    # Android test shim
 com.android.wallpaperbackup                     # wallpaper backup agent
 mediatek.factorymenu.ui                         # factory menu: disabled, never launched
-com.google.android.marvin.talkback              # TalkBack screen reader: keep it if anyone uses it
+# com.google.android.marvin.talkback              # TalkBack screen reader: keep it if anyone uses it
 com.google.android.play.games                   # Play Games
 
 # This set has these off as the owner's choice; uncomment the ones you don't use

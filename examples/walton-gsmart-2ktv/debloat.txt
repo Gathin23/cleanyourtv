@@ -26,8 +26,8 @@ com.smartdevice.dailymanage                 # DailyManage app and boot receiver
 com.coocaa.demonow.lightining               # DemoNow content player
 fusion.android.tv.demo                      # EPOP retail demo player
 com.smartdevice.aftersale                   # includes USB-to-RS232 after-sales service
-com.smartdevice.dailyshortcut               # receives GLOBAL_BUTTON; re-enable if remote shortcuts fail
-com.smartdevice.myapp                       # receives the vendor My App key event
+# com.smartdevice.dailyshortcut               # receives GLOBAL_BUTTON; re-enable if remote shortcuts fail
+# com.smartdevice.myapp                       # receives the vendor My App key event
 # com.smartdevice.dtv.icast                 # AirPlay/DLNA receiver; this owner chose to disable it
 com.mstar.android.tv.disclaimercustomization # vendor disclaimer activity; not a TV input service here
 com.smartdevice.factory                    # factory service; never launch to inspect
@@ -41,10 +41,11 @@ com.google.android.play.games
 # Accessibility and alternate input apps
 # com.google.android.marvin.talkback        # optional accessibility service
 # com.google.android.tts                    # speech output; keep unless you know you do not need it
-org.liskovsoft.androidtv.rukeyboard          # Gboard is the active on-screen keyboard on this set
+# org.liskovsoft.androidtv.rukeyboard          # Gboard is the active on-screen keyboard on this set
 
 # The stock Google TV launcher; only disable after the replacement is Home
 com.google.android.apps.tv.launcherx
 
 # Google TV first-run setup wizard; the saved Wi-Fi network was rejoined before it was disabled
+# Disabling setupwraith gives Home back but can cost Chromecast/casting; keep it if you cast.
 com.google.android.tungsten.setupwraith

@@ -96,7 +96,7 @@ TV_HOST=<tv ip> tools/tv.py "settings put secure screensaver_components com.neil
 
 ## The retail 43-inch KDL-43W808C, same board and firmware
 
-The retail `KD-43W808C` (SVP-DTV15, Android TV 7.0 / API 24, EU firmware 5.433) is a second set on this board.
+The retail `KDL-43W808C` (SVP-DTV15, Android TV 7.0 / API 24, EU firmware 5.433) is a second set on this board.
 The owner's report carries no package list, so this folder still ships one list - the one above, which ran on the
 55-inch set - and the Android 8 floor on the launcher applies to the 43-inch set unchanged.
 

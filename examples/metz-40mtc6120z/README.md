@@ -5,9 +5,9 @@
   [VISIO 32"](../visio-32/README.md), on a newer build.
 - **OS:** Android TV 11 (SDK 30), firmware `RTO9.250817.002`
 - **ADB:** turning on USB debugging alone opens network ADB on port 5555. There is no Wireless debugging
-  menu.
+  menu, so switch USB debugging off again when you are done.
 - **Tested:** 2026-11-07, with the reference launcher as Home and a reboot after the last change. None of
-  the 18 packages in `debloat.txt` came back after the reboot.
+  the 18 packages the owner disabled came back after the reboot (`debloat.txt` leaves four of them commented out).
 - **Other firmware:** reports of the METZ 2K TV filed through the Clean Your TV phone app show the same
   Android 11 build, and also an older Android 9 build (`PTM6.200722.178`, a `userdebug` image with the
   Leanback launcher). This list was not tried on the Android 9 build: run `pm list packages` there and

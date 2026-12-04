@@ -34,9 +34,9 @@ priority=-999  com.realtek.keyintercept/.fallbackhome.FallbackHome
 priority=-1000 com.android.tv.settings/.system.FallbackHome
 ```
 
-Two things follow from that list. The stock launcher's HOME filter declares a higher priority than this launcher's, which is the case the TROUBLESHOOTING entry says can make `set-home-activity` print `Success` and change nothing, so a plain Home resolution on this set lands on `launcherx`. And the board does have `FallbackHome` activities, two of them, so the "no `FallbackHome`" case that entry describes does not apply here.
+Two things follow from that list. The stock launcher's HOME filter declares a higher priority than this launcher's, which is the case the TROUBLESHOOTING entry says can make `set-home-activity` print `Success` and change nothing, so unless a preferred Home has been set and sticks, the resolver may favour `launcherx` on this set. And the board does have `FallbackHome` activities, two of them, so the "no `FallbackHome`" case that entry describes does not apply here.
 
-The second command prints `PARTIALLY_DIRECT_BOOT_AWARE` for both `launcherx` and `com.gathin.tvhome`. For this launcher that is the answer the TROUBLESHOOTING entry already predicts - `HomeKeyService` declares the flag and `MainActivity`, the activity that answers HOME, does not - so it settles nothing about direct boot on its own; on this board the `FallbackHome` rows above are what stand in before the first unlock.
+The second command prints `PARTIALLY_DIRECT_BOOT_AWARE` for both `launcherx` and `com.gathin.tvhome`. For this launcher that is the answer the TROUBLESHOOTING entry already predicts - `HomeKeyService` declares the flag and `MainActivity`, the activity that answers HOME, does not - so it settles nothing about direct boot on its own; the `FallbackHome` rows above show the board has fallbacks, not what actually starts before the first unlock.
 
 ## What the report does not settle
 

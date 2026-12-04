@@ -479,7 +479,7 @@ birinchi toʻrt kunda 200 dan ortiq hissa qoʻshuvchidan 170 dan ortiq TV modeli
 deb ataldi; eski havolalar ishlaydi.
 
 Ikki hafta oʻtib, 19–25 oktabr haftasida GitHub ning 1-oʻrindagi trend ombori boʻldi; 46 mingdan ortiq yulduz,
-5,7 ming fork, 14 kunda 1,4 million koʻrish va 260 ming klon. 20-noyabr holatiga 59 ming yulduz va 7,8 ming fork. Roʻyxatlar endi 529 TV modelini va 145 brendni
+5,7 ming fork, 14 kunda 1,4 million koʻrish va 260 ming klon. 20-noyabr holatiga 59 ming yulduz va 7,8 ming fork. Roʻyxatlar endi 537 TV modelini va 147 brendni
 qamrab oladi. Matbuotdagi aks: 595 maqola (58 mamlakatdan) va YouTube hamda Bilibili da 944 video, hammasi
 [docs/PRESS.md](docs/PRESS.md) da (raqamlar 2026-yil 23-noyabr holatiga).
 

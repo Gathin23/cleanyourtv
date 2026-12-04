@@ -137,7 +137,7 @@ Qualquer TV que execute **Android TV** ou **Google TV**.
 | Plataforma | O que funciona |
 |---|---|
 | **Android TV, Google TV** | A remoção dos aplicativos desnecessários e o launcher. |
-| **Fire TV** | Somente a parte de remoção dos aplicativos, pois o Fire OS não permite definir um launcher de terceiros como tela inicial. E, na Fire TV Box de 2015 (Fire OS 5), nem isso funciona: todas as operações `pm` são recusadas. |
+| **Fire TV** | A parte de remoção dos aplicativos, pois o Fire OS não permite definir um launcher de terceiros como tela inicial. Num Fire TV Stick 4K (AFTKM, Fire OS 8), o launcher ainda roda por cima da tela inicial da Amazon com `stock_home_redirect`: veja [a lista dele](examples/amazon-fire-tv-stick-4k-2023/debloat.txt). E, na Fire TV Box de 2015 (Fire OS 5), nem isso funciona: todas as operações `pm` são recusadas. |
 | **Alguns modelos TCL vendidos na China** | Não permitem instalar nenhum launcher; as listas desses modelos informam isso no cabeçalho. |
 | **Samsung (Tizen), LG (webOS), Roku, Vizio, Hisense VIDAA** | Não são compatíveis (não oferecem ADB). Em vez disso, desative o rastreamento: [cleanyour.tv/not-android](https://cleanyour.tv/not-android). Consulte [SHOWCASE.md](SHOWCASE.md#other-platforms-fire-tv-and-lg-webos) para ver quatro ports para webOS e [docs/devices/samsung-tizen.md](docs/devices/samsung-tizen.md) para saber o que uma TV Samsung de 2021 responde pelo Wi-Fi (sem ADB e, portanto, sem `pm disable-user`) caso esteja considerando um port para Tizen. |
 
@@ -503,7 +503,7 @@ quatro dias. Até o dia 19, o repositório se chamava tv-vibehack; os links anti
 
 Duas semanas depois, o projeto era o repositório em alta nº 1 no GitHub na semana de 19 a 25 de outubro,
 com mais de 46 mil estrelas e 5,7 mil forks, além de 1,4 milhão de visualizações e 260 mil clones em 14 dias.
-Em 20 de novembro, eram 59 mil estrelas e 7,8 mil forks. As listas agora abrangem 529 modelos de TV de 145 marcas. A repercussão: 595 artigos em 58 países e
+Em 20 de novembro, eram 59 mil estrelas e 7,8 mil forks. As listas agora abrangem 537 modelos de TV de 147 marcas. A repercussão: 595 artigos em 58 países e
 944 vídeos no YouTube e no Bilibili, todos relacionados em [docs/PRESS.md](docs/PRESS.md)
 (dados de 23 de novembro de 2026).
 

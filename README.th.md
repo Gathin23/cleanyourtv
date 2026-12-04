@@ -27,7 +27,6 @@
 |---|---|
 | **Android TV หรือ Google TV** | หัวข้อ "เริ่มต้นใช้งาน" ด้านล่าง ผู้ช่วยเขียนโค้ดทำงานให้ใช้เวลาประมาณสิบห้านาที |
 | **ทีวี Samsung, LG, Roku, Vizio หรือ Hisense VIDAA** | [cleanyour.tv/not-android](https://cleanyour.tv/not-android) ใช้ CleanYourTV ไม่ได้ แต่ปิดการติดตามด้วยรีโมตได้ |
-| **มือถือหรือแล็ปท็อป ไม่มีผู้ช่วยเขียนโค้ด** | ใช้ [แอปจากชุมชน](https://cleanyour.tv/app) สำหรับมือถือ Android, Mac และ Windows ซึ่งนักพัฒนาอิสระเป็นผู้สร้าง |
 | **อยากดูหน้าตาก่อน** | หัวข้อ "สิ่งที่คุณจะได้" มีภาพหน้าโฮมใหม่ |
 
 **ช่องทางทางการ:** [cleanyour.tv](https://cleanyour.tv) และ repo นี้เท่านั้น โดเมนอื่นที่ใช้ชื่อนี้ เช่น cleanyourtv.com ไม่ได้เป็นของโปรเจกต์นี้ ([#1004](https://github.com/Gathin23/cleanyourtv/issues/1004)) CleanYourTV ไม่ได้เผยแพร่แอปบนแอปสโตร์ใดเลย และ clean-your-tv.net ก็ไม่ใช่ของเราเช่นกัน

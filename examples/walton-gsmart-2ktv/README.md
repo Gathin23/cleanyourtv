@@ -16,7 +16,7 @@ The first-run setup wizard, `com.google.android.tungsten.setupwraith`, owned the
 
 The active input services are in `com.mediatek.tvinput`; no package in this list serves `TvInputService`. The TV's Settings handler remains `com.android.tv.settings`. The owner reports the tuner/HDMI and normal remote use still work with this set.
 
-`com.smartdevice.dtv.icast` provides AirPlay and DLNA services; it is disabled by the owner because they do not use AirPlay/iCast. Google Cast and the voice-assistant package remain enabled. `com.smartdevice.dailyshortcut` receives Android `GLOBAL_BUTTON` events, and `com.smartdevice.myapp` receives the vendor My App key event; re-enable them if the corresponding dedicated remote buttons stop working.
+`com.smartdevice.dtv.icast` provides AirPlay and DLNA services; it is disabled by the owner because they do not use AirPlay/iCast. The Google Cast and voice-assistant packages remain enabled, but disabling setupwraith can still cost casting on Google TV. `com.smartdevice.dailyshortcut` receives Android `GLOBAL_BUTTON` events, and `com.smartdevice.myapp` receives the vendor My App key event; the owner disabled both, but the list leaves them commented out so the dedicated remote buttons keep working.
 
 The owner's launcher uses `HomeKeyService` to route the remote Settings button. On this firmware, holding Volume Up while that helper is enabled changes volume one step per press instead of repeating. Enable the helper only if that tradeoff is acceptable.
 

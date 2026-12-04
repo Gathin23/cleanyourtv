@@ -7,9 +7,7 @@
 # (the Clean Your TV launcher) came back on its own, Ethernet and HDMI inputs worked. Provisional: no multi-day
 # follow-up yet.
 #
-# Apply:   TV_HOST=<tv ip> TVINPUT_ALLOW=1 tools/disable.sh examples/jvc-lt-39vah3055/debloat.txt
-#          (TVINPUT_ALLOW=1 because com.cltv.fast registers a TV input; it is the FAST ad-channel rows, not HDMI
-#          or the tuner, which are com.mediatek.tvinput)
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/jvc-lt-39vah3055/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/jvc-lt-39vah3055/debloat.txt
 # Everything is DISABLED for user 0, never uninstalled. Comment out any line you want to keep.
 #
@@ -26,7 +24,7 @@ fusion.android.tv.demo                      # retail demo mode
 com.mstar.android.tv.disclaimercustomization  # disclaimer screen used only by first-run setup
 
 # Ads and recommendations
-com.cltv.fast                               # FAST ad-supported channel rows (a TV input of its own: TVINPUT_ALLOW=1)
+# com.cltv.fast                               # FAST ad-supported channel rows (a TV input of its own: TVINPUT_ALLOW=1)
 com.google.android.tvrecommendations        # recommendation rows for the stock launcher
 com.google.android.leanbacklauncher.partnercustomizer  # partner rows for the launcher
 com.google.android.partnersetup             # partner-app attribution

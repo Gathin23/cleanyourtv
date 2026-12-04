@@ -1,5 +1,6 @@
 # MECOOL KM2 (Strong LEAP-S1 inside: model LEAP-S1, device LAS, SkyworthDigital, Amlogic), Android TV 14 (SDK 34)
 # Build: UKG3.240613.001.C1.4.1_20261106
+# Tested on: two units, applied 2026-12-01 with tools/disable.ps1, rebooted; Home, remote buttons and Wi-Fi fine.
 # Not the KM2 Plus (examples/mecool-km2-plus/, device YYC): different board and firmware.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/mecool-km2/debloat.txt
@@ -34,5 +35,5 @@ com.google.android.play.games
 com.android.printspooler
 com.google.android.syncadapters.calendar
 
-# Firmware updater: better left enabled. The tested unit disabled it at its owner's choice.
+# Firmware updater: better left enabled (kept enabled on both tested units).
 # com.sdt.strong.leaps1.ota.update
