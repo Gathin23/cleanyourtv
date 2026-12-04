@@ -4,9 +4,9 @@ A [50C805 compatibility report](#compatibility-report-tcl-50c805-wi-fi) below co
 subset on the same AU02 build; it does not validate the complete debloat list in this folder.
 
 TCL C7K QD-Mini LED, device `G08`, model "Smart TV Pro", firmware `UTT2.250416.001 AU02`, MediaTek, about
-2.4 GB RAM. Three units have run this list: a 55C7K-UK on Wi-Fi (the first, see the header of `debloat.txt`), a
-50C7K on Ethernet in Poland and a C6K on Ethernet in Brazil (both below). Both halves work on this set: the
-debloat list and the Clean Your TV launcher as Home.
+2.4 GB RAM. Four units have run this list: a 55C7K-UK on Wi-Fi (the first, see the header of `debloat.txt`), a
+50C7K on Ethernet in Poland, a C6K on Ethernet in Brazil and a 65P89L on Ethernet in the EU (all three below).
+Both halves work on this set: the debloat list and the Clean Your TV launcher as Home.
 
 | File | What it is |
 |---|---|
