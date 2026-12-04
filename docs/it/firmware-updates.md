@@ -128,3 +128,18 @@ questo repo sparisce con loro, quindi va reinstallato e l'elenco riapplicato. Su
 ricompilarlo con l'application id della allowlist che descrive l'intestazione della cartella. Dove la TV risponde
 ancora via ADB dopo un aggiornamento fallito, `tools/restore.sh <elenco>` riporta il sistema indietro senza il menu di
 recovery, come descrive [la pagina del ripristino](restore.md).
+
+## Una versione di Android più recente
+
+La pulizia non cambia la versione: `tools/disable.sh` disattiva solo pacchetti e il launcher è un APK, quindi la TV
+resta sulla versione di Android che il suo firmware porta. Chi chiede se la TV può passare ad Android 8 o 9
+([#4625](https://github.com/Gathin23/cleanyourtv/issues/4625), un Realtek ATV su 7.1.1) sta chiedendo un firmware che
+il produttore deve pubblicare per quel modello esatto, e quello che chiedono la pagina di supporto o lo strumento di
+aggiornamento del produttore sono il modello e la stringa di build, che `tools/tv.py --probe` stampa. Nulla in questo
+repository flasha un firmware, e un elenco lascia in pace il servizio di aggiornamento salvo che la sua intestazione
+dica il contrario, quindi una TV che riceve ancora aggiornamenti li prende come sempre (vedi sopra).
+
+Su una TV precedente ad Android 8.0 (API 26) il launcher non si può installare affatto - il `minSdk` dell'APK è un
+limite di compilazione, non un'impostazione - mentre gli elenchi valgono ancora dove il firmware permette alla shell
+di disattivare i pacchetti. Il punto `INSTALL_FAILED_OLDER_SDK` della [Risoluzione dei problemi](../TROUBLESHOOTING.md)
+ha i due numeri da leggere prima di cambiare qualcosa.
