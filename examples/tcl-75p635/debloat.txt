@@ -43,7 +43,7 @@ com.tcl.tv.tclhome_passive
 com.tcl.gallery
 
 # TCL background services
-com.tcl.suspension                   # private-listening feature; not used
+# com.tcl.suspension                 # kept enabled: on G07 it also hosts the Source-key menu; disabling it kills the Source button (input auto-switch still works)
 com.tcl.t_solo                       # private-listening companion
 com.tcl.keyhelp
 com.tcl.ui_mediaCenter
