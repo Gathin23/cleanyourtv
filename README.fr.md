@@ -207,7 +207,7 @@ tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpap
 | [`tools/flamechart.py`](tools/flamechart.py) | Dessine un flame chart avant/après à partir de ces traces, pour une pull request : une ligne par thread sur une échelle de temps commune, le travail visé par un changement en magenta avec son total. Facultatif, comme les outils de trace. [Guide](tools/flamechart.md). |
 | [`tools/screendiff.py`](tools/screendiff.py) | Compare pixel par pixel une capture avant et une capture après, en ignorant l'horloge ou tout ce que vous masquez, et écrit la paire avec le nom de votre Wi-Fi flouté. Facultatif, comme les outils de trace. [Guide](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Écrit le calendrier F1 de la saison dans un thème pour le mode week-end de course, à partir de l'API gratuite Jolpica. |
-| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compile une version release allégée (environ 572 Ko), l'installe, bascule l'accueil, et revient en arrière si l'accueil ne pointe pas dessus. |
+| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compile une version release allégée (environ 575 Ko), l'installe, bascule l'accueil, et revient en arrière si l'accueil ne pointe pas dessus. |
 
 Les scripts ne laissent jamais le téléviseur sans application d'accueil : ils ne désactivent qu'un launcher
 d'origine qu'ils reconnaissent, et ignorent l'application d'accueil présente dans une liste tant qu'un autre
@@ -274,7 +274,7 @@ explique pourquoi.
 
 ## Le launcher
 
-Un petit écran d'accueil natif pour Android TV : **environ 572 Ko**, en Java simple, conçu pour des téléviseurs
+Un petit écran d'accueil natif pour Android TV : **environ 575 Ko**, en Java simple, conçu pour des téléviseurs
 avec 1 Go de RAM. Pas de flou, pas de vidéo, pas de permission réseau, pas de services en arrière-plan. Le
 **téléviseur** doit être sous Android 8.0 (API 26) ou plus récent, le `minSdk` de
 [`launcher/app/build.gradle`](launcher/app/build.gradle) ; ce qui reste possible sur un modèle plus ancien est
@@ -286,7 +286,6 @@ décrit dans le [dépannage](docs/TROUBLESHOOTING.md).
 | **Réglages sur le téléviseur** | Maintenez OK sur Paramètres pour ouvrir les réglages du launcher. L'option `launcher_settings_button` permet de les ouvrir directement d'un simple clic ; les réglages du téléviseur restent accessibles depuis la page des réglages et leur vignette d'application. |
 | **32 langues** | Suit la langue du téléviseur, avec une disposition de droite à gauche entièrement inversée pour l'hébreu |
 | **Thèmes** | Arrière-plan, fond d'écran et disposition à partir d'un `config.json` envoyé par Wi-Fi, sans recompilation. 34 thèmes sont fournis dans [`themes/`](themes/), y compris le `default/` intégré |
-| **31 langues** | Suit la langue du téléviseur, avec une disposition de droite à gauche entièrement inversée pour l'hébreu |
 | **Bibliothèque d'applications** | Facultative : parcourez toutes les applications installées et ajoutez ou retirez des raccourcis sur l'accueil. Voir [le guide de la bibliothèque d'applications](docs/app-library.md) |
 | **Menu des vignettes** | Activé par défaut (`tile_menu`) : maintenez OK sur une vignette pour Déplacer et Infos sur l'appli, plus Retirer de l'accueil lorsque la bibliothèque d'applications est activée. Désactivé, maintenir OK ouvre Infos sur l'appli |
 | **Cartes de modules** | N'importe quelle application TV peut proposer sa propre vignette ; vous approuvez chacune une seule fois. Voir [`docs/modules.md`](docs/modules.md) |
