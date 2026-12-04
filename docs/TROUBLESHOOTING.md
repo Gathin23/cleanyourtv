@@ -304,6 +304,24 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   `cmd package clear-package-preferred-activities`, because the preferred-activity record still names
   launcherx and Home otherwise falls through to `FallbackHome`, a blank screen. Plan for it before enabling
   launcherx on a set where the person cannot re-open ADB themselves.
+- **Disabling launcherx on Android 14 boot-loops the set instead of handing Home over** (US TCL 55" 4K
+  Google TV, `G10_4K_US_NF`, Android 14 / SDK 34, `UTT2.250416.001 AU12`, 2026-12-01). As on the
+  `G10_4K_GB` unit above, an enabled launcherx holds the home task and nothing else moves it:
+  `set-home-activity` answered `Success` and `cmd role get-role-holders android.app.role.HOME` named the
+  new launcher, while `dumpsys activity activities` kept the new launcher in a `type=standard` task and
+  launcherx in `type=home` under `rootTaskId=1`; `am force-stop com.google.android.apps.tv.launcherx`
+  had the system recreate launcherx as the home task within seconds; and a local build with
+  `android:priority="3"` on the launcher's HOME filter (launcherx is 2) was ignored as well. On this
+  build `pm disable-user --user 0 com.google.android.apps.tv.launcherx` then put the set in a boot loop
+  (TCL logo, Google TV logo, black, repeating), and `logcat -b crash` showed
+  `FATAL EXCEPTION IN SYSTEM PROCESS: android.display` and `IllegalArgumentException: positionChildAt:
+  container=Task=2250 is not a child of container=Task=1 current parent=null` at `Task.positionChildAtBottom`
+  from `Task.moveTaskToBack`. Re-enabling the package over ADB recovered it without a factory reset; the
+  set dropped its ADB connection on each reboot in that state, so the enable had to be retried. A
+  `G10_4K_GB_NF_32BIT` unit on `UTT2.250416.001 AU02` (#4426) booted with launcherx off, so check the
+  build before disabling it. Keeping launcherx enabled with `stock_home_redirect` set to it, built with
+  `STOCK_LAUNCHER=none HOME_KEY_SERVICE=1`, worked here: Home lands on the new launcher with launcherx's
+  window never becoming visible.
 - **Ambient mode's "Select albums" closes at once, or says "Unable to load content"**, while the
   slideshow itself keeps playing with launcherx and setupwraith off. Screen saver > Ambient mode
   settings (`am start -a dreamx.two.panel.SETTINGS -p com.google.android.apps.tv.dreamx`) > Google
