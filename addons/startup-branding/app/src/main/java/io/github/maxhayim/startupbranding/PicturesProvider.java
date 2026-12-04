@@ -4,10 +4,13 @@ import android.content.ContentProvider;
 import android.content.ContentValues;
 import android.database.Cursor;
 import android.net.Uri;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.ParcelFileDescriptor;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.io.IOException;
 import java.util.List;
 
 /**
@@ -35,8 +38,22 @@ public class PicturesProvider extends ContentProvider {
     @Override
     public ParcelFileDescriptor openFile(Uri uri, String mode) throws FileNotFoundException {
         if (!mode.contains("w")) throw new FileNotFoundException("write only");
-        return ParcelFileDescriptor.open(file(uri), ParcelFileDescriptor.MODE_WRITE_ONLY
-                | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE);
+        File target = file(uri);
+        File part = null;
+        try {
+            part = File.createTempFile(".push-", ".part", target.getParentFile());
+            File written = part;
+            return ParcelFileDescriptor.open(part, ParcelFileDescriptor.MODE_WRITE_ONLY
+                    | ParcelFileDescriptor.MODE_CREATE | ParcelFileDescriptor.MODE_TRUNCATE,
+                    new Handler(Looper.getMainLooper()),
+                    e -> {
+                        if (e == null) Images.commit(written, target, Images::usable);
+                        else written.delete();
+                    });
+        } catch (IOException e) {
+            if (part != null) part.delete();
+            throw new FileNotFoundException(e.getMessage());
+        }
     }
 
     @Override
