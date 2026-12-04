@@ -461,6 +461,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
+        createdElapsed = android.os.SystemClock.elapsedRealtime();
         density = getResources().getDisplayMetrics().density;
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
@@ -1104,6 +1105,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         tileRefresh.onStart();
     }
 
+    /**
+     * Cold boot: on some firmware (MiTV-AZFU0 on HyperOS 3, for one) Home is created before PackageManager
+     * has finished scanning, so the LEANBACK query returns only Home itself - one activity - and the grid
+     * stays empty until the app is restarted. Retry for a few minutes instead: the same query a little later
+     * sees every app. Bounded to the first minutes after onCreate so a TV that really has one app does not
+     * reload for ever.
+     */
+    private int emptyTileRetries;
+    private int leanbackCount;
+    private long createdElapsed;
+    private final Runnable retryEmptyTiles = new Runnable() {
+        @Override public void run() {
+            if (isFinishing() || isDestroyed()) return;
+            if (leanbackCount > 1 || ++emptyTileRetries > 80) {
+                emptyTileRetries = 0;
+                return;
+            }
+            tilesReady = false;
+            reloadApps(false, true, false);
+            handler.postDelayed(this, 3000);
+        }
+    };
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -1136,6 +1160,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 break;
             default:
                 break;
+        }
+        if (leanbackCount <= 1
+                && android.os.SystemClock.elapsedRealtime() - createdElapsed < 240000) {
+            emptyTileRetries = 0;
+            handler.removeCallbacks(retryEmptyTiles);
+            handler.postDelayed(retryEmptyTiles, 1500);
         }
         if (openLiveTvAfterBoot()) return;
         updateGreeting();
@@ -1285,6 +1315,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0);
         cards = moduleCards ? CardFeature.run(() -> Cards.discover(this, hiddenApps,
                 () -> Cards.load(Cards.storeFile(this)), leanback), none) : none;
+        leanbackCount = leanback.size();
         adapter.reload(cards.isEmpty() ? none : CardFeature.run(() -> Cards.shown(cards), none), leanback);
         lastFocusedKey = returnKey;
         lastFocused = returnSlot;

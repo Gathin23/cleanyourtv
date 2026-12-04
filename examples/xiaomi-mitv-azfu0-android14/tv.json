@@ -1,0 +1,6 @@
+{
+  "tv": "Xiaomi Mi Box 5 MAX (MiTV-AZFU0, darkknight, Amlogic), China firmware OS3.0.2.0.UZFAABX (HyperOS TV 3)",
+  "os": "Android 14 (HyperOS TV 3, CN build)",
+  "brand": "Xiaomi",
+  "notes": "Box with no tuner and no Play Services: PatchWall content slots and push, Mi analytics, the Hyper screensaver, the AOSP ad-services modules and the preloaded apps off (20 packages; the firmware updater is commented out so a shared list keeps it on); Home moves to the com.ts.launcher allowlist only after both stock launchers, and the launcher needed a retry for the cold-boot query that returns one app; a bridge tile opens 高清播放器 (MiTVMediaExplorer), which ships no launcher entry (README.md here)"
+}
