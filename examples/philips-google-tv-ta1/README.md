@@ -126,6 +126,33 @@ The end of `debloat.txt` lists what differed.
   every boot. The retail demo was skipped by `tools/disable.sh`'s input-driver check, as on the third set.
 - **Inputs**: HDMI 1 to 4, Component and Composite listed in the launcher's Inputs menu after both reboots.
 
+## Fifth set: 55OLED849/12
+
+A Philips 55OLED849/12 (OLED, France) reports itself as Philips Google TV TA5, with the same board and build
+(`UKN2.241117.001/3000669`, patch 2026-07-05). On Wi-Fi, with broadcast TV watched through the tuner. Debloated
+on 2026-12-01 in six batches with a screenshot after each and two cold reboots; not yet lived with for days. The
+end of `debloat.txt` lists what differed.
+
+- **Wi-Fi owned by the system**: `dumpsys wifi | grep -o 'cname=[^ ]*'` showed only `android.uid.system:1000`, so
+  setupwraith went off on its own first, while launcherx was still Home, and `launcher/build-and-install.sh` then
+  took Home and disabled launcherx. No network had to be forgotten. Chromecast was off by choice.
+- **No key helper**: the launcher went on without `HOME_KEY_SERVICE`, so a held volume key still ramps. The owner
+  pressed Home, Source, the app buttons and a held volume key on the real remote, and all worked.
+- **Power-on**: after a cold reboot the TV went from FallbackHome to this launcher in about 6 s and did not open
+  Live TV by itself. From standby it comes back to the last source, Live TV included; the owner kept that, so
+  `power_on_home_always` stays off.
+- **Launcher config**, in `launcher/app/src/main/res/values/config.xml`: `live_tv_package` `org.droidtv.playtv`,
+  also the first of four dock slots, and `hidden_apps` `org.droidtv.demome`, `org.droidtv.eum` and
+  `com.omni.ssutv.eu` (`/product/app/SSUTV`, purpose not checked; hidden only, still enabled).
+  `org.droidtv.channels` shows as a "Guide TV" tile. The Inputs menu listed HDMI 1 to 4, Component, Composite and
+  Live TV, and Live TV opened from the dock.
+- **Screensaver**: dreamx went off after `settings put secure screensaver_components com.gathin.tvhome/.ClockDream`,
+  as on the third set.
+- **Second profile**: a second Google TV profile (Android user 10) exists on this set and was left as it was.
+- **Closing ADB**: Wireless debugging was on as well as USB debugging. It turned itself off at the first reboot,
+  and `tools/adb-closed.py <tv ip> <port>` reported its old port closed. USB debugging off, authorisations revoked
+  and a restart from Settings left port 5555 refused (`tools/adb-closed.py <tv ip>`).
+
 ## Re-enable an app
 
 On the TV: Settings > Apps > See all apps > Show system apps (or "Disabled apps"), pick the app, Enable.
