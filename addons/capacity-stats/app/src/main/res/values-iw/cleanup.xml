@@ -1,0 +1,19 @@
+<resources>
+    <string name="close_apps">סגירת יישומים ברקע</string>
+    <string name="exceptions">חריגים</string>
+    <string name="exceptions_title">חריגים · יישומים מסומנים נשמרים</string>
+    <string name="app_settings">הגדרות יישומים</string>
+    <string name="settings_title">בחירת יישום · ואז אילוץ עצירה בהגדרות</string>
+    <string name="settings_missing">לא ניתן לפתוח את פרטי היישום. יש לפתוח הגדרות → יישומים ידנית.</string>
+    <string name="save">שמירה</string>
+    <string name="review">בדיקה</string>
+    <string name="choose_close">יישומי טלוויזיה עם תהליך פעיל · בחירה</string>
+    <string name="app_protected"> · מוגן</string>
+    <string name="app_excepted"> · חריג</string>
+    <string name="app_manual"> · הגדרות</string>
+    <string name="no_candidates">אין יישומי טלוויזיה פעילים תואמים. תהליכים במטמון נחשבים פעילים. מסך הבית ושירותים חיוניים מוגנים.</string>
+    <string name="cleanup_unsupported">Android 14 ואילך מונעים מהיישום לסגור יישומים אחרים.</string>
+    <string name="cleanup_playing">השמעת שמע פעילה. יש לעצור אותה לפני סגירת יישומים ברקע.</string>
+    <string name="cleanup_preview">לבקש סגירת תהליכי רקע? מצב שלא נשמר עלול ללכת לאיבוד. קושחות מסוימות מתעלמות מהבקשות. לסגירה ידנית יש לבחור הגדרות יישומים → אילוץ עצירה. הנתונים והמטמון בדיסק יישמרו.</string>
+    <string name="cleanup_result">בקשות שנשלחו: %1$d · שגיאות הרשאה: %2$d\nזיכרון זמין: %3$d → %4$d MiB\nהסגירה לא אושרה. הקושחה עשויה להתעלם או להפעיל יישומים מחדש. אם נשארו פתוחים, יש לבחור הגדרות יישומים → אילוץ עצירה. השינוי בזיכרון אינו הבטחה לפינוי.</string>
+</resources>

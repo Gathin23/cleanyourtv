@@ -1,0 +1,19 @@
+<resources>
+    <string name="close_apps">Chiudi app in background</string>
+    <string name="exceptions">Eccezioni</string>
+    <string name="exceptions_title">Eccezioni · selezionate = conserva</string>
+    <string name="app_settings">Impostazioni app</string>
+    <string name="settings_title">Scegli app · poi Forza interruzione in Impostazioni</string>
+    <string name="settings_missing">La TV non apre i dettagli. Apri Impostazioni → App manualmente.</string>
+    <string name="save">Salva</string>
+    <string name="review">Controlla</string>
+    <string name="choose_close">App TV con processi attivi · seleziona</string>
+    <string name="app_protected"> · protetta</string>
+    <string name="app_excepted"> · eccezione</string>
+    <string name="app_manual"> · Impostazioni</string>
+    <string name="no_candidates">Nessuna app TV attiva corrispondente. I processi in cache contano come attivi. Home e i servizi essenziali sono protetti.</string>
+    <string name="cleanup_unsupported">Android 14 e successivi impediscono a questa app di chiudere altre app.</string>
+    <string name="cleanup_playing">Riproduzione audio attiva. Interrompila prima di chiudere le app in background.</string>
+    <string name="cleanup_preview">Richiedere la chiusura delle app in background? Lo stato non salvato potrebbe andare perso. Alcuni firmware ignorano le richieste. Usa Impostazioni app → Forza interruzione per chiuderle manualmente. Dati e cache su disco vengono conservati.</string>
+    <string name="cleanup_result">Richieste inviate: %1$d · Errori di permesso: %2$d\nRAM disponibile: %3$d → %4$d MiB\nChiusura non confermata. Il firmware può ignorare le richieste o riavviare le app. Usa Impostazioni app → Forza interruzione se restano aperte. La variazione di RAM non garantisce memoria liberata.</string>
+</resources>

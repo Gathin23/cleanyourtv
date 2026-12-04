@@ -1,0 +1,17 @@
+<resources>
+    <string name="monitor_title">MONITOR MEMORIA</string>
+    <string name="processor">PROCESSORE / FIRMWARE</string>
+    <string name="processor_cores">%1$d core · %2$s</string>
+    <string name="app_abi">App a %1$d bit · %2$s</string>
+    <string name="cpu_restricted">Android limita la lettura dell’utilizzo della CPU.</string>
+    <string name="ram_summary">RAM usata: %1$d / %2$d MiB</string>
+    <string name="ram_note">La RAM disponibile include cache recuperabili.</string>
+    <string name="top_title">TOP RAM · PROCESSI ANDROID · ULTIMO CAMPIONE PSS</string>
+    <string name="pss">PSS MiB</string>
+    <string name="sample_age">ETÀ</string>
+    <string name="process">PROCESSO</string>
+    <string name="monitor_note">Sola lettura · PSS non è RSS · Aggiornamento: 10 s</string>
+    <string name="monitor_status">%1$d processi · Lettura %2$s · Aggiornamento: 10 s\nPSS = RAM proporzionale; ETÀ = età del campione.</string>
+    <string name="permission_needed">La classifica RAM richiede accesso diagnostico. Vedi la configurazione di Capacity Stats.</string>
+    <string name="no_samples">Android non ha ancora fornito campioni PSS.</string>
+</resources>
