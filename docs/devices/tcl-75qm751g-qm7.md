@@ -220,9 +220,12 @@ the TV restarted, `tools/adb-closed.py` reported 5555 closed.
 
 A 65QM7K, sold in the US as the QM765QM7K, reported `ro.product.model` `Smart TV Pro` and
 `STT2.230203.001 release-keys` on Android 12, so it had not taken the Android 14 `AU14` build the third unit
-runs. Its `ro.product.device` and product name were not recorded. One owner, read on 26 March 2026 over
-network ADB on 5555 and cleaned the same day with plain `pm disable-user --user 0` calls rather than
-`tools/disable.sh`.
+runs. Read again on 1 December 2026, it is the same `G08` board and `G08_4K_US` product as the third unit,
+with `TCL/G08_4K_US/G08:12/STT2.230203.001/AS101:user/release-keys`, `ro.board.platform` `merak`,
+`ro.boot.hardware` `mt5896` (MediaTek), SDK 31 and `ro.adb.secure=1`, and `ro.odm.tcl.model.year` reads
+`2024` here too. It was still on that build then, with `com.tcl.ttvs` disabled
+since March. One owner, read on 26 March 2026 over network ADB on 5555 and cleaned the same day with plain
+`pm disable-user --user 0` calls rather than `tools/disable.sh`.
 
 **The list.** Twelve TCL packages: `com.tcl.ttvs`, `com.tcl.tv.tclhome_passive`, `com.tcl.useragreement`,
 `com.tcl.logkit`, `com.tcl.channelplus`, `com.tcl.tv.plus`, `com.tcl.exhibit`, `com.tcl.smartlink.core`,
