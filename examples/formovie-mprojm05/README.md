@@ -1,8 +1,10 @@
 # Formovie / Fengmi MiProjM05 (Xiaomi Mi Smart Projector 2): the remote and autofocus
 
-Two units, Android TV 9 (`eva`, Amlogic), builds `PQ3B.190705.003.2102` and `PQ3B.190705.003.1912`. The debloat
-list and what to keep are in [`debloat.txt`](debloat.txt). This page is about the remote: which button sends what,
-and how to run autofocus from it. Checked on the second unit (`.1912`) on 25 October 2026.
+Three units, Android TV 9 (`eva`, Amlogic), builds `PQ3B.190705.003.2102` and `PQ3B.190705.003.1912` (the
+second and third units share the older build). The debloat list and what to keep are in
+[`debloat.txt`](debloat.txt). This page is about the remote: which button sends what, and how to run autofocus
+from it, checked on the second unit (`.1912`) on 25 October 2026. The picture modes at the end are the third
+unit's, reached over USB debugging only on 21 November 2026.
 
 ## The remote
 
