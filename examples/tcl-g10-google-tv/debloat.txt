@@ -159,6 +159,19 @@
 # All 20 disabled packages, Home (Projectivy) and Wi-Fi held across one reboot; ADB reconnected
 # on the same address afterwards.
 #
+# The incremental matters more than the version: that Android 14 unit could take launcherx off, and
+# one US 55" 4K Google TV on the same product (G10_4K_US_NF) but build UTT2.250416.001 AU12 could
+# not. There `pm disable-user --user 0 com.google.android.apps.tv.launcherx` put the set in a boot
+# loop (TCL logo, Google TV logo, black, repeating), with `logcat -b crash` showing
+# `FATAL EXCEPTION IN SYSTEM PROCESS: android.display` and `IllegalArgumentException: positionChildAt`
+# from `Task.moveTaskToBack`. Re-enabling the package over ADB brought it back without a factory reset,
+# but the set dropped ADB on each reboot in that state, so the enable had to be retried. On a build
+# that boots with launcherx off, as AU02 does above, nothing here changes; on one that does not, keep
+# launcherx enabled and set `stock_home_redirect` to it (`STOCK_LAUNCHER=none HOME_KEY_SERVICE=1`),
+# which lands Home on the new launcher with launcherx's window never becoming visible. Check
+# `getprop ro.build.version.incremental` before you take that line; docs/TROUBLESHOOTING.md,
+# "Disabling launcherx on Android 14 boot-loops the set instead of handing Home over", has the entry.
+#
 # Also used on a TCL 55C61KS, Italy (ro.boot.product C6KS, product G10_4K_GB, software V8-R75PT01-LF1V548,
 # same build STT2.230203.001, incremental AS50, Realtek), on built-in Ethernet. Tested on 2026-11-29 for one
 # session with four reboot checks, not yet lived with for several days, with the reference launcher as Home.
