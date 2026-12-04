@@ -20,15 +20,39 @@
 # each, OTA kept: normal boot every time, all 7 inputs (HDMI 1-4, composite, two tuners) still
 # registered, HDMI switching from the launcher and Chromecast work. Fresh on that set, not yet lived
 # with for weeks.
+# Hisense 75U7G (75" ULED, 2021), US, 2026-12-03: same board, model string and build. The Hisense,
+# Google and by-choice groups applied in four batches with a screenshot between each, then two
+# reboots: everything applied stayed disabled, Home came back on the installed launcher, Wi-Fi
+# reconnected on its own, and all 7 inputs (HDMI 1-4, composite, two tuners) were still registered,
+# with HDMI switching and CEC device names working from the launcher's Inputs menu. One session,
+# not lived with for days.
+# OTA kept on this unit by choice: docs/devices/hisense-55u8g.md associates com.hisense.remoteupgrade
+# with Bluetooth remote-connection integration on that sibling, so the three updater packages were
+# left enabled rather than risk the remote.
+# Already disabled before this session started: Netflix, Chromecast (mediashell), katniss, Play
+# Games, Google TV movies, YouTube Music, the Hisense browser, Pandora, Vudu, both VIDAA packages and
+# the calendar provider. This unit had been cleaned up by its owner before, so that is not
+# necessarily factory state, and casting was not re-checked because mediashell was already off.
+# A third-party launcher (com.spocky.projengmenu, Projectivy) was installed here and claimed HOME
+# alongside tvlauncher; it was disabled before the swap so nothing competed for Home.
 #
 # ADB: turning USB debugging on opens port 5555 directly (no Wireless debugging pairing);
 # ro.adb.secure=1, so the TV asks "Allow USB debugging?" on first connect.
+# Developer options has its own master switch above USB debugging: with that on and USB debugging
+# itself off, 5555 stays shut and tools/adb-closed.py keeps answering "refused". Read the tool, not
+# the menu. Close up by switching USB debugging off and revoking the authorisations, then check
+# tools/adb-closed.py <tv ip> again after a reboot; this firmware has no Wireless debugging entry.
 # Input button (U9DG Bluetooth remote, Vendor_000d_Product_3838.kl): scancode 220 = KEYCODE_TV_INPUT,
 # which the Live TV app and the launcher's InputKeyService turn into com.android.tv.action.VIEW_INPUTS.
 # Nothing on this firmware answers that action once tvlauncher is disabled (no global_keys.xml, no
 # vendor input picker), so the button does nothing until the launcher answers it itself:
 # handle_view_inputs in config.json in this folder (TV_HOST=<tv ip> tools/theme.sh
 # examples/hisense-smarttv-4k-ffm), with INPUT_KEY_SERVICE=1 at install.
+# On the 75U7G no key helper was needed: with handle_view_inputs set (in
+# launcher/app/src/main/res/values/config.xml rather than a pushed config.json) and
+# INPUT_KEY_SERVICE left off, the remote's Input button opened the launcher's own Inputs menu on a
+# real press, with enabled_accessibility_services empty. Holding Volume Up still ramped, which is
+# what a bound key-filtering service costs on other Hisense sets.
 # setupwraith (com.google.android.tungsten.setupwraith) owns the Wi-Fi saved at setup but does not
 # claim HOME on this firmware, so it stays enabled; launcher/build-and-install.sh worked unchanged.
 #
