@@ -256,6 +256,15 @@ another app, an overdue background changes then. Images are decoded on a worker 
 to the screen size. There is no download service, Internet permission or computer-side scheduler.
 The original system idle screensaver is left unchanged.
 
+**A video is not a wallpaper.** The launcher draws still pictures, and only a picture is read:
+`wallpapers/` is read for JPEG, PNG and WebP, `tools/theme.sh` pushes those four extensions and nothing
+else, so a `fireplace.mp4` left in a theme's `wallpapers/` stays on the computer while Home keeps the
+colour behind it. Video stays out of the core on purpose - "every byte and frame there goes to 1 GB TVs"
+(#2734) - and a looping muted `wallpaper.mp4` is a fork feature instead, with a row in
+[SHOWCASE.md](../SHOWCASE.md) (`wallpaper_video`, off by default). Sound on Home with no picture behind
+it is therefore not the theme: the launcher plays no video, and the TV's own screensaver is left as it
+was.
+
 On the TV, Launcher settings has a Wallpaper row: pick one picture from the collection (or the theme's
 `wallpaper.jpg`), or None. A pick shows that one picture and stops the rotation until you choose Theme
 default, press Follow theme, or push a theme again.
