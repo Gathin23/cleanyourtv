@@ -1,0 +1,86 @@
+# Philips 24NA-4K (ro.product.model=Philips-24NA-4K, product SW10_Philips, device eleonas), US, Google TV 14 (API 34),
+# firmware UKN7.260716.081, security patch 2026-11-01. Built by Skyworth (ro.product.manufacturer=skyworth,
+# ro.product.vendor.model=SWTV-24AE-4K), MediaTek MT9676 (mt5896 / merak), armeabi-v7a.
+# Same eleonas platform as examples/skyworth-swtv-24na-4k-nf (US, UKN6) and examples/philips-smart-4k-google-tv (India).
+#
+# Apply:   TV_HOST=<tv ip>:<port> FORCE_SETUPWRAITH=1 tools/disable.sh examples/philips-24na-4k/debloat.txt
+#          (FORCE_SETUPWRAITH=1 only when dumpsys wifi shows the network you need as cname=android.uid.system,
+#          after you re-join it in Settings, or on Ethernet; see the setupwraith warning at the bottom)
+# Undo:    TV_HOST=<tv ip>:<port> tools/restore.sh examples/philips-24na-4k/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# ADB: Wireless debugging only (Developer options > Wireless debugging > Pair device with pairing code, then
+# TV_ADB_BINARY=<adb> with the stock adb, tools/native-adb.md). It switches itself off at every reboot and comes
+# back on a new port. Close it when done: Wireless debugging and USB debugging off, revoke authorisations, then
+# tools/adb-closed.py <tv ip> <port> and tools/adb-closed.py <tv ip> (5555). This firmware sets
+# service.adb.tcp.port=5555, and after one reboot during the session plaintext port 5555 was OPEN with USB
+# debugging on; with both toggles off it refused, also after a reboot.
+#
+# Applied on 2026-11-30 in eight batches with a screenshot after each; the custom launcher installed as Home;
+# rebooted twice afterwards: every package below stayed disabled, Home stayed on the new launcher, and Wi-Fi came
+# back on its own (on the second saved network, see the setupwraith warning). In daily use since; as of
+# 2026-12-03 nothing has had to be re-enabled.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx; setupwraith's .RecoveryActivity also claims HOME and took
+# Home when only launcherx was disabled (launcher/build-and-install.sh then gave Home back to launcherx), so it is
+# in this list. `pm disable <pkg>/.RecoveryActivity` is refused from the shell on this build (not allowed for another
+# app's component), so the whole package goes.
+# Live TV app: com.cltv.hybrid (iWedia CanaliTV, com.iwedia.cltv.MainActivity, "Live TVx"); set it as
+# live_tv_package. Opens from the launcher's Inputs menu and as a dock app.
+# Disabled from the factory, so not listed (restore.sh would turn them ON): com.mediatek.opapp, com.mediatek.miracast,
+# com.mediatek.tv.retaildemo, com.mediatek.dtv.tvinput.isdbtuner, com.mediatek.dtv.tvinput.dvbtuner,
+# com.mediatek.tv.oneworld.tvcenter, com.smartdevice.myapp, jp.co.sharp.av.android.asia.tvbtremoteapp,
+# jp.co.sharp.av.android.storedemoapplication, jp.co.sharp.av.android.asia.webemanual.
+#
+# Kept on purpose: com.cltv.hybrid / com.cltv.mal (Live TV), com.mediatek.tis and com.mediatek.dtv.tvinput.atsctuner
+# (inputs, tuner), com.mediatek.tv.agent and com.smartdevice.global.service (hot keys, BLE remote),
+# com.smartdevice.dailyshortcut (but see README: its menu no longer opens once setupwraith is off),
+# com.smartdevice.factory, com.mediatek.network, Play Store, Play Services, keyboards.
+# Kept by owner's choice: com.google.android.apps.mediashell (Chromecast), com.smartdevice.dtv.icast (screen
+# mirroring / DLNA), com.google.android.apps.tv.dreamx (ambient screensaver), all streaming apps.
+
+# Skyworth telemetry and trackers
+com.smartdevice.recordactivation             # records first activation
+com.smartdevice.aftersale                    # "after-sale" service: boot + network receivers, can install APKs
+com.google.android.feedback
+com.android.tv.feedbackconsent
+
+# Android ad and personalisation services
+com.android.adservices.api
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+
+# Skyworth content and regional broadcast extras
+com.smartdevice.recommendation               # Coocaa recommendation rows
+com.smartdevice.leanbacklauncher.customizer  # partner config that injects rows into the home screen
+tv.mopa.ginga                                # Brazilian Ginga interactive TV, unused with US ATSC
+org.obs.mhegservice                          # UK MHEG interactive TV, unused with US ATSC
+
+# Not needed on a TV
+com.android.healthconnect.controller
+com.android.health.connect.backuprestore
+com.Smartdevice.emanual                      # on-screen manual
+
+# Sharp apps this firmware carries (not on the Skyworth-branded build)
+azan.android.av.sharp.co.jp                  # Sharp "Azan" prayer-time player (/product/app/SERD_Azan_player)
+jp.co.sharp.av.android.asia.epoplauncher     # Sharp retail e-POP store-display launcher (/system_ext/app/SERD_EpopLauncher)
+
+# This set has these off; uncomment the ones you don't use
+# com.google.android.katniss                 # Assistant / Gemini
+# com.mediatek.tv.systemupdater              # firmware updates - no security patches while off
+# com.mediatek.dialservice                   # DIAL (phone apps discovering the TV)
+# com.audiocn.karaoke.global.micmanager      # karaoke mic
+# com.loostone.tuning                        # karaoke mic tuning
+# com.tianci.localmedia                      # USB media player
+# com.haystack.android                       # Haystack News (preinstalled, archived)
+# com.instagram.airwave                      # Instagram (preinstalled, archived)
+
+# Stock home. Disable only after the new launcher is installed and set as home.
+# WARNING: a Wi-Fi network saved during the first-run wizard belongs to setupwraith, and Android DELETES it the
+# moment setupwraith is disabled. On this TV the home network was saved that way (dumpsys wifi showed
+# cname=com.google.android.tungsten.setupwraith); disabling it deleted that network and the TV moved to a second
+# saved network owned by android.uid.system. Check first: `dumpsys wifi | grep -o 'cname=[^ ]*'`. If the network
+# you need is not android.uid.system, forget it and re-join it in Settings > Network BEFORE disabling this.
+# tools/disable.sh skips setupwraith in that case unless FORCE_SETUPWRAITH=1.
+com.google.android.tungsten.setupwraith
+com.google.android.apps.tv.launcherx
