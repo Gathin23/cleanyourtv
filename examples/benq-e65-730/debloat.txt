@@ -1,0 +1,51 @@
+# BenQ E65-730 (65 inch 4K, EU), Android TV 11 (SDK 30), firmware RTM8.240401.009.
+# ro.product.model reports "AI PONT", manufacturer Changhong, device longshan, MediaTek: getprop alone
+# finds this set under Changhong's AI PONT name, not under BenQ. The list was adapted from
+# examples/chiq-ai-pont/debloat.txt, the same platform family (see the maintainer's note on #2473).
+# It is the owner's own run, transcribed - not a run of ours: he applied it over network ADB with
+# `pm disable-user --user 0`, nothing was uninstalled.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/benq-e65-730/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/benq-e65-730/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# ADB: network ADB on port 5555 (USB debugging alone opens it on this firmware). Close it again when you
+# are done - switch the network/ADB and USB debugging toggles off, revoke the authorisations, reboot, and
+# `tools/adb-closed.py <tv ip>` is what reports the port closed.
+#
+# Stock launcher: com.google.android.tvlauncher, left to launcher/build-and-install.sh, which disables it
+# only once the new Home is installed and confirmed. Live TV stays on: the set opens Live TV at power-on.
+#
+# What the owner checked after a reboot: the disabled list was unchanged, the physical remote's buttons
+# work when pressed, and the TV opened Live TV at boot. Not checked: several days of use.
+# Not installed on his unit: tv.anoki.acr.controller and com.cltv.fast (the CHiQ list's FAST channels).
+#
+# The two streaming apps he also left off are commented out here, as docs/workflows/tv-list.md asks: an
+# owner who uses them keeps them, and a live line would take them off a TV that wanted them.
+#
+# Kept on purpose: com.google.android.katniss (Google Assistant, the mic button), com.homwee.alexacontrol
+# (Alexa), com.google.android.apps.mediashell (Chromecast), com.homwee.multiscreenshare and
+# com.homwee.mmp.screenshare (Miracast), com.homwee.dmt.upgrade (firmware updates).
+
+# Telemetry and recommendation rows
+com.google.android.tvrecommendations
+com.google.android.feedback
+
+# Vendor apps (Homwee)
+com.homwee.aipont                       # AI PONT brand portal
+com.homwee.store
+com.homwee.help
+com.homwee.upgrade                      # vendor app updater; the Play Store still updates apps
+
+# Preloaded apps
+com.google.android.backdrop             # Ambient screensaver, replaced by the launcher's Clock
+com.google.android.syncadapters.calendar
+com.google.android.play.games
+
+# Streaming apps he had off; uncomment the ones you do not use
+# com.google.android.youtube.tvmusic
+# com.google.android.videos
+
+# Stock launcher, replaced by launcher/. Left to launcher/build-and-install.sh, which disables it only
+# after the new home is installed and set as default; restore.sh re-enables it.
+# com.google.android.tvlauncher

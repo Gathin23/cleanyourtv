@@ -1,0 +1,6 @@
+{
+  "tv": "BenQ E65-730 (Changhong AI PONT, longshan)",
+  "os": "Android TV 11",
+  "brand": "BenQ",
+  "notes": "Changhong AI PONT platform (ro.product.model reports AI PONT); Homwee store, help and app updater, recommendation rows, ambient screensaver; list adapted from `examples/chiq-ai-pont/debloat.txt`, from the owner's run reported in #2473"
+}
