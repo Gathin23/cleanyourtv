@@ -2115,6 +2115,47 @@ Workaround: press **Right** on the Pair screen first, then OK. Or switch the hel
 afterwards (note what `tools/tv.py 'settings get secure enabled_accessibility_services'` prints first, and put
 that value back with `settings put`).
 
+## Every key dies on the remote every few days, and only power still works (TCL RTD2851)
+
+**Seen on:** a TCL that reports as "Smart TV" / `BeyondTV4` (`R51MT08`, Realtek RTD2851, client type
+`TCL-NA-RTD51M-S1`, `V8-R51MT08-LF1V049`, Android TV 11, security patch 2023-03-05) - the platform of
+[the 65Q650G list](../examples/tcl-65q650g/debloat.txt) on an older build, with a `BT_RC923A_B1` remote where
+that unit had a `BT_RC813_M1` ([#4712](https://github.com/Gathin23/cleanyourtv/issues/4712)). Its owner applied
+that list's groups 1, 1b, 2 and 3 - `com.tcl.guard` among them - plus `com.tcl.tv.tclchannel` and
+`android.autoinstalls.config.google.gtvpai`, set the launcher here as Home with launcherx disabled, bound both
+key helpers (`INPUT_KEY_SERVICE=1`, `HOME_KEY_SERVICE=1`, `app_keys` for Netflix, YouTube, Prime Video and
+Apple TV, `settings_key_scancodes 233`), and passed every check and a reboot.
+
+From four days later, every few days, every key went dead at once - on the Bluetooth remote and on the Google
+Home app's remote on a phone - while power still worked, and a 60-second power cycle brought the rest back until
+the next failure. On 30 November the set went into the recovery menu and was factory reset.
+
+**The pairing is not what goes missing**, which is why re-pairing the remote and re-seating its batteries are
+the wrong first hour: the phone remote died with it, and the system's own Bluetooth process was being killed.
+During one failure `com.android.bluetooth` had been SIGKILLed 16 times at roughly 25-second intervals
+(06:56-07:07), reason `SIGNALED` and no description; `com.tcl.tcl_bt_rcu_service`, the BT remote service, had
+been killed ten minutes earlier. What killed them is not established. The dump that answered was
+`dumpsys activity exit-info`; the owner's dropbox was empty and the ANR trace is not readable as `shell`, so
+that is what to run while a set is in the failure:
+
+```sh
+tools/tv.py 'dumpsys activity exit-info com.android.bluetooth'
+tools/tv.py 'dumpsys activity exit-info com.tcl.tcl_bt_rcu_service'
+```
+
+Two explanations do not fit. The kills are `SIGNALED` with no description, not low-memory kills, the set's
+first `LOW_MEMORY` kills appear only after the debloat date, and its TGuard kill records stop there - so
+neither `lmkd` nor the cleaner's own records account for them. `com.tcl.guard` does register receivers for the
+Bluetooth adapter and bond state, the remote's connect/disconnect and resume-from-standby, so it is the process
+to suspect first; re-enabling it on 27 November did not stop the next failure, and that is as far as this report
+goes.
+
+That leaves the key helpers as the difference from the nearest known-good set: [#3876](https://github.com/Gathin23/cleanyourtv/issues/3876)
+is a G03 BeyondTV4 with `com.tcl.guard` disabled and no helper bound, and it stayed stable. Two sets, one
+comparison, no test - read it as the first thing to check, not as the cause. A BT remote that dies every few
+days is not a cost a list should carry: if the same kill lines turn up on another unit, that is worth an issue
+with the build and the two `exit-info` outputs.
+
 ## App buttons crash the TV's own key service on a set with a second user (Skyworth/Coocaa)
 
 **Seen on:** a Coocaa Y74 Pro 65" that reports Skyworth `SWTV-24AE-4K`, product `SW10_TG`, device `eleonas`
