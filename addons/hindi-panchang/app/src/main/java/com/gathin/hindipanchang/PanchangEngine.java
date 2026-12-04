@@ -496,7 +496,7 @@ final class PanchangEngine {
         String monthHi = (isAdhikMaas ? "अधिक " : "") + HINDI_MONTHS_HI[monthIndex];
         String monthEn = (isAdhikMaas ? "Adhik " : "") + HINDI_MONTHS_EN[monthIndex];
 
-        int vikramSamvat = computeVikramSamvat(date, monthIndex);
+        int vikramSamvat = computeVikramSamvat(date, monthIndex, isShukla);
         int weekdayIndex = date.getDayOfWeek().getValue() % 7;
 
         // Moonrise & Moonset across the Hindu Ahoratra (Sunrise to next Sunrise)
@@ -594,7 +594,7 @@ final class PanchangEngine {
         List<String> festivalsHi = new ArrayList<>();
         List<String> festivalsEn = new ArrayList<>();
         boolean isMajor = populateFestivals(
-                date, monthIndex, isShukla, pakshaTithiNum, tithiIndex,
+                date, isAdhikMaas ? -1 : monthIndex, monthIndex, isShukla, pakshaTithiNum, tithiIndex,
                 sunSidereal, weekdayIndex, festivalsHi, festivalsEn
         );
 
@@ -624,7 +624,7 @@ final class PanchangEngine {
             vratRuleEn = "Morning sacred bath, Pitru Tarpan, Peepal worship & lamp lighting.";
         } else if (!isShukla && pakshaTithiNum == 4) {
             hasVratBanner = true;
-            boolean karwa = (monthIndex == 7);
+            boolean karwa = !isAdhikMaas && (monthIndex == 7);
             vratTitleHi = karwa ? "करवा चौथ एवं संकष्टी चतुर्थी व्रत" : "संकष्टी गणेश चतुर्थी व्रत";
             vratTitleEn = karwa ? "Karwa Chauth & Sankashti Chaturthi Vrat" : "Sankashti Ganesh Chaturthi Vrat";
             vratRuleHi = "चन्द्रोदय समय: " + moonriseFormatted + " — रात्रि में चन्द्र दर्शन एवं अर्घ्य के पश्चात् व्रत पारण।";
@@ -680,12 +680,14 @@ final class PanchangEngine {
         );
     }
 
+    /** monthIndex is -1 in an adhik month, whose days keep no month-keyed festival. */
     private static boolean populateFestivals(
-            LocalDate date, int monthIndex, boolean isShukla, int pakshaTithi, int tithiIndex,
+            LocalDate date, int monthIndex, int monthNameIndex, boolean isShukla, int pakshaTithi, int tithiIndex,
             double sunSidereal, int weekdayIndex, List<String> hi, List<String> en) {
         boolean major = false;
 
-        if (date.getMonthValue() == 1 && (date.getDayOfMonth() == 14 || (date.getDayOfMonth() == 15 && sunSidereal >= 270.0 && sunSidereal < 271.2))) {
+        if (date.getMonthValue() == 1 && ((date.getDayOfMonth() == 14 && sunSidereal >= 269.7)
+                || (date.getDayOfMonth() == 15 && sunSidereal >= 270.0 && sunSidereal < 270.7))) {
             hi.add("मकर संक्रांति / उत्तरायण");
             en.add("Makar Sankranti / Uttarayan");
             major = true;
@@ -770,7 +772,7 @@ final class PanchangEngine {
             en.add("Raksha Bandhan");
             major = true;
         }
-        if (monthIndex == 4 && weekdayIndex == 1) {
+        if (monthNameIndex == 4 && weekdayIndex == 1) {
             hi.add("श्रावण सोमवार व्रत");
             en.add("Shravan Somwar Vrat");
         }
@@ -925,12 +927,12 @@ final class PanchangEngine {
             en.add("Sankashti Chaturthi Vrat");
         }
         if (tithiIndex == 14 && hi.isEmpty()) {
-            hi.add(HINDI_MONTHS_HI[monthIndex] + " पूर्णिमा व्रत");
-            en.add(HINDI_MONTHS_EN[monthIndex] + " Purnima Vrat");
+            hi.add(HINDI_MONTHS_HI[monthNameIndex] + " पूर्णिमा व्रत");
+            en.add(HINDI_MONTHS_EN[monthNameIndex] + " Purnima Vrat");
         }
         if (tithiIndex == 29 && hi.isEmpty()) {
-            hi.add(HINDI_MONTHS_HI[monthIndex] + " अमावस्या");
-            en.add(HINDI_MONTHS_EN[monthIndex] + " Amavasya");
+            hi.add(HINDI_MONTHS_HI[monthNameIndex] + " अमावस्या");
+            en.add(HINDI_MONTHS_EN[monthNameIndex] + " Amavasya");
         }
 
         return major;
@@ -963,13 +965,13 @@ final class PanchangEngine {
         return new int[]{purnimantaMonth, isAdhik ? 1 : 0};
     }
 
-    private static int computeVikramSamvat(LocalDate date, int hindiMonthIndex) {
+    private static int computeVikramSamvat(LocalDate date, int hindiMonthIndex, boolean isShukla) {
         int y = date.getYear();
         if (date.getMonthValue() <= 3 && hindiMonthIndex >= 9) {
             return y + 56;
         }
-        if (date.getMonthValue() == 3 && hindiMonthIndex == 0 && date.getDayOfMonth() < 15) {
-            return y + 57;
+        if (hindiMonthIndex == 0 && !isShukla) {
+            return y + 56;
         }
         return y + 57;
     }
