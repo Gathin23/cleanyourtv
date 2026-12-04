@@ -1059,6 +1059,23 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   launcherx is enabled it takes Home back (`set-home-activity` prints `Success` and changes nothing, and
   its home activity can't be disabled from the shell). To switch profile: `pm enable --user 0
   com.google.android.apps.tv.launcherx`, switch in Settings, then disable it again and set Home last.
+- **Adding a second Google account closes and comes back to Home instead of the account screen** (Xiaomi
+  TV S Mini LED 65 2025, `MiTV-MOEU0` / `ladybird`, Google TV 14, build
+  `UKN1.240806.017.V816.0.26.10.12.1.ULBMIXM` - the fourth unit `examples/xiaomi-mitv-moeu0` carries,
+  [#4744](https://github.com/Gathin23/cleanyourtv/issues/4744)). With one account already signed in,
+  Settings > Accounts & sign-in and then the existing account row (the way to "+ Add account") returns to
+  Home, and logcat has a `NullPointerException` in
+  `com.android.tv.settings.accounts.SyncStateSwitchPreference.onBindViewHolder`, an `ImageView` that is
+  null at `SyncStateSwitchPreference.java:67`. `com.android.tv.settings` is never in a list, and the rest
+  of this model's list is not the cause either: the same crash came back with `setupwraith` re-enabled,
+  with `com.google.android.play.games` re-enabled, and after a reboot. What changes it is which app owns
+  Home - `com.android.tv.settings` draws a different Add account flow while launcherx owns it. So the
+  round trip is the entry above: give launcherx Home (`pm enable --user 0
+  com.google.android.apps.tv.launcherx`, then `cmd package set-home-activity
+  com.google.android.apps.tv.launcherx/.home.HomeActivity`, as it prints `Success` but changes nothing on
+  its own), add the account, then disable launcherx again and set Home back last. Only launcherx: on this
+  model re-enabling `setupwraith` while launcherx is off ended in a factory reset
+  (`examples/xiaomi-mitv-moeu0`, "Fourth unit").
 - **Voice search for a song or video says "Google Assistant is having trouble processing your request"**
   once launcherx is disabled, while app commands ("open YouTube") still work. Seen on an onn 4K Streaming
   Box (`YOC`, Google TV 14, `URO4.260304.011.B1.15051976`). Google TV shows those results in its own home
