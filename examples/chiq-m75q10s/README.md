@@ -76,5 +76,5 @@ Network/ADB debugging and Wireless debugging switched off with the authorisation
 `tools/adb-closed.py` reported port 5555 and the Wireless debugging port closed, and after a full
 power-off both stayed closed. Not checked: a channel scan, Bluetooth pairing of a new remote,
 several days of use, or what the firmware opens at power-on with ADB closed (the DEXP AI PONT
-note, examples/dexp-a651, reports Live TV there; launcher/config.xml's `power_on_home` with
-`HOME_KEY_SERVICE=1` covers it if wanted).
+note, examples/dexp-a651, reports Live TV there; `power_on_home` in the launcher's `config.xml`
+(`launcher/app/src/main/res/values/config.xml`), with `HOME_KEY_SERVICE=1`, covers it if wanted).
