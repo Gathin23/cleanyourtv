@@ -75,6 +75,13 @@ Home** (con la libreria app) e **Info app** dove il firmware ha quella pagina. A
 e ci mette l'app; Sostituisci chiede invece l'app, e le due si scambiano di posto. Indietro torna un passo indietro, e
 dal primo passo esce dal menu. Un posto vuoto nel dock non ha menu.
 
+**Modifica dock** (la voce del menu Impostazioni, con `dock_row`) apre la stessa modalità dall'altro capo: il
+focus parte dal dock, OK su un posto attenua gli altri posti e il focus passa alla griglia, dove OK su un
+qualsiasi riquadro scambia quell'app con il posto scelto e chiude la modalità. Le frecce spostano il focus come
+sempre, e un'app sotto OK non viene mai aperta mentre la modalità è attiva. Indietro torna un passo indietro -
+dalla scelta dell'app a quella del posto, poi fuori dalla modalità - e uscire dalla modalità è dove si salva il
+nuovo ordine, quindi due volte Indietro è un'uscita senza scambio.
+
 La pagina del launcher ha queste righe, dall'alto in basso:
 
 - **Riordina le app**, solo con `launcher_settings_button`, la stessa del menu.
