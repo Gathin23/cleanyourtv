@@ -35,12 +35,14 @@ and buttons above stay, since the theme sets none of them.
 
 ## Re-enable one app
 
+Netflix, Prime Video, YouTube, YouTube Music, the Google TV app and Play Games are commented out in the list, so
+they stay installed. To bring back one of the entries that is still active — Dangbei's video player, say —
+enable it and comment out its line, so the next apply or `check.py --fix` leaves it alone:
+
 ```powershell
 $env:TV_HOST = '<projector ip>'
-tools\venv\Scripts\python.exe tools\tv.py "pm enable com.netflix.ninja"
+tools\venv\Scripts\python.exe tools\tv.py "pm enable com.dangbei.lerad.videoposter"
 ```
-
-Then comment out its line in `debloat.txt`, so the next apply or `check.py --fix` leaves it alone.
 
 ## Change the dock order or the wallpaper
 
