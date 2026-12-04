@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STOCK_HOME = "com.google.android.tvlauncher/.MainActivity"
 NEW_HOME = "com.gathin.tvhome/.MainActivity"
 FOREIGN_HOME = "com.unknown.oem.launcher/.Home"
+SETUP_STUB = "com.softwinner.provision/.DefaultActivity"
 
 # Stands in for tools/tv.py: a TV that answers shell commands and keeps the state the script changes.
 FAKE_TV = r'''
@@ -89,6 +90,9 @@ def run(command):
         # leaves only whatever owns Home.
         if state["second_home"]:
             return NEW + "\n" + "com.spocky.projengone/.MainActivity\n"
+        # A setup stub still claims Home next to the launchers listed with it (#3471).
+        if state["stub_home"]:
+            return "\n".join([state["stub_home"]] + state["stub_claimants"]) + "\n"
         # An unknown third-party launcher owns Home: the unknown-launcher refusal names it (#3471).
         if state["foreign_home"]:
             return FOREIGN + "\n"
@@ -104,6 +108,10 @@ def run(command):
         # launcher and must refuse with the candidates listed (#3471).
         if state["foreign_home"]:
             return FOREIGN + "\n"
+        # A setup stub such as Allwinner's com.softwinner.provision answers Home ahead of the stock
+        # launcher until set-home-activity names ours (#3471).
+        if state["stub_home"] and (state["home"] == STOCK or state["stub_keeps_home"]):
+            return state["stub_home"] + "\n"
         # A disabled package is not a HOME candidate, so the answer falls back to the chooser.
         if state["stock_disabled"] and state["home"] == STOCK:
             return "android\n"
@@ -179,6 +187,9 @@ class HandoverTest(unittest.TestCase):
             "link_lost": False,
             "second_home": False,
             "foreign_home": False,
+            "stub_home": "",
+            "stub_claimants": [],
+            "stub_keeps_home": False,
             "commands": [],
         }
         state.update(overrides)
@@ -323,6 +334,58 @@ class HandoverTest(unittest.TestCase):
         # Nothing was disabled or started: the refusal happens during detection.
         self.assertFalse(any("pm disable-user" in c for c in state["commands"]))
         self.assertFalse(state["stock_disabled"])
+
+    def test_setup_stub_with_one_known_stock_launcher_uses_it(self):
+        # Allwinner's setup stub still answers Home, but the one known stock launcher among the HOME
+        # claimants is the one to disable; the script says the stub still claims Home (#3471).
+        result, state = self.handover(stub_home=SETUP_STUB, stub_claimants=[STOCK_HOME])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Installed.", result.stdout)
+        self.assertIn("setup stub com.softwinner.provision, which still claims Home", result.stdout)
+        self.assertIn("Stock launcher: com.google.android.tvlauncher", result.stdout)
+        self.assertTrue(any("pm disable-user --user 0 com.google.android.tvlauncher" in c for c in state["commands"]))
+        self.assertTrue(state["stock_disabled"])
+        self.assertFalse(any("com.softwinner.provision" in c for c in state["commands"]
+                             if "pm disable-user" in c), "the setup stub is never disabled")
+
+    def test_setup_stub_that_keeps_home_is_rolled_back(self):
+        # If the stub still answers Home after set-home-activity, the usual Home check rolls back.
+        result, state = self.handover(stub_home=SETUP_STUB, stub_claimants=[STOCK_HOME], stub_keeps_home=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Home resolves to com.softwinner.provision/.DefaultActivity, not to the new launcher", result.stderr)
+        self.assertNotIn("Installed.", result.stdout)
+        self.assertFalse(state["stock_disabled"], "the stock launcher must be re-enabled on rollback")
+
+    def test_setup_stub_with_two_known_stock_launchers_still_refuses(self):
+        result, state = self.handover(stub_home=SETUP_STUB, stub_claimants=[
+            STOCK_HOME, "com.google.android.leanbacklauncher/.MainActivity"])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not a stock launcher this script knows", result.stderr)
+        self.assertIn("HOME candidates on this TV:", result.stderr)
+        self.assertFalse(any("pm disable-user" in c for c in state["commands"]))
+
+    def test_setup_stub_without_a_known_stock_launcher_still_refuses(self):
+        result, state = self.handover(stub_home=SETUP_STUB, stub_claimants=[FOREIGN_HOME])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not a stock launcher this script knows", result.stderr)
+        self.assertIn("com.unknown.oem.launcher", result.stderr)
+        self.assertFalse(any("pm disable-user" in c for c in state["commands"]))
+
+    def test_another_unknown_home_is_not_treated_as_a_setup_stub(self):
+        # Only a package ending in .provision is a setup stub; any other unknown Home keeps the refusal
+        # even when exactly one known stock launcher also claims Home.
+        result, state = self.handover(stub_home="com.example.provisioning/.Setup", stub_claimants=[STOCK_HOME])
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("not a stock launcher this script knows", result.stderr)
+        self.assertFalse(any("pm disable-user" in c for c in state["commands"]))
+
+    def test_ps1_picks_the_stock_launcher_behind_a_setup_stub(self):
+        ps1 = (ROOT / "launcher" / "build-and-install.ps1").read_text(encoding="utf-8")
+        code = "\n".join(line for line in ps1.splitlines() if not line.lstrip().startswith("#"))
+        stub = code.index("$homePkg -like '*.provision'")
+        self.assertLess(code.index("$candidates = if ($LASTEXITCODE -eq 0)"), stub)
+        self.assertLess(stub, code.index("which is not a stock launcher this script knows"))
+        self.assertIn("still claims Home; the stock launcher among the candidates is $StockLauncher.", code)
 
 
 if __name__ == "__main__":
