@@ -49,7 +49,12 @@ Some notes on the numbers:
 - **Run time:** a full run takes about 6 minutes, and the TV has to stay awake for it: a set that goes to
   standby drops ADB, and the run stops there without writing `result.json`.
 - **TVs that don't log injected keys:** `return_to_home_ms` is `null`, and `response_ms` includes the ADB
-  round trip. It still compares two builds on the same TV.
+  round trip. It still compares two builds on the same TV. Read `keys.measured` against `keys.lost`
+  before you trust it: where almost no key was measured (34 of 108 on a Sony BRAVIA UR3, whose `input`
+  takes about 480 ms), run both builds again with `--frame-time`. Each reacting frame is then timed
+  from its own vsync and the return to Home by `am start -W`'s `TotalTime`, and `result.json` says
+  `"timing": "frame"`. Those numbers leave out the key's own way to the app, so compare a frame-timed
+  run only with another frame-timed run of the other build, never with a default one.
 
 ## The full method
 
