@@ -1,5 +1,7 @@
 # Sony BRAVIA KD-55X8000C (2015, "BRAVIA 4K 2015", device SVP-DTV15, MediaTek), China firmware
-# Android TV 7.0 (API 24), build SVP4KDTV15_CN-user 7.0 NRD91N.S35 5.435, 1.5 GB RAM, Ethernet
+# Android TV 7.0 (API 24), 1.5 GB RAM, Ethernet. This list was written on build
+# SVP4KDTV15_CN-user 7.0 NRD91N.S35 5.435 and re-run on 7.0 NRD91N.S47 5.465 by a second owner; the
+# launcher and casting notes below come from that second run (#4752).
 #
 # Apply:   $env:TV_HOST="<tv ip>"; tools\disable.ps1  examples\sony-kd-55x8000c\debloat.txt   (Windows)
 #          TV_HOST=<tv ip> tools/disable.sh  examples/sony-kd-55x8000c/debloat.txt            (macOS/Linux)
@@ -10,6 +12,11 @@
 # Stock launcher: com.google.android.leanbacklauncher (the 2015 Sony launcher, NOT tvlauncher).
 # It is NOT in this list: the launcher half needs Android 8 (minSdk 26), this set is API 24, so the
 # stock home stays. Home also answers fallback com.android.tv.settings/.system.FallbackHome.
+# On the 5.465 unit the preloaded Halo TV launcher (app.halotv.launcher) was already Home and
+# leanbacklauncher was off, so read `dumpsys activity activities | grep mFocusedApp` rather than
+# assuming which one it is. `cmd package set-home-activity` is a no-op on that firmware: the minSdk 24
+# build from #608 takes Home by being started first, confirmed as mFocusedApp, and only then disabling
+# the old launcher - the same order tools/disable.sh and launcher/build-and-install.sh enforce.
 # Live TV / input app: com.sony.dtv.tvx. Keep it: it also plays every HDMI input.
 # Keep: com.sony.dtv.tvinput.*, braviasync* (HDMI-CEC), remotepairing, uinputservice, imeproxy,
 # leanback.ime, softwarekeyboard (ime.chww), settingsprovider, mtktvapi.agent, com.mediatek.*,
@@ -27,8 +34,15 @@
 # Only packages that ship with this firmware are listed; apps installed after purchase are not.
 # Also kept: com.sony.dtv.appassistant (应用助手, preloaded).
 #
-# Reported on one China-market KD-55X8000C, one evening of use. If something breaks, re-enable it with
-# `pm enable <package>` and please report it.
+# Run `pm list packages -d` first: this list names what is still enabled, so a set that has already had
+# a manual pass starts from somewhere else, and the same list on a fresh set ends in the same place. The
+# 5.465 unit arrived with 28 packages off already (leanbacklauncher, 华数TV, QQ音乐, mysony, the Discover
+# plugins, timers, demomode, partnerkeycn, the osat media players) and re-running the list over them
+# changed nothing - tools/disable.sh reports what is still enabled afterwards, so a short count there is
+# the earlier pass, not a refusal.
+#
+# Reported on one China-market KD-55X8000C over one evening of use, then re-run on a second unit at 5.465.
+# If something breaks, re-enable it with `pm enable <package>` and please report it.
 
 # Video/content apps the owner does not use (they start at boot and held ~250 MB of the 1.5 GB)
 com.wasu.wasutvcs                                # 华数TV, preloaded
@@ -89,10 +103,13 @@ com.sony.dtv.osat.album
 com.sony.dtv.osat.music
 com.sony.dtv.osat.video
 com.sony.dtv.tvcamera                            # 电视摄像机 (no camera on this set)
-com.sony.huey.dlna.module
-com.sony.huey.dlna.renderersettings
-com.sonyericsson.dlna
-com.sonyericsson.dlna.dtcpplayer
+# Sony's own discovery stack, left enabled: with these four off, Video & TV SideView and phone casting
+# discovery go dead. The 5.465 owner disabled them, lost both, and restored all four (#4752), so this
+# is the one cost nobody should meet by surprise; uncomment them if nobody casts to this set.
+# com.sony.huey.dlna.module                      # DLNA renderer
+# com.sony.huey.dlna.renderersettings
+# com.sonyericsson.dlna
+# com.sonyericsson.dlna.dtcpplayer
 
 # Screensaver and leftover launcher entry
 com.sony.dtv.braviashow                          # BRAVIA Show DreamService
