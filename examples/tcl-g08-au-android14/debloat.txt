@@ -11,7 +11,7 @@
 # buttons on the real remote, the streaming apps, Private DNS on AdGuard. Not checked: Live TV (no aerial),
 # Chromecast, AirPlay and Miracast sessions.
 #
-# Second unit: a 55" 2023 set (G08_4K_GB, clientType TCL-EU-MT9653-S1, MT9689), the same fingerprint and AU02 build,
+# Second unit: TCL 55C61K (55", 2023, G08_4K_GB, clientType TCL-EU-MT9653-S1, MT9689), the same fingerprint and AU02 build,
 # Portugal, on Wi-Fi, 5 December 2026. This list applied with tools/disable.sh in four batches, plus
 # com.tcl.magiconnectfree uncommented (com.tcl.hotelmenu is not on this set), then the launcher with
 # launcher/build-and-install.sh; 25 packages disabled. Rebooted twice: all 25 stayed disabled, Home came back on the

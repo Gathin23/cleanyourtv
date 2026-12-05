@@ -42,9 +42,9 @@ TV_HOST=<tv ip> launcher/build-and-install.sh
   plays; install a large APK with the SDK's `adb install`, as `tools/tv.py --push` is meant for small files.
 - Live TV and HDMI pictures come back as empty screenshots: the TV protects video.
 
-## Second unit: a 55" set in Portugal
+## Second unit: 55C61K in Portugal
 
-A 55" 2023 set (`ro.odm.tcl.panel_size` 55, `ro.odm.tcl.model.year` 2023), product `G08_4K_GB`, client type
+A TCL 55C61K (`ro.odm.tcl.panel_size` 55, `ro.odm.tcl.model.year` 2023), product `G08_4K_GB`, client type
 `TCL-EU-MT9653-S1`, SoC MT9689, the same fingerprint and `UTT2.250416.001 AU02` build as the first unit, sold in
 Portugal and on Wi-Fi. Set up on 5 December 2026: `debloat.txt` with MagiConnect uncommented (`com.tcl.hotelmenu`
 is not on this set), applied with `tools/disable.sh` in four batches with a screenshot after each, then
