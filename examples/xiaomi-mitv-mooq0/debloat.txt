@@ -30,6 +30,11 @@
 # shows it, `pm enable com.mediatek.hotkey.dispatcher`. Other app buttons (Netflix, Prime Video) are mapped
 # the same way, as "<keycode>:<package>" in app_keys; `getevent -l` shows what a button sends. Test with the
 # real remote: `input keyevent` skips the key helpers.
+# On a 5135 unit with the Xiaomi Bluetooth remote (Vendor_2717_Product_32b9, 2+ weeks daily use):
+# - App buttons mapped cleanly via scancodes in app_keys with INPUT_KEY_SERVICE=1: Mi TV / PatchWall is
+#   scan:150 (0x0096), Netflix is scan:416 (0x01a0), Prime Video is scan:207 (0x00cf).
+# - Enabling INPUT_KEY_SERVICE=1 stopped held Volume Up/Down from repeating on this build; setting
+#   volume_pauses_filter to true in config.xml restored held volume repeat while keeping all mapped keys working.
 #
 # On firmware 3487 the button reads KEY_RECORD in `getevent -lt`, but Android sees it as 178
 # (KEYCODE_TV_INPUT): WindowManager logs `interceptKeyTq keycode=178`. The partnercustomizer's
