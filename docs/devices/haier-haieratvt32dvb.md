@@ -36,6 +36,9 @@ it for a few days" bar is not met. The purpose of the note is narrower:
   `deto`, Google TV 14, CVTE board, Thailand.
 - [`docs/devices/durabrand-durat32isdb.md`](durabrand-durat32isdb.md) — same `dupont` platform,
   Android TV 11.
+- [`examples/haier-h75s5ug/`](../../examples/haier-h75s5ug/debloat.txt) — the same `HaierATVT32DVB`
+  product and `UKNV.260408.001` build on a 75-inch set, with a tested list from a stock baseline and two
+  reboot checks.
 
 Package names overlap with these but the set is not identical, so apply any of those lists only
 after checking each name with `dumpsys package` on the specific unit.
