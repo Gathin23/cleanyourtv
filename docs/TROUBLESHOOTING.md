@@ -1220,6 +1220,18 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   left the receiver at `isFrozen=false` with 8008 and 8009 open, and casting worked again. It is the Developer
   options switch "Suspend execution for cached apps", it covers every cached app, not only the receiver, and
   `device_default` undoes it ([the MOEU0 list](../examples/xiaomi-mitv-moeu0/debloat.txt), fourth unit).
+- **Video & TV SideView will not register the TV, so the network remote does not work**, seen on a
+  China-market 2015 Sony (KD-55X8000C, `SVP-DTV15`, Android TV 7.0, build
+  `SVP4KDTV15_CN-user 7.0 NRD91N.S47 5.465`,
+  [#4752](https://github.com/Gathin23/cleanyourtv/issues/4752)). On that firmware only 52323 (IRCC)
+  accepts a connection: port 80 stays closed before and after a cold power cycle, and the app fails to
+  register both by auto-discovery and by typing the address. Restoring packages takes the debloat out of
+  the picture as far as it can: putting back the four DLNA packages casting discovery needs
+  (`com.sony.huey.dlna.module`, `com.sony.huey.dlna.renderersettings`, `com.sonyericsson.dlna`,
+  `com.sonyericsson.dlna.dtcpplayer`) and re-enabling `com.google.android.tv.remote.service` changed
+  nothing, and `com.sony.dtv.webapi` is kept by that set's list. Check the two ports from a computer on
+  the same network before spending a restore on this: a set that answers on 52323 and not on 80 has no
+  network remote to bring back by re-enabling packages.
 - **The TV drops off Wi-Fi every minute right after the install**, seen on Google TV 14 (Xiaomi
   MiTV-MZTU0): the same setupwraith `.RecoveryActivity` took Home and system_server crash-looped
   on it. The install script now starts the new launcher before disabling the stock one, sets the
