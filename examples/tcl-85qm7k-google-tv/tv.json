@@ -1,0 +1,6 @@
+{
+  "tv": "TCL 85QM7K (Smart TV Pro, G08, G08_4K_US), US firmware",
+  "os": "Google TV 12",
+  "brand": "TCL",
+  "notes": "Same G08 board as the G08 US/QM6K lists, older Android 12 build: TCL TV+, messages, e-sticker, home pushes, store/hotel demo, log capture, TCL account, partner installers and attribution, ambient mode; streaming preloads listed commented out; ttvs, Cast, AirPlay and the phone remote kept; launcherx and setupwraith off for a custom launcher, reboot-checked; [remote keys and panels](tcl-85qm7k-google-tv/README.md)"
+}
