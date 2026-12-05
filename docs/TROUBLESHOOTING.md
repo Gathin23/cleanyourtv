@@ -2066,6 +2066,13 @@ Netflix (289), Prime Video (290) and YouTube (296), Apps and the gear are global
 true` (the same bool in `config.xml`) makes every volume change stop the filtering for 4 s. The first press steps
 once, a press or hold within those 4 s repeats as usual, and the buttons work again when the pause ends.
 
+A soundbar on HDMI ARC points the other way. On a Haier H75S5UG (`HaierATVT32DVB`,
+Android TV 14, `UKNV.260408.001`), volume going to the soundbar over ARC, `"consume_volume_keys": true` made one tap
+move the soundbar two steps and a held key no longer ramped. `"volume_pauses_filter": true` instead brought the
+ramp back: the first press after a pause steps once, a press or hold within 4 s repeats, and the blue house button,
+which the helper maps through `app_keys`, does nothing for those 4 s after a volume press.
+With a soundbar on ARC, try `volume_pauses_filter` first.
+
 Where launcherx is what answers the buttons, keeping it enabled and redirecting its home screen keeps both. On a
 Sony BRAVIA VU3 (`BRAVIA_VU3_4K`, Google TV 14, `UKR1.240726.001`) the Netflix, YouTube, Prime Video and YouTube
 Music buttons are global keys (`BUTTON_4`, `BUTTON_14`, `BUTTON_2`, `BUTTON_15`) routed to
