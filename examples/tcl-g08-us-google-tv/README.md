@@ -245,3 +245,34 @@ the fifth unit), Android 14, on Wi-Fi, nothing in USB, audio through a soundbar.
 - **Wireless debugging after a reboot:** as in the notes, it turns itself off. It also showed "IP address
   unavailable" while the set was on Wi-Fi, until it was switched off and on again. Pairing with a code worked.
 - **Private DNS** (`dns.adguard-dns.com`) works on this set; YouTube and the other apps play with it on.
+
+## Eighth unit: TCL 65Q750G with the key helper
+
+TCL 65" Q750G, model "Smart TV Pro", device `G08`, product `G08_4K_US`, firmware `UTT2.250416.001 AU14` (as on
+the fifth and seventh units), Android 14, on Wi-Fi. Set up on 5 December 2026 with `tools/disable.sh` in four
+batches with a screenshot after each, then launcherx and the setup wizard for the reference launcher. All 26
+disabled packages were still disabled after a reboot. One day of use so far.
+
+- **What was applied:** this list less the streaming preloads, AirPlay, the TCL browser,
+  `com.google.android.onetimeinitializer` and `com.google.android.syncadapters.calendar` (kept by the owner, as
+  were the Assistant, Chromecast, the game bar, the soundbar updater and TCL's firmware updater).
+  `com.tcl.repairguide` is not on this set. On top of the list: `com.tcl.smartlink.core` (TCL's silent app
+  installer) and the spare webviews `com.tcl.android.webview` and `com.mediatek.support.webview`, which are
+  commented out at the end of the extras group until they have more than a day behind them.
+  `com.mediatek.backgrounddetection` was left on for deep standby, as the
+  [AU Android 14 list](../tcl-g08-au-android14/) explains.
+- **Setup wizard and Wi-Fi:** the saved network belonged to setupwraith, as in "Notes for this set".
+- **The app buttons needed the helper, as on the third unit.** With launcherx disabled, Netflix, YouTube, Prime
+  Video, Apple TV and Settings did nothing; the seventh unit, on the same AU14 firmware, did not see this. The
+  launcher's `InputKeyService` with the third unit's `app_keys` (`4062`, `190`, `4099`, `4160`, `83:settings`)
+  answers them again: each was pressed on the real remote and opened its target. Input and the mic work as before.
+- **Held volume:** with the helper on, a hold from cold moves one step. `volume_pauses_filter` set to `true` in
+  `launcher/app/src/main/res/values/config.xml` gives tap-then-hold, as measured on the sixth unit. A theme
+  pushed later overrides `config.xml`, so it needs `"volume_pauses_filter": true` in its own `config.json`.
+- **Hidden tiles:** `com.tcl.tv` (Inputs > Live TV covers it) and `com.tcl.partnercustomizer` ("TCL Channel"),
+  through `hidden_apps`; `live_tv_package` is `com.tcl.tv`.
+- **Power-on** lands on the new Home; the firmware does not open Live TV by itself.
+- **Display:** `wm size` reports 3840x2160 physical with a 1920x1080 override. The override was there before
+  anything was changed and is TCL's own setting; leave it.
+- **Not checked yet:** Cast from a phone over several days (the fourth unit's freezer problem), Live TV with an
+  aerial, and the HDMI inputs beyond the Input panel opening.
