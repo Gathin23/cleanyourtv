@@ -1,0 +1,6 @@
+{
+  "tv": "KAGIS 4K Android TV (Expressluck yeongdeungpo, MediaTek m7322, CVTE)",
+  "os": "Android TV 11",
+  "brand": "KAGIS",
+  "notes": "Anoki ACR, Google feedback and partner setup, Play Auto Install, data meter, calendar sync, printing, Play Games, Play Movies, Assistant, Ambient, TTS, CVTE help, StoreMode (`fusion.android.tv.demo` here handles no Input key), stock home and rows; streaming apps left as a commented checklist; stock `tvlauncher` holds HOME at priority 2, so `set-home-activity` only takes once it is disabled; vendor fingerprint Smarttech yeongdeungpo; low-RAM build"
+}
