@@ -27,7 +27,7 @@ com.google.android.feedback
 com.mirakulo.astrotv.service           # Ginga (ISDB-Tb broadcast apps), not analytics
 
 # TCL content, ads and promos
-com.tcl.channelplus                    # TCL Live FAST channels, also removes them from Live TV
+com.tcl.channelplus                    # TCL Live FAST channels, also removes them from Live TV; came back after every reboot on one AS23 unit (README)
 com.tcl.waterfall.overseas             # TCL content "waterfall" recommendations
 com.tcl.tv.tclhome_passive             # pushes TCL content to the home screen at boot
 com.tcl.partnercustomizer              # TCL tweaks to Google TV home rows
