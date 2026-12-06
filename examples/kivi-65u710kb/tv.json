@@ -1,0 +1,6 @@
+{
+  "tv": "KIVI 65U710KB (MTC/bangbae, MediaTek m7322, 1.3 GB), sold as \"KIVI 4K Android TV\"",
+  "os": "Android TV 11",
+  "brand": "KIVI",
+  "notes": "First KIVI list, same `bangbae` board as the Hitachi 65QLEDSM20: Anoki ACR/FAST, Google feedback, partner setup and recommendation rows, MediaTek factory/test apps, first-run wizards, unused housekeeping stubs; Play Store, YouTube, Netflix, Prime Video, Play Games and the MediaTek USB player off by choice; HDMI/tuner, Assistant, Chromecast, Bluetooth, keyboard, GMS and USB storage kept; the remote's Netflix key still crashes `com.mediatek.tv.service` with Netflix disabled, so the picture/sound sliders stop applying until a reboot (no shell fix), see [device guide](../docs/devices/kivi-65u710kb.md); stock tvlauncher disabled after the replacement was Home; reboot-checked over weeks"
+}
