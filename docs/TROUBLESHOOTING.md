@@ -264,6 +264,8 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   from `dock_apps` and add it to `hidden_apps` in
   [config.xml](../launcher/app/src/main/res/values/config.xml), then rebuild and reinstall with the
   existing launcher installer. An active [theme](../themes/README.md) can override those same keys.
+  On a TCL Google TV 11 set its failing background job also stalled the system every few minutes; see
+  [A held key keeps going after release](#a-held-key-keeps-going-after-release-every-few-minutes-while-a-key-helper-is-bound-tcl).
   This hides Home tiles without disabling the package or clearing app data; it is not a parental-control
   restriction. Undo by removing it from `hidden_apps` and restoring its dock entry, then rebuilding
   (or restoring the theme's keys). Seen on Xiaomi MiTV-AXSO0 (`dangal`, Android TV 9, `PI.6036`),
@@ -2085,6 +2087,46 @@ with no key helper bound at all: launcherx enabled for the YouTube button but ke
 two app-ops, Xiaomi's `com.xiaomi.tvqs.overseas.y24` enabled for the Settings button, and Google TV's home sent
 back by a separate helper that filters no keys
 ([the MZTU0 notes](devices/xiaomi-tv-a-pro-43.md#the-remotes-buttons-with-no-key-helper-bound-28-november-2026)).
+
+## A held key keeps going after release, every few minutes, while a key helper is bound (TCL)
+
+- **A held arrow or volume key sometimes keeps going after it is released, and short presses made during that
+  time all happen at once a few seconds later.** Seen on a TCL 65C745 (`G05_4K_GB`, Google TV 11, `AR2101`,
+  software `AR23`) with `HomeKeyService` filtering keys. A key-filtering helper sends every key through
+  Android's input filter, and on Android 11 that filter runs on the main thread of `system_server`. When that
+  thread is busy, every key waits. Without a filtering helper, keys do not pass through it, and a short stall
+  goes unnoticed. In `logcat` the stall is a `Looper` line, then the keys queued during it are dispatched
+  together:
+
+  ```text
+  19:31:44.380 TclPhoneWindowManager: handleKeyBeforeQueueing, key = 19, down = true
+  ...          (six more presses queued, none dispatched)
+  19:31:46.226 Looper: Slow dispatch took 2015ms main h=android.os.Handler c=android.app.AlarmManager$ListenerWrapper@d724a87
+  19:31:48.236 Looper: Slow dispatch took 2011ms main h=android.os.Handler c=android.app.AlarmManager$ListenerWrapper@8f3c285
+  19:31:48.242 ActivityManager: forbid bind service ComponentInfo{com.google.android.youtube.tvkids/com.google.android.libraries.youtube.tv.recommendations.RecommendationService}
+  19:31:48.242 JobScheduler: Error executing JobStatus{c2ae44b #u0a97/1 com.google.android.youtube.tvkids/...}
+  19:31:48.254 Looper: Drained
+  19:31:48.254 TclPhoneWindowManager: handleKeyBeforeDispatching, key = 19, down = true, repeatCount = 0
+  ```
+
+  The cause on that set was YouTube Kids. Its periodic `RecommendationService` job was more than two days overdue,
+  so JobScheduler ran it again every few minutes. TCL's `TclAppBoot` blocks the bind ("forbid bind service"),
+  the job fails, and each try held the main thread for about 2 s. Every stall in three captures was followed by
+  that job's failure, and no other job failed. With `com.google.android.youtube.tvkids` disabled
+  (`pm disable-user --user 0`), a capture showed no stall for the remainder of the session, where there had
+  been one every few minutes before. Ask before you disable it: YouTube Kids is a family app, and Google now
+  puts YouTube Kids profiles inside the regular YouTube app. To find the app on another set, look for the
+  stall and the job that fails just after it:
+
+  ```sh
+  TV_HOST=<tv ip> tools/venv/bin/python -I tools/tv.py 'logcat -d | grep -E "Slow dispatch took [0-9]{4}ms main|Error executing JobStatus|forbid bind service"'
+  ```
+
+- **On the same set, the volume bar sometimes stops while the volume is held, then jumps several steps.** This
+  is not a key delay: the volume itself changes on time, one step per repeat. TCL's audio service
+  (`AudioInvoke`, in SystemUI) writes each new level through its middleware (`app_save_volume_for_device`)
+  before it updates the bar. In one capture, 4 of 724 writes took 0.45 to 1.56 s, and the bar waited for
+  each. The firmware does this; a launcher or a list cannot change it.
 
 ## App buttons stopped working after launcherx was re-enabled for the redirect
 
