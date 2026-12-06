@@ -20,7 +20,7 @@
   [docs/devices/kivi-65u710kb.md](../../docs/devices/kivi-65u710kb.md).
 - **Board twin:** the same `bangbae` board as
   [Hitachi 65QLEDSM20](../hitachi-65qledsm20/debloat.txt); that list keeps
-  `fusion.android.tv.demo` and `com.mediatek.testpq` for the same reasons.
+  `fusion.android.tv.demo` and `com.mediatek.testpq`, neither of which was needed here.
 
 The list keeps HDMI, the tuner and Live TV, Assistant and the remote mic, Chromecast,
 Bluetooth, the on-screen keyboard, GMS/WebView and USB storage. Play Store, YouTube,
