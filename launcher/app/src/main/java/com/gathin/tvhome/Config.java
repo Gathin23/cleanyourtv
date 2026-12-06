@@ -814,13 +814,13 @@ final class Config {
 
     private static String revisionToken(File file) {
         if (file == null || !file.isFile() || file.length() > 64) return "absent";
-        if (file.length() == 0) return "absent";
+        int len = (int) file.length();
+        if (len == 0) return "absent";
         try (InputStream in = new FileInputStream(file)) {
-            byte[] bytes = new byte[(int) file.length()];
+            byte[] bytes = new byte[len];
             int n = 0, r;
-            while (n < bytes.length && (r = in.read(bytes, n, bytes.length - n)) > 0) n += r;
-            if (n < bytes.length) return null;   // short read: treat as I/O failure
-            return new String(bytes, 0, n, StandardCharsets.US_ASCII);
+            while (n < len && (r = in.read(bytes, n, len - n)) > 0) n += r;
+            return n < len ? null : new String(bytes, 0, n, StandardCharsets.US_ASCII);
         } catch (Exception ignored) {
             return null;
         }
@@ -831,21 +831,19 @@ final class Config {
      * accessible mounted storage, or explicitly invalid JSON, still clears the copy for theme resets.
      */
     private static JSONObject readOverlay(File copy, String text, boolean pending) {
-        if (pending) return read(copy);   // retain the cache and retry on a later resume
+        if (pending) return parse(readQuiet(copy));   // retain the cache and retry on a later resume
         JSONObject json = parse(text);
         if (json == null) {
             copy.delete();   // confirmed removal or invalid JSON retains the reset policy
             return null;
         }
         String out = json.toString();
-        String cached = null;
-        try { cached = ThemeRead.read(copy); }
-        catch (IOException ignored) { }
-        if (!out.equals(cached)) writeAtomically(copy, out);
+        if (!out.equals(readQuiet(copy))) writeAtomically(copy, out);
         return json;
     }
 
     static boolean themeReady(Context ctx) {
+        if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) return false;
         File dir = dir(ctx);
         if (dir == null) return false;
         try { ThemeRead.read(new File(dir, FILE_NAME)); return true; }
@@ -860,9 +858,8 @@ final class Config {
             try (FileOutputStream out = new FileOutputStream(tmp)) {
                 out.write(content.getBytes(StandardCharsets.UTF_8));
                 out.flush();
-            } catch (IOException e) {
+            } catch (IOException ignored) {
                 tmp.delete();
-                Log.w(TAG, "could not write copy of " + dst + ": " + e.getMessage());
                 return;
             }
             if (!tmp.renameTo(dst)) {
@@ -915,8 +912,8 @@ final class Config {
         }
     }
 
-    private static JSONObject read(File file) {
-        try { return parse(ThemeRead.read(file)); }
+    private static String readQuiet(File file) {
+        try { return ThemeRead.read(file); }
         catch (IOException e) { return null; }
     }
 
@@ -925,7 +922,7 @@ final class Config {
         try {
             return new JSONObject(text);
         } catch (JSONException e) {
-            Log.w(TAG, "ignoring invalid theme JSON: " + e.getMessage());
+            Log.w(TAG, "bad theme JSON", e);
             return null;
         }
     }

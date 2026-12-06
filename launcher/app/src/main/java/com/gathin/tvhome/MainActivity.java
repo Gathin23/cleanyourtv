@@ -1105,12 +1105,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             recreate();
             return;
         }
-        if (themeReadPending && Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) {
-            if (Config.themeReady(this)) {
-                themeReadPending = false;
-                recreate();
-                return;
-            }
+        if (themeReadPending && Config.themeReady(this)) {
+            themeReadPending = false;
+            recreate();
+            return;
         }
         restartIdleClock();
         promptsPaused = false;
