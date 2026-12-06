@@ -36,4 +36,9 @@ final class Release {
         this.mediaId = mediaId;
         this.episodeId = episodeId;
     }
+
+    /** True while a calendar release has not aired: an episode before its time, a film (date only) before its day. */
+    boolean notAired(LocalDate today, long nowMs) {
+        return atMs == NO_TIME ? day.isAfter(today) : atMs > nowMs;
+    }
 }

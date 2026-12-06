@@ -186,4 +186,13 @@ public class ArrTest {
         assertTrue(Arr.historyUrl(c.sonarr, false).endsWith("&eventType=3&includeSeries=true&includeEpisode=true"));
         assertTrue(Arr.queueUrl(c.sonarr, true).endsWith("/api/v3/queue?pageSize=200&includeMovie=true"));
     }
+
+    @Test public void notAiredFollowsTheClock() throws Exception {
+        Release episode = Arr.episodes(EPISODES, BRUSSELS, DAY, DAY).get(0);
+        assertTrue(episode.notAired(DAY, episode.atMs - 1));
+        assertFalse(episode.notAired(DAY, episode.atMs));
+        Release film = Arr.films("[{\"title\":\"Low Tide\",\"digitalRelease\":\"2026-11-13T00:00:00Z\"}]", "", DAY, DAY.plusDays(1)).get(0);
+        assertTrue(film.notAired(DAY, Long.MAX_VALUE));
+        assertFalse(film.notAired(DAY.plusDays(1), 0));
+    }
 }
