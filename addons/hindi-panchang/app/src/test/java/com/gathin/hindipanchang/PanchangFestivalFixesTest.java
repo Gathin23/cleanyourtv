@@ -24,6 +24,24 @@ public class PanchangFestivalFixesTest {
         }
     }
 
+    private static int makarSankrantiDay(int year) {
+        for (int day = 13; day <= 16; day++) {
+            PanchangEngine.DayPanchang p = PanchangEngine.calculate(LocalDate.of(year, 1, day), DELHI);
+            if (p.festivalsEn.contains("Makar Sankranti / Uttarayan")) {
+                return day;
+            }
+        }
+        return -1;
+    }
+
+    @Test
+    public void makarSankrantiFollowsSunsetRule() {
+        // Engine crossing of sidereal 270 (IST): 2025 Jan 14 08:38, 2026 Jan 14 14:47, 2027 Jan 14 20:56 (after sunset).
+        assertEquals(14, makarSankrantiDay(2025));
+        assertEquals(14, makarSankrantiDay(2026));
+        assertEquals(15, makarSankrantiDay(2027));
+    }
+
     @Test
     public void adhikMonthNeverShowsKarwaChauthBanner() {
         // Adhik Jyeshtha in May 2026 & Adhik Shravan in July 2023 must not show Karwa Chauth
