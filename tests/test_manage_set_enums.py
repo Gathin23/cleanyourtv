@@ -113,6 +113,13 @@ class SetEnumTest(unittest.TestCase):
                 self.assertIsNone(self.set_key(key, value), f"{value!r} is a value {key} takes")
                 self.assertEqual(self.written()[key], kept)
 
+    def test_a_switch_typed_in_another_case_is_checked_and_written_under_its_own_name(self):
+        refusal = self.set_key("GLOW_STYLE", "off")
+        self.assertIn("radial", refusal)
+        self.assertIsNone(self.written())
+        self.assertIsNone(self.set_key("Glow_Style", "horizon"))
+        self.assertEqual(self.written(), {"glow_style": "horizon"})
+
     def test_wallpaper_order_is_read_exactly(self):
         # validOrder() compares the string with equals, so a capital is not the value it looks like.
         refusal = self.set_key("wallpaper_order", "Sequential")
