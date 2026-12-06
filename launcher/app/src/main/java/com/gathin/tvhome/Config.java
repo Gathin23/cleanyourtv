@@ -557,15 +557,14 @@ final class Config {
 
         File dir = dir(ctx);
         File file = dir != null ? new File(dir, FILE_NAME) : null;
-        boolean mounted = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
-        File copy = new File(ctx.getFilesDir(), FILE_NAME);
-        boolean themeReadPending = !mounted;
+        File internalDir = ctx.getFilesDir();
+        boolean themeReadPending = !Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
         String text = null;
-        if (mounted) {
+        if (!themeReadPending) {
             try { text = ThemeRead.read(file); }
             catch (IOException e) { themeReadPending = true; }
         }
-        JSONObject json = readOverlay(copy, text, themeReadPending);
+        JSONObject json = readOverlay(new File(internalDir, FILE_NAME), text, themeReadPending);
         if (json != null) {
             applied = true;
             dock = stringList(json, "dock_apps", dock);
@@ -685,7 +684,7 @@ final class Config {
         // current theme without clearing choices from an older launcher version.
         SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
         // Unmounted storage looks like a theme reset; compare only once the file is readable.
-        if (mounted && !themeReadPending) syncThemeChoices(choices, dir, file);
+        if (!themeReadPending) syncThemeChoices(choices, dir, file);
         int chosenColumns = choices.getInt("columns", columns);
         if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
         int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);
@@ -696,7 +695,7 @@ final class Config {
         boolean wallpaperEnabled = json == null || bool(json, "wallpaper", true);
         File wallpaper = (dir != null && wallpaperEnabled) ? new File(dir, WALLPAPER_NAME) : null;
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
-        File internalWallpaper = new File(ctx.getFilesDir(), WALLPAPER_NAME);
+        File internalWallpaper = new File(internalDir, WALLPAPER_NAME);
         if (wallpaper != null) {
             syncFile(wallpaper, internalWallpaper);
         } else if (themeReadPending && internalWallpaper.isFile() && internalWallpaper.length() > 0 && wallpaperEnabled) {
@@ -813,15 +812,11 @@ final class Config {
     }
 
     private static String revisionToken(File file) {
-        if (file == null || !file.isFile() || file.length() > 64) return "absent";
-        int len = (int) file.length();
-        if (len == 0) return "absent";
-        try (InputStream in = new FileInputStream(file)) {
-            byte[] bytes = new byte[len];
-            int n = 0, r;
-            while (n < len && (r = in.read(bytes, n, len - n)) > 0) n += r;
-            return n < len ? null : new String(bytes, 0, n, StandardCharsets.US_ASCII);
-        } catch (Exception ignored) {
+        if (file == null || file.length() > 64) return "absent";
+        try {
+            String s = ThemeRead.read(file);
+            return s == null || s.isEmpty() ? "absent" : s;
+        } catch (IOException e) {
             return null;
         }
     }
@@ -831,14 +826,21 @@ final class Config {
      * accessible mounted storage, or explicitly invalid JSON, still clears the copy for theme resets.
      */
     private static JSONObject readOverlay(File copy, String text, boolean pending) {
-        if (pending) return parse(readQuiet(copy));   // retain the cache and retry on a later resume
+        String cached = null;
+        if (pending) {
+            try { cached = ThemeRead.read(copy); }
+            catch (IOException ignored) { }
+            return parse(cached);
+        }
         JSONObject json = parse(text);
         if (json == null) {
             copy.delete();   // confirmed removal or invalid JSON retains the reset policy
             return null;
         }
         String out = json.toString();
-        if (!out.equals(readQuiet(copy))) writeAtomically(copy, out);
+        try { cached = ThemeRead.read(copy); }
+        catch (IOException ignored) { }
+        if (!out.equals(cached)) writeAtomically(copy, out.getBytes(StandardCharsets.UTF_8), null, null);
         return json;
     }
 
@@ -850,24 +852,6 @@ final class Config {
         catch (IOException e) { return false; }
     }
 
-    private static void writeAtomically(File dst, String content) {
-        synchronized (SYNC_LOCK) {
-            File parent = dst.getParentFile();
-            if (parent == null) return;
-            File tmp = new File(parent, dst.getName() + ".tmp");
-            try (FileOutputStream out = new FileOutputStream(tmp)) {
-                out.write(content.getBytes(StandardCharsets.UTF_8));
-                out.flush();
-            } catch (IOException ignored) {
-                tmp.delete();
-                return;
-            }
-            if (!tmp.renameTo(dst)) {
-                tmp.delete();
-            }
-        }
-    }
-
     private static final Object SYNC_LOCK = new Object();
 
     static void syncFile(File src, File dst) {
@@ -877,44 +861,50 @@ final class Config {
     static void syncFile(File src, File dst, Runnable onOpen) {
         if (src == null || !src.isFile()) return;
         if (dst.isFile() && dst.length() == src.length() && dst.lastModified() == src.lastModified()) return;
+        writeAtomically(dst, null, src, onOpen);
+    }
+
+    private static void writeAtomically(File dst, byte[] bytes, File src, Runnable onOpen) {
         synchronized (SYNC_LOCK) {
-            if (!src.isFile()) return;
+            if (src != null && !src.isFile()) return;
             // Snapshot length and mtime before opening so concurrent truncation or atomic replacement cannot publish stale or partial bytes.
-            long expectedLength = src.length();
-            long expectedModified = src.lastModified();
+            long expectedLength = src != null ? src.length() : 0;
+            long expectedModified = src != null ? src.lastModified() : 0;
             File parent = dst.getParentFile();
             if (parent == null) return;
             File tmp = new File(parent, dst.getName() + ".tmp");
             long copied = 0;
-            try (InputStream in = new FileInputStream(src);
-                 FileOutputStream out = new FileOutputStream(tmp)) {
-                if (onOpen != null) onOpen.run();
-                byte[] buf = new byte[8192];
-                int n;
-                while ((n = in.read(buf)) > 0) {
-                    out.write(buf, 0, n);
-                    copied += n;
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                if (bytes != null) {
+                    out.write(bytes);
+                } else {
+                    try (InputStream in = new FileInputStream(src)) {
+                        if (onOpen != null) onOpen.run();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                            copied += n;
+                        }
+                    }
                 }
                 out.flush();
             } catch (IOException ignored) {
                 tmp.delete();
                 return;
             }
-            if (!src.isFile() || copied != expectedLength
-                    || src.length() != expectedLength || src.lastModified() != expectedModified) {
-                tmp.delete();
-                return;
+            if (src != null) {
+                if (!src.isFile() || copied != expectedLength
+                        || src.length() != expectedLength || src.lastModified() != expectedModified) {
+                    tmp.delete();
+                    return;
+                }
+                tmp.setLastModified(expectedModified);
             }
-            tmp.setLastModified(expectedModified);
             if (!tmp.renameTo(dst)) {
                 tmp.delete();
             }
         }
-    }
-
-    private static String readQuiet(File file) {
-        try { return ThemeRead.read(file); }
-        catch (IOException e) { return null; }
     }
 
     private static JSONObject parse(String text) {
