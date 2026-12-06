@@ -84,14 +84,20 @@ final class Arr {
         JSONArray all = new JSONArray(json);
         for (int i = 0; i < all.length(); i++) {
             JSONObject o = all.getJSONObject(i);
+            LocalDate day = null;
+            String[] picked = null;
             for (String[] date : FILM_DATES) {
                 if (!types.isEmpty() && !types.contains(date[0])) continue;
-                LocalDate day = datePart(text(o, date[0]));
-                if (day == null || day.isBefore(from) || day.isAfter(to)) continue;
-                out.add(new Release(day, Release.NO_TIME, text(o, "title"), date[1], o.optBoolean("hasFile"), o.optBoolean("monitored", true), "", true,
-                        o.optInt("id"), 0));
-                break;
+                LocalDate d = datePart(text(o, date[0]));
+                if (d == null || d.isBefore(from) || d.isAfter(to)) continue;
+                if (day == null || d.isBefore(day)) {
+                    day = d;
+                    picked = date;
+                }
             }
+            if (picked == null) continue;
+            out.add(new Release(day, Release.NO_TIME, text(o, "title"), picked[1], o.optBoolean("hasFile"), o.optBoolean("monitored", true), "", true,
+                    o.optInt("id"), 0));
         }
         return out;
     }

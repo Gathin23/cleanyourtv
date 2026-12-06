@@ -71,6 +71,14 @@ public class ArrTest {
         assertEquals(DAY.plusDays(1), Arr.films(json, "digitalRelease", DAY, DAY.plusDays(7)).get(1).day);
     }
 
+    @Test public void filmShowsOnItsEarliestDateInRange() throws Exception {
+        String json = "[{\"title\":\"Two Dates\",\"inCinemas\":\"2026-11-12T00:00:00Z\",\"digitalRelease\":\"2026-11-15T00:00:00Z\"}]";
+        List<Release> out = Arr.films(json, "", DAY, DAY.plusDays(7));
+        assertEquals(1, out.size());
+        assertEquals(DAY, out.get(0).day);
+        assertEquals("In cinemas", out.get(0).detail);
+    }
+
     private static String imported(String date, int seriesId, String series, int episodeId, int number) {
         return "{\"date\":\"" + date + "\",\"seriesId\":" + seriesId + ",\"episodeId\":" + episodeId + ",\"quality\":{\"quality\":{\"name\":\"WEBDL-1080p\"}},"
                 + "\"series\":{\"title\":\"" + series + "\",\"tvdbId\":" + (4000 + seriesId) + "},\"episode\":{\"seasonNumber\":2,\"episodeNumber\":" + number + ",\"title\":\"Part " + number + "\"}}";
