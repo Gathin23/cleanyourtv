@@ -64,6 +64,41 @@ DEFAULT_WEIGHT = 100
 # A glyph that moved by more than half a font unit is a visible change; at or below it, float rounding in
 # the instancer. Outfit's em is 1000 units, so half a unit is half a pixel at 1000 px.
 TOLERANCE = 0.5
+NUMBERS = (int, float)
+
+
+def outline_delta(recordings_a, recordings_b) -> float:
+    """How far two glyph recordings differ, in font units; ``inf`` if they differ structurally.
+
+    Every sequence is walked to its own end. Comparing with ``zip`` alone stops at the shorter side,
+    so a recording that lost its last contour - or emptied while keeping its cmap entry and its
+    advance - matched the original point for point and left the worst deviation at zero, which the
+    caller read as a pass. A quadratic point added or removed inside a contour, a changed ``None``
+    sentinel, a component's glyph name or its transform were skipped for the same reason.
+
+    Coordinates are compared within TOLERANCE. Everything that is not a coordinate has to match
+    exactly: a component moved by a thousandth of an em is still a different letter, and a name is
+    either the same glyph or it is not.
+    """
+    if len(recordings_a) != len(recordings_b):
+        return float("inf")
+    worst = 0.0
+    for (op_a, args_a), (op_b, args_b) in zip(recordings_a, recordings_b):
+        if op_a != op_b or len(args_a) != len(args_b):
+            return float("inf")
+        for p, q in zip(args_a, args_b):
+            if isinstance(p, tuple) and isinstance(q, tuple):
+                if len(p) != len(q):
+                    return float("inf")
+                if all(isinstance(v, NUMBERS) for v in p) and all(isinstance(v, NUMBERS) for v in q):
+                    worst = max(worst, max(abs(u - v) for u, v in zip(p, q)))
+                elif p != q:
+                    return float("inf")
+            elif isinstance(p, NUMBERS) and isinstance(q, NUMBERS):
+                worst = max(worst, abs(p - q))
+            elif p != q:
+                return float("inf")
+    return worst
 
 
 def declared_weights() -> tuple[int, int]:
@@ -166,15 +201,10 @@ def check(verify_outlines: bool) -> int:
                     identical += 1
                     continue
                 moved += 1
-                for (op_a, points_a), (op_b, points_b) in zip(pen_a.value, pen_b.value):
-                    if op_a != op_b:
-                        worst = float("inf")
-                        break
-                    for p, q in zip(points_a, points_b):
-                        if isinstance(p, tuple) and isinstance(q, tuple):
-                            worst = max(worst, abs(p[0] - q[0]), abs(p[1] - q[1]))
-                worst = max(worst, 0.0 if set_a[name_a].width == set_b[name_b].width
-                            else abs(set_a[name_a].width - set_b[name_b].width))
+                delta = outline_delta(pen_a.value, pen_b.value)
+                if set_a[name_a].width != set_b[name_b].width:
+                    delta = max(delta, abs(set_a[name_a].width - set_b[name_b].width))
+                worst = max(worst, delta)
             verdict = "ok" if worst <= TOLERANCE else "FAIL"
             print(f"  wght {weight}: {identical}/{len(have_cmap)} identical, {moved} moved, "
                   f"worst {worst:.3f} units - {verdict}")
