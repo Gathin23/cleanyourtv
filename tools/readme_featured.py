@@ -94,7 +94,7 @@ if OUT_PROBLEM:
 
 LOGOS = ["techcrunch", "techradar", "tomsguide", "mashable", "androidauthority", "xda", "flatpanelshd", "itsfoss",
          "phandroid", "gigazine", "xataka", "winfuture", "frandroid", "macitynet", "techaeris", "techpp"]
-MORE = "+605 more  ·  621 articles from 59 countries"
+MORE = "+604 more  ·  620 articles from 59 countries"
 
 
 def logo_problem():
