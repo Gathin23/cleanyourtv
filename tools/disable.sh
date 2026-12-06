@@ -58,6 +58,19 @@ export MSYS_NO_PATHCONV=1
 # readable only made awk complain, so say it in the script's own words, next to the empty-list
 # message below rather than as a stray awk line.
 [ -r "$LIST" ] || { echo "cannot read the list: $LIST" >&2; exit 1; }
+# A UTF-16 list is what a Windows editor's "Unicode" save and PowerShell 5.1's `>` write, BOM included,
+# and read as bytes it is a NUL between every letter: the pipeline below finds no package line and the
+# run stopped with "no package names in it (every line is a comment or blank)", which blames the list's
+# content for its encoding. recovery.read_list refuses the same file in the same words, and
+# tools/tv.py --batch names a plan it cannot decode the same way (#3718): name it here, before the TV
+# is asked anything, so every entry point to disable answers it alike.
+UTF16=$(LC_ALL=C awk 'NR==1{ if (substr($0,1,2)=="\377\376" || substr($0,1,2)=="\376\377") print "utf-16" }' "$LIST")
+if [ -n "$UTF16" ]; then
+  echo "refusing $LIST: saved as UTF-16, which is what a Windows editor's \"Unicode\" and PowerShell 5.1's" >&2
+  echo "redirection write, so it holds no package name this run can read: save it as UTF-8 (Notepad: File," >&2
+  echo "Save As, Encoding UTF-8) and run the list again. Nothing was sent to the TV." >&2
+  exit 1
+fi
 # Normalise first: Notepad on Windows saves a BOM and CRLF, and without this the first "# TV" line
 # arrives as a package name and every entry keeps a trailing \r (#208).
 # `|| true`: an empty result is not a failure of this pipeline. Under pipefail the grep exits 1 when

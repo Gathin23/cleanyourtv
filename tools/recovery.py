@@ -90,8 +90,9 @@ def core_packages(names):
 def read_list(path):
     """Package names from a debloat list, in file order.
 
-    A BOM and CRLF from a Windows editor are dropped, as is a trailing `# note`; anything that is not
-    a bare package name stops the run before the TV is touched.
+    A UTF-8 BOM and CRLF from a Windows editor are dropped, as is a trailing `# note`; anything that is
+    not a bare package name stops the run before the TV is touched, and so does a list saved as UTF-16,
+    whose encoding is named instead of being read as names.
     """
     # A list that cannot be read is the same mistake as a bad name further down it - a typo, or a
     # folder a git pull moved - and it is answered the same way: one line naming the path, before any
@@ -100,10 +101,22 @@ def read_list(path):
     # <typo>` printed for the undo, while `tools/disable.sh <typo>` already said "cannot read the
     # list: <path>". OSError covers a missing file, a directory and a path with a file in the middle.
     try:
-        text = Path(path).read_text(encoding="utf-8-sig", errors="replace")
+        data = Path(path).read_bytes()
     except OSError as e:
         raise SystemExit(f"could not read {path} ({e.strerror or e}). Nothing was sent to the TV: "
                          f"pass the debloat list, e.g. examples/<your tv>/debloat.txt")
+    # UTF-16 is what a Windows editor's "Unicode" save and PowerShell 5.1's `>` write, BOM included.
+    # Decoded as UTF-8 it is NULs and replacement characters, so the first line came back as
+    # "not a package name: '<U+FFFD>'" - naming a package when the encoding is what the reader has to
+    # change, and that is the one thing this run cannot work around for them. tv.py --batch refuses a
+    # plan it cannot decode in the same words (#3718); here the list is still read from its path, so it
+    # stops before the TV is touched and names the file to save.
+    if data.startswith((b"\xff\xfe", b"\xfe\xff")):
+        raise SystemExit(f"{path}: saved as UTF-16, which is what a Windows editor's \"Unicode\" and "
+                         f"PowerShell 5.1's redirection write, so it holds no package name this run can "
+                         f"read: save it as UTF-8 (Notepad: File, Save As, Encoding UTF-8) and run the "
+                         f"list again. Nothing was sent to the TV.")
+    text = data.decode("utf-8-sig", errors="replace")
     names = []
     for number, line in enumerate(text.splitlines(), 1):
         line = line.split("#", 1)[0].strip()
