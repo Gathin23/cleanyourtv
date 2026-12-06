@@ -54,6 +54,17 @@ class StatusThemesTest(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("theme: examples/acme-tv", out)
 
+    def test_a_bom_in_the_tv_copy_or_the_candidate_still_matches(self):
+        example = self.root / "examples" / "acme-tv" / "config.json"
+        example.parent.mkdir(parents=True)
+        pushed = json.dumps({"dock_apps": ["com.acme.live"]})
+        example.write_bytes(b"\xef\xbb\xbf" + pushed.encode("utf-8"))
+        for config in (pushed, "\ufeff" + pushed):
+            with self.subTest(config=config):
+                code, out = self.status(config)
+                self.assertEqual(code, 0)
+                self.assertIn("theme: examples/acme-tv", out)
+
     def test_identical_example_folders_are_all_named(self):
         pushed = json.dumps({"dock_apps": ["com.shared.live"]})
         for tv in ("alpha-tv", "beta-tv"):
