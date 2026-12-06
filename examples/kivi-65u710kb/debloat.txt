@@ -28,10 +28,13 @@
 #   pressing the key with Netflix off crashes the TV service; the picture and sound sliders then
 #   only write Settings.Global until a reboot. There is no shell way to disable that receiver;
 #   details in docs/devices/kivi-65u710kb.md. Reboot after an accidental press, or keep Netflix on.
-# - This is the same bangbae board as examples/hitachi-65qledsm20. The Hitachi list keeps
-#   fusion.android.tv.demo (Input key and Bluetooth pairing) and com.mediatek.testpq (picture
-#   settings at boot); both were disabled here and this unit kept working. If the Input key or
-#   remote pairing misbehaves, re-enable fusion.android.tv.demo first.
+# - Same fingerprint and build as examples/kivi-43u740nb (43U740NB), the conservative list for this
+#   firmware. It keeps fusion.android.tv.demo, the partner customizer, testpq, mtc.factory,
+#   factorymenu.ui and the setup wizard for the Input key, Bluetooth pairing and picture settings.
+#   This unit had those six off for weeks, but they are commented below until those three things are
+#   checked on a 65-inch set. Uncomment them only after that check.
+# - The Hitachi 65QLEDSM20 uses the same bangbae board and keeps fusion.android.tv.demo and testpq
+#   for the same reasons.
 # - The last group is optional: certificate installation, captive-portal Wi-Fi sign-in, the calendar
 #   provider and the secure element are unused on this set, and safe to comment back out.
 # - com.google.android.marvin.talkback was already disabled at the factory; comment it out if
@@ -45,15 +48,19 @@ com.google.android.partnersetup
 com.google.android.tvrecommendations    # recommendation rows on the stock home
 com.google.android.backdrop             # Ambient screensaver, replaced by the launcher's Clock
 
-# --- factory and test packages (only disabled, never started) ---------------
-com.mediatek.testpq                     # applies picture settings at boot; not a test app to launch
-com.mediatek.mtc.factory
-mediatek.factorymenu.ui
-
 # --- first-run wizards (this unit is on Ethernet) ---------------------------
 com.google.android.onetimeinitializer
-com.mediatek.wwtv.setupwizard
 com.google.android.tungsten.setupwraith # its RecoveryActivity otherwise takes Home
+
+# --- kept on this firmware's advice (this unit had them off) ----------------
+# The 43U740NB list on the same build keeps these for the Input key, Bluetooth pairing and picture
+# settings. Commented until those are checked on this set; see the notes above.
+# com.mediatek.testpq                   # applies picture settings at boot
+# com.mediatek.mtc.factory              # GLOBAL_BUTTON and USB attach receivers; never launch it
+# mediatek.factorymenu.ui               # factory menu; never launch it
+# com.mediatek.wwtv.setupwizard         # Bluetooth remote pairing
+# com.google.android.leanbacklauncher.partnercustomizer  # tvlauncher.widget provider
+# fusion.android.tv.demo                 # Input key and Bluetooth remote pairing
 
 # --- Android housekeeping stubs and leftovers -------------------------------
 com.android.cts.priv.ctsshim
@@ -77,9 +84,7 @@ com.android.companiondevicemanager
 com.google.android.sss.authbridge
 com.google.android.boot.appsplashscreen
 com.google.android.tv.frameworkpackagestubs
-com.google.android.leanbacklauncher.partnercustomizer
 com.google.android.syncadapters.calendar
-fusion.android.tv.demo
 
 # --- replaced by com.gathin.tvhome ------------------------------------------
 # The install script disables the stock launcher itself once the replacement owns Home;
