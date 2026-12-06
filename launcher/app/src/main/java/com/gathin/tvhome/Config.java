@@ -22,7 +22,6 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -838,8 +837,11 @@ final class Config {
             copy.delete();   // confirmed removal or invalid JSON retains the reset policy
             return null;
         }
-        JSONObject cached = read(copy);
-        if (!jsonEquals(json, cached)) writeAtomically(copy, json.toString());
+        String out = json.toString();
+        String cached = null;
+        try { cached = ThemeRead.read(copy); }
+        catch (IOException ignored) { }
+        if (!out.equals(cached)) writeAtomically(copy, out);
         return json;
     }
 
@@ -869,45 +871,6 @@ final class Config {
         }
     }
 
-    static boolean jsonEquals(JSONObject a, JSONObject b) {
-        if (a == b) return true;
-        if (a == null || b == null) return false;
-        if (a.length() != b.length()) return false;
-        Iterator<String> keys = a.keys();
-        while (keys.hasNext()) {
-            String key = keys.next();
-            if (!b.has(key)) return false;
-            Object valA = a.opt(key);
-            Object valB = b.opt(key);
-            if (!valueEquals(valA, valB)) return false;
-        }
-        return true;
-    }
-
-    static boolean jsonEquals(JSONArray a, JSONArray b) {
-        if (a == b) return true;
-        if (a == null || b == null || a.length() != b.length()) return false;
-        for (int i = 0; i < a.length(); i++) {
-            if (!valueEquals(a.opt(i), b.opt(i))) return false;
-        }
-        return true;
-    }
-
-    private static boolean valueEquals(Object a, Object b) {
-        if (a == b) return true;
-        if (a == null || b == null) return false;
-        if (a instanceof JSONObject && b instanceof JSONObject) {
-            return jsonEquals((JSONObject) a, (JSONObject) b);
-        }
-        if (a instanceof JSONArray && b instanceof JSONArray) {
-            return jsonEquals((JSONArray) a, (JSONArray) b);
-        }
-        if (a instanceof Number && b instanceof Number) {
-            return Double.compare(((Number) a).doubleValue(), ((Number) b).doubleValue()) == 0;
-        }
-        return a.equals(b);
-    }
-
     private static final Object SYNC_LOCK = new Object();
 
     static void syncFile(File src, File dst) {
@@ -915,14 +878,13 @@ final class Config {
     }
 
     static void syncFile(File src, File dst, Runnable onOpen) {
-        if (src == null || dst == null || !src.isFile()) return;
+        if (src == null || !src.isFile()) return;
         if (dst.isFile() && dst.length() == src.length() && dst.lastModified() == src.lastModified()) return;
         synchronized (SYNC_LOCK) {
             if (!src.isFile()) return;
             // Snapshot length and mtime before opening so concurrent truncation or atomic replacement cannot publish stale or partial bytes.
             long expectedLength = src.length();
             long expectedModified = src.lastModified();
-            if (dst.isFile() && dst.length() == expectedLength && dst.lastModified() == expectedModified) return;
             File parent = dst.getParentFile();
             if (parent == null) return;
             File tmp = new File(parent, dst.getName() + ".tmp");
@@ -932,11 +894,9 @@ final class Config {
                 if (onOpen != null) onOpen.run();
                 byte[] buf = new byte[8192];
                 int n;
-                while ((n = in.read(buf)) != -1) {
-                    if (n > 0) {
-                        out.write(buf, 0, n);
-                        copied += n;
-                    }
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    copied += n;
                 }
                 out.flush();
             } catch (IOException ignored) {
