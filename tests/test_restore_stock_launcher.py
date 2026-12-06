@@ -188,6 +188,14 @@ class StockLaunchersInStepTest(unittest.TestCase):
         self.assertEqual(list(recovery.STOCK_LAUNCHERS), sh_known)
         self.assertEqual(list(recovery.STOCK_LAUNCHERS), ps1_known)
 
+    def test_the_disable_scripts_last_resort_lists_match_too(self):
+        sh = (ROOT / "tools" / "disable.sh").read_text(encoding="utf-8")
+        ps1 = (ROOT / "tools" / "disable.ps1").read_text(encoding="utf-8")
+        sh_known = re.search(r'^KNOWN_LAUNCHERS="([^"]+)"', sh, re.M).group(1).split()
+        ps1_known = re.findall(r"'([^']+)'", re.search(r"^\$knownLaunchers = @\(([^)]*)\)", ps1, re.M).group(1))
+        self.assertEqual(list(recovery.STOCK_LAUNCHERS), sh_known)
+        self.assertEqual(list(recovery.STOCK_LAUNCHERS), ps1_known)
+
 
 if __name__ == "__main__":
     unittest.main()
