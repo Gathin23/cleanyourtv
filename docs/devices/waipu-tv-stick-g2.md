@@ -1,6 +1,6 @@
 # waipu.tv Stick G2 (SEID00DWP, Amlogic S905X5M, Android 14)
 
-Device notes based on an initial test session on 2026-12-05 and a subsequent reboot check. These are observed results, not a recommended debloat list.
+Device notes based on initial testing on 2026-12-05 and reboot verification on 2026-12-06 with the stock waipu app enabled. These are observed results, not a recommended debloat list.
 
 ## Device identification
 
@@ -83,7 +83,7 @@ The installation completed successfully. The resolved Home activity was:
 
 `HomeKeyService` was enabled and appeared as a bound accessibility service.
 
-After one reboot, CleanYourTV remained the active Home launcher. During that reboot check, the stock waipu app (`de.exaring.waipu`) was suspended. Behaviour after reboot with the waipu app active has not yet been verified on this exact model.
+A reboot with the stock waipu app (`de.exaring.waipu`) enabled confirmed that CleanYourTV remained the active Home launcher. The CleanYourTV home screen stayed displayed. The Live TV entry under Sources opened the waipu app, and pressing the Home key returned to CleanYourTV.
 
 Owners who want waipu Live TV should keep `de.exaring.waipu` installed and enabled. The theme can retain the Live TV integration:
 
@@ -94,7 +94,7 @@ Owners who want waipu Live TV should keep `de.exaring.waipu` installed and enabl
 }
 ```
 
-The interaction between an active waipu boot receiver and HomeKeyService should be checked on this exact model before making stronger claims about boot behaviour when the waipu app is enabled.
+This confirms that the active waipu boot receiver and CleanYourTV HomeKeyService work together on this exact model in the tested configuration.
 
 ## Vendor and hardware services
 
