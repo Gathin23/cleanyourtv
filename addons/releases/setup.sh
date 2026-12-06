@@ -26,4 +26,12 @@ tv() { "$PY" -I ../../tools/tv.py "$@"; }
 
 tv "pm path $PKG; true" | grep -q package: || { echo "Releases is not on the TV: build and install it first (README.md)" >&2; exit 1; }
 tv --push "$FILE" "$STAGE" >/dev/null
-tv "content write --uri content://$PKG.config/servers.json < $STAGE; rm -f $STAGE; am start -n $PKG/.MainActivity >/dev/null; echo 'Sent. Releases is open on the TV.'"
+# tv.py does not pass the remote shell's exit status through, and `content write` can print a provider error
+# and still exit 0, so success needs a marker from the remote side and an empty reply from the write. Android 8
+# and 9 have no `content write` (the app reads the file from its private storage, so there is no fallback).
+OUT=$(tv "if w=\$(content write --uri content://$PKG.config/servers.json < $STAGE 2>&1) && [ -z \"\$w\" ]; then rm -f $STAGE; a=\$(am start -n $PKG/.MainActivity 2>&1); case \"\$a\" in *Error*|*Exception*) printf '%s\n' \"\$a\" ;; *) echo __RELEASES_SENT__ ;; esac; else rm -f $STAGE; printf '%s\n' \"\$w\"; fi")
+case "$OUT" in
+  *__RELEASES_SENT__*) echo "Sent. Releases is open on the TV." ;;
+  *"Unsupported operation"*) echo "$OUT" >&2; echo "ERROR: this TV (Android 8 or 9) has no 'content write', so setup.sh cannot send the servers file" >&2; exit 1 ;;
+  *) echo "$OUT" >&2; echo "ERROR: the servers file was not written, or Releases did not start" >&2; exit 1 ;;
+esac
