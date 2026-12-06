@@ -236,5 +236,61 @@ class TheCommandLineItAlreadyTookTest(unittest.TestCase):
         self.assertEqual([], asked(result))
 
 
+class BlankAndPaddedAddressTest(unittest.TestCase):
+    """A port with no address, or whitespace around the address, must not reach a socket as an empty or padded host."""
+
+    def test_a_port_with_no_address_or_empty_brackets_is_refused_without_connecting(self):
+        for word in (":5555", "[]:5555", "[]", "[ ]:5555", " :5555 "):
+            with self.subTest(word=word):
+                result = check_tv(word, tv="5555=refused")
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertEqual([], asked(result))
+                self.assertIn("has no address", result.stderr)
+
+    def test_a_tv_host_with_no_address_is_refused_without_connecting(self):
+        for word in (":5555", "[]:5555", "[]"):
+            with self.subTest(word=word):
+                result = check_tv(tv="5555=refused", env=env_with(TV_HOST=word))
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertEqual([], asked(result))
+                self.assertIn("has no address", result.stderr)
+
+    def test_a_blank_whitespace_address_prints_usage_and_connects_nowhere(self):
+        for label, args, env in (
+            ("argv", ("   ",), env_with()),
+            ("env", (), env_with(TV_HOST="  \n")),
+        ):
+            with self.subTest(source=label):
+                result = check_tv(*args, tv="5555=refused", env=env)
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertEqual([], asked(result))
+                self.assertIn("usage: adb-closed.py", result.stderr)
+
+    def test_spaces_around_the_address_are_stripped(self):
+        for word, want in ((f" {TV} ", f"{TV}:5555"), (f" {TV}:5877\n", f"{TV}:5877")):
+            with self.subTest(word=word):
+                result = check_tv(word, tv="5555=refused,5877=refused")
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual([f"[stand-in] connect {want}"], asked(result))
+                self.assertEqual(f"{want} is closed: the TV refused the connection.\n", result.stdout)
+
+    def test_spaces_around_loopback_still_count_as_this_computer(self):
+        result = check_tv(" 127.0.0.1 ", tv="5555=refused")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual("", result.stdout)
+        self.assertIn("this computer", result.stderr)
+
+    def test_spaces_around_loopback_tv_host_still_guard_against_relay_port(self):
+        result = check_tv(TV, tv="15556=refused,5555=open",
+                          env=env_with(TV_HOST=" 127.0.0.1 ", TV_PORT="15556"))
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual("", result.stdout)
+        self.assertEqual([], asked(result))
+        self.assertIn("is a relay's port", result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
