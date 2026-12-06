@@ -145,8 +145,10 @@ def load(root, allow_missing=False):
                 local = unquote(target.split("#")[0])
                 # An absolute path, or enough ../ to leave the checkout, names a file on this machine that
                 # is not on the page: os.path.join drops root for the first, and both used to pass.
+                # A drive-relative `D:x` is neither, and commonpath raises on a drive it does not share.
                 path = os.path.normpath(os.path.join(root, "examples", local))
-                if os.path.isabs(local) or os.path.commonpath([os.path.abspath(path), os.path.abspath(root)]) != \
+                if os.path.isabs(local) or os.path.splitdrive(local)[0] or \
+                        os.path.commonpath([os.path.abspath(path), os.path.abspath(root)]) != \
                         os.path.abspath(root) or not os.path.exists(path):
                     problems.append(f"{where}: the link {target} in \"{key}\" leads nowhere "
                                     f"(links are relative to examples/)")
