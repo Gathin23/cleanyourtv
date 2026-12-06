@@ -37,7 +37,7 @@ import java.util.concurrent.Executors;
  * in the next days, as past, present and future. Today is the lit panel, with a link to the queue at its foot.
  * OK on the link opens the Downloads view, and Back closes it. A title has no action of its own. It
  * reads the servers each time this screen opens and again when the day changes, then the queue once a minute
- * while the screen shows, and never in the background.
+ * while the screen shows, and never in the background. Each minute the states of the releases follow the clock and the queue.
  */
 public class MainActivity extends Activity {
     private static final int PAPER = Row.PAPER, QUIET = Row.QUIET, GREEN = 0xFF7BD88F, RED = 0xFFFF6B5E, AMBER = 0xFFF0C05A;
@@ -76,8 +76,16 @@ public class MainActivity extends Activity {
     private boolean open;
     /** Counts the full reads: work that an earlier read started is dropped. */
     private volatile int run;
-    /** The day the lists were last read for without a problem; null until then. */
+    /** The day of the last full read that finished, and whether it had no problem; null until one finished. */
     private LocalDate readDay;
+    private boolean readClean;
+    /** The last full read, its day, and what the calendar showed from it: the minute refresh redraws when that changes. */
+    private Page last;
+    private LocalDate lastDay;
+    private String shownStates = "";
+    /** When the queue was last read well, and whether the latest queue read failed. */
+    private long queueOkAt;
+    private boolean queueStale;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -150,43 +158,55 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        reload();
+        reload(true);
     }
 
-    private void reload() {
-        int mine = ++run;
-        LocalDate day = LocalDate.now();
-        date.setText(longDate(day));
+    private void clear() {
         for (Column c : new Column[] {added, today, coming, going, blocked}) {
             c.rows.removeAllViews();
             c.foot.removeAllViews();
             c.count.setText("");
         }
+    }
+
+    /** A retry (fresh false) keeps the rows on screen until the new read arrives. */
+    private void reload(boolean fresh) {
+        int mine = ++run;
+        LocalDate day = LocalDate.now();
+        date.setText(longDate(day));
+        if (fresh) clear();
         config = Config.load(this);
         if (config == null || config.sonarr == null && config.radarr == null) {
+            clear();
             note(today.rows, "No server is set. Run addons/releases/setup.sh on a computer.", 13, QUIET);
             return;
         }
         ZoneId zone = ZoneId.systemDefault();
-        today.count.setText("reading…");
+        if (fresh) today.count.setText("reading…");
         net.execute(() -> {
             Page page = read(config, day, zone);
             main.post(() -> {
                 if (mine != run || isFinishing()) return;
+                clear();
+                last = page;
+                lastDay = day;
+                queueStale = !page.problems.isEmpty();
+                if (!queueStale) queueOkAt = System.currentTimeMillis();
                 show(config, page, day, mine);
-                if (page.problems.isEmpty()) readDay = day;
+                readDay = day;
+                readClean = page.problems.isEmpty();
                 showQueue(page, mine);
                 refreshLater(mine);
             });
         });
     }
 
-    /** Reads the queue again after a while, for as long as this screen shows. A queue read that fails keeps the old list; a new day or an unread day brings a full read. */
+    /** Reads the queue again after a while, for as long as this screen shows. A queue read that fails keeps the old list and marks it as not updated; a new day or a full read with problems brings a full read. */
     private void refreshLater(int mine) {
         main.postDelayed(() -> {
             if (mine != run) return;
-            if (!LocalDate.now().equals(readDay)) {
-                reload();
+            if (!LocalDate.now().equals(readDay) || !readClean) {
+                reload(false);
                 return;
             }
             net.execute(() -> {
@@ -194,7 +214,26 @@ public class MainActivity extends Activity {
                 readQueue(config.radarr, config.sonarr, page);
                 main.post(() -> {
                     if (mine != run || isFinishing()) return;
-                    if (page.problems.isEmpty()) showQueue(page, mine);
+                    if (page.problems.isEmpty()) {
+                        last.downloads.clear();
+                        last.downloads.addAll(page.downloads);
+                        last.queued = page.queued;
+                        queueOkAt = System.currentTimeMillis();
+                        queueStale = false;
+                    } else {
+                        queueStale = true;
+                    }
+                    String now = states(last, lastDay, System.currentTimeMillis());
+                    if (leftQueue(shownStates, now)) {
+                        // The calendar's hasFile is from the old read, so a finished download needs a new one.
+                        reload(false);
+                        return;
+                    }
+                    if (!shownStates.equals(now)) {
+                        clear();
+                        show(config, last, lastDay, mine);
+                    }
+                    showQueue(last, mine);
                     refreshLater(mine);
                 });
             });
@@ -278,8 +317,7 @@ public class MainActivity extends Activity {
         for (Release r : p.calendar) {
             boolean film = r.atMs == Release.NO_TIME;
             String time = film ? "" : clock.format(new Date(r.atMs));
-            boolean later = film ? r.day.isAfter(day) : r.atMs > now;
-            // shortcut: this state is from the read that opened the screen; it does not follow the queue's minute, reopen for a new one
+            boolean later = r.notAired(day, now);
             Download inQueue = r.hasFile ? null : bringing(r, p.downloads);
             String state = r.hasFile ? "Downloaded" : inQueue != null ? (inQueue.blocked ? "Blocked" : "Downloading")
                     : later ? "Not aired yet" : r.monitored ? "Missing" : "Not monitored";
@@ -302,6 +340,25 @@ public class MainActivity extends Activity {
             add(added, Row.card(this, r.title, when, r.detail, r.quality, QUIET), r, config, mine);
         }
         today.count.setText(count == 0 ? (p.problems.isEmpty() ? "" : "no list") : count == 1 ? "1 release" : count + " releases");
+        shownStates = states(p, day, now);
+    }
+
+    /** True when a release that the queue brought (code d or b, at odd places) is no longer in it. */
+    private static boolean leftQueue(String before, String after) {
+        for (int i = 1; i < before.length() && i < after.length(); i += 2) {
+            if (before.charAt(i) != '-' && after.charAt(i) == '-') return true;
+        }
+        return false;
+    }
+
+    /** What decides the state shown for each calendar release: not aired yet, and whether the queue brings it, blocked or not. */
+    private static String states(Page p, LocalDate day, long now) {
+        StringBuilder s = new StringBuilder();
+        for (Release r : p.calendar) {
+            Download d = r.hasFile ? null : bringing(r, p.downloads);
+            s.append(r.notAired(day, now) ? 'n' : 'a').append(d == null ? '-' : d.blocked ? 'b' : 'd');
+        }
+        return s.toString();
     }
 
     /**
@@ -309,6 +366,7 @@ public class MainActivity extends Activity {
      * download on the Downloads view. The focus stays on the download it was on.
      */
     private void showQueue(Page p, int mine) {
+        String stale = queueOkAt == 0 ? "not updated" : "not updated since " + DateFormat.getTimeFormat(this).format(new Date(queueOkAt));
         View focused = getCurrentFocus();
         Object tag = focused == null ? null : focused.getTag();
         boolean lost = focused == null || tag != null;
@@ -318,6 +376,7 @@ public class MainActivity extends Activity {
         today.foot.removeAllViews();
         if (!p.downloads.isEmpty()) {
             SpannableStringBuilder info = new SpannableStringBuilder(p.queued + " in the queue");
+            if (queueStale) info.append(", ").append(tint(stale, AMBER));
             if (!stuck.isEmpty()) info.append(", ").append(tint(stuck.size() + " blocked", RED));
             View rule = new View(this);
             rule.setBackgroundColor(Row.GROUND);
@@ -340,7 +399,7 @@ public class MainActivity extends Activity {
         if (downloading.isEmpty()) note(going.rows, "Nothing is downloading.", 12, QUIET);
         // The reason takes the detail line, so the episode moves beside the title: its number only, a name would push the title out.
         for (Download d : stuck) card(blocked, d, Row.card(this, d.title, d.detail.replaceFirst(",.*", ""), d.reason, "", QUIET), mine);
-        going.count.setText(downloading.size() == 1 ? "1 download" : downloading.size() + " downloads");
+        going.count.setText(queueStale ? stale : downloading.size() == 1 ? "1 download" : downloading.size() + " downloads");
         blocked.count.setText(stuck.size() == 1 ? "1 import" : stuck.size() + " imports");
         // Without a blocked import the list has the whole width.
         blocked.box.setVisibility(stuck.isEmpty() ? View.GONE : View.VISIBLE);
