@@ -112,6 +112,26 @@ Exit 2 is about the command line rather than the restore: a word that is not a d
 optional stock launcher package - a flag copied from another script, a second list, an extra word - and
 nothing was sent to the TV.
 
+## A list applied with `pm hide`
+
+Three lists here are applied with `pm hide` instead of `pm disable-user`, because their firmware refuses
+the latter for the shell: [FFALCON r34a0](../examples/ffalcon-r34a0-cn/debloat.txt),
+[PPTV p34a4p](../examples/pptv-p34a4p/debloat.txt) and
+[Redmi MiTV-ANTL0](../examples/redmi-mitv-antl0/debloat.txt). The [XGIMI H1](devices/xgimi-h1.md) hides for
+the same reason, with no list. On those the undo above cannot bring a package back: it sends `pm enable`,
+which changes whether a package is enabled and leaves a hidden one hidden, and the check reads
+`pm list packages -d --user 0`, which does not name it either - so the run can end clean with the TV
+unchanged. Those headers say so and give the batch, with `pm unhide` in place of `pm enable`:
+
+```bash
+grep -vE '^\s*(#|$)' examples/<your tv>/debloat.txt | sed -E 's/\s+#.*$//' \
+  | awk '{print "pm unhide " $1}' | TV_HOST=<tv ip> tools/venv/bin/python -I tools/tv.py --batch
+```
+
+`pm unhide` needs `MANAGE_USERS`, which the shell holds up to Android 6 and not from 7.0, so this covers
+the older sets only; [the troubleshooting page](TROUBLESHOOTING.md#working-on-the-tv) has the rest of that
+limit.
+
 ## What restore leaves alone
 
 It leaves the new launcher installed (remove it from the TV's Settings → Apps if you want it gone)
