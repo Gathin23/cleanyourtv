@@ -9,12 +9,20 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 FILE="${1:-$HERE/servers.json}"
 [ -f "$FILE" ] || { echo "no file $FILE (copy servers.example.json to servers.json and edit it)" >&2; exit 1; }
 : "${TV_HOST:?set TV_HOST to the TV IP address, e.g. TV_HOST=192.168.1.50 $0}"
-PY="$HERE/../../tools/venv/bin/python"
-[ -x "$PY" ] || { echo "run: python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt" >&2; exit 1; }
+FILE="$(cd "$(dirname "$FILE")" && pwd)/$(basename "$FILE")"
+# Git Bash on Windows: the venv's Python wants C:/... rather than /c/...
+if command -v cygpath >/dev/null 2>&1; then FILE="$(cygpath -m "$FILE")"; fi
+cd "$HERE"
+TOOLS="$(cd ../../tools && pwd)"
+PY=$TOOLS/venv/bin/python
+[ -x "$PY" ] || PY=$TOOLS/venv/Scripts/python.exe
+[ -x "$PY" ] || { echo "run: python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt (Windows: python -m venv tools\venv, then tools\venv\Scripts\python.exe -m pip install -r tools\requirements.txt)" >&2; exit 1; }
+export MSYS_NO_PATHCONV=1
 "$PY" -I -c 'import json, sys; json.load(open(sys.argv[1]))' "$FILE" || { echo "$FILE is not valid JSON" >&2; exit 1; }
 PKG=dev.mpauwels.releases
 STAGE=/data/local/tmp/releases-servers.json
-tv() { "$PY" -I "$HERE/../../tools/tv.py" "$@"; }
+# Script paths stay relative: with MSYS_NO_PATHCONV, Git Bash would hand Windows Python a /c/... path.
+tv() { "$PY" -I ../../tools/tv.py "$@"; }
 
 tv "pm path $PKG; true" | grep -q package: || { echo "Releases is not on the TV: build and install it first (README.md)" >&2; exit 1; }
 tv --push "$FILE" "$STAGE" >/dev/null
