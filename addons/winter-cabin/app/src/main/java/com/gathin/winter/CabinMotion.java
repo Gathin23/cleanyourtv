@@ -16,8 +16,8 @@ public final class CabinMotion {
     }
 
     public static float snowX(int index, double seconds) {
-        double x = unit(index * 7 + 19) + Math.sin(seconds * 0.22 + index * 2.4) * 0.025;
-        return (float) (x - Math.floor(x));
+        double base = 0.025 + 0.95 * unit(index * 7 + 19);
+        return (float) (base + Math.sin(seconds * 0.22 + index * 2.4) * 0.025);
     }
 
     public static float snowY(int index, double seconds) {
