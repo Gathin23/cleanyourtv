@@ -135,9 +135,11 @@ None of these worked on this build, and each one is cheap to rule out again:
 The closest list is [`examples/kivi-43u740nb/`](../../examples/kivi-43u740nb/debloat.txt), the
 43-inch sibling on the same fingerprint and build. It keeps `fusion.android.tv.demo`, the partner
 customizer, `com.mediatek.testpq`, `com.mediatek.mtc.factory`, `mediatek.factorymenu.ui` and
-`com.mediatek.wwtv.setupwizard` for the Input key, Bluetooth pairing and picture settings. This unit
-had those six off too, but they are commented in the published list until those are checked on a
-65-inch set.
+`com.mediatek.wwtv.setupwizard` for the Input key, Bluetooth pairing and picture settings. The two
+sets ship different remotes, this one a KIVI RC20; on this set those six packages were off for
+weeks and the RC20 still opened the Input menu, paired and reconnected its Bluetooth remote after a
+full power cycle, applied picture settings after a reboot and read a USB stick, so the list here
+disables all 50. The 43-inch keep-advice is about that set's remote, not this one.
 
 The lists that handle this button meet it as `com.mstar.netflixobserver`, and each one decides
 differently: the Xiaomi Mi TV 4S and MiTV-MSSP3 lists disable the package, the OnePlus TV keeps it
@@ -154,8 +156,8 @@ tools/tv.py 'dumpsys package com.mediatek.tv.service | grep -i NetflixKeyReceive
 
 A package answer means the list can decide; only the second line means the key cannot be disabled
 from the shell, and the owner has to live with it or keep the app enabled. The rest of the cleanup
-on this unit - 44 packages plus the six left on for the same-board advice, launcher as Home,
-reboot-checked - is published as
+on this unit - 50 packages, launcher as Home, reboot-checked, and the six same-board packages
+confirmed unnecessary with this set's own remote - is published as
 [`examples/kivi-65u710kb/`](../../examples/kivi-65u710kb/debloat.txt). Its vendor stack
 (`com.mediatek.tvinput`, `com.mediatek.tv.agent`, MediaTek, stock `com.google.android.tvlauncher`)
 is closest to [`examples/oneplus-tv-cebu/`](../../examples/oneplus-tv-cebu/debloat.txt), which is

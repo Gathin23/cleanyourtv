@@ -1,7 +1,8 @@
 # KIVI 65U710KB (sold as "KIVI 4K Android TV", built by MTC, codename bangbae, MediaTek m7322),
 # Android TV 11 (API 30), firmware RTO8.260427.001, security patch 2025-11-01, 1.3 GB RAM.
 # Fingerprint: KIVI/MTCMSD6886EU_KIVI/bangbae:11/RTO8.260427.001/15299243:user/release-keys
-# One unit, debloated over ADB on 2026-10-26 and checked through weeks of use.
+# One unit, debloated over ADB on 2026-10-26 and checked through weeks of use; the packages the
+# 43-inch list advises keeping were then rechecked from the couch with this set's own KIVI RC20 remote.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/kivi-65u710kb/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/kivi-65u710kb/debloat.txt
@@ -31,10 +32,12 @@
 # - Same fingerprint and build as examples/kivi-43u740nb (43U740NB), the conservative list for this
 #   firmware. It keeps fusion.android.tv.demo, the partner customizer, testpq, mtc.factory,
 #   factorymenu.ui and the setup wizard for the Input key, Bluetooth pairing and picture settings.
-#   This unit had those six off for weeks, but they are commented below until those three things are
-#   checked on a 65-inch set. Uncomment them only after that check.
-# - The Hitachi 65QLEDSM20 uses the same bangbae board and keeps fusion.android.tv.demo and testpq
-#   for the same reasons.
+#   Those six were off on this set for weeks, and with the KIVI RC20 remote the Input key, a
+#   Bluetooth remote after a full power cycle, picture settings after a reboot and a USB stick all
+#   still worked, so they are disabled below. The 43-inch set ships a different remote, so its
+#   keep-advice is about that remote, not this one. Uncomment a line if your set needs it.
+# - The Hitachi 65QLEDSM20 uses the same bangbae board and keeps fusion.android.tv.demo and testpq,
+#   like the 43-inch list; neither was needed here.
 # - The last group is optional: certificate installation, captive-portal Wi-Fi sign-in, the calendar
 #   provider and the secure element are unused on this set, and safe to comment back out.
 # - com.google.android.marvin.talkback was already disabled at the factory; comment it out if
@@ -52,15 +55,16 @@ com.google.android.backdrop             # Ambient screensaver, replaced by the l
 com.google.android.onetimeinitializer
 com.google.android.tungsten.setupwraith # its RecoveryActivity otherwise takes Home
 
-# --- kept on this firmware's advice (this unit had them off) ----------------
+# --- off on this set, kept by the 43-inch list (checked, see the notes) -----
 # The 43U740NB list on the same build keeps these for the Input key, Bluetooth pairing and picture
-# settings. Commented until those are checked on this set; see the notes above.
-# com.mediatek.testpq                   # applies picture settings at boot
-# com.mediatek.mtc.factory              # GLOBAL_BUTTON and USB attach receivers; never launch it
-# mediatek.factorymenu.ui               # factory menu; never launch it
-# com.mediatek.wwtv.setupwizard         # Bluetooth remote pairing
-# com.google.android.leanbacklauncher.partnercustomizer  # tvlauncher.widget provider
-# fusion.android.tv.demo                 # Input key and Bluetooth remote pairing
+# settings. They were off here for weeks and every check passed with this set's KIVI RC20 remote,
+# so they are disabled below.
+com.mediatek.testpq                   # applies picture settings at boot
+com.mediatek.mtc.factory              # GLOBAL_BUTTON and USB attach receivers; never launch it
+mediatek.factorymenu.ui               # factory menu; never launch it
+com.mediatek.wwtv.setupwizard         # Bluetooth remote pairing
+com.google.android.leanbacklauncher.partnercustomizer  # tvlauncher.widget provider
+fusion.android.tv.demo                 # Input key and Bluetooth remote pairing
 
 # --- Android housekeeping stubs and leftovers -------------------------------
 com.android.cts.priv.ctsshim
