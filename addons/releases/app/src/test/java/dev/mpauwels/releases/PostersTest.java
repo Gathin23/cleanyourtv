@@ -23,6 +23,15 @@ public class PostersTest {
         assertFalse(a.contains("radarr-a"));
     }
 
+    @Test public void sampleSizeKeepsTheTargetSize() {
+        assertEquals("250x375 for a 30x45 row", 8, Posters.sampleSize(250, 375, 30, 45));
+        assertEquals("a full-size original", 32, Posters.sampleSize(1000, 1500, 30, 45));
+        assertEquals("already small", 1, Posters.sampleSize(30, 45, 30, 45));
+        assertEquals("the narrower side decides", 2, Posters.sampleSize(100, 1500, 30, 45));
+        assertEquals("a picture that did not decode", 1, Posters.sampleSize(-1, -1, 30, 45));
+        assertEquals("a denser screen", 4, Posters.sampleSize(250, 375, 60, 90));
+    }
+
     @Test public void storeReplacesAnExistingFileAndLeavesNoPart() throws Exception {
         File file = tmp.newFile("film-7.jpg");
         Files.write(file.toPath(), new byte[0]);
