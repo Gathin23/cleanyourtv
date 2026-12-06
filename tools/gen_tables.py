@@ -117,7 +117,7 @@ def load(root, allow_missing=False):
                             f"(see CONTRIBUTING.md, step 4)")
             continue
         try:
-            data = json.loads(path.read_text(encoding="utf-8"))
+            data = json.loads(path.read_text(encoding="utf-8-sig"))
         except OSError as e:
             problems.append(f"{where}: cannot read ({e.strerror or e})")
             continue
