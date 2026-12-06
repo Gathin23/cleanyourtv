@@ -76,8 +76,9 @@ public class MainActivity extends Activity {
     private boolean open;
     /** Counts the full reads: work that an earlier read started is dropped. */
     private volatile int run;
-    /** The day the lists were last read for without a problem; null until then. */
+    /** The day of the last full read that finished, and whether it had no problem; null until one finished. */
     private LocalDate readDay;
+    private boolean readClean;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -150,43 +151,51 @@ public class MainActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
-        reload();
+        reload(true);
     }
 
-    private void reload() {
-        int mine = ++run;
-        LocalDate day = LocalDate.now();
-        date.setText(longDate(day));
+    private void clear() {
         for (Column c : new Column[] {added, today, coming, going, blocked}) {
             c.rows.removeAllViews();
             c.foot.removeAllViews();
             c.count.setText("");
         }
+    }
+
+    /** A retry (fresh false) keeps the rows on screen until the new read arrives. */
+    private void reload(boolean fresh) {
+        int mine = ++run;
+        LocalDate day = LocalDate.now();
+        date.setText(longDate(day));
+        if (fresh) clear();
         config = Config.load(this);
         if (config == null || config.sonarr == null && config.radarr == null) {
+            clear();
             note(today.rows, "No server is set. Run addons/releases/setup.sh on a computer.", 13, QUIET);
             return;
         }
         ZoneId zone = ZoneId.systemDefault();
-        today.count.setText("reading…");
+        if (fresh) today.count.setText("reading…");
         net.execute(() -> {
             Page page = read(config, day, zone);
             main.post(() -> {
                 if (mine != run || isFinishing()) return;
+                clear();
                 show(config, page, day, mine);
-                if (page.problems.isEmpty()) readDay = day;
+                readDay = day;
+                readClean = page.problems.isEmpty();
                 showQueue(page, mine);
                 refreshLater(mine);
             });
         });
     }
 
-    /** Reads the queue again after a while, for as long as this screen shows. A queue read that fails keeps the old list; a new day or an unread day brings a full read. */
+    /** Reads the queue again after a while, for as long as this screen shows. A queue read that fails keeps the old list; a new day or a full read with problems brings a full read. */
     private void refreshLater(int mine) {
         main.postDelayed(() -> {
             if (mine != run) return;
-            if (!LocalDate.now().equals(readDay)) {
-                reload();
+            if (!LocalDate.now().equals(readDay) || !readClean) {
+                reload(false);
                 return;
             }
             net.execute(() -> {
