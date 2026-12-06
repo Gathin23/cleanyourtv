@@ -267,8 +267,15 @@ def get_signer():
         restrict(KEY)
     with open(KEY) as f:
         priv = f.read()
-    with open(KEY + ".pub") as f:
-        pub = f.read()
+    # The .pub is "<base64> <user@host>", and the comment is what os.getlogin() and
+    # socket.gethostname() returned at keygen time. On a QNAP NAS that hostname once came
+    # back as garbage bytes, and this read died with UnicodeDecodeError before any
+    # connection - on a key the TV had already accepted. The blob before the space is ASCII
+    # and is all the TV reads, so decode with replacements and keep the key: regenerating
+    # the pair would throw away that acceptance and start the "Allow USB debugging?" dance
+    # again.
+    with open(KEY + ".pub", "rb") as f:
+        pub = f.read().decode("utf-8", "replace")
     return PythonRSASigner(pub, priv)
 
 
