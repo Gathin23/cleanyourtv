@@ -120,5 +120,12 @@ class SecureAckTest(unittest.TestCase):
                                  result.stderr)
 
 
+    def test_powershell_hint_command_is_one_quoted_string(self):
+        # A '+' inside the double-quoted throw message is printed literally in the suggested tv.py command.
+        hint = next(l for l in PS1.read_text(encoding="utf-8").splitlines() if "Check by hand" in l)
+        self.assertIn("'dumpsys package $appId'", hint)
+        self.assertNotIn("' + $appId", hint)
+
+
 if __name__ == "__main__":
     unittest.main()
