@@ -2,6 +2,7 @@ package com.gathin.hindipanchang;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 import java.time.LocalDate;
 import org.junit.Test;
@@ -40,6 +41,27 @@ public class PanchangFestivalFixesTest {
         assertEquals(14, makarSankrantiDay(2025));
         assertEquals(14, makarSankrantiDay(2026));
         assertEquals(15, makarSankrantiDay(2027));
+    }
+
+    private static int baisakhiDay(int year) {
+        for (int day = 12; day <= 16; day++) {
+            PanchangEngine.DayPanchang p = PanchangEngine.calculate(LocalDate.of(year, 4, day), DELHI);
+            if (p.festivalsEn.contains("Baisakhi / Mesha Sankranti")) {
+                return day;
+            }
+        }
+        return -1;
+    }
+
+    @Test
+    public void baisakhiAppearsEveryYearOnSunsetRuleDay() {
+        // Engine crossing of sidereal 0 (IST): 2026 Apr 14 09:06, 2027 Apr 14 15:15, 2028 Apr 13 21:24 (after sunset).
+        assertEquals(14, baisakhiDay(2026));
+        assertEquals(14, baisakhiDay(2027));
+        assertEquals(14, baisakhiDay(2028));
+        for (int year = 2024; year <= 2032; year++) {
+            assertTrue("Baisakhi missing in " + year, baisakhiDay(year) > 0);
+        }
     }
 
     @Test
