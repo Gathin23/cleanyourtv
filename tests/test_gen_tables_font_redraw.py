@@ -181,6 +181,25 @@ class RemedyReadingTest(unittest.TestCase):
                 self.assertEqual(remedy(line), (path, "tools/readme_stats.py"), line)
 
 
+class PowerShellRemedyTest(unittest.TestCase):
+    def test_a_quoted_windows_path_is_called_with_the_ampersand(self):
+        with mock.patch.object(os, "name", "nt"):
+            self.assertEqual(gen_tables.as_command(r"C:\Program Files\Python311\python.exe"),
+                             r'& "C:\Program Files\Python311\python.exe"')
+            self.assertEqual(gen_tables.as_command(r"C:\Python311\python.exe"), r"C:\Python311\python.exe")
+
+
+class ShellNoteTest(unittest.TestCase):
+    def test_the_note_is_there_only_when_the_ampersand_is(self):
+        with mock.patch.object(os, "name", "nt"):
+            spaced = gen_tables.as_command(r"C:\Program Files\Python311\python.exe")
+            plain = gen_tables.as_command(r"C:\Python311\python.exe")
+        self.assertIn("PowerShell", gen_tables.shell_note(spaced))
+        self.assertIn("leave out the leading &", gen_tables.shell_note(spaced))
+        self.assertEqual(gen_tables.shell_note(plain), "")
+        self.assertEqual(gen_tables.shell_note("/usr/bin/python3"), "")
+
+
 class RedrawFailureTest(unittest.TestCase):
     def test_a_font_that_is_not_fredoka_names_the_picture_and_how_to_draw_it(self):
         with tempfile.TemporaryDirectory() as tmp:
