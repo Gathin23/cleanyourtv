@@ -46,6 +46,13 @@ class ClosedReader(io.StringIO):
         raise io.UnsupportedOperation("fileno")
 
 
+class EinvalReader(ClosedReader):
+    """The closed pipe as Windows reports it: EINVAL instead of BrokenPipeError."""
+
+    def write(self, text):
+        raise OSError(errno.EINVAL, "Invalid argument")
+
+
 class FlushFails(io.StringIO):
     """Stand-in for stdout whose buffered answer is only refused at the last flush."""
 
@@ -121,6 +128,20 @@ class TheAnswerTest(unittest.TestCase):
         self.assertEqual(code, 0, f"a closed pipe answered {code} with {err!r} on stderr")
         self.assertEqual(err, "")
         self.assertEqual(device.answer, LONG_ANSWER)
+
+    def test_on_windows_an_einval_from_a_closed_pipe_ends_a_plain_command_and_a_batch_at_0(self):
+        for args in (["dumpsys package com.example.app"], ["--batch"]):
+            with self.subTest(args=args), mock.patch.object(TV, "WINDOWS", True), \
+                    mock.patch.object(sys, "stdin", types.SimpleNamespace(buffer=io.BytesIO(b"echo one\necho two\n"))):
+                code, err, _ = self.run_tv(args, EinvalReader())
+                self.assertEqual(code, 0, err)
+                self.assertEqual(err, "")
+
+    def test_an_einval_off_windows_is_still_raised_by_a_batch(self):
+        with mock.patch.object(TV, "WINDOWS", False), \
+                mock.patch.object(sys, "stdin", types.SimpleNamespace(buffer=io.BytesIO(b"echo one\n"))), \
+                self.assertRaises(OSError):
+            self.run_tv(["--batch"], EinvalReader())
 
     def test_a_refusal_is_still_a_refusal_whatever_the_reader_did(self):
         # The guard around the printing may not swallow the statuses the docstring keeps for a run that
