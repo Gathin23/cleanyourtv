@@ -38,7 +38,13 @@ RUN yes | sdkmanager --licenses > /dev/null \
 # lets the container run as the caller's uid without root-owned files landing
 # in the mounted source tree.
 RUN mkdir -p /gradle && chmod 777 /gradle
-RUN chmod -R a+rX "$ANDROID_HOME"
+# find(1), not chmod -R: in a build, root's `chmod -R` can stop with "Permission denied" on a
+# file an earlier layer wrote, without reading it - seen on QNAP Container Station
+# (docker 27.1.2-qnap8, overlay2), where the chmod could not even reach the SDK's
+# .knownPackages while the same chmod through find went through. The permissions land the
+# same: a+rx on every directory, a+r on every file, the execute bits already on files kept.
+RUN find "$ANDROID_HOME" -type d -exec chmod a+rx {} + \
+    && find "$ANDROID_HOME" -type f -exec chmod a+r {} +
 
 # Running as the caller's uid means there is no passwd entry and HOME falls back
 # to "/", which is root-owned: the Android Gradle Plugin then dies trying to
