@@ -1,0 +1,81 @@
+# Hisense U7SG (device wutaishan, MediaTek MT9690), Google TV / Android 14, build UKN6.251123.001.049, US.
+# A variant of debloat.txt for an owner who keeps native AirPlay: setupwraith and Google TV's home (launcherx)
+# both stay enabled and no launcher is installed, so the home screen is still Google TV's, minus the Hisense tab.
+#
+# Status: applied 2026-12-05 on a second 65U7SG (65U75SUA) in the four batches below (README.md, "Fourth unit").
+# Restarted afterwards: all 24 packages stayed disabled, Home came up, Wi-Fi rejoined by itself and AirPlay
+# advertised again. Still as applied on 2026-12-07. A three-day report, not lived with for a week yet. Built from debloat.txt plus the extras the
+# 65U7SG unit ran for four weeks (README.md, "Third unit"). Apply one batch at a time (comment out the later
+# batches), checking AirPlay, Cast, YouTube, Spotify, Apple Music, an HDMI input and the remote.
+#
+# Apply:   TV_HOST=<tv ip:port> tools/disable.sh examples/hisense-u7-wutaishan/debloat-keep-airplay.txt
+# Undo:    TV_HOST=<tv ip:port> tools/restore.sh examples/hisense-u7-wutaishan/debloat-keep-airplay.txt com.google.android.apps.tv.launcherx
+# Check:   TV_HOST=<tv ip:port> tools/venv/bin/python -I tools/check.py examples/hisense-u7-wutaishan/debloat-keep-airplay.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# ADB: USB debugging alone leaves port 5555 closed on this set. Use Wireless debugging with a pairing code
+# (tools/native-adb.md), and switch Wireless debugging off when done; tools/adb-closed.py <tv ip> <port> must
+# report the port closed.
+#
+# Kept on purpose:
+#   com.google.android.tungsten.setupwraith   native AirPlay reads its provider at start-up (debloat.txt header)
+#   com.google.android.apps.tv.launcherx      Google TV home stays; no launcher install in this variant
+#   com.mediatek.airplay*, com.vt.tv.airplaykeycheck   AirPlay
+#   com.google.android.apps.mediashell        Chromecast built-in
+#   com.vt.udpserver                          LAN discovery for casting and the phone remote
+#   com.google.android.katniss + hotword      Google Assistant voice
+#   com.google.android.youtube.tv, com.google.android.youtube.tvmusic, com.netflix.ninja (+ Netflix button
+#   helpers), com.spotify.tv.android, com.apple.android.music
+#   com.vt.tv.dlna (DLNA renderer), com.vt.tv.calmanconnector (Calman AutoCal), com.vt.tv.mediacenter (USB player)
+#   com.vt.tv.mobiledeviceconnectiontips      screen mirroring
+#   com.vt.tv.ota, com.vt.remoteupgrade, com.vt.tv.usbota   firmware updates
+#   com.vt.tv.tvcenter, com.vt.tv.input, com.vt.source.*    Live TV and inputs
+# Never add: com.vt.tv.smartsense, com.vt.tv.smartsense.ui, com.vt.tv.smartservice, com.vt.tv.aiot* (Android
+# Recovery on a related board).
+
+# Batch 1: tracking
+com.vt.tv.evservice                          # Vtp_ACR, viewing-data content recognition
+com.google.android.partnersetup              # partner referral tracking
+android.autoinstalls.config.google.gtvpai    # Google TV partner auto-installs (PAI)
+com.google.android.feedback                  # crash/feedback uploader
+com.android.tv.feedbackconsent               # feedback consent prompt (hengshan list; skipped if not installed)
+
+# Batch 2: Hisense content, demo, hotel and setup modes
+com.vidaa.oemtabcontentprovider              # the Hisense tab on the Google TV home, starts at boot
+net.vidaatv.hisense.android.tv               # VIDAA Channels+, starts at boot
+com.vt.hishow                                # "Family Moment" photo screensaver and content
+com.vt.storemode                             # retail demo mode
+com.vt.tv.b2b                                # hotel/business mode, starts at boot
+com.vt.fte                                   # first-time setup hooks
+
+# Batch 3: preloads and background helpers
+com.vt.tv.protector                          # DeviceAssistant cleaner and "turbo mode", starts at boot
+com.vt.alexa                                 # HiAlexa (Google Assistant is kept)
+com.vt.tv.ai_sense                           # Vtp_AiCamera, Hisense's USB AI camera
+com.vt.tv.singlelisten                       # MyMusic (Bluetooth music from a phone)
+com.hisense.odinbrowser                      # Hisense browser; off from the factory on some units
+com.google.android.play.games                # Play Games
+com.google.android.syncadapters.calendar     # calendar sync, unused on a TV
+com.android.providers.calendar
+com.android.providers.contacts
+com.android.printspooler
+
+# Batch 4: late batch, off on the 65U7SG for four weeks but kept on in debloat.txt. Test antenna TV after.
+com.vt.factory                               # factory tools (never opened, only disabled)
+tv.mopa.ginga                                # Ginga, ISDB-Tb broadcast interactivity (Brazil)
+tv.mopa.tias                                 # broadcast interactive app service
+
+# Unused preloaded streaming: uncomment the ones you don't use.
+# com.tubitv
+# tv.pluto.android
+# com.instagram.airwave
+
+# Memory: this set has Google's text-to-speech off, to leave the firmware's background-app killer more room
+# (README.md, "Also learned on this unit"). Voice search still worked. Uncomment it if nothing on your TV speaks.
+# com.google.android.tts
+
+# The launcher on top (README.md, "Quick path", steps 5 to 7). Uncomment only after the launcher is installed as
+# Home and the Wi-Fi network was forgotten and joined again: setupwraith owned the saved network on these sets, and
+# tools/disable.sh refuses the line while it still does. Native AirPlay kept working without it on three units of
+# four; on the first it stopped advertising (debloat.txt header).
+# com.google.android.tungsten.setupwraith
