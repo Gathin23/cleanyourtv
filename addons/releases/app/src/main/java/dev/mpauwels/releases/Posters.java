@@ -44,6 +44,9 @@ final class Posters {
 
     /** Blocking: call it off the main thread. Null when the server has no poster for this title. */
     Bitmap load(Config.Server server, boolean film, int mediaId) {
+        // A queued load for the same title may have cached it while this one waited.
+        Bitmap ready = shown(server, film, mediaId);
+        if (ready != null) return ready;
         Bitmap bitmap = read(server, film, mediaId);
         if (bitmap != null) shown.put(name(server.url, film, mediaId), bitmap);
         return bitmap;
