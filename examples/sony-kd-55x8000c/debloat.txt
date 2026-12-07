@@ -1,15 +1,21 @@
 # Sony BRAVIA KD-55X8000C (2015, "BRAVIA 4K 2015", device SVP-DTV15, MediaTek), China firmware
 # Android TV 7.0 (API 24), build SVP4KDTV15_CN-user 7.0 NRD91N.S35 5.435, 1.5 GB RAM, Ethernet
+# Re-verified on SVP4KDTV15_CN-user 7.0 NRD91N.S47 5.465 (#4752): notes updated below.
 #
 # Apply:   $env:TV_HOST="<tv ip>"; tools\disable.ps1  examples\sony-kd-55x8000c\debloat.txt   (Windows)
 #          TV_HOST=<tv ip> tools/disable.sh  examples/sony-kd-55x8000c/debloat.txt            (macOS/Linux)
 # Undo:    $env:TV_HOST="<tv ip>"; tools\restore.ps1 examples\sony-kd-55x8000c\debloat.txt   (Windows)
 #          TV_HOST=<tv ip> tools/restore.sh  examples/sony-kd-55x8000c/debloat.txt            (macOS/Linux)
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# Run `pm list packages -d` first: some packages may already be disabled; this list only names
+# packages that ship enabled.
 #
 # Stock launcher: com.google.android.leanbacklauncher (the 2015 Sony launcher, NOT tvlauncher).
 # It is NOT in this list: the launcher half needs Android 8 (minSdk 26), this set is API 24, so the
 # stock home stays. Home also answers fallback com.android.tv.settings/.system.FallbackHome.
+# Note on 5.465: cmd package set-home-activity is a no-op on this firmware (Success is printed but
+# the change does not stick). Workaround: start the new launcher directly with am start, confirm it
+# is mFocusedActivity, then pm disable-user the stock launcher. (#4752)
 # Live TV / input app: com.sony.dtv.tvx. Keep it: it also plays every HDMI input.
 # Keep: com.sony.dtv.tvinput.*, braviasync* (HDMI-CEC), remotepairing, uinputservice, imeproxy,
 # leanback.ime, softwarekeyboard (ime.chww), settingsprovider, mtktvapi.agent, com.mediatek.*,
@@ -20,6 +26,12 @@
 # (.ui.screens.ScreenMirroringHomeActivity); screnmirroring.com + com.mediatek.wfd are the WFD stack
 # behind it, so with those two disabled the entry stays and does nothing.
 # com.sony.dtv.b2b.hotelmode is kept too: Settings reads its hotelsettings provider (see the b2b group).
+# Keep DLNA stack: com.sony.huey.dlna.module, com.sony.huey.dlna.renderersettings,
+# com.sonyericsson.dlna, com.sonyericsson.dlna.dtcpplayer. Disabling all four kills Video & TV SideView
+# and phone-to-TV cast discovery. Verified on 5.465; none are in this list. (#4752)
+# Network remote note: on 5.465 only port 52323 (IRCC) listens; port 80 stays closed after a cold
+# power cycle regardless of which packages are enabled. Video & TV SideView cannot register the TV
+# (auto-discovery and manual IP both fail). This is not a debloat side effect. (#4752)
 #
 # This firmware has no Google Play Services: there is no Play Store, no katniss/pumpkin voice, no
 # YouView, no Play Movies/Music. The Google packages in the EU 2015 Sony lists do not exist here.
@@ -27,8 +39,8 @@
 # Only packages that ship with this firmware are listed; apps installed after purchase are not.
 # Also kept: com.sony.dtv.appassistant (应用助手, preloaded).
 #
-# Reported on one China-market KD-55X8000C, one evening of use. If something breaks, re-enable it with
-# `pm enable <package>` and please report it.
+# Reported on one China-market KD-55X8000C, one evening of use. Re-verified on 5.465 (#4752).
+# If something breaks, re-enable it with `pm enable <package>` and please report it.
 
 # Video/content apps the owner does not use (they start at boot and held ~250 MB of the 1.5 GB)
 com.wasu.wasutvcs                                # 华数TV, preloaded
@@ -84,15 +96,16 @@ com.sony.dtv.b2b.noderuntime.privilege
 # worth leaving on. The owner turns it off on this set by choice; uncomment the line to disable OTA.
 # com.sony.dtv.systemupdate
 
-# USB media players, casting and camera
+# USB media players
 com.sony.dtv.osat.album
 com.sony.dtv.osat.music
 com.sony.dtv.osat.video
-com.sony.dtv.tvcamera                            # 电视摄像机 (no camera on this set)
-com.sony.huey.dlna.module
-com.sony.huey.dlna.renderersettings
-com.sonyericsson.dlna
-com.sonyericsson.dlna.dtcpplayer
+# com.sony.dtv.tvcamera — absent on this model (no camera on the X8000C) (#4752)
+# DLNA stack kept: disabling all four kills Video & TV SideView and phone-to-TV casting.
+# com.sony.huey.dlna.module
+# com.sony.huey.dlna.renderersettings
+# com.sonyericsson.dlna
+# com.sonyericsson.dlna.dtcpplayer
 
 # Screensaver and leftover launcher entry
 com.sony.dtv.braviashow                          # BRAVIA Show DreamService
