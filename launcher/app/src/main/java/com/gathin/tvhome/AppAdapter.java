@@ -557,8 +557,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         if (bakeBatch == null) handler.removeCallbacks(this);
         bakeState = 0;
         for (Holder h : holders) {
-            h.banner.setImageDrawable(null);
-            h.icon.setImageDrawable(null);
+            h.entry = null;
+            strip(h);
         }
         holders.clear();
         cache.clear();
@@ -629,9 +629,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             View label = v.findViewById(R.id.label);
             label.setPadding(label.getPaddingLeft(), label.getPaddingTop(), label.getPaddingRight(), Math.round(4f * density));
         }
-        Holder holder = new Holder(v, listener, animations, advancedEffects, reducedMotion, restNameAlpha, focusOvershoot);
-        holders.add(holder);
-        return holder;
+        return new Holder(v, listener, animations, advancedEffects, reducedMotion, restNameAlpha, focusOvershoot);
     }
 
     @Override
@@ -640,16 +638,15 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
         if (isLibraryAt(position)) return;
         Holder h = (Holder) holder;
         Entry e = items.get(position);
+        // holders lists the bound tiles, for the HARDWARE swap: a tile not yet in it has no entry.
+        if (h.entry == null) holders.add(h);
         h.entry = e;
         if (e.kind == Entry.EMPTY) {
             // A free dock slot keeps its place in the row and the band, but shows nothing and takes no focus.
             h.card.setVisibility(View.INVISIBLE);
             h.card.setFocusable(false);
             h.name.setVisibility(View.INVISIBLE);
-            h.banner.setImageDrawable(null);
-            h.icon.setImageDrawable(null);
-            h.card.setOnClickListener(null);
-            h.card.setOnLongClickListener(null);
+            strip(h);
             return;
         }
         ensureLoaded(e);
@@ -705,6 +702,38 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder>
             }
             return true;
         });
+    }
+
+    /** Takes the artwork and the click listeners, which capture the entry, off a tile's views. */
+    private static void strip(Holder h) {
+        h.banner.setImageDrawable(null);
+        h.icon.setImageDrawable(null);
+        h.card.setOnClickListener(null);
+        h.card.setOnLongClickListener(null);
+    }
+
+    /**
+     * A tile that leaves for the pool, or is thrown away when the pool is full, lets go of its app, so the
+     * adapter keeps neither the tile nor its entry and artwork. Not on detach: a tile in the view cache comes
+     * back without a bind and still needs the HARDWARE swap. The next bind sets everything again.
+     */
+    @Override
+    public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
+        if (!(holder instanceof Holder)) return;
+        Holder h = (Holder) holder;
+        holders.remove(h);
+        h.entry = null;
+        strip(h);
+    }
+
+    /**
+     * A tile scrolled away while its focus animation runs is not recycled but dropped, and onViewRecycled
+     * never hears of it: let go of it here too. Still false, so RecyclerView drops it as it does on its own.
+     */
+    @Override
+    public boolean onFailedToRecycleView(@NonNull RecyclerView.ViewHolder holder) {
+        onViewRecycled(holder);
+        return false;
     }
 
     /** Opens the tile's activity by explicit component, with no extras: a card can name nothing else. */
