@@ -843,6 +843,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return true;
         });
         launcherSettingsButton = cfg.launcherSettingsButton;
+        settingsPillMenu = cfg.settingsPillMenu;
         if (launcherSettingsButton) {
             ((TextView) btnSettings).setText(R.string.launcher_settings);
             ((TextView) btnSettings).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_home_settings_pill, 0, 0, 0);
@@ -850,6 +851,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnSettings.setOnClickListener(v -> {
             if (launcherSettingsButton) startActivityForResult(
                     new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
+            else if (settingsPillMenu) showSettingsMenu(true);
             else open(systemIntent(Settings.ACTION_SETTINGS));
         });
         btnReorder = findViewById(R.id.btnReorder);
@@ -907,7 +909,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             makeIconOnly(btnVpn);
         }
         btnSettings.setOnLongClickListener(v -> {
-            showSettingsMenu();
+            showSettingsMenu(false);
             return true;
         });
 
@@ -3063,6 +3065,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** show_inputs_pill as configured: top_menu clears showInputsPill, so its Inputs row reads this. */
     private boolean showInputsMenuRow = true;
     private boolean launcherSettingsButton;
+    /** settings_pill_menu: plain OK on the Settings pill opens its dropdown, with TV Settings as first row. */
+    private boolean settingsPillMenu;
     /** icon_only_buttons without wifi_label_width: the Wi-Fi pill shows no network name. */
     private boolean wifiIconOnly;
     /** config.xml wifi_status_color: the Wi-Fi icon's green while online and its usual pill colours; null while off. */
@@ -3735,11 +3739,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     /** The header opens launcher settings directly; hold OK keeps the extra home actions available. */
-    private void showSettingsMenu() {
+    private void showSettingsMenu(boolean withTvSettings) {
         View anchor = findViewById(R.id.btnSettings);
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
+        if (withTvSettings) addSettingsMenuRow(rows, popup, R.string.tv_settings,
+                () -> open(systemIntent(Settings.ACTION_SETTINGS)));
         if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
                 new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
         // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the

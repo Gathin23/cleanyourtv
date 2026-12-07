@@ -317,6 +317,12 @@
     <!-- A direct Launcher settings action instead of TV Settings in the header (or top_menu).
          Off by default; a theme can set "launcher_settings_button": true. -->
     <bool name="launcher_settings_button">false</bool>
+    <!-- Plain OK on the Settings pill opens its dropdown menu (Launcher settings, Edit dock, Reorder…),
+         with TV system settings as the first row. Off by default: OK goes straight to TV Settings.
+         Hold OK always opens the menu, settings_pill_menu only changes what a plain press does.
+         No effect when top_menu or launcher_settings_button is on.
+         Can also be set with "settings_pill_menu": true in a theme's config.json. -->
+    <bool name="settings_pill_menu">false</bool>
     <!-- The dock band as light frosted glass, like the Inputs, Wi-Fi and Settings pills, so a sky or wallpaper shows
          through it. false (the default) keeps the solid near-black band, or the cinematic shelf's dark glass. Can
          also be set with "dock_glass": true in a theme's config.json. -->
