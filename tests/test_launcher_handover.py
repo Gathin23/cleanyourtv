@@ -100,6 +100,10 @@ def run(command):
         # answers with Android's chooser even though set-home-activity succeeded (#4068).
         if state["second_home"] and state["home"] == NEW:
             return "android\n"
+        # OEM firmware (TELESystem UPT24K, FrameworkCustomization:PMSImpl) overrides resolve-activity
+        # with FallbackHome after the stock launcher is disabled, even when set-home-activity succeeded.
+        if state["fallback_home"] and state["home"] == NEW:
+            return "com.android.tv.settings/.system.FallbackHome\n"
         # An unknown third-party launcher owns Home: initial detection cannot match a known stock
         # launcher and must refuse with the candidates listed (#3471).
         if state["foreign_home"]:
@@ -179,6 +183,7 @@ class HandoverTest(unittest.TestCase):
             "link_lost": False,
             "second_home": False,
             "foreign_home": False,
+            "fallback_home": False,
             "commands": [],
         }
         state.update(overrides)
@@ -307,6 +312,28 @@ class HandoverTest(unittest.TestCase):
         # a kept handover (the maintainer's catch on #4068).
         result, state = self.handover(second_home=True, set_home_fails=True)
         self.assertNotEqual(result.returncode, 0, "a failed set-home must not be accepted as a tie")
+        self.assertIn("owns Home again", result.stderr)
+        self.assertNotIn("Installed.", result.stdout)
+        self.assertFalse(state["stock_disabled"], "the stock launcher must be re-enabled on rollback")
+        self.assertTrue(any("pm enable --user 0" in c for c in state["commands"]))
+
+    def test_fallbackhome_is_not_rolled_back(self):
+        # OEM firmware (TELESystem UPT24K) overrides resolve-activity with FallbackHome after the
+        # stock launcher is disabled, even though set-home-activity succeeded. The script must not
+        # treat FallbackHome as a failed handover and roll back (#4439).
+        result, state = self.handover(fallback_home=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Installed.", result.stdout)
+        self.assertTrue(state["stock_disabled"], "a correct handover must not be rolled back")
+        self.assertEqual(state["home"], NEW_HOME)
+        self.assertFalse(any("pm enable --user 0" in c for c in state["commands"]),
+                         "the stock launcher must not be re-enabled when our launcher is a HOME claimant")
+
+    def test_fallbackhome_after_a_failed_set_home_is_rolled_back(self):
+        # FallbackHome appears both after a successful handover AND after a silent set-home failure on
+        # OEM firmware; a failed set-home must still roll back, not be mistaken for a kept handover.
+        result, state = self.handover(fallback_home=True, set_home_fails=True)
+        self.assertNotEqual(result.returncode, 0, "a failed set-home must not be accepted as FallbackHome override")
         self.assertIn("owns Home again", result.stderr)
         self.assertNotIn("Installed.", result.stdout)
         self.assertFalse(state["stock_disabled"], "the stock launcher must be re-enabled on rollback")

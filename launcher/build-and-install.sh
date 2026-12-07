@@ -233,6 +233,19 @@ if [ "$HOME_NOW" = android ] && [ "$SET_HOME_OK" = yes ]; then
     echo "Home is Android's chooser; set-home-activity reported Success and com.gathin.tvhome is a registered HOME candidate (a second launcher also claims Home), so the handover is kept."
   fi
 fi
+# Some OEM firmware (TELESystem UPT24K, FrameworkCustomization:PMSImpl) overrides resolve-activity
+# with com.android.tv.settings/.system.FallbackHome after the stock launcher is disabled, even when
+# set-home-activity reported Success. That is a correct handover, not a failure, as long as our
+# launcher is a HOME claimant; guard against set-home-activity failing silently, same as the chooser
+# guard above (#4439).
+if printf '%s\n' "$HOME_NOW" | grep -q 'FallbackHome' && [ "$SET_HOME_OK" = yes ]; then
+  CLAIMANTS=$("$PY" -I ../tools/tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME' \
+    | tr -d '\r' | grep -o '[A-Za-z0-9_.]*/' | tr -d / | sort -u)
+  if printf '%s\n' "$CLAIMANTS" | grep -qx com.gathin.tvhome; then
+    HOME_NOW=com.gathin.tvhome/fallback
+    echo "Home resolves to FallbackHome; set-home-activity reported Success and com.gathin.tvhome is a registered HOME candidate (OEM firmware override), so the handover is kept."
+  fi
+fi
 case "$HOME_NOW" in
   com.gathin.tvhome/*) echo "Home now resolves to $HOME_NOW" ;;
   *)
