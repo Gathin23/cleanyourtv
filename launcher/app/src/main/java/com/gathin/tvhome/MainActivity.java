@@ -44,6 +44,7 @@ import android.os.Bundle;
 import android.os.Environment;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.PowerManager;
 import android.os.Looper;
 import android.os.SystemClock;
 import android.provider.Settings;
@@ -213,6 +214,42 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean inputsConnectedOnly;
     /** config.xml inputs_cec_state_only: only CEC device rows show a connection state, bare HDMI ports none. */
     private boolean inputsCecStateOnly;
+    /** config.xml auto_switch_input: the last state seen per input, and the port that just came on. */
+    private boolean autoSwitchInput;
+    private final java.util.HashMap<String, Integer> inputStates = new java.util.HashMap<>();
+    private String autoSwitchId;
+    /** config.xml resume_input_on_wake. leftForInput: Home was left for an input and not shown since; inputAtSleep:
+     *  it still was when the screen went off, so the first Home the firmware puts up at power-on goes back to it. */
+    private boolean resumeInputOnWake;
+    private boolean leftForInput;
+    private boolean inputAtSleep;
+    private final BroadcastReceiver sleepReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
+                inputAtSleep = leftForInput;
+            } else if (resumed) {
+                resumeInputAfterSleep();
+            } else {
+                inputAtSleep = false;   // the input is still in front: the firmware put no Home over it
+            }
+        }
+    };
+    /** Run a moment after the port came on, so a device that flickers while it starts is switched to once, and only
+     *  if it is still on, the screen is on and it is a visible HDMI port (not a CEC device under one). */
+    private final Runnable autoSwitch = () -> {
+        TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
+        PowerManager pm = getSystemService(PowerManager.class);
+        if (tim == null || pm == null || !pm.isInteractive()) return;
+        try {
+            TvInputInfo info = tim.getTvInputInfo(autoSwitchId);
+            if (info == null || !info.isPassthroughInput() || info.getParentId() != null || info.isHidden(this)
+                    || tim.getInputState(autoSwitchId) != TvInputManager.INPUT_STATE_CONNECTED) return;
+        } catch (RuntimeException e) {
+            return;
+        }
+        openInput(autoSwitchId);
+    };
     private boolean shamsi;
     /** greeting_name: said after the greeting, which is shown in capitals. */
     private String greetingName = "";
@@ -404,6 +441,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         @Override
         public void onInputAdded(String inputId) {
             updateInputsButton();
+            if (autoSwitchInput) noteInputState(inputId);
+        }
+
+        @Override
+        public void onInputStateChanged(String inputId, int state) {
+            if (!autoSwitchInput) return;
+            Integer before = inputStates.put(inputId, state);
+            if (!InputFold.comesOn(before == null ? -1 : before, state)) return;
+            autoSwitchId = inputId;
+            handler.removeCallbacks(autoSwitch);
+            handler.postDelayed(autoSwitch, 1500);
         }
 
         @Override
@@ -601,6 +649,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         showStats = cfg.showStats;
         inputsConnectedOnly = cfg.inputsConnectedOnly;
         inputsCecStateOnly = cfg.inputsCecStateOnly;
+        autoSwitchInput = cfg.autoSwitchInput;
+        resumeInputOnWake = cfg.resumeInputOnWake;
         shamsi = cfg.shamsiDate;
         lunarDate = findViewById(R.id.lunarDate);
         lunar = cfg.lunarDate;
@@ -974,6 +1024,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else {
             registerReceiver(packageReceiver, packageFilter);
         }
+        if (resumeInputOnWake) {
+            IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);
+            screen.addAction(Intent.ACTION_SCREEN_ON);
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(sleepReceiver, screen, Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(sleepReceiver, screen);
+            }
+        }
         if (openOnStartOnWake) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 registerReceiver(wakeReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON), Context.RECEIVER_NOT_EXPORTED);
@@ -995,7 +1054,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // the previous Home and its bitmaps behind.
         ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
-        if (tim != null) tim.registerCallback(inputCallback, handler);
+        if (tim != null) {
+            tim.registerCallback(inputCallback, handler);
+            if (autoSwitchInput) {
+                for (TvInputInfo info : tim.getTvInputList()) noteInputState(info.getId());
+            }
+        }
         if (cm != null) {
             cm.registerDefaultNetworkCallback(networkCallback);
             cm.registerNetworkCallback(new NetworkRequest.Builder()
@@ -1126,6 +1190,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onResume();
         resumed = true;
         inFront = true;
+        // resume_input_on_wake: the Home the firmware shows at power-on goes straight back to the input. Any other
+        // Home means the person is on Home, so a later sleep does not count as asleep on an input.
+        if (inputAtSleep && getSystemService(PowerManager.class).isInteractive()) resumeInputAfterSleep();
+        else leftForInput = false;
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -1449,10 +1517,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             unregisterReceiver(storageReceiver);
             waitingForStorage = false;
         }
+        if (resumeInputOnWake) unregisterReceiver(sleepReceiver);
         wallpaperPlayer.close();
         ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);   // as registered
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tim != null) tim.unregisterCallback(inputCallback);
+        handler.removeCallbacks(autoSwitch);
         if (cm != null) {
             cm.unregisterNetworkCallback(networkCallback);
             cm.unregisterNetworkCallback(vpnCallback);
@@ -3302,6 +3372,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnInputs.setVisibility(any ? View.VISIBLE : View.GONE);
     }
 
+    /** auto_switch_input: remember an input's state, so its next change can tell whether it came on. */
+    private void noteInputState(String inputId) {
+        TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
+        try {
+            if (tim != null) inputStates.put(inputId, tim.getInputState(inputId));
+        } catch (RuntimeException ignored) {
+        }
+    }
+
     /** boot_to_live_tv, or the Open on start app: the first time Home comes up after the TV starts, open that app
      *  instead. Once per boot, keyed on Settings.Global.BOOT_COUNT and committed to disk before the app starts: on a
      *  low-memory TV the app can push the launcher out of memory, and an apply() still in flight was lost then, so
@@ -3414,7 +3493,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      *  with that scheme and no MIME type. A player guarded by a permission this build does not declare
      *  throws SecurityException, which used to take Home down with it (YaOS before the manifest asked
      *  for ACCESS_TV_SOURCE). */
+    /** resume_input_on_wake: the Live TV app's own launch intent brings its task back, on the input it was showing. */
+    private void resumeInputAfterSleep() {
+        inputAtSleep = false;
+        Intent i = liveTvIntent();
+        if (i == null) return;
+        open(i);
+        leftForInput = true;
+    }
+
     private void openInput(String inputId) {
+        leftForInput = true;
         // A CEC device is a child input of its HDMI port; the vendor source number belongs to the port
         // (MiTV-MFFU0). Only that lookup uses the parent: the generic path below still opens the child.
         String sourceId = inputId;

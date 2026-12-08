@@ -66,6 +66,8 @@ rule sit on its wanted list until a screenshot arrives.
 | `power_on_home_always` | <img src="switches/power_on_home_always.jpg" width="320" alt="power_on_home_always on a TV"> |
 | `inputs_connected_only` | <img src="switches/inputs_connected_only.jpg" width="320" alt="inputs_connected_only on a TV"> |
 | `inputs_cec_state_only` | <img src="switches/inputs_cec_state_only.jpg" width="320" alt="inputs_cec_state_only: Steam Deck · HDMI 1 Connected, the bare HDMI 2 with no state, on a TV"> |
+| `auto_switch_input` | <img src="switches/auto_switch_input.jpg" width="320" alt="auto_switch_input: the TV switched from Home to HDMI 3 as its cable was plugged in, Device connected to HDMI3"> |
+| `resume_input_on_wake` | <img src="switches/resume_input_on_wake.jpg" width="320" alt="resume_input_on_wake: the TV back on HDMI 3 at power-on, its input banner instead of Home"> |
 | `icon_tiles` | <img src="switches/icon_tiles.jpg" width="320" alt="icon_tiles: an app drawn from its icon in the grid on a TV"> |
 | `game_day` | <img src="switches/game_day.jpg" width="320" alt="game_day: Minnesota Vikings at Detroit Lions, Kickoff in 5d 13h, with four dots, under the clock on a TV"> |
 | `clock_format` | <img src="switches/clock_format.jpg" width="320" alt="clock_format on a TV"> |
