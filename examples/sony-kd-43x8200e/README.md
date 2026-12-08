@@ -95,3 +95,8 @@ tools\venv\Scripts\python.exe -I tools\adb-closed.py <tv ip>
 
 Only the tool saying "closed" counts. Port 5555 is plaintext; `docs/DOS-AND-DONTS.md` requires it to be
 closed when the job ends.
+
+## Public mirror
+
+The same folder, plus the setup notes for this set, is mirrored at
+<https://github.com/nrv-96/cleanyourtv-sony-kd-43x8200e> — useful while this list is not merged yet.
