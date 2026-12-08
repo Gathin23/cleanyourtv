@@ -545,7 +545,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         // TV apps launch with the same leanback intent as from the stock launcher or the remote, so an app
         // already running resumes instead of restarting; only phone apps added from the library use plain MAIN.
         if (leanbackPackages.contains(e.pkg)) i.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
-        String action = AMAZON_STORE.equals(e.pkg) ? AMAZON_STORE_ACTION : launchActions.get(e.pkg);
+        String action = launchActions.get(e.pkg);
+        if (action == null && AMAZON_STORE.equals(e.pkg)) action = AMAZON_STORE_ACTION;
         String inputId = LaunchActions.inputId(action);
         if (inputId != null) {
             listener.onOpenInput(inputId);
