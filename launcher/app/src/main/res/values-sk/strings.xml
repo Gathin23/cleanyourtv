@@ -30,7 +30,7 @@
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN vypnutá</string>
     <string name="home_settings">Vybrať predvolenú domovskú obrazovku</string>
-    <string name="home_settings_help">Vyberte pôvodnú domovskú obrazovku, ak už nechcete používať Clean TV OS ako Domov, alebo Clean TV OS, ak sa chcete vrátiť. Pôvodný spúšťač musí byť zapnutý a televízor musí ponúkať výber domovskej obrazovky; ak bol vypnutý, najprv spustite skript na obnovenie.</string>
+    <string name="home_settings_help">Vyberte pôvodnú domovskú obrazovku, ak už nechcete používať TeeVee ako Domov, alebo TeeVee, ak sa chcete vrátiť. Pôvodný spúšťač musí byť zapnutý a televízor musí ponúkať výber domovskej obrazovky; ak bol vypnutý, najprv spustite skript na obnovenie.</string>
     <string name="launcher_settings">Nastavenia spúšťača</string>
     <string name="native_settings">Systémové nastavenia</string>
     <string name="columns_label">Aplikácií v riadku</string>

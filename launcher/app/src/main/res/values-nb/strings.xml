@@ -27,7 +27,7 @@
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN er av</string>
     <string name="home_settings">Velg standard startskjerm</string>
-    <string name="home_settings_help">Velg den opprinnelige startskjermen for å slutte å bruke Clean TV OS, eller velg Clean TV OS for å bytte tilbake. Den opprinnelige startskjermen må være aktivert, og TV-en må støtte valg av startskjerm. Kjør tilbakeføringsskriptet først hvis den ble deaktivert.</string>
+    <string name="home_settings_help">Velg den opprinnelige startskjermen for å slutte å bruke TeeVee, eller velg TeeVee for å bytte tilbake. Den opprinnelige startskjermen må være aktivert, og TV-en må støtte valg av startskjerm. Kjør tilbakeføringsskriptet først hvis den ble deaktivert.</string>
     <string name="launcher_settings">Innstillinger for startskjermen</string>
     <string name="native_settings">Produsentinnstillinger</string>
     <string name="columns_label">Apper per rad</string>

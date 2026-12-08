@@ -46,7 +46,7 @@
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN izklopljen</string>
     <string name="home_settings">Izberi privzeti začetni zaslon</string>
-    <string name="home_settings_help">Če želite uporabljati prvotni začetni zaslon, izberite prvotni zaganjalnik. Za vrnitev izberite Clean TV OS. Televizor mora podpirati izbiro začetnega zaslona. Če je prvotni zaganjalnik onemogočen, ga najprej omogočite z obnovitveno skripto.</string>
+    <string name="home_settings_help">Če želite uporabljati prvotni začetni zaslon, izberite prvotni zaganjalnik. Za vrnitev izberite TeeVee. Televizor mora podpirati izbiro začetnega zaslona. Če je prvotni zaganjalnik onemogočen, ga najprej omogočite z obnovitveno skripto.</string>
     <string name="launcher_settings">Nastavitve zaganjalnika</string>
     <string name="native_settings">Nastavitve televizorja</string>
     <string name="columns_label">Število aplikacij v vrstici</string>
