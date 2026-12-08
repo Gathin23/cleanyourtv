@@ -20,6 +20,9 @@ were kept enabled but not tested. Nothing came back on after a reboot.
 Take a full backup before any change (package lists, settings, getprop) into the gitignored
 `backup/` folder; on this unit nothing was disabled beforehand.
 
+A second unit, a TCL 55C7L in Italy on the same build, kept the Google TV home and ships its own list:
+[Second unit: TCL 55C7L, Italy](#second-unit-tcl-55c7l-italy).
+
 ## Connecting to the TV
 
 Every command below needs network debugging on the TV:
@@ -151,3 +154,30 @@ is unencrypted. Close it when you're done:
 ```sh
 tools/venv/bin/python -I tools/adb-closed.py 192.168.1.50
 ```
+
+## Second unit: TCL 55C7L, Italy
+
+A 55" C7L bought in Italy in November 2026: same product (G08_4K_GB) and firmware build
+(UTT2.250416.001 AU02) as the 65" set above, EU firmware (MediaTek MT9653, TCL version
+V8-0012T01-LF1V643), set up in Google TV's basic TV mode with no Google account. The owner kept the stock
+Google TV home, so no launcher, no `config.json` and no screensaver change: the screensaver was simply
+switched off in Settings.
+
+[debloat-55c7l.txt](debloat-55c7l.txt) is the list for it. It disables 21 packages: the retail demo, TCL's
+help apps, logs and Google feedback, TCL promos and the partner auto-installer, TCL Live, T-Cast's phone app,
+the soundbar updater, the hearing test, the mic-button layer, Google text-to-speech, calendar sync and the
+Android 14 ad services. Netflix and Prime Video were off on this set too; they are commented out in the list,
+because the streaming apps are each owner's choice.
+
+Unlike debloat.txt it keeps `com.tcl.ttvs` (it also carries the firmware updater and the System update
+screens), `com.tcl.partnercustomizer`, `com.tcl.interactive`, `com.tcl.guard` and
+`com.google.android.partnersetup`; the list's header says why for each.
+
+Apply and undo:
+
+```sh
+TV_HOST=192.168.1.50 tools/disable.sh examples/tcl-65c7l-google-tv/debloat-55c7l.txt
+TV_HOST=192.168.1.50 tools/restore.sh examples/tcl-65c7l-google-tv/debloat-55c7l.txt
+```
+
+Close ADB afterwards as in [When you're done](#when-youre-done).
