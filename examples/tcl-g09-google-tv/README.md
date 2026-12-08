@@ -210,6 +210,54 @@ Undo: `TV_HOST=<tv ip> tools/restore.sh examples/tcl-g09-google-tv/debloat-50p7k
   (`logcat -b events | grep wm_set_resumed_activity`), so neither `power_on_home` nor `boot_to_live_tv` is set.
 - With Location off (the default here), the Wi-Fi pill says "Wi-Fi" rather than the network name.
 
+## Smart TV Pro (G09, AS23, Brazil): HDMI-only, no key helper
+
+Another AS23 unit: system model `Smart TV Pro`, product `G09_4K_GB`, Google TV / Android 12 (SDK 31), firmware
+`STT2.230203.001.AS23`, TCL software version `V8-0013T02-LF1V144` (Settings → About), on Wi-Fi. Set up on
+4 December 2026 with this folder's `debloat.txt` minus `com.tcl.ttvs` (the firmware updater here, as on the
+50P7K above) and the Clean Your TV launcher as Home, through two reboots, with Home, Input, the gear and a held
+volume checked on the real remote. Used for HDMI only, so the owner had no use for the app buttons and chose the
+volume ramp: `launcher/build-and-install.sh` ran without `INPUT_KEY_SERVICE` or `HOME_KEY_SERVICE`, and
+`enabled_accessibility_services` stayed empty.
+
+- **The gear works with no helper bound.** `"settings_key_keycodes": [83]` in the theme lets the launcher's own
+  window take the gear (`KEYCODE_NOTIFICATION`, scan 561) on Home and open Settings, while holding Volume Up or
+  Down still ramps, since no key-filtering service is bound. Only on Home: inside an HDMI input the press goes to
+  `com.tcl.tv`. The app buttons (Netflix, Prime Video, YouTube) stay dead on this route.
+- **`com.tcl.channelplus` came back enabled after each of the two reboots**; nothing else did. The 50P7K above
+  saw nothing come back on the same firmware, so it differs between units. Leave it rather than
+  disabling it after every boot.
+- **HDMI tiles in the dock.** `launch_actions` turns a tile into an input switch, one input per package, so three
+  TCL packages that are on screen anyway carry the three HDMI ports, renamed with `app_labels`. On this board
+  `HW15`, `HW16` and `HW17` are HDMI 1, 2 and 3: `com.tcl.tv` logs `label='HDMI 3'` for `HW17` when switching.
+  The `com.tcl.suspension` and `com.tcl.dashboard` tiles are given up for it; the Input button still opens the
+  source panel.
+
+  ```json
+  "dock_apps": ["com.tcl.tv", "com.tcl.suspension", "com.tcl.dashboard", "com.android.tv.settings"],
+  "launch_actions": [
+    "com.tcl.tv=input:com.tcl.tvinput/.TvPassThroughService/HW15",
+    "com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW16",
+    "com.tcl.dashboard=input:com.tcl.tvinput/.TvPassThroughService/HW17"
+  ],
+  "app_labels": ["com.tcl.tv=HDMI 1", "com.tcl.suspension=HDMI 2", "com.tcl.dashboard=HDMI 3"],
+  "app_banners": ["com.tcl.tv=banner_tv", "com.tcl.suspension=banner_tv", "com.tcl.dashboard=banner_tv"],
+  "hidden_apps": [],
+  "settings_key_keycodes": [83]
+  ```
+- **Usage & Diagnostics is blank with setupwraith disabled** (Settings → Privacy): the page is a slice from
+  setupwraith's `com.google.android.settings.usage` provider, like the Accounts panel on the Chile units below.
+  To reach it, `pm enable com.google.android.tungsten.setupwraith`, change the setting without pressing Home,
+  then disable the wizard again. The Wi-Fi network has to belong to `com.android.tv.settings` first, as above.
+- **"Microphone ... enabled" at power-on** is the TV's built-in far-field mic: TCL's `TclMicStatusManager` in
+  system_server reads the hardware slide switch (`tcl_speech_switch`, kept in `persist.tcl.far_field_mic_status`)
+  at boot. No package controls it and the shell cannot change it; sliding the switch on the set to off does, and
+  the property reads `0` afterwards.
+- Also off on this unit, the owner's choices and not in `debloat.txt`: `com.tcl.miracast`, `com.tcl.airplay2`,
+  `com.amlogic.airplay`, `com.netflix.tokenmanager` (Netflix itself unused), `com.android.printspooler`,
+  `com.google.android.syncadapters.calendar`, `com.android.dreams.basic` and `com.droidlogic.imageplayer`
+  (a full-screen image viewer only). HDMI and Settings worked afterwards; checked over one evening, not several days.
+
 ## TCL 50C6KS and 50P7L (G09, AS24, Chile)
 
 Two more units, set up on 13 and 14 November 2026 and reboot-checked: a **TCL 50C6KS** (product `G09_4K_GB`)
