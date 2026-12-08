@@ -43,6 +43,12 @@ stale with the suite green. The pages are found by their paragraph now, so this 
 third, which arrived with the Uzbek translation) and any translation that copies the story are read
 without a name being added here.
 
+One article listed twice under two of an outlet's own addresses was outside every check above: the rows
+were compared by their URL, and Showmetech's piece sat in the Brazil section as its old slug - which answers
+with a redirect to the other - and as the permalink that slug redirects to, so the list counted one article
+twice in every total. The outlet and the headline are the two things those rows cannot differ in, and they
+are read together now.
+
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
 import re
@@ -442,6 +448,31 @@ class PressCountsTest(unittest.TestCase):
             for url in LINK.findall("\n".join(rows)):
                 self.assertNotIn(url, seen, f"{url} is in both {seen.get(url)} and {name}")
                 seen[url] = name
+
+    def test_one_outlet_does_not_carry_the_same_headline_twice(self):
+        # The check above reads one address per row, so it cannot see one article filed under two of an
+        # outlet's own addresses: Showmetech's piece sat in the Brazil section twice, as
+        # ia-remover-anuncios-... (which now answers with a redirect to the other) and as
+        # tv-vibecoding-..., the address the first one's canonical names - two rows, one article, and
+        # every total on the front pages one too high. docs/workflows/press.md step 1 says a link that
+        # redirects goes in the row that is already there; the outlet and the headline are what the two
+        # rows keep in common, so they are what this reads.
+        headline = re.compile(r"\[([^\]]+)\]")
+        seen = {}
+        for name, rows in self.sections:
+            for row in rows:
+                cells = [c.strip() for c in row.strip().strip("|").split("|")]
+                if len(cells) < 2:
+                    continue
+                found = headline.search(cells[1])
+                key = (cells[0], found.group(1) if found else cells[1])
+                before = seen.get(key)
+                with self.subTest(section=name, outlet=cells[0]):
+                    self.assertIsNone(before, f"{cells[0]} carries the same headline twice, in "
+                                              f"{before[0] if before else ''} and {name}: one article, "
+                                              "one row, with the address it redirects to in the row "
+                                              "that is already there")
+                seen[key] = (name, LINK.findall(row))
 
 
 class PressVideosTest(unittest.TestCase):
