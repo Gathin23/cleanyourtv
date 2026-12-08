@@ -22,7 +22,7 @@ if [ "${1:-}" = --uninstall ]; then
   exit 0
 fi
 
-(cd "$HERE" && ./gradlew assembleRelease -q) || { echo "build failed (JDK 17 and Android SDK 34 needed; see launcher/README)" >&2; exit 1; }
+(cd "$HERE" && ./gradlew assembleRelease -q) || { echo "build failed (JDK 17 and Android SDK 34 needed; see CONTRIBUTING.md#2-improve-the-launcher)" >&2; exit 1; }
 "$PY" -I "$TOOLS/b64push.py" "$HERE/app/build/outputs/apk/release/app-release.apk" /data/local/tmp/photodream.apk >/dev/null
 OUT="$(tv 'pm install -r /data/local/tmp/photodream.apk; rm -f /data/local/tmp/photodream.apk')"
 echo "$OUT"
