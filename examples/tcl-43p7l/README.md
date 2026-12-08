@@ -61,3 +61,32 @@ folder's `config.json` (push it with `tools/theme.sh`, or copy the keys into
 - From standby the TV comes back to the last input (HDMI 1). After a power cut it boots to Home;
   `boot_to_live_tv` with the HDMI 1 launch action would open HDMI 1 instead.
 - AirPlay worked with the list applied, once the key was there. Miracast and T-Cast were kept; not tested.
+
+## Second unit
+
+A second **TCL 43P7L**, sold in Czechia (EPREL model `43P7LX1`), with the same product and firmware and
+software `V8-R75PT01-LF1V558`, on Ethernet. Its owner kept the **stock Google TV launcher as Home** and installed
+no key helper, so it ran the list without the last block (setupwraith and launcherx), plus the lines at the end of
+`debloat.txt` marked for it. One reboot check: every package it disabled stayed off, Home stayed on launcherx and
+HDMI 1 (`HW15`) still switched.
+
+Remote buttons with the stock Home, after `com.tcl.partnercustomizer` was disabled (checked with the real remote):
+
+| Button | Keycode / scancode | What it does here |
+|---|---|---|
+| YouTube | scancode 245 | YouTube, still |
+| Netflix | 4062 / scancode 242 | nothing |
+| Prime Video | 4099 / scancode 752 | nothing |
+| TCL Channel | 4020 / scancode 227 | nothing |
+| Disney+ | scancode 762 | nothing |
+| Unlabelled media button | scancode 236 | nothing (it opens `com.tcl.ui_mediaCenter`, disabled here) |
+| Input, mic, volume, Home | | unchanged |
+
+- With partnercustomizer enabled, the Netflix, Prime Video, Disney+ and TCL Channel buttons open the app, or its
+  Play Store page when the app is missing or disabled. This owner wanted them dead; re-enable partnercustomizer
+  to get them back.
+- On this unit the YouTube button kept working with partnercustomizer disabled, so on the stock Home it does not
+  depend on it.
+- The owner kept YouTube, the Assistant and `com.google.android.tv.remote.service` (mic button, phone remote),
+  `com.tcl.ttvs` (firmware updates) and the ambient screensaver.
+
