@@ -1,0 +1,79 @@
+# TCL 85QM7K (85" QM7K QD-Mini LED, model "Smart TV Pro", device G08, product G08_4K_US), US
+# Google TV on Android 12 (SDK 31), build STT2.230203.001 AS83, TCL firmware V8-0012T02-LF1V134.
+# The same G08 board as examples/tcl-g08-us-google-tv and tcl-qm6k-google-tv, on an older Android 12 build. Those
+# two lists were the starting point, filtered to the packages this set actually has installed.
+#
+# Tested from 2 December 2026 on one set. The first 29 packages were disabled in four batches with
+# tools/disable.sh; after a reboot `pm list packages -d` was identical and AirPlay, Cast, the phone remote and
+# Wi-Fi all still worked. launcherx and setupwraith (the last group) went off later for a custom launcher, and the
+# TV was rebooted again: it came up on that launcher with Wi-Fi connected and nothing re-enabled. One package
+# (com.tcl.channelplus) was turned back on after a day; see its line.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-85qm7k-google-tv/debloat.txt
+# Check:   TV_HOST=<tv ip> tools/venv/bin/python -I tools/check.py examples/tcl-85qm7k-google-tv/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-85qm7k-google-tv/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# ADB: Settings > System > About > Android TV OS build (tap 7 times), then Developer options > USB debugging and
+# Network debugging. Switch both off again when you are done; tools/adb-closed.py <tv ip> reports the port closed.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx. Live TV / HDMI app: com.tcl.tv.
+# The last group turns off the stock launcher and the setup wizard. Install your launcher and make it Home first,
+# and join Wi-Fi again in Settings before disabling setupwraith: a network the setup wizard created belongs to it,
+# and goes when it does.
+#
+# Left enabled on purpose: com.google.android.tv.remote.service (the Google TV phone remote), com.google.android.apps.mediashell
+# (Cast), com.tcl.airplay2, com.mediatek.AirplayAPK, com.mediatek.airplaydaemon (AirPlay), com.tcl.ttvs (firmware
+# updates; turn ACR off in Settings > Privacy instead), com.tcl.smartalexa, com.tcl.tv, com.tcl.tvinput,
+# com.tcl.suspension (the Input button's panel), com.tcl.gamebar, com.tcl.systemserver, com.tcl.providers.config,
+# com.tcl.globalkeyoverlay, com.tcl.initsetup, com.tcl.useragreement, com.tcl.factory.view, com.tcl.autopair,
+# com.tvos, com.google.android.inputmethod.latin, com.google.android.katniss (voice), com.google.android.tts.
+
+# Retail demo, hotel mode, TCL promos and FAST channels
+com.tcl.exhibit                        # store demo
+com.tcl.esticker                       # retail-demo sticker
+com.tcl.hotelmenu                      # hotel-mode portal
+com.tcl.messagebox                     # TCL push messages and promos
+com.tcl.tv.plus                        # TCL TV+ content app
+# com.tcl.channelplus                  # TCL Channel: re-enabled after a day, its free channels are the Live TV app's channels on a set with no antenna
+com.tcl.tv.tclhome_passive             # pushes TCL content to the home screen at boot
+com.tcl.ocean.instructions             # e-manual
+
+# Telemetry, silent installers, partner attribution
+com.tcl.logkit                         # log capture and upload
+com.tcl.usercenter                     # TCL account sign-in nags
+com.tcl.partnercustomizer              # TCL tweaks to Google TV home rows
+com.tcl.interactive                    # TCL TIAS background service
+com.tcl.smartlink.core                 # bundles a silent app installer
+android.autoinstalls.config.google.gtvpai   # silently installs partner apps
+com.google.android.partnersetup        # RLZ partner-attribution pings
+com.google.android.feedback            # feedback reports to Google
+
+# Google extras
+com.google.android.apps.tv.dreamx      # ambient mode screensaver (shows promos); the basic Colors one remains
+com.google.android.play.games          # Play Games
+com.google.android.onetimeinitializer  # setup leftovers
+com.google.android.syncadapters.calendar
+com.android.printspooler               # printing
+
+# Streaming preloads. This set has these off; uncomment the ones you don't use.
+# com.google.android.youtube.tvmusic   # YouTube Music
+# com.google.android.videos            # Play Movies & TV
+# com.hulu.livingroomplus              # Hulu
+# com.wbd.stream                       # Max
+# com.tubitv                           # Tubi
+# com.instagram.airwave                # Instagram
+# com.haystack.android                 # Haystack News
+# com.google.android.youtube.tvunplugged   # YouTube TV
+
+# Optional, kept on this set
+# com.tcl.dashboard                    # TCL Home panel and promos; the G08 US list disables it, the QM6K list keeps it
+# com.tcl.UpdatePeripheral             # TCL soundbar firmware updates
+# com.tcl.t_solo                       # Bluetooth "listen alone" (headphones through the TV)
+# com.tcl.hearaid                      # TCL sound-field settings
+# com.tcl.ui_mediaCenter               # USB media player
+# com.google.android.marvin.talkback   # screen reader
+# com.tcl.onlinesupport                # restarts even when disabled on this build, so pointless
+
+# Stock launcher and setup wizard, for a custom launcher (see the header: launcher first, Wi-Fi re-joined first)
+com.google.android.apps.tv.launcherx      # Google TV's launcher (Home, recommendations, profiles)
+com.google.android.tungsten.setupwraith   # setup wizard; claims Home once launcherx is off
