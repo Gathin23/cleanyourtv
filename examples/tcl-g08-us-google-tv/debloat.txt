@@ -36,6 +36,9 @@
 # com.tcl.smartlink.core, com.tcl.UpdatePeripheral, com.google.android.partnersetup.
 # Fifth unit (98-inch, AU14) disabled com.tcl.ttvs and com.tcl.UpdatePeripheral as well, at the owner's choice,
 # with nothing missed but firmware and soundbar updates (README.md, fifth unit).
+# Eighth unit (65Q750G, AU14) disabled com.tcl.smartlink.core and the two spare webviews with tools/disable.sh
+# on 5 December 2026, and they stayed disabled through a reboot. One day of use, so they are commented out at the
+# end of the extras group rather than sent (README.md, eighth unit).
 #
 # Differences from the C755 list: com.tcl.dashboard, com.tcl.hearaid and com.tcl.t_solo are disabled here
 # (the C755 list keeps them); everything under "Streaming preloads" is the US set's own.
@@ -68,6 +71,10 @@ com.google.android.onetimeinitializer
 com.tcl.usercenter                     # TCL account
 com.tcl.browser
 com.tcl.channelplus                    # TCL Live FAST channels (a Live TV input)
+# Eighth unit only, one day of use; uncomment the ones you want off
+# com.tcl.smartlink.core               # TCL's silent app installer
+# com.tcl.android.webview              # spare webview (Google's WebView stays)
+# com.mediatek.support.webview         # spare webview
 
 # Alexa and AirPlay, off by choice
 com.tcl.smartalexa

@@ -20,15 +20,64 @@
 # each, OTA kept: normal boot every time, all 7 inputs (HDMI 1-4, composite, two tuners) still
 # registered, HDMI switching from the launcher and Chromecast work. Fresh on that set, not yet lived
 # with for weeks.
+# Hisense 75U7G (75" ULED, 2021), US, 2026-12-03: same board, model string and build. The Hisense,
+# Google and by-choice groups applied in four batches with a screenshot between each, then two
+# reboots: everything applied stayed disabled, Home came back on the installed launcher, Wi-Fi
+# reconnected on its own, and all 7 inputs (HDMI 1-4, composite, two tuners) were still registered,
+# with HDMI switching and CEC device names working from the launcher's Inputs menu. One session,
+# not lived with for days.
+# OTA kept on this unit by choice: docs/devices/hisense-55u8g.md associates com.hisense.remoteupgrade
+# with Bluetooth remote-connection integration on that sibling, so the three updater packages were
+# left enabled rather than risk the remote.
+# Already disabled before this session started: Netflix, Chromecast (mediashell), katniss, Play
+# Games, Google TV movies, YouTube Music, the Hisense browser, Pandora, Vudu, both VIDAA packages and
+# the calendar provider. This unit had been cleaned up by its owner before, so that is not
+# necessarily factory state, and casting was not re-checked because mediashell was already off.
+# A third-party launcher (com.spocky.projengmenu, Projectivy) was installed here and claimed HOME
+# alongside tvlauncher; it was disabled before the swap so nothing competed for Home.
+# Third unit (US preloads; same device huangshan, build QTG3.200902.001, security patch 2023-02-05, Android
+# model string "SmartTV 4K FFM"; retail model not checked), used with an aftermarket IR remote. One session on
+# 2026-12-05: the evservice, Google tracking and PAI, push message, store/hotel/demo, fte and tvrecommendations
+# entries below, then Alexa, Miracast, RemoteNOW and com.hisense.tv.dlna, in four batches with a reboot and a
+# check by the owner after each, then the launcher. OTA, Assistant and Chromecast kept; the unused streaming apps
+# are the commented "third unit" entries at the end. Every package stayed disabled across five reboots, Home
+# stayed on the new launcher and Wi-Fi came back on its own each time. Fresh, not yet lived with for days.
+# Notes from it:
+# - Play Store, Chromecast (com.google.android.apps.mediashell) and the Assistant (katniss) were already
+#   disabled when the session began, how is not known; `pm enable` brought each back and all three worked.
+# - The stock home is com.google.android.tvlauncher showing the Google TV style UI (Home, Live, Shop and Apps
+#   tabs), so the set looks like Google TV while restore.sh still takes tvlauncher, not launcherx.
+# - setupwraith owned one saved Wi-Fi network, not the active one, and claimed no HOME:
+#   launcher/build-and-install.sh with INPUT_KEY_SERVICE=1 worked unchanged, then
+#   tools/theme.sh examples/hisense-smarttv-4k-ffm.
+# - com.hisense.tv.dlna, which the first unit kept (see the end), was disabled with nothing broken; its ports
+#   38400 and 39500 closed at the next reboot. Chromecast (8008, 8009, 8443) and the TV remote service
+#   (6466, 6467) kept listening.
+# - Frndly TV serves a TvInputService; tools/disable.sh disabled it without TVINPUT_ALLOW, and only that app's
+#   own input left `dumpsys tv_input`. HDMI 1-4, composite and both tuners stayed registered.
+# - The Input button and the launcher's Inputs pill worked with InputKeyService bound; a held volume then moved
+#   one step per press (docs/devices/tcl-55p71b-g09-key-repeat.md). The aftermarket remote's gear produced no
+#   event at all in `getevent -lt`, so it cannot be mapped; the original remote was not tried.
+# - logcat's events buffer is empty on this firmware, so `logcat -b events -d | grep wm_set_resumed_activity`
+#   prints nothing; after each reboot the focused window was the new launcher, with no Live TV in front.
 #
 # ADB: turning USB debugging on opens port 5555 directly (no Wireless debugging pairing);
 # ro.adb.secure=1, so the TV asks "Allow USB debugging?" on first connect.
+# Developer options has its own master switch above USB debugging: with that on and USB debugging
+# itself off, 5555 stays shut and tools/adb-closed.py keeps answering "refused". Read the tool, not
+# the menu. Close up by switching USB debugging off and revoking the authorisations, then check
+# tools/adb-closed.py <tv ip> again after a reboot; this firmware has no Wireless debugging entry.
 # Input button (U9DG Bluetooth remote, Vendor_000d_Product_3838.kl): scancode 220 = KEYCODE_TV_INPUT,
 # which the Live TV app and the launcher's InputKeyService turn into com.android.tv.action.VIEW_INPUTS.
 # Nothing on this firmware answers that action once tvlauncher is disabled (no global_keys.xml, no
 # vendor input picker), so the button does nothing until the launcher answers it itself:
 # handle_view_inputs in config.json in this folder (TV_HOST=<tv ip> tools/theme.sh
 # examples/hisense-smarttv-4k-ffm), with INPUT_KEY_SERVICE=1 at install.
+# On the 75U7G no key helper was needed: with handle_view_inputs set (in
+# launcher/app/src/main/res/values/config.xml rather than a pushed config.json) and
+# INPUT_KEY_SERVICE left off, the remote's Input button opened the launcher's own Inputs menu on a
+# real press, with enabled_accessibility_services empty. Holding Volume Up still ramped, which is
+# what a bound key-filtering service costs on other Hisense sets.
 # setupwraith (com.google.android.tungsten.setupwraith) owns the Wi-Fi saved at setup but does not
 # claim HOME on this firmware, so it stays enabled; launcher/build-and-install.sh worked unchanged.
 #
@@ -102,4 +151,15 @@ com.hisense.tv.hisremotenowserver
 # com.vt.tv.aipq (picture quality), com.hisense.tv.protector, com.hisense.kpad, com.hisense.favkey,
 # com.hisense.uifac, com.hisense.tv.rcs, com.hisense.mixbar, com.hisense.tv.dlna,
 # com.jamdeo.tv.mediacenter (USB media), com.hisense.audio_update_service, com.vt.eula,
-# com.hisense.tv.videocolor.
+# com.hisense.tv.videocolor. The third unit disabled com.hisense.tv.dlna (header) with nothing broken.
+
+# Third unit only (US preloads): unused streaming apps it had, off for its one session with nothing broken.
+# This set has these off; uncomment the ones you don't use.
+# com.hulu.livingroomplus                        # Hulu
+# com.hbo.hbonow                                 # the old HBO Max app; Max (com.wbd.stream) is a separate app
+# com.foxsports.android                          # Fox Sports
+# com.ncaa.mmlive.app                            # NCAA March Madness Live
+# com.tubitv                                     # Tubi
+# com.tvapp.frndlytv                             # Frndly TV (its own TV input; see the header)
+# com.beachbody.bod                              # Beachbody On Demand
+# com.hisense.tv.dlna                            # DLNA renderer, off on this set (header); ports close at the next reboot

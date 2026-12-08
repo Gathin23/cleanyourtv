@@ -45,4 +45,18 @@ public class PanchangClockChangeTest {
     public void cityWithoutClockChangeIsUnchanged() {
         assertEquals(24, nakshatra(LocalDate.of(2025, 11, 2), DELHI));
     }
+
+    @Test
+    public void fallBackDayMoonTimesAreLocalClockTime() {
+        PanchangEngine.DayPanchang p = PanchangEngine.calculate(LocalDate.of(2025, 11, 2), CHICAGO);
+        assertEquals("3:02 PM", p.moonriseFormatted);
+        assertEquals("3:59 AM (+1d)", p.moonsetFormatted);
+    }
+
+    @Test
+    public void springForwardDayMoonTimesAreLocalClockTime() {
+        PanchangEngine.DayPanchang p = PanchangEngine.calculate(LocalDate.of(2026, 3, 8), CHICAGO);
+        assertEquals("12:43 AM (+1d)", p.moonriseFormatted);
+        assertEquals("9:14 AM", p.moonsetFormatted);
+    }
 }

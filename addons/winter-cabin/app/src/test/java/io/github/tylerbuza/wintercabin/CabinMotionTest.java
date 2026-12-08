@@ -22,6 +22,14 @@ public class CabinMotionTest {
         }
     }
 
+    @Test public void snowSwayNeverJumpsAcrossTheWindow() {
+        for (int i = 0; i < CabinMotion.FLAKES; i++) {
+            for (double t = 0; t < 60; t += .083) {
+                assertEquals(CabinMotion.snowX(i, t), CabinMotion.snowX(i, t + .083), .01);
+            }
+        }
+    }
+
     @Test public void snowActuallyMovesWithoutAClockReset() {
         assertNotEquals(CabinMotion.snowY(7, 0), CabinMotion.snowY(7, 1), .001);
         assertEquals(CabinMotion.snowY(7, 1), CabinMotion.snowY(7, 1), 0);

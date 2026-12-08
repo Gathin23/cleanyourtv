@@ -1142,7 +1142,7 @@ def cmd_status():
     found = []
     if config.strip():
         try:
-            pushed = json.loads(config)
+            pushed = json.loads(config.lstrip("\ufeff"))
         except ValueError:
             pass
         else:
@@ -1151,7 +1151,7 @@ def cmd_status():
             candidates += [(f"examples/{f.parent.name}", f) for f in sorted((ROOT / "examples").glob("*/config.json"))]
             for name, f in candidates:
                 try:
-                    matches = f.is_file() and json.loads(f.read_text(encoding="utf-8")) == pushed
+                    matches = f.is_file() and json.loads(f.read_text(encoding="utf-8-sig")) == pushed
                 except (OSError, ValueError):
                     continue
                 if matches:
@@ -1187,6 +1187,7 @@ def cmd_set(key, value, theme_folder):
     item = find(key)
     if not item or item["kind"] != "switch":
         sys.exit(f"no switch called {key}")
+    key = item["id"]
     folder = Path(theme_folder).resolve()
     problem = own_folder_problem(folder)
     if problem:

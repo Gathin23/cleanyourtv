@@ -268,6 +268,12 @@
          for TVs that come back to the last source, like Philips. Needs HOME_KEY_SERVICE=1; a key pressed first
          wins. Ignored with boot_to_live_tv or an Open on start app. Can also be set with "power_on_home_always". -->
     <bool name="power_on_home_always">false</bool>
+    <!-- Wait for external/adopted USB storage to mount before the first tile build, so apps that live on that
+         storage appear from the start. Home still comes up at once; tiles are added when storage reports mounted,
+         or after a 10-second timeout. The existing PACKAGE_ADDED broadcast still refreshes tiles as packages
+         arrive. For TVs that announce storage before the launcher starts, this has no effect.
+         Can also be set with "wait_storage": true in a theme's config.json. -->
+    <bool name="wait_storage">false</bool>
 
     <!-- Every press of the remote's Home button opens this launcher, a held one too. Android turns a Home press held
          past the long-press timeout (400 ms) into its long-press action; on Android TV that is ALL_APPS, sent to the

@@ -1,0 +1,70 @@
+# Haier H75S5UG (Haier Android TV DVB, product HaierATVT32DVB, device dupont, CVTE board, MediaTek m7332), Android TV 14, firmware UKNV.260408.001, about 1.4 GB RAM.
+# One 75-inch set, cleaned from stock on 5 Dec 2026 in four batches with a press on the real remote after each,
+# then lived with until 11 Dec. Same platform and build as docs/devices/haier-haieratvt32dvb.md and close to
+# examples/candy-android-tv-dvb; see README.md in this folder.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/haier-h75s5ug/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/haier-h75s5ug/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Rebooted twice after applying: Home came back on the new launcher, Wi-Fi reconnected on its own, and every
+# package below stayed disabled except com.google.android.tvrecommendations, which the firmware turns back on at
+# every boot even with com.cvte.haier.tv.appmanager off. With the stock home disabled it has nowhere to show rows.
+#
+# Stock launcher: com.google.android.tvlauncher (.MainActivity). launcher/build-and-install.sh disabled it after
+# the new launcher was confirmed as Home; it is not in this list. `cmd package set-home-activity` printed Success
+# and changed nothing while it was enabled: tvlauncher holds HOME at priority 2, so Home moves only once it is off.
+# Live TV: com.mediatek.wwtv.tvcenter.
+#
+# KEEP, even though the names look like bloat:
+# - com.haier.apps: the Shahid button runs through com.haier.apps/.ShahidActivity. Other Haier lists disable it as
+#   a promo app; here that leaves the Shahid button dead.
+# - com.mediatek.tv.service: the Netflix button (KEYCODE_STEM_1) goes to its NetflixKeyReceiver, and the blue house
+#   button (KEYCODE_MEDIA_EJECT) goes through MediaTek's hotkey dispatcher to com.haier.apps/.EvoSmartActivity,
+#   which opens a Zeasn privacy screen. A key helper's app_keys can point that button at another app.
+# - com.mediatek.wwtv.tvcenter: the TV and Input buttons.
+# - com.haier.tv.hmagicboard: the gear and bookmark buttons. com.cvte.tv.hkcfac: remote hot keys.
+# - com.example.bt_pair_tips, com.mediatek.autopair, com.android.bluetooth: Bluetooth remote pairing.
+# - com.google.android.katniss (Assistant button and voice), com.google.android.tv.remote.service (phone remote).
+# - Factory: com.cvte.tv.fac.menu, com.cvte.tv.at, com.at.factory.factorymanager, com.at.factory.androidtvaidlservice,
+#   mediatek.factorymenu.ui. Never open these either.
+# - com.at.factory.factorymanager comes to the front for under a second at every boot by itself. Checked after
+#   both reboots: customer_factory_mode is false and nothing was disabled by it. It is the firmware's own boot
+#   behaviour, not a sign that factory mode is on.
+#
+# Firmware notes:
+# - com.haierubic.usmartdevice and com.mediatek.android.leanbacklauncher.partnercustomizer still get a process
+#   started at boot while disabled (about 8 MB together); their apps cannot be opened.
+# - Wireless debugging switches itself off at every boot; Network debugging (port 5555) stays on across reboots.
+#   Switch Network debugging off when you are done: tools/adb-closed.py <tv ip> is what reports the port closed.
+# - Memory: the stock home used 106.5 MB; the CleanYourTV launcher uses about 58 MB.
+
+# Boot-time app manager: apply in the first batch, as on the Candy sibling
+com.cvte.haier.tv.appmanager                     # re-enables disabled apps at boot
+
+# Content recognition and retail demo
+tv.anoki.acr.anokiacroptin                       # Anoki ACR opt-in (the vendor ACR daemon is firmware and keeps running)
+fusion.android.tv.demo                           # retail demo
+
+# Haier auto-install, smart-device service and cleaner
+android.autoinstalls.config.haier.hanyang        # Haier auto-install stub
+com.haierubic.usmartdevice                       # Haier smart-device (hOn) service
+com.haier.tvhousekeeper                          # "TV housekeeper" memory cleaner
+
+# Google extras
+com.google.android.partnersetup                  # partner-app attribution
+com.google.android.feedback                      # Market Feedback Agent
+com.android.tv.feedbackconsent                   # feedback consent prompt
+com.google.android.syncadapters.calendar         # calendar sync
+
+# Ad services
+com.android.adservices.api                       # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services     # on-device ad personalisation
+com.android.federatedcompute.services            # federated learning for ad personalisation
+
+# Stock-home rows (after the new launcher is Home)
+com.google.android.tvrecommendations             # recommendation and sponsored rows; the firmware turns it back on at every boot
+com.mediatek.android.leanbacklauncher.partnercustomizer   # partner rows for the stock home
+
+# This set has these off; uncomment the ones you don't use:
+# com.google.android.youtube.tvmusic             # YouTube Music

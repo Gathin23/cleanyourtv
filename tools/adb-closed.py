@@ -210,7 +210,7 @@ def main():
     if len(args) > 2 or args[:1] in (["-h"], ["--help"]):
         sys.stderr.write(__doc__)
         return 2
-    raw_host = args[0] if args else os.environ.get("TV_HOST", "")
+    raw_host = (args[0] if args else os.environ.get("TV_HOST", "")).strip()
     if not raw_host:
         sys.stderr.write("usage: adb-closed.py <tv ip> [port]\n")
         return 2
@@ -219,6 +219,11 @@ def main():
         sys.stderr.write(problem + "\n")
         return 2
     host, endpoint_port = split_host_port(raw_host)
+    if not host.strip():
+        detail = "has no address before the port" if endpoint_port is not None else "has no address"
+        sys.stderr.write(f"{raw_host!r} {detail}: pass the TV's IP, e.g.  "
+                         "tools/adb-closed.py <tv ip> 5555\n")
+        return 2
     port_from_env = False
     if len(args) == 2:
         port_str = args[1]
@@ -240,7 +245,7 @@ def main():
     # not the TV's. With the TV's IP typed at the closing step this would check IP:15555, which the TV
     # refuses, and say "closed" while 5555 is open. A TV_PORT exported beside the TV's own IP (5877 on the
     # Wanbo T6R Max) still counts.
-    env_host = split_host_port(os.environ.get("TV_HOST", ""))[0]
+    env_host = split_host_port(os.environ.get("TV_HOST", "").strip())[0]
     local = this_computer(host)
     if port_from_env and not local and (port == RELAY_PORT or this_computer(env_host)):
         sys.stderr.write(f"TV_PORT={port} is a relay's port, set for the tools: unset TV_HOST TV_PORT in this "

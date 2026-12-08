@@ -27,7 +27,7 @@ if ($Uninstall) {
 Push-Location $here
 try {
     & .\gradlew.bat assembleRelease -q
-    if ($LASTEXITCODE) { throw 'build failed (JDK 17 and Android SDK 34 needed; see launcher\README)' }
+    if ($LASTEXITCODE) { throw 'build failed (JDK 17 and Android SDK 34 needed; see CONTRIBUTING.md#2-improve-the-launcher)' }
 } finally { Pop-Location }
 $apk = Join-Path $here 'app\build\outputs\apk\release\app-release.apk'
 & $py -I (Join-Path $tools 'b64push.py') $apk /data/local/tmp/newsdream.apk | Out-Null

@@ -33,6 +33,17 @@ class DebloatPathsTest(unittest.TestCase):
             with self.subTest(script=script):
                 self.check_windows_list(script)
 
+    def test_windows_unicode_list_is_named(self):
+        # Notepad's "Unicode" save is UTF-16, and read as bytes its first line was "not a package name:
+        # '<U+FFFD>'" in restore.sh and "no package names in it (every line is a comment or blank)" in
+        # disable.sh: the encoding blamed on the list's content, which is the one thing the reader has
+        # to change. Both scripts name it and the save to use instead, and send nothing (#208's list,
+        # saved the other way; tools/tv.py --batch answers a plan it cannot decode the same way, #3718).
+        for script in ("disable.sh", "restore.sh"):
+            for bom, codec in ((b"\xff\xfe", "utf-16-le"), (b"\xfe\xff", "utf-16-be")):
+                with self.subTest(script=script, codec=codec):
+                    self.check_utf16_list(script, bom, codec)
+
     def prepare(self, repo, script):
         """Copy the script under test and stand in for tools/venv/bin/python.
 
@@ -101,6 +112,22 @@ class DebloatPathsTest(unittest.TestCase):
                 f"{operation} com.example.one",
                 f"{operation} com.example.two",
             ])
+
+    def check_utf16_list(self, script, bom, codec):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            tools, home = self.prepare(base / "repo", script)
+            package_list = base / "debloat.txt"
+            body = "# My TV, saved as Unicode\r\ncom.example.one\r\ncom.example.two   # a note\r\n"
+            package_list.write_bytes(bom + body.encode(codec))
+            result, capture = self.run_script(tools / script, str(package_list), base, base, home)
+            self.assertNotEqual(result.returncode, 0, "a UTF-16 list should have been refused")
+            self.assertIn("saved as UTF-16", result.stderr)
+            self.assertIn("save it as UTF-8", result.stderr)
+            self.assertNotIn("not a package name", result.stderr, "the encoding was blamed on a package")
+            self.assertNotIn("every line is a comment or blank", result.stderr, "the encoding was blamed on the content")
+            self.assertFalse(capture.exists() and capture.stat().st_size,
+                             f"a command reached the TV: {capture.read_text(errors='replace') if capture.exists() else ''}")
 
     def check_injected_line(self, script):
         with tempfile.TemporaryDirectory() as tmp:

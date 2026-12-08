@@ -173,3 +173,25 @@ com.google.android.apps.tv.launcherx
 # com.plexapp.android                         # Plex
 # com.spotify.tv.android                      # Spotify
 # com.nousguide.android.rbtv                  # Red Bull TV
+#
+# ---------------------------------------------------------------------------------------------------------------
+# Sixth set, Philips 65OLED818/12 (OLED, "Philips Google TV TA1", PH1M_WW_9972, UKN2.241117.001), Slovakia,
+# wired Ethernet, no tuner in use. Applied 2026-12-03 in four batches with a screenshot after each.
+# Rebooted cold two hours later: everything still disabled the next day (com.google.android.onetimeinitializer
+# was removed by a firmware update meanwhile), back to Home and on the network with ADB; HDMI inputs listed and
+# played. Lived with for two days so far.
+# Same Home setup as the third and fourth sets: setupwraith owned the saved Wi-Fi networks, so setupwraith and
+# launcherx stayed enabled and the launcher went on with STOCK_LAUNCHER=none HOME_KEY_SERVICE=1,
+# home_long_press_home, power_on_home_always and stock_home_redirect set to launcherx.
+# Differences on that set:
+# - Kept by choice: Netflix, the Vewd browser (the only browser there), Google TTS with the Assistant, Chromecast
+#   and DIAL, AirPlay (all three packages), dreamx, Mimi, the USB player and DLNA, the HID wizard.
+# - Also off there: com.google.android.youtube.tv (SmartTube in its place), com.google.android.feedback,
+#   org.droidtv.tv.frameworklogger, org.droidtv.alhuewizard (Ambilight + Hue wizard; Ambilight itself kept and
+#   working), and the broadcast group except dvbtuner, which was not touched (see the fourth set).
+# - org.droidtv.demome: not touched, as on the third and fourth sets.
+# - Prime Video, YouTube Music, Play Games, ivi and Rakuten TV came disabled from the factory on that set.
+# - The remote's YouTube and Prime Video buttons were mapped with app_keys (to SmartTube and Kodi). With the
+#   stock app disabled, Philips' own key handler still opens that app's Play Store page over the mapped app, a
+#   second or two later.
+# - A held volume key kept ramping with volume_pauses_filter true.

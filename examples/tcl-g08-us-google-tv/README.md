@@ -245,3 +245,93 @@ the fifth unit), Android 14, on Wi-Fi, nothing in USB, audio through a soundbar.
 - **Wireless debugging after a reboot:** as in the notes, it turns itself off. It also showed "IP address
   unavailable" while the set was on Wi-Fi, until it was switched off and on again. Pairing with a code worked.
 - **Private DNS** (`dns.adguard-dns.com`) works on this set; YouTube and the other apps play with it on.
+
+## Eighth unit: TCL 65Q750G with the key helper
+
+TCL 65" Q750G, model "Smart TV Pro", device `G08`, product `G08_4K_US`, firmware `UTT2.250416.001 AU14` (as on
+the fifth and seventh units), Android 14, on Wi-Fi. Set up on 5 December 2026 with `tools/disable.sh` in four
+batches with a screenshot after each, then launcherx and the setup wizard for the reference launcher. All 26
+disabled packages were still disabled after a reboot. One day of use so far.
+
+- **What was applied:** this list less the streaming preloads, AirPlay, the TCL browser,
+  `com.google.android.onetimeinitializer` and `com.google.android.syncadapters.calendar` (kept by the owner, as
+  were the Assistant, Chromecast, the game bar, the soundbar updater and TCL's firmware updater).
+  `com.tcl.repairguide` is not on this set. On top of the list: `com.tcl.smartlink.core` (TCL's silent app
+  installer) and the spare webviews `com.tcl.android.webview` and `com.mediatek.support.webview`, which are
+  commented out at the end of the extras group until they have more than a day behind them.
+  `com.mediatek.backgrounddetection` was left on for deep standby, as the
+  [AU Android 14 list](../tcl-g08-au-android14/) explains.
+- **Setup wizard and Wi-Fi:** the saved network belonged to setupwraith, as in "Notes for this set".
+- **The app buttons needed the helper, as on the third unit.** With launcherx disabled, Netflix, YouTube, Prime
+  Video, Apple TV and Settings did nothing; the seventh unit, on the same AU14 firmware, did not see this. The
+  launcher's `InputKeyService` with the third unit's `app_keys` (`4062`, `190`, `4099`, `4160`, `83:settings`)
+  answers them again: each was pressed on the real remote and opened its target. Input and the mic work as before.
+- **Held volume:** with the helper on, a hold from cold moves one step. `volume_pauses_filter` set to `true` in
+  `launcher/app/src/main/res/values/config.xml` gives tap-then-hold, as measured on the sixth unit. A theme
+  pushed later overrides `config.xml`, so it needs `"volume_pauses_filter": true` in its own `config.json`.
+- **Hidden tiles:** `com.tcl.tv` (Inputs > Live TV covers it) and `com.tcl.partnercustomizer` ("TCL Channel"),
+  through `hidden_apps`; `live_tv_package` is `com.tcl.tv`.
+- **Power-on** lands on the new Home; the firmware does not open Live TV by itself.
+- **Display:** `wm size` reports 3840x2160 physical with a 1920x1080 override. The override was there before
+  anything was changed and is TCL's own setting; leave it.
+- **Not checked yet:** Cast from a phone over several days (the fourth unit's freezer problem), Live TV with an
+  aerial, and the HDMI inputs beyond the Input panel opening.
+## Ninth unit: TCL 55A400U, a custom Home with the Assistant role handed over
+TCL 55A400U (A400 series, 55"), device `G08`, product `G08_4K_US`, firmware `UTT2.250416.001 AU16` (as on the
+first unit), Android 14, security patch 2025-12-05, MediaTek MT9653, about 2.4 GB RAM, on Wi-Fi with the TV
+speakers. Set up from 3 December 2026 by hand with `pm disable-user --user 0`, one package per call, and seen
+until 7 December 2026. The packages stayed disabled through reboots and power-on lands on the new Home. That is
+days of use, not weeks. YouTube, Netflix, Prime Video and Peacock play, and the Input key and the HDMI inputs work.
+- **Same firmware, so no new list.** This set disabled these lines of `debloat.txt`: the TCL messages, e-sticker,
+  dashboard, `tclhome_passive`, log capture, feedback and feedback consent, the Android 14 ad and privacy services,
+  the manual and repair guide, the TCL account and browser, Channel+, Alexa, Tubi, YouTube TV, Play Games, Calendar
+  sync, launcherx and the setup wizard. It kept TCL TV+, the demo and hotel apps, hearing helper, T-Solo,
+  AirPlay and `ttvs` on purpose. Also off here, and not in `debloat.txt`: `com.tcl.smartlink.core` (it also took
+  the "TCL" ad tab off Home), `com.tcl.gamebar`, `com.tcl.ui_mediaCenter` (the USB player),
+  `android.autoinstalls.config.google.gtvpai` (partner auto-installer), `com.android.settings.intelligence`
+  (settings suggestions; Settings itself works), `com.google.android.youtube.tvmusic`, `com.haystack.android`,
+  `com.instagram.airwave` and `com.google.android.apps.mediashell` (Chromecast). Turn those off at your own choice.
+- **The saved Wi-Fi network** belonged to the setup wizard here too. Disabling the wizard deleted it; joining the
+  network again in Settings fixed it for good, as in "Notes for this set".
+- **Setting Home: what did not work.** While launcherx (priority 2) and the wizard's `RecoveryActivity` (priority 1)
+  are enabled, a third-party launcher (priority 0) does not get Home from `cmd package set-home-activity` or from
+  `cmd role add-role-holder android.app.role.HOME <package> 0`: Android ranks the intent-filter priority before
+  the user's choice. Disabling only the wizard's `RecoveryActivity` is refused (`Shell cannot change component
+  state`). An accessibility helper that overrides Home was no way out: TCL's `TalkbackManager` strips accessibility
+  services that are not TalkBack ones, and `TclAppBoot` blocks the app's service from starting until TCL's
+  auto-start app op is allowed (below).
+- **Setting Home: what did.** With the wizard and launcherx both disabled, every candidate sits at priority 0 and
+  the role decides:
+  ```
+  cmd role add-role-holder android.app.role.HOME <launcher package> 0
+  ```
+  It survived reboots and the Home key opens the new launcher. `launcher/build-and-install.sh` does this for you; the
+  note is for a launcher installed some other way.
+- **TCL's auto-start app op is `AUTO_START` on this Android 14 build** (the Android 11 G03 note,
+  [`docs/devices/tcl-55s450g.md`](../../docs/devices/tcl-55s450g.md), has `APP_AUTO_START`):
+  `cmd appops set <package> AUTO_START allow; appops write-settings`, before enabling an accessibility key helper.
+- **Remote app buttons:** the codes are the ones in the second and sixth unit tables above (Netflix 4062, Prime
+  Video 4099, YouTube `BUTTON_3` 190, Disney+ 4141 opened by TCL itself). With launcherx off, YouTube needs a key
+  helper, and the Settings button is sent only to launcherx (it turns the gear into "open the notification panel").
+- **The mic button without Google's Assistant.** The remote's mic sends `KEYCODE_ASSIST`, which Android gives to
+  whoever holds the Assistant role. A launcher that ships its own voice-search activity can hold it:
+  `cmd role add-role-holder android.app.role.ASSISTANT <launcher package>`. The mic key then opened that activity with
+  no key helper, and a spoken request was recognised on the TV. After that `com.google.android.katniss` and
+  `com.google.android.tts` were disabled and the mic key still worked. Undo: make `com.google.android.katniss`
+  the Assistant role holder again and enable both packages.
+- **No built-in microphone.** Android reported no microphone on the TV itself, only the remote's. With Google's
+  Assistant active, `top` showed it using about 19% of a CPU at idle on 4 December (a hotword session that cannot
+  hear anything); this was not measured again after katniss was disabled.
+- **A custom screensaver.** Google's `dreamx` took over after the idle timeout and left the launcher's picture.
+  `settings put secure screensaver_components <package>/<DreamService class>` pointed Android at the launcher's own
+  `DreamService`, and a 30 second timeout test showed it. `dreamx` was disabled afterwards; it also hosts Ambient
+  mode, so keep it if you use that (see TROUBLESHOOTING).
+- **HDMI from a launcher.** The inputs are listed from `TvInputManager`, and switching sends
+  `android.intent.action.VIEW` on the input's passthrough channel URI to
+  `com.tcl.tv/com.tcl.player.TVActivity`, the intent TCL's own input bar uses (read from `logcat`).
+- **Play Store and Play Services off.** This owner turned both off on 4 December (the repo's rules keep them on, so
+  neither is in the list). With `com.google.android.gms` off, YouTube, Netflix, Prime Video and Peacock each
+  started playback and the on-screen keyboard worked; YouTube had no account signed in with it on either. What
+  stops: Play Store updates, Google sign-in inside apps, and Chromecast. Apps Android had auto-archived because they
+  were never opened (Disney+, Hulu, HBO Max here) cannot come back without the store. Undo: `pm enable --user 0
+  com.android.vending` and `pm enable --user 0 com.google.android.gms`.

@@ -306,6 +306,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             openStartAppOnWake();
         }
     };
+    /** wait_storage: true until storage has mounted or the timeout fires, then false for the rest of the process. */
+    private boolean waitingForStorage;
+    private final Runnable storageTimeout = () -> onStorageMounted();
+    private final BroadcastReceiver storageReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            onStorageMounted();
+        }
+    };
     /** hidden_apps as the adapter sees them (config.xml or a theme's config.json): a hidden app gets no card either. */
     private Set<String> hiddenApps = Collections.emptySet();
     /** library_excluded_apps: packages the App library catalogue never offers. */
@@ -972,6 +981,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 registerReceiver(wakeReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
             }
         }
+        if (cfg.waitStorage) {
+            waitingForStorage = true;
+            IntentFilter storageFilter = new IntentFilter();
+            storageFilter.addAction(Intent.ACTION_MEDIA_MOUNTED);
+            storageFilter.addDataScheme("file");
+            registerReceiver(storageReceiver, storageFilter);
+            handler.postDelayed(storageTimeout, 10_000);
+        }
 
         // From the application, not this activity: on Android 12 a ConnectivityManager keeps the context it was
         // made with (its static sInstance, and the callback Messenger the system holds), so every recreate() left
@@ -1408,6 +1425,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!onTile) hideGlass();
     };
 
+    private void onStorageMounted() {
+        if (!waitingForStorage) return;
+        waitingForStorage = false;
+        handler.removeCallbacks(storageTimeout);
+        unregisterReceiver(storageReceiver);
+        reloadApps(false);
+        if (appLibrary != null) appLibrary.refresh();
+    }
+
     @Override
     protected void onDestroy() {
         super.onDestroy();
@@ -1418,6 +1444,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (gameDay != null) gameDay.shutdown();
         unregisterReceiver(packageReceiver);
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
+        if (waitingForStorage) {
+            handler.removeCallbacks(storageTimeout);
+            unregisterReceiver(storageReceiver);
+            waitingForStorage = false;
+        }
         wallpaperPlayer.close();
         ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);   // as registered
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
@@ -3328,25 +3359,31 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** The TV's own source-selection panel, for TVs that have no TvInputManager (TCL Android TV 9): a
      *  service, or an activity on sets whose panel is a dialog (BYINTEK U4's QuickSourceActivity). */
     private void openSourcePanel() {
-        Intent i = new Intent(sourcePanelAction);
-        ComponentName c = ComponentName.unflattenFromString(sourcePanelService);
+        openSourcePanel(this, sourcePanelService, sourcePanelAction, sourcePanelExtra);
+    }
+
+    /** Open the configured vendor source panel from either Home or the remote key service. */
+    static boolean openSourcePanel(Context context, String service, String action, String extra) {
+        Intent i = new Intent(action);
+        ComponentName c = ComponentName.unflattenFromString(service);
         if (c != null) i.setComponent(c);
-        int eq = sourcePanelExtra.indexOf('=');
+        int eq = extra.indexOf('=');
         if (eq > 0) {
             try {
-                i.putExtra(sourcePanelExtra.substring(0, eq).trim(),
-                        Integer.parseInt(sourcePanelExtra.substring(eq + 1).trim()));
+                i.putExtra(extra.substring(0, eq).trim(),
+                        Integer.parseInt(extra.substring(eq + 1).trim()));
             } catch (NumberFormatException ignored) {
             }
         }
         try {
-            if (getPackageManager().resolveActivity(i, 0) != null) {
-                startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-                return;
+            if (context.getPackageManager().resolveActivity(i, 0) != null) {
+                context.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+                return true;
             }
-            startService(i);
+            return context.startService(i) != null;
         } catch (Exception e) {
-            Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, R.string.not_available, Toast.LENGTH_SHORT).show();
+            return false;
         }
     }
 

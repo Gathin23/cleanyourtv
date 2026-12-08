@@ -67,3 +67,35 @@ The same list says Samba TV also connects to a fixed address, `216.183.117.80`, 
 firewall rule stops. A TV that resolves names over its own DNS over HTTPS skips the DNS block
 entirely, and vendors rename hosts, so check the resolver's log for new names rather than trusting the
 list to stay complete.
+
+### TCL's own servers, for a set that keeps `com.tcl.ttvs`
+
+Disabling `com.tcl.ttvs` also takes the firmware updater and the System update screens with it, so an owner
+may keep it and block its servers instead. These are the domains of TCL's cloud named in the TCL apps on a
+TCL 55C7L (G08_4K_GB, UTT2.250416.001 AU02, EU firmware), with what each one is for, and which of them that
+set actually asked for in the resolver's log over a week (November 2026):
+
+| Block | What TCL uses it for | Asked for |
+|---|---|---|
+| `leiniao.com` | TCL's cloud: viewing and usage analytics, device identifiers, remote config, home-screen content, app preinstalls, search, and the firmware updates (see below) | yes, many hosts |
+| `cedock.com` | device registration ("basic information" to the maker), `eu-`, `as-` and `na-` hosts | yes |
+| `tcllauncher.com` | TCL content for the home screen and TCL Channel | yes |
+| `huan.tv` | the firmware filter (`eu-filter-upgrade.huan.tv`) and the factory menu's admin page | yes, the firmware filter |
+| `tclking.com` | remote diagnostics (it hands out the address the diagnostics go to) and the Alexa client | no |
+| `tclai.top` | posters and titles for the USB media player, sent with the file name | no |
+| `my7v.com` | test and debug hosts | no |
+
+Blocking all of `leiniao.com` and `huan.tv` also stops firmware updates: Settings > System > About > System
+update then fails with a network error. To update, allow these three hosts for the time of the update and
+block them again afterwards, or keep them allowed if you want updates to arrive on their own:
+
+```
+@@||on-hw-tdp-o.api.leiniao.com^
+@@||on-hwupgrade-o.api.leiniao.com^
+@@||eu-filter-upgrade.huan.tv^
+```
+
+`on-hw-tdp-o` is the one the update check needs: without it the updater logs
+`Failed to connect to on-hw-tdp-o.api.leiniao.com`. The firmware download itself comes from an address the
+server hands out at the time, so watch the resolver's log during an update. As with ACR, a DNS block does not
+stop connections made straight to an IP address, and the names above are the ones one build uses.

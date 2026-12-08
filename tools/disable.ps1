@@ -101,7 +101,7 @@ $tvPy = Join-Path $repo 'tools\tv.py'
 $claimQuery = 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
 # The setup wizard and the settings apps answer HOME too, but they are not launchers (disable.sh).
 $notLaunchers = @('com.google.android.tungsten.setupwraith', 'com.android.tv.settings', 'com.android.settings', 'com.android.provision')
-$knownLaunchers = @('com.google.android.tvlauncher', 'com.google.android.apps.tv.launcherx', 'com.google.android.leanbacklauncher', 'com.mitv.tvhome')
+$knownLaunchers = @('com.google.android.tvlauncher', 'com.google.android.apps.tv.launcherx', 'com.google.android.leanbacklauncher', 'com.mitv.tvhome', 'com.droidlogic.mboxlauncher')
 # Usable HOME claimants the TV can start now; Ok is false when the TV could not list any.
 function Read-HomeLaunchers {
     # Windows PowerShell turns redirected stderr into an error that 'Stop' would throw (see getprop).

@@ -343,6 +343,15 @@ class GeneratorTest(unittest.TestCase):
                 self.assertIn(message, str(caught.exception))
                 self.assertEqual(run(root, "--check")[0], 2)
 
+    def test_a_drive_relative_link_is_a_link_to_nowhere_not_a_traceback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            other = "D:" if os.path.splitdrive(os.path.abspath(tmp))[0].upper() != "D:" else "C:"
+            root = tree(tmp, [("x-1", tv("X", "X", notes=f"[note]({other}note.md)"))])
+            with self.assertRaises(gen_tables.Problem) as caught:
+                gen_tables.load(root)
+            self.assertIn("leads nowhere", str(caught.exception))
+            self.assertEqual(run(root, "--check")[0], 2)
+
     def test_the_link_check_works_with_a_relative_root(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = tree(tmp, [("x-1", tv("X", "X", notes="[note](x-1/tv.json)"))])

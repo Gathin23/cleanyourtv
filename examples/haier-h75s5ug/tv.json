@@ -1,0 +1,6 @@
+{
+  "tv": "Haier H75S5UG (HaierATVT32DVB, dupont, MediaTek m7332)",
+  "os": "Android TV 14",
+  "brand": "Haier",
+  "notes": "Boot-time app manager, Anoki ACR, retail demo, Haier auto-install, smart-device service and cleaner, Google feedback, ad services; `com.haier.apps` kept for the Shahid button; tvrecommendations comes back at every boot; [notes](haier-h75s5ug/README.md), [platform note](../docs/devices/haier-haieratvt32dvb.md)"
+}

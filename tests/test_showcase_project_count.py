@@ -87,8 +87,8 @@ def spelled_number(word):
     text = word.lower().replace("-", " ").strip()
     parts = [p for p in text.split() if p != "and"]
     # The page passed a hundred rows in Round W: "a hundred", "one hundred and four", "a hundred and twenty".
-    if len(parts) >= 2 and parts[0] in ("a", "one", "two") and parts[1] == "hundred":
-        base = 200 if parts[0] == "two" else 100
+    if len(parts) >= 2 and parts[0] in ("a", "one", "two", "three") and parts[1] == "hundred":
+        base = {"two": 200, "three": 300}.get(parts[0], 100)
         if len(parts) == 2:
             return base
         rest = spelled_number(" ".join(parts[2:]))

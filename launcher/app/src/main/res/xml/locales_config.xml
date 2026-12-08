@@ -6,6 +6,7 @@
     <locale android:name="en" />
     <locale android:name="nb" />
     <locale android:name="de" />
+    <locale android:name="el" />
     <locale android:name="ca" />
     <locale android:name="es" />
     <!-- Latin American Spanish (values-b+es+419). -->
@@ -38,4 +39,7 @@
     <locale android:name="sv" />
     <locale android:name="ast" />
     <locale android:name="hu" />
+    <locale android:name="sl" />
+    <locale android:name="ja" />
+    <locale android:name="sk" />
 </locale-config>

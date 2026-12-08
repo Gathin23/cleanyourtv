@@ -126,6 +126,13 @@ On this set, the global blocklists already blocked `lgsmartad.com`, `ad.lgappstv
 so the owner added only the other four as custom rules.
 `ottera.tv` also serves LG's free channels, so blocking it can stop them.
 
+`lgsmartplatform.com` carries more than advertising: on the 2024 set below, LG's billing service and the
+web apps its redirects land on sit under that zone, which is the zone this rule blocks
+([lg-tv-blocklist#45](https://github.com/furkan-bayrak/lg-tv-blocklist/issues/45)). A purchase, or an
+account page that redirects through LG's billing, can fail with the rule in place. If one does, add
+`@@||lgsmartplatform.com^$client='lg-tv'` and see whether the advertising lookups the rule was there for
+come back.
+
 **Keep these resolving**, or add an `@@` exception for the TV if a global list catches them:
 `us.security.lgtvsdp.com` (the clock and service discovery), `lgappstv.com` (Content Store),
 `ngfts.lge.com` and `aic-ngfts.lge.com` (store images), and `connectivitycheck.gstatic.com`. The not-android guide
@@ -190,6 +197,26 @@ here because without them, the filter depends on the firmware choosing to use it
 On the router used here, the rule form set the source port to `1` by default, so the rule matched
 only packets from port 1 and blocked nothing. Set the source port to any, and leave the TCP flags
 unmarked.
+
+## A 2024 set from another region
+
+A 2024 set reported in [#4832](https://github.com/Gathin23/cleanyourtv/issues/4832) adds two data points:
+an LG OLED77B46LA (B4), webOS 25 `10.3.2-33`, firmware `33.31.75`, in the UAE, on Wi-Fi with its DNS from a
+UniFi gateway over DHCP. One 24-hour window on one gateway, in one region, is all the numbers below are.
+
+**A resolver besides the one from DHCP.** The gateway's flow log over 24 hours in early November 2026,
+taken before the TV was rooted, holds four DNS queries to `8.8.8.8`. Which process sent them is not
+known, and four in a day is not a service resolving everything elsewhere, but this is the case the
+firewall rule above is for: the 2026 set showed no such query, so there the rule is insurance, and here
+there is at least one query it would have dropped.
+
+**Where the 403 on `set_eureka_info` comes from.** The Cast core's config on this set, read with root,
+holds a list of permitted User-Agent strings for its terms and statistics endpoints. That would explain a
+request from anything but the TV's own software being answered with HTTP 403 rather than with an error
+from the settings. Nothing listened on port 8008 on this set, so the request was not tried there, and its
+Cast settings already read `"stats": false`, so the switch the 2026 set could not reach was not in
+question. A set can arrive with the reporting off; which firmware or region decides that, this page
+cannot say.
 
 ## What this report does not establish
 

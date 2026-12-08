@@ -58,6 +58,19 @@ export MSYS_NO_PATHCONV=1
 # readable only made awk complain, so say it in the script's own words, next to the empty-list
 # message below rather than as a stray awk line.
 [ -r "$LIST" ] || { echo "cannot read the list: $LIST" >&2; exit 1; }
+# A UTF-16 list is what a Windows editor's "Unicode" save and PowerShell 5.1's `>` write, BOM included,
+# and read as bytes it is a NUL between every letter: the pipeline below finds no package line and the
+# run stopped with "no package names in it (every line is a comment or blank)", which blames the list's
+# content for its encoding. recovery.read_list refuses the same file in the same words, and
+# tools/tv.py --batch names a plan it cannot decode the same way (#3718): name it here, before the TV
+# is asked anything, so every entry point to disable answers it alike.
+UTF16=$(LC_ALL=C awk 'NR==1{ if (substr($0,1,2)=="\377\376" || substr($0,1,2)=="\376\377") print "utf-16" }' "$LIST")
+if [ -n "$UTF16" ]; then
+  echo "refusing $LIST: saved as UTF-16, which is what a Windows editor's \"Unicode\" and PowerShell 5.1's" >&2
+  echo "redirection write, so it holds no package name this run can read: save it as UTF-8 (Notepad: File," >&2
+  echo "Save As, Encoding UTF-8) and run the list again. Nothing was sent to the TV." >&2
+  exit 1
+fi
 # Normalise first: Notepad on Windows saves a BOM and CRLF, and without this the first "# TV" line
 # arrives as a package name and every entry keeps a trailing \r (#208).
 # `|| true`: an empty result is not a failure of this pipeline. Under pipefail the grep exits 1 when
@@ -138,7 +151,7 @@ ADB_SECURE="$("$PY" -I tools/tv.py "getprop ro.adb.secure" 2>/dev/null | tr -d '
 HOME_QUERY='cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
 CLAIM_QUERY='cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
 # Launchers the install script knows as stock Home; the last resort when the TV cannot say who answers HOME.
-KNOWN_LAUNCHERS="com.google.android.tvlauncher com.google.android.apps.tv.launcherx com.google.android.leanbacklauncher com.mitv.tvhome"
+KNOWN_LAUNCHERS="com.google.android.tvlauncher com.google.android.apps.tv.launcherx com.google.android.leanbacklauncher com.mitv.tvhome com.droidlogic.mboxlauncher"
 PKG_RE='^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$'
 drop_pkg() { PKGS="$(printf '%s\n' "$PKGS" | grep -vxF "$1" || true)"; }
 # Every package with a usable HOME activity the TV can start now (disabled packages do not answer, so

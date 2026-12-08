@@ -1,10 +1,10 @@
 # CleanYourTV in the press
 
-Every article about CleanYourTV (called tv-vibehack until 19 October 2026) that we could open and check: **595 articles**, 521 of them from outlets in 58 countries and 74 from newsletters, blogs and AI news sites. Headlines are in the language they were published in. Syndicated copies and auto-generated listings are left out. [944 videos](#videos) follow the articles.
+Every article about CleanYourTV (called tv-vibehack until 19 October 2026) that we could open and check: **621 articles**, 545 of them from outlets in 59 countries and 76 from newsletters, blogs and AI news sites. Headlines are in the language they were published in. Syndicated copies and auto-generated listings are left out. [944 videos](#videos) follow the articles.
 
 Wrote about it and not here? Open an issue or a pull request with the link.
 
-[United States](#united-states)&nbsp;46 · [United Kingdom](#united-kingdom)&nbsp;5 · [India](#india)&nbsp;18 · [Denmark](#denmark)&nbsp;3 · [Japan](#japan)&nbsp;18 · [Bangladesh](#bangladesh)&nbsp;2 · [United Arab Emirates](#united-arab-emirates)&nbsp;2 · [France](#france)&nbsp;28 · [Germany](#germany)&nbsp;18 · [Spain](#spain)&nbsp;23 · [Italy](#italy)&nbsp;29 · [Norway](#norway)&nbsp;2 · [Portugal](#portugal)&nbsp;8 · [Czechia](#czechia)&nbsp;8 · [Ukraine](#ukraine)&nbsp;8 · [Greece](#greece)&nbsp;15 · [Egypt](#egypt)&nbsp;6 · [Brazil](#brazil)&nbsp;26 · [Argentina](#argentina)&nbsp;4 · [Chile](#chile)&nbsp;2 · [Colombia](#colombia)&nbsp;2 · [Costa Rica](#costa-rica)&nbsp;1 · [Mexico](#mexico)&nbsp;3 · [China](#china)&nbsp;70 · [Taiwan](#taiwan)&nbsp;16 · [Indonesia](#indonesia)&nbsp;19 · [Thailand](#thailand)&nbsp;4 · [Vietnam](#vietnam)&nbsp;15 · [Netherlands](#netherlands)&nbsp;5 · [Poland](#poland)&nbsp;12 · [Russia](#russia)&nbsp;30 · [Belarus](#belarus)&nbsp;2 · [Turkey](#turkey)&nbsp;6 · [Jordan](#jordan)&nbsp;1 · [South Korea](#south-korea)&nbsp;10 · [Australia](#australia)&nbsp;2 · [Pakistan](#pakistan)&nbsp;2 · [Hungary](#hungary)&nbsp;4 · [Saudi Arabia](#saudi-arabia)&nbsp;1 · [Romania](#romania)&nbsp;6 · [Sweden](#sweden)&nbsp;4 · [Hong Kong](#hong-kong)&nbsp;5 · [Bulgaria](#bulgaria)&nbsp;2 · [Slovakia](#slovakia)&nbsp;3 · [Belgium](#belgium)&nbsp;1 · [Kenya](#kenya)&nbsp;1 · [Israel](#israel)&nbsp;2 · [Finland](#finland)&nbsp;2 · [Serbia](#serbia)&nbsp;1 · [Lithuania](#lithuania)&nbsp;3 · [Morocco](#morocco)&nbsp;1 · [Croatia](#croatia)&nbsp;4 · [Iran](#iran)&nbsp;3 · [Slovenia](#slovenia)&nbsp;1 · [Nepal](#nepal)&nbsp;1 · [Bolivia](#bolivia)&nbsp;1 · [Albania](#albania)&nbsp;3 · [North Macedonia](#north-macedonia)&nbsp;1 · [Online (newsletters, blogs, AI news)](#online-newsletters-blogs-ai-news)&nbsp;74
+[United States](#united-states)&nbsp;48 · [United Kingdom](#united-kingdom)&nbsp;5 · [India](#india)&nbsp;18 · [Denmark](#denmark)&nbsp;3 · [Japan](#japan)&nbsp;18 · [Bangladesh](#bangladesh)&nbsp;2 · [United Arab Emirates](#united-arab-emirates)&nbsp;2 · [France](#france)&nbsp;32 · [Germany](#germany)&nbsp;19 · [Spain](#spain)&nbsp;25 · [Italy](#italy)&nbsp;31 · [Norway](#norway)&nbsp;2 · [Portugal](#portugal)&nbsp;8 · [Czechia](#czechia)&nbsp;8 · [Ukraine](#ukraine)&nbsp;8 · [Greece](#greece)&nbsp;16 · [Egypt](#egypt)&nbsp;6 · [Brazil](#brazil)&nbsp;26 · [Argentina](#argentina)&nbsp;4 · [Chile](#chile)&nbsp;2 · [Colombia](#colombia)&nbsp;2 · [Costa Rica](#costa-rica)&nbsp;1 · [Mexico](#mexico)&nbsp;3 · [China](#china)&nbsp;75 · [Taiwan](#taiwan)&nbsp;16 · [Indonesia](#indonesia)&nbsp;19 · [Thailand](#thailand)&nbsp;4 · [Vietnam](#vietnam)&nbsp;16 · [Netherlands](#netherlands)&nbsp;5 · [Poland](#poland)&nbsp;13 · [Russia](#russia)&nbsp;30 · [Belarus](#belarus)&nbsp;2 · [Turkey](#turkey)&nbsp;7 · [Jordan](#jordan)&nbsp;1 · [South Korea](#south-korea)&nbsp;10 · [Australia](#australia)&nbsp;2 · [Pakistan](#pakistan)&nbsp;2 · [Hungary](#hungary)&nbsp;4 · [Saudi Arabia](#saudi-arabia)&nbsp;1 · [Romania](#romania)&nbsp;6 · [Sweden](#sweden)&nbsp;4 · [Hong Kong](#hong-kong)&nbsp;6 · [Bulgaria](#bulgaria)&nbsp;2 · [Slovakia](#slovakia)&nbsp;3 · [Belgium](#belgium)&nbsp;1 · [Kenya](#kenya)&nbsp;1 · [Israel](#israel)&nbsp;2 · [Finland](#finland)&nbsp;2 · [Serbia](#serbia)&nbsp;1 · [Lithuania](#lithuania)&nbsp;3 · [Morocco](#morocco)&nbsp;1 · [Croatia](#croatia)&nbsp;4 · [Iran](#iran)&nbsp;4 · [Slovenia](#slovenia)&nbsp;1 · [Nepal](#nepal)&nbsp;1 · [Bolivia](#bolivia)&nbsp;1 · [Albania](#albania)&nbsp;3 · [North Macedonia](#north-macedonia)&nbsp;1 · [Kazakhstan](#kazakhstan)&nbsp;2 · [Online (newsletters, blogs, AI news)](#online-newsletters-blogs-ai-news)&nbsp;76
 
 ## United States
 
@@ -56,6 +56,8 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | LINUX Unplugged | [The S in PHP is for Security](https://linuxunplugged.com/690) | 25&nbsp;Oct |
 | Syntax | [Everyone Is Hacking Their TV - Syntax #1050](https://syntax.fm/1050) | 26&nbsp;Oct |
 | Android Faithful | [Google Voice Finally "Getting the Message?" - Android Faithful Episode #177](https://www.androidfaithful.com/episode/google-voice-finally-getting-the-message-android-faithful-episode-177) | 18&nbsp;Nov |
+| How-To Geek | [5 things that were "hacked" with custom firmware while you weren’t looking](https://www.howtogeek.com/things-hacked-custom-firmware-while-you-werent-looking/) | 28&nbsp;Nov |
+| BleepingComputer | [Vibe hacking: AI lowers the bar for tinkerers and attackers](https://www.bleepingcomputer.com/news/security/vibe-hacking-ai-lowers-the-bar-for-tinkerers-and-attackers/) | 4&nbsp;Dec |
 
 ## United Kingdom
 
@@ -167,6 +169,10 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | Android MT | [Smart TV : couper trois réglages de confidentialité change-t-il quelque chose ?](https://android-mt.ouest-france.fr/news/protection/smart-tv-couper-trois-reglages-de-confidentialite-change-t-il-quelque-chose/227856/) | 31&nbsp;Oct |
 | Android MT | [Google TV qui rame : changer de lanceur peut la relancer en moins de cinq minutes](https://android-mt.ouest-france.fr/tutoriel/google-tv-qui-rame-changer-de-lanceur-peut-la-relancer-en-moins-de-cinq-minutes/229882/) | 10&nbsp;Nov |
 | 01net | [Comment accélérer votre TV sous Android en supprimant les pubs et applis inutiles](https://www.01net.com/astuces/comment-accelerer-votre-tv-sous-android-en-supprimant-les-pubs-et-applis-inutiles.html) | 14&nbsp;Nov |
+| Frandroid | [« Votre appareil sait déjà le faire » : grâce à l’IA, on peut débloquer les fonctions bridées des appareils photo Sony, Nikon et Panasonic](https://www.frandroid.com/produits-android/photo/appareil-photo/3339705_votre-appareil-sait-deja-le-faire-grace-a-lia-des-amateurs-debloquent-les-fonctions-bridees-des-appareils-photo-sony-nikon-et-panasonic) | 26&nbsp;Nov |
+| JeChange | [Télés qu'une IA peut nettoyer : TCL, Sony, Philips, Xiaomi et Freebox Pop oui ; Samsung et LG non ; Fire TV à moitié](https://www.jechange.fr/telecom/internet/news/teles-ia-peut-nettoyer-tcl-sony-philips-xiaomi-freebox-pop-samsung-lg-non-fire-tv) | 28&nbsp;Nov |
+| MacGeneration | [Une suite bureautique sur Atari, une télé Xiaomi sans pub… Jusqu’où ira le vibe coding ?](https://www.macg.co/intelligence-artificielle/2026/11/une-suite-bureautique-sur-atari-une-tele-xiaomi-sans-pub-jusquou-ira-le-vibe-coding-312741) | 30&nbsp;Nov |
+| Developpez.com | [Le vibe-coding permet désormais aux consommateurs d'utiliser l'IA pour modifier leurs appareils](https://intelligence-artificielle.developpez.com/actu/389655/Le-vibe-coding-permet-desormais-aux-consommateurs-d-utiliser-l-IA-pour-modifier-et-ameliorer-facilement-divers-appareils-electroniques-du-quotidien-allant-des-televiseurs-aux-appareils-photo/) | 1&nbsp;Dec |
 
 ## Germany
 
@@ -190,6 +196,7 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | 4K Filme | [So einfach und schnell könnte dein Fernseher sein: Dieses KI-Projekt macht es vor](https://www.4kfilme.de/so-einfach-und-schnell-koennte-dein-fernseher-sein-dieses-ki-projekt-macht-es-vor) | 6&nbsp;Nov |
 | Hardwareluxx | [Smart-TVs ohne Werbung und Tracking: KI-Agenten können Fernseher von Ballast befreien](https://www.hardwareluxx.de/index.php/news/consumer-electronics/gadgets/70672-smart-tvs-ohne-werbung-und-tracking-ki-agenten-koennen-fernseher-von-ballast-befreien.html) | 20&nbsp;Oct |
 | bitpage.de | [CleanYourTV: Android TV Without Ads on the Home Screen](https://bitpage.de/en/cleanyourtv-android-tv-remove-ads/) | 28&nbsp;Oct |
+| heise online (c't 3003) | [c't 3003 baut Fernseher mit KI-Agent um: Tizen wird zu „Apple TV“](https://www.heise.de/news/c-t-3003-baut-Fernseher-mit-KI-Agent-um-Tizen-wird-zu-Apple-TV-11541121.html) | 27&nbsp;Nov |
 
 ## Spain
 
@@ -218,6 +225,8 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | AVPasión | [Se desata la fiebre en redes por el 'debloatware' en las Smart TV: mods al gusto y adiós a la publicidad](https://www.avpasion.com/debloatware-redes-smart-tv-publicidad-gusto/) | 19&nbsp;Oct |
 | AVPasión | [5 apps para limpiar la publicidad y cambiar el launcher en televisores Android TV, WebOS y Tizen](https://www.avpasion.com/5-apps-televisores-publicidad-android-webos-tizen/) | 26&nbsp;Oct |
 | Hoy Aragón | [Cómo quitar los anuncios de tu televisor Android con Claude Code: funciona en Xiaomi, TCL o Sony, pero no en Samsung ni LG](https://www.hoyaragon.es/innovacion/como-quitar-anuncios-televisor-android-claude-code-funciona-xiaomi-tcl-sony-samsung-ni-lg/20261112110845152359.html) | 12&nbsp;Nov |
+| MundoBytes | [Cómo limpiar tu Smart TV del bloatware y la publicidad usando Inteligencia Artificial](https://mundobytes.com/como-limpiar-tu-smart-tv-del-bloatware-y-la-publicidad-usando-inteligencia-artificial/) | 26&nbsp;Oct |
+| Tested | [CleanYourTV quita anuncios en Smart TV](https://tested.es/noticias/cleanyourtv-quita-anuncios-en-smart-tv-6788/) | 26&nbsp;Oct |
 
 ## Italy
 
@@ -252,6 +261,8 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | Typo | [C'è chi sta usando Claude per liberare la propria TV dalla pubblicità](https://www.typomedia.co/tecnologia/cleanyourtv-ai-smart-tv-pubblicita-claude-code) | 2&nbsp;Nov |
 | Digitalia | [Il vampiro della RAM](https://digitalia.fm/848) | 3&nbsp;Nov |
 | Tom's Hardware Italia | [Smart TV lenta e piena di pubblicità? Ecco come ripulirla usando Claude Code](https://www.tomshw.it/business/tv-android-lenta-e-piena-di-pubblicita-la-ripulisci-con-claude-code-ecco-come) | 9&nbsp;Nov |
+| Fribby | [CleanYourTV – Uno strumento gratuito per ottimizzare e pulire le interfacce di Android TV e Google TV](https://www.fribby.net/cleanyourtv/) | 21&nbsp;Nov |
+| Tom's Hardware Italia | [L'IA rende la TV più veloce, ma a quale prezzo?](https://www.tomshw.it/hardware/lia-puo-velocizzare-la-tua-tv-rischi-di-perdere-gli-aggiornamenti) | 6&nbsp;Dec |
 
 ## Norway
 
@@ -318,6 +329,7 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | hxos+ | [AI «καθαρίζει» τις Smart TVs από διαφημίσεις και tracking: Οι χρήστες παίρνουν τον έλεγχο στα χέρια τους](https://hxosplus.gr/vision/ai-smart-tvs/) | 23&nbsp;Oct |
 | Hacks.gr | [How artificial intelligence helps users change the software on their devices](https://en.hacks.gr/pos-i-techniti-noimosyni-voitha-toys-christes-na-allazoyn-to-logismiko-ton-syskeyon-toys/) | 22&nbsp;Nov |
 | Digitaltvinfo.gr | [Η τεχνητή νοημοσύνη ανοίγει νέους δρόμους στην τροποποίηση ηλεκτρονικών συσκευών](https://digitaltvinfo.gr/eidiseis/tech-news/i-techniti-noimosyni-anoigei-neoys-dromoys-stin-tropopoiisi-ilektronikon-syskeyon/) | 23&nbsp;Nov |
+| SecNews | [CleanYourTV: Τεχνητή νοημοσύνη στις τηλεοράσεις, με κίνδυνο βλάβης](https://www.secnews.gr/752969/cleanyourtv-vibe-coding-android-tv/) | 22&nbsp;Nov |
 
 ## Egypt
 
@@ -342,7 +354,6 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | Mix Vale | [Inteligência artificial desativa anúncios, rastreadores e muda interfaces em smart TVs com sistema Android](https://www.mixvale.com.br/2026/10/20/inteligencia-artificial-desativa-anuncios-rastreadores-e-muda-interfaces-em-smart-tvs-com-sistema-android/) | 20&nbsp;Oct |
 | Agora Litoral | [Usuários burlam sistema de smart TVs com inteligência artificial](https://agoralitoral.com.br/2026/10/19/usuarios-burlam-sistema-de-smart-tvs-com-inteligencia-artificial/) | 19&nbsp;Oct |
 | Mix Vale | [Usuários usam o agente de IA Claude Code para limpar Smart TVs](https://www.mixvale.com.br/2026/10/21/usuarios-usam-o-agente-de-ia-claude-code-para-limpar-smart-tvs/) | 21&nbsp;Oct |
-| Showmetech | [TV vibecoding: usuários estão usando IA para remover anúncios e apps de suas smart TVs](https://www.showmetech.com.br/ia-remover-anuncios-smart-tvs-vibe-coding/) | 20&nbsp;Oct |
 | SpaceMoney | [Usuários recorrem a IA para enxugar smart TVs Android](https://www.spacemoney.com.br/tecnologia/ia-smart-tvs-android/) | 20&nbsp;Oct |
 | Boa Informação | [As pessoas estão usando IA para tornar suas smart TVs burras novamente](https://boainformacao.com.br/2026/10/as-pessoas-estao-usando-ia-para-tornar-suas-smart-tvs-burras-novamente/) | 19&nbsp;Oct |
 | Tecnoblog | [Usuários recorrem à IA para remover anúncios e mudar interfaces de TVs](https://tecnoblog.net/noticias/usuarios-usam-ia-para-remover-anuncios-e-mudar-interfaces-de-tvs/) | 19&nbsp;Oct |
@@ -360,6 +371,7 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | Estadão (TecMundo) | [Usuários usam vibe coding para 'limpar' Smart TVs e otimizar sistema](https://www.estadao.com.br/tecmundo/produto-e-review/usuarios-estao-deixando-suas-smart-tvs-mais-rapidas-com-ia-confira-como-fazer/) | 20&nbsp;Oct |
 | TecStudio | [Projeto que tira propaganda de TV Android chega à versão 3.0 com suporte a 300 modelos](https://www.tecstudio.com.br/tecnologia/projeto-que-tira-propaganda-de-tv-android-chega-a-versao-3-0-com-suporte-a-300-modelos/) | 26&nbsp;Oct |
 | Estadão (TecMundo) | [Claude teria começado a bloquear tentativas de modificar Smart TVs](https://www.estadao.com.br/tecmundo/inteligencia-artificial/claude-agora-bloqueia-tentativas-de-modificar-smart-tvs-alertam-usuarios/) | 28&nbsp;Oct |
+| AntiHype | [IA tira anúncios da smart TV pela rede de casa, mas Samsung e LG ainda não suportam](https://antihype.com.br/c/ia/agentes-ia-removem-anuncios-smart-tv/) | 21&nbsp;Oct |
 
 ## Argentina
 
@@ -472,6 +484,11 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | IT之家 | [“小白一句话让AI爆改电视桌面”疯传，但我有几句实话要说！](https://www.sohu.com/a/1092233297_114760) | 24&nbsp;Oct |
 | NetEase (163.com) | [AI“一键清理”智能电视广告](https://www.163.com/dy/article/LAB1BMSA05199NPP.html) | 28&nbsp;Oct |
 | Juejin | [这 6 个 GitHub 项目是刚开源，但是 Star 攀升很快的几个。](https://juejin.cn/post/7702284306036916224) | 30&nbsp;Oct |
+| 36Kr Europe (Deutsch) | [Viral gewordene Methode: Mit Claude KI Werbung auf Xiaomi-Fernsehern entfernen – Nutzer beseitigen Missstände intelligenter Hardware](https://eu.36kr.com/de/p/4037841110422403) | 23&nbsp;Oct |
+| Tencent Cloud Developer Community | [让电视回归看电视本身，CleanYourTV 去广告、精简系统](https://developer.cloud.tencent.com/article/2769122) | 26&nbsp;Oct |
+| 新浪 Sina | [网友如何用AI爆改电视？从去广告到开源项目的玩法解析](https://k.sina.com.cn/article_7879922989_1d5ae152d06801zrra.html) | 22&nbsp;Nov |
+| Ifeng Tech | [OpenAI首席科学家呼吁给AI研发设限，黎曼猜想AI证明核验仍在运行｜AI早班车](https://tech.ifeng.com/c/8yFqA0UMSbV) | 23&nbsp;Nov |
+| ZDNet China (至顶网) | [AI氛围编程革命正席卷所有智能设备](https://www.zhiding.cn/edge-ai/2026/1125/3207198.shtml) | 25&nbsp;Nov |
 
 ## Taiwan
 
@@ -546,6 +563,7 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | 2Sao | [Nở rộ trào lưu dùng AI dọn dẹp quảng cáo và phần mềm rác trên Smart TV](https://2sao.vn/no-ro-trao-luu-dung-ai-don-dep-quang-cao-va-phan-mem-rac-tren-smart-tv-5135433.html) | 23&nbsp;Oct |
 | Người Đưa Tin | [Nở rộ trào lưu dùng AI dọn dẹp quảng cáo và phần mềm rác trên Smart TV](https://www.nguoiduatin.vn/no-ro-trao-luu-dung-ai-don-dep-quang-cao-va-phan-mem-rac-tren-smart-tv-204262310142002414.htm) | 23&nbsp;Oct |
 | Sforum (CellphoneS) | [Hướng dẫn xóa quảng cáo trên TV Android chi tiết bằng CleanYourTV](https://cellphones.com.vn/sforum/xoa-quang-cao-tren-tv-android) | 5&nbsp;Nov |
+| AnonyViet | [Hướng dẫn cài đặt CleanYourTv xóa quảng cáo tivi Android](https://anonyviet.com/huong-dan-cai-dat-cleanyourtv-xoa-quang-cao-tivi-android/) | 29&nbsp;Oct |
 
 ## Netherlands
 
@@ -573,6 +591,7 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | Komputer Świat | [AI pomaga usuwać reklamy ze Smart TV. Własny interfejs coraz popularniejszy](https://www.komputerswiat.pl/audio-i-video/telewizory/ai-pomaga-usuwac-reklamy-ze-smart-tv-wlasny-interfejs-coraz-popularniejszy/xjf6v9e) | 21&nbsp;Oct |
 | AIPORT | [Claude Code czyści smart TV z reklam i bloatware’u. Projekt tv-vibehack zebrał ponad 1300 gwiazdek na GitHubie w kilka dni - AIPORT.pl](https://aiport.pl/co-nowego-w-ai/claude-code-czysci-smart-tv-z-reklam-i-bloatwareu-projekt-tv-vibehack-zebral-ponad-1300-gwiazdek-na-githubie-w-kilka-dni/) | 19&nbsp;Oct |
 | Cyfrelo | [AI usuwa reklamy i śledzenie ze smart TV](https://cyfrelo.pl/ai-usuwa-reklamy-i-sledzenie-ze-smart-tv/) | 20&nbsp;Oct |
+| TechFormator | [CleanYourTV robi furorę. Otwarty projekt usuwa reklamy i bloatware ze Smart TV](https://techformator.pl/cleanyourtv-robi-furore-otwarty-projekt-usuwa-reklamy-i-bloatware-ze-smart-tv/) | 28&nbsp;Oct |
 
 ## Russia
 
@@ -626,6 +645,7 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | ShiftDelete.Net | [CleanYourTV 3.0 ile Android TV Hız Canavarı Oluyor](https://shiftdelete.net/cleanyourtv-3-0-ile-android-tv-hiz-canavari-oluyor) | 26&nbsp;Oct |
 | ShiftDelete.Net (English edition) | [CleanYourTV 3.0 Transforms Android TVs Into Performance Powerhouses](https://shiftdelete.net/en/cleanyourtv-3-0-transforms-android-tvs-into-performance-powerhouses-2) | 26&nbsp;Oct |
 | Wall Street Turkish | [Yapay Zekaya Bu Kez Ters Görev: Televizyondaki Reklam Fazlalıklarını Kaldır](https://wallstreetturkish.com/yapay-zekaya-bu-kez-ters-gorev-televizyondaki-reklam-fazlaliklarini-kaldir-28035) | 20&nbsp;Oct |
+| ShiftDelete.Net | [Vibe hacking siber saldırı eşiğini düşürüyor](https://shiftdelete.net/vibe-hacking-nedir-yapay-zeka-siber-saldiri) | 5&nbsp;Dec |
 
 ## Jordan
 
@@ -706,6 +726,7 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | 香港01 HK01 | [Android TV廣告多好Lag？教你靠AI提速　主畫面秒變Apple TV](https://www.hk01.com/%E5%AF%A6%E7%94%A8%E6%95%99%E5%AD%B8/60404790/android-tv%E5%BB%A3%E5%91%8A%E5%A4%9A%E5%A5%BDlag-%E6%95%99%E4%BD%A0%E9%9D%A0ai%E6%8F%90%E9%80%9F-%E4%B8%BB%E7%95%AB%E9%9D%A2%E7%A7%92%E8%AE%8Aapple-tv) | 29&nbsp;Oct |
 | Techapple.com | [CleanYourTV　11 日 4.3 萬星　為 Android TV 剷廣告](https://techapple.com/archives/64873) | 29&nbsp;Oct |
 | HK01 | [Android TV廣告多好Lag？教你靠AI提速　主畫面秒變Apple TV](https://www.hk01.com/article/60404790) | 29&nbsp;Oct |
+| ezone.hk | [免費就用得 Android TV、Google TV去廣告及介面升級 支援逾500款電視型號【附教學】](https://ezone.hk/article/20122129/%E5%85%8D%E8%B2%BB%E5%B7%A5%E5%85%B7%E5%8A%A9android-tv-google-tv%E5%8E%BB%E5%BB%A3%E5%91%8A%E5%8F%8A%E4%BB%8B%E9%9D%A2%E5%8D%87%E7%B4%9A-%E6%94%AF%E6%8F%B4-%E6%AC%BE%E9%9B%BB%E8%A6%96%E5%9E%8B%E8%99%9F-%E9%99%84%E6%95%99%E5%AD%B8) | 3&nbsp;Dec |
 
 ## Bulgaria
 
@@ -784,6 +805,7 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | Techna (تکنا) | [توسعه دهندگان با کلاد، تبلیغات تلویزیون های Android TV و Google TV را حذف میکنند](https://techna.news/news-139161.html) | 22&nbsp;Oct |
 | Technoc | [انقلاب وایب کدینگ به دنیای گجت‌ها رسید؛ تغییر نرم‌افزار دستگاه‌ها با هوش مصنوعی](https://technoc.ir/ai-vibe-coding-hardware-gadgets/) | 23&nbsp;Nov |
 | Techrato | [انقلاب هوش مصنوعی به گجت‌ها رسید؛ حالا می‌توانید تلویزیون و دوربین خود را با چند دستور تغییر دهید!](https://techrato.com/619044/ai-vibe-hacking-gadgets-tv-camera-claude-code/) | 23&nbsp;Nov |
+| Technoc | [هوش مصنوعی هک کردن دستگاه‌ها را برای همه آسان می‌کند!](https://technoc.ir/vibe-hacking-ai-cybersecurity-risks/) | 5&nbsp;Dec |
 
 ## Slovenia
 
@@ -816,6 +838,13 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | Outlet | Article | Date |
 | --- | --- | --- |
 | Trn.mk | [Доста од реклами на паметниот телевизор: Бесплатна алатка го менува интерфејсот без „рутирање“](https://trn.mk/dosta-od-reklami-na-pametniot-televizor-besplatna-alatka-go-menuva-interfejsot-bez-rutiranje/) | 22&nbsp;Oct |
+
+## Kazakhstan
+
+| Outlet | Article | Date |
+| --- | --- | --- |
+| Портал Реформ | [Пользователи с помощью ИИ убирают рекламу и слежку из «умных» телевизоров](https://reformy.kz/polzovateli-s-pomoshchyu-ii-ubirayut-rek/) | 19&nbsp;Oct |
+| RealDigital | [ИИ помог владельцам телевизоров убрать рекламу и ненужные приложения](https://www.realdigital.kz/ru/ii-pomog-ubrat-reklamu-smart-tv/) | 21&nbsp;Oct |
 
 ## Online (newsletters, blogs, AI news)
 
@@ -895,6 +924,8 @@ Wrote about it and not here? Open an issue or a pull request with the link.
 | Roland Eisenbrand | [500 Milliarden weg: Google hinkt mit der KI-Vermarktung hinterher](https://rolandeisenbrand.substack.com/p/500-milliarden-weg-google-hinkt-mit) | 5&nbsp;Nov |
 | Web Reactiva | [Cuánto cuesta que la IA programe sola en un loop infinito](https://webreactiva.substack.com/p/cuanto-cuesta-que-la-ia-programe) | 8&nbsp;Nov |
 | EdTech Situation Room | [EdTechSR Ep 384: Command Line Superpowers](https://edtechsr.substack.com/p/edtechsr-ep-384-command-line-superpowers) | 19&nbsp;Nov |
+| AI: Reset to Zero (Michael Parekh) | [‘Deus Ex Machina’ in AI. Nvidia, Jensen, Trump & Vibe Hacks. ARD #212](https://michaelparekh.substack.com/p/deus-ex-machina-in-ai-nvidia-jensen) | 23&nbsp;Nov |
+| Webradar | [How to clean your TV](https://webradar.app/articles/how-to-clean-your-tv/) | – |
 
 ## Videos
 
