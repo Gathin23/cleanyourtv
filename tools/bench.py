@@ -61,6 +61,7 @@ import re
 import shlex
 import stat
 import statistics
+import subprocess
 import sys
 import time
 import uuid
@@ -236,13 +237,14 @@ class TV:
 
 # Keys to read the input log for before deciding this TV doesn't log injected keys.
 KEY_LOG_PROBES = 3
+VENV_MARKER = "CLEANYOURTV_BENCH_PY_VENV"
 
 
 def venv_python():
     """tools/venv's interpreter, which has adb_shell, or None."""
     here = Path(__file__).resolve().parent
     for candidate in (here / "venv" / "bin" / "python", here / "venv" / "Scripts" / "python.exe"):
-        if candidate.exists():
+        if candidate.is_file():
             return str(candidate)
     return None
 
@@ -833,10 +835,16 @@ def main():
               "measured, and nothing was written.", file=sys.stderr)
         raise SystemExit(2)
     venv = venv_python()
-    if importlib.util.find_spec("adb_shell") is None and venv \
-            and os.path.realpath(venv) != os.path.realpath(sys.executable):
-        # Started with a Python that lacks adb_shell: run again with the project's venv, which has it.
-        os.execv(venv, [venv, os.path.abspath(__file__), *sys.argv[1:]])
+    if importlib.util.find_spec("adb_shell") is None and venv and not os.environ.get(VENV_MARKER):
+        # Started with a Python that lacks adb_shell: run again once under the project's venv, which has it.
+        # Marked in the environment rather than comparing realpaths: tools/venv/bin/python is usually a
+        # symlink to the very interpreter that started this run.
+        os.environ[VENV_MARKER] = "1"
+        cmd = [venv, "-I", os.path.abspath(__file__), *sys.argv[1:]]
+        if os.name == "nt":
+            # No exec on Windows: os.execv starts a second process, and the shell takes its prompt back.
+            sys.exit(subprocess.call(cmd))
+        os.execv(venv, cmd)
 
     tv = TV(args.host, args.port)
     atexit.register(tv.close)
