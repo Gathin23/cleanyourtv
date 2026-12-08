@@ -1088,18 +1088,15 @@ final class PanchangEngine {
      * by sampling lunar altitude and interpolating horizon crossings.
      */
     private static int[] computeMoonriseMoonset(LocalDate date, int sunriseMin, double lat, double lon, ZoneId zone) {
-        long startEpochSec = date.atStartOfDay(zone).toEpochSecond();
-        double jd0 = toJulianDay(startEpochSec);
         int riseMin = -1;
         int setMin = -1;
 
         int startMin = Math.max(0, sunriseMin);
         int endMin = startMin + 1440;
-        double prevAlt = lunarAltitudeDeg(jd0 + (startMin / 1440.0), lat, lon) - 0.125;
+        double prevAlt = lunarAltitudeDeg(wallMinuteJd(date, startMin, zone), lat, lon) - 0.125;
         int stepMinutes = 10;
         for (int m = startMin + stepMinutes; m <= endMin; m += stepMinutes) {
-            double jd = jd0 + (m / 1440.0);
-            double currAlt = lunarAltitudeDeg(jd, lat, lon) - 0.125;
+            double currAlt = lunarAltitudeDeg(wallMinuteJd(date, m, zone), lat, lon) - 0.125;
             if (prevAlt <= 0.0 && currAlt > 0.0 && riseMin < 0) {
                 double frac = -prevAlt / (currAlt - prevAlt);
                 riseMin = (int) Math.round((m - stepMinutes) + frac * stepMinutes);
@@ -1110,6 +1107,10 @@ final class PanchangEngine {
             prevAlt = currAlt;
         }
         return new int[]{riseMin, setMin};
+    }
+
+    private static double wallMinuteJd(LocalDate date, int minutes, ZoneId zone) {
+        return toJulianDay(date.atStartOfDay().plusMinutes(minutes).atZone(zone).toInstant().getEpochSecond());
     }
 
     private static double lunarAltitudeDeg(double jd, double lat, double lon) {
