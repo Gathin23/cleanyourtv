@@ -1,8 +1,8 @@
 # Hisense SmartTV 4K FFM (device songshan, product songshan_emH_FFM, board m7632, MediaTek),
 # Android 11 / SDK 30, firmware RTT2.220118.001 / 01.00.05.04. The Android model string is
 # "SmartTV 4K FFM".
-# Also sold as the Hisense 50A6H4 (US), Hisense 65U6G and Hisense 65A6H: the third, fourth and fifth units
-# below.
+# Also sold as the Hisense 50A6H4 (US), Hisense 65U6G, Hisense 65A6H and Hisense 43A7K (Mexico): the third,
+# fourth, fifth and tenth units below.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/hisense-smarttv-4k-ffm-android11/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/hisense-smarttv-4k-ffm-android11/debloat.txt com.google.android.apps.tv.launcherx
@@ -173,6 +173,31 @@
 # - The owner kept no key helper, to keep the held-volume ramp.
 # - The owner also disabled Google TV Movies and both VIDAA apps (net.vidaatv.*); streaming apps, voice,
 #   Chromecast, AirPlay, DLNA and the firmware updaters stayed on.
+#
+# Tenth unit: the Hisense 43A7K (Mexico; same device songshan and board m7632, product songshan, build
+# RTT2.220118.001, incremental 00.00.00.47, security patch 2024-03-01, Android model string "SmartTV 4K"). A network
+# update check on 2026-12-01 found nothing newer for its region. In use with the list since 2026-12-01: this list
+# plus the commented evservice and feedback entries, then a third-party launcher. Notes from it:
+# - The owner had first removed 18 packages with `pm uninstall --user 0`; they were brought back and disabled with
+#   tools/disable.sh instead, so the undo is tools/restore.sh. Nothing on the set is uninstalled now.
+# - tools/disable.sh disabled gtvpai and disclaimercustomization without TVINPUT_ALLOW; setupwraith was already
+#   disabled when the list was applied.
+# - Rebooted with the list applied: every package stayed disabled, Home went to the installed launcher and Wi-Fi
+#   came back on its own.
+# - With launcherx disabled and no key helper, Home (keycode 3, scancode 172), Input (178/184), the Media button
+#   (335/226, opens the USB Media Center) and a held volume ramp worked when pressed for real. The gear (83/598) did
+#   nothing, as on the ninth unit (TOGGLE_NOTIFICATION_HANDLER_PANEL resolves to nothing). YouTube (293/469), Prime
+#   Video (295/468), Disney+ (607/418) and Tubi (606/419) reach com.hisense.tv.smartsense's GlobalKeyReceiver and
+#   open nothing, YouTube included while it is enabled. Netflix (265/470) only sends the com.hisense.tv.NETFLIX
+#   broadcast. logcat prints the interceptKeyTq line here.
+# - Voice works: the Assistant opens YouTube. Asked for an app that is disabled, it opens that app's Play Store page
+#   rather than enabling it.
+# - The owner also disabled hisense.alexa, HiBrowser, the VIDAA app (net.vidaatv.android.tv), vt.tv.homekitproxy,
+#   the calendar sync adapter, the print spooler, TalkBack, YouTube Music, Google TV Movies, Play Games and the
+#   unused streaming apps (Netflix, Prime Video, Disney+). Chromecast, AirPlay, Miracast, DLNA, voice and the
+#   firmware updaters stayed on.
+# - Network debugging was switched off with the remote once the session was done (Developer options), and
+#   tools/adb-closed.py reported port 5555 closed. The owner turns it on only to update the launcher.
 
 # Retail / store demo
 com.hisense.storemode
