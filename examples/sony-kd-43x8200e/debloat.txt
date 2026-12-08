@@ -1,0 +1,126 @@
+# Sony BRAVIA KD-43X8200E (2017, device BRAVIA_ATV2, product BRAVIA_ATV2_PA, MediaTek MT5891), APAC
+# Android TV 9 (API 28), build PTT1.190515.001.S54 672201
+# Fingerprint: Sony/BRAVIA_ATV2_PA/BRAVIA_ATV2:9/PTT1.190515.001.S54/672201:user/release-keys
+#
+# Apply:   tools\disable.ps1 -TvHost <tv ip> examples\sony-kd-43x8200e\debloat.txt
+#          TV_HOST=<tv ip> tools/disable.sh examples/sony-kd-43x8200e/debloat.txt
+# Undo:    tools\restore.ps1 -TvHost <tv ip> examples\sony-kd-43x8200e\debloat.txt
+#          TV_HOST=<tv ip> tools/restore.sh examples/sony-kd-43x8200e/debloat.txt
+# Check:   tools/venv/bin/python -I tools/check.py examples/sony-kd-43x8200e/debloat.txt
+#
+# STATUS: APPLIED on this unit on 2026-12-06 and rebooted twice. 26 packages are disabled on the TV: the
+# 23 below, the 2 the factory had already disabled, and com.google.android.tvlauncher, which
+# launcher/build-and-install.ps1 disables last. After both reboots the disabled set was unchanged, Home
+# came back on com.gathin.tvhome, Wi-Fi re-joined on its own, and the Inputs menu, Action Menu and
+# Settings still worked. Not yet lived with for weeks: write anything re-enabled here.
+#
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# Source lists, all 2017 BRAVIA_ATV2 on Android TV 9 with this same S54 build, whose package set this
+# folder was checked against on the TV itself:
+#   examples/sony-bravia-4k-gb       (KD-75XE8596, KD-55XE9005, KD-65XD7505, XBR-49X705D)
+#   examples/sony-bravia-4k-gb-us
+#   examples/sony-xbr-x900e
+#   examples/sony-kd-55xe8596        (S52 build; hotel/pro-mode additions left out here)
+# The 59 names those lists share or add were compared with `pm list packages` on this set: only
+# com.sony.dtv.promos, com.google.android.music and com.google.android.inputmethod.japanese are absent.
+#
+# Stock launcher: com.google.android.tvlauncher. Its HOME filter has priority 2 against the new
+# launcher's 0, so `cmd package set-home-activity` reports Success but Home keeps opening it until it
+# is disabled. launcher/build-and-install.ps1 does that last; this list never names the stock launcher,
+# so there is nothing to re-apply after the handover.
+# Built-in FallbackHome: com.sony.dtv.settings.system.FallbackHome in com.android.tv.settings, priority
+# -1000, so a failed third-party launcher lands in Sony's settings instead of a boot loop.
+# Live TV / input app: com.sony.dtv.tvx. Keep it: it plays every HDMI input too.
+# Keep: com.sony.dtv.tvinput.*, braviasync* (HDMI-CEC), remotepairing, rcpowerkey, uinputservice,
+# imeproxy, sonysystemservice, settingsprovider, all com.mediatek.* and mtktvapi.agent, timers,
+# com.sony.dtv.scrums.action (the ACTION MENU remote button), webapi.core and remoteaccess (Sony IP
+# control). Left alone on purpose: the rest of com.sony.dtv.b2b.* (hotel/pro mode plumbing).
+# Already disabled at the factory on this unit: com.sony.dtv.kenhchonloc, com.sony.dtv.notifybravia.
+# They are not listed here, so restore.sh leaves them off.
+#
+# Notes from this unit:
+# - The Wi-Fi network is owned by android.uid.system:1000 (`dumpsys wifi`), so disabling an app cannot
+#   take the TV off the network.
+# - Packages holding android.permission.TV_INPUT_HARDWARE: com.sony.dtv.tvinput.external,
+#   com.sony.dtv.tvinput.tuner and com.sony.dtv.smarthomesettings. The last is the documented false
+#   positive ("Works with Alexa" setup, not an input); tools/disable.sh skips it on that permission
+#   alone and needs HANDLERS_ALLOW=1 to take it.
+# - /data: 5.8 GB free of 8.2 GB, so no `pm trim-caches` was needed before the launcher build.
+# - Screenshots are 1920x1080 by design (the UI renders at 1080p) and come out blank while an HDMI
+#   input or Live TV is on screen: press Home before `screencap`.
+# - com.sony.dtv.promos ("My BRAVIA" promos) is in the EU/UC lists but not installed on PA firmware.
+#   It is kept commented out below rather than listed as if it were here.
+
+# ACR viewing tracker
+tv.samba.ssm                                   # Samba TV fingerprints what's on screen
+
+# Sony and Google content, ads and promos
+com.sony.dtv.sonyselect                        # Sony Select app store/promo tile
+com.sony.dtv.discovery                         # Sony Discover content bar
+com.sony.dtv.bivlinfo                          # BIVL content service list (feeds Discover)
+com.sony.dtv.tvlaunchercustomizer              # Sony tweaks to the stock home rows
+com.google.android.tvrecommendations           # recommendation rows for the stock launcher
+android.autoinstalls.config.sony.bravia        # Play auto-install of partner apps
+
+# Retail demo
+com.sony.dtv.demomode
+com.sony.dtv.demosupport
+com.sony.dtv.multiscreendemo
+
+# Telemetry, remote support and feedback
+com.sony.dtv.da.service                        # Sony device agent / remote support
+com.qterics.da.product                         # Qterics device agent
+com.sony.dtv.sonybugreportsys
+com.google.android.tv.bugreportsender
+com.google.android.feedback
+com.sony.dtv.b2b.vendorprotocol                # Node.js SDDP broadcaster for Control4-style automation;
+                                               # re-enable if you use one
+
+# Preloaded apps
+com.sony.dtv.customersupport                   # Help tile
+com.sony.dtv.smarthelp
+com.sony.dtv.imanual                           # i-Manual
+com.google.android.youtube.tvmusic
+com.google.android.videos
+com.google.android.play.games
+com.google.android.backdrop                    # ambient screensaver, replaced by the launcher's Clock
+
+# Not installed on this firmware, kept for the EU/UC siblings this folder is derived from
+# com.sony.dtv.promos                          # My BRAVIA promos
+
+# Untested on this unit: seen on APAC and 2018-2019 siblings of the platform. Uncomment only after
+# `pm list packages` shows the name on your set, then say so in the folder README.
+# com.sony.dtv.sonyselect.overlay              # Sony Select store overlay
+# com.sony.dtv.tvlaunchercustomizer.overlay.apporder
+# com.sony.dtv.tuningconfirmation_dvbt         # DVB-T retune prompt
+# com.sony.dtv.hbbtvlauncher                   # HbbTV red-button launcher
+# com.sony.dtv.serviceinformation
+# com.sony.dtv.browser.webappruntimeextension
+# com.uei.quicksetsdk.sony                     # universal-remote setup daemon
+# com.mediatek.agent                           # MediaTek diagnostics agent
+# com.mediatek.dmagent                         # MediaTek device-management agent
+# com.sony.dtv.sonyloglevelsettingsys          # system log-level daemon
+# com.sony.dtv.sonyloglevelsettingvnd          # vendor log-level daemon
+# com.google.android.leanbacklauncher          # old Android TV launcher, no HOME activity here
+# com.android.printspooler
+# com.sony.dtv.b2b.hotelmode                   # hotel mode
+# com.sony.dtv.b2b.prosettings                 # pro mode
+# com.sony.dtv.b2b.importexport
+# com.sony.dtv.b2b.rs232csupport               # RS-232C control
+
+# Features, not bloat. Uncomment any line to disable it too.
+# com.google.android.apps.mediashell           # Chromecast built-in
+# com.sony.dtv.smartmediaapp                   # Media Player, plays files from USB
+# com.sony.dtv.osat.music                      # plays music from USB
+# screnmirroring.com                           # Screen mirroring (Miracast)
+# com.sony.dtv.networkapp.wifidirect
+# com.sony.huey.dlna.module                    # DLNA renderer
+# com.sony.huey.dlna.renderersettings
+# com.sonyericsson.dlna
+# com.google.android.tv.remote.service         # phone-app remote, and the REMOTE'S MIC BUTTON
+# com.google.android.katniss                   # Google Assistant / voice search
+# com.sony.dtv.tvxlauncher.titlelist           # Live TV title list provider
+# com.netflix.ninja                            # Netflix app
+# com.amazon.amazonvideo.livingroom            # Prime Video app
+# com.vewd.core.integration.dia                # HbbTV / red-button UI; com.vewd.core.service stays on
+# com.sony.dtv.systemupdate                    # Sony firmware updater
