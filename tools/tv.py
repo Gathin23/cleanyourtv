@@ -920,10 +920,15 @@ def _run():
                     raise
                 print(why, file=sys.stderr)
                 return 1
-            sys.stdout.write(f"$ {line}\n{out}")
-            if out and not out.endswith("\n"):
-                sys.stdout.write("\n")
-            sys.stdout.flush()
+            try:
+                sys.stdout.write(f"$ {line}\n{out}")
+                if out and not out.endswith("\n"):
+                    sys.stdout.write("\n")
+                sys.stdout.flush()
+            except OSError as e:
+                if not reader_gone(e):
+                    raise
+                return stopped_reading()
     else:
         line = " ".join(args)
         try:
@@ -934,7 +939,12 @@ def _run():
                 raise
             print(why, file=sys.stderr)
             return 1
-        sys.stdout.write(out)
+        try:
+            sys.stdout.write(out)
+        except OSError as e:
+            if not reader_gone(e):
+                raise
+            return stopped_reading()
     dev.close()
     return status
 
