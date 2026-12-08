@@ -68,6 +68,7 @@ NAMES = {
     "th": "Thai",
     "tr": "Turkish",
     "uk": "Ukrainian",
+    "sk": "Slovak",
     "sv": "Swedish",
     "uz": "Uzbek (Latin)",
     "vi": "Vietnamese",
