@@ -553,11 +553,13 @@ class RecoveryRecordTest(unittest.TestCase):
 
     def test_the_read_is_guarded_in_the_source(self):
         # A refactor that drops the try/except leaves the shell path above green only by luck, so pin
-        # where the read happens: read_list is the one place a list is read.
+        # where the read happens: read_list is the one place a list is read. Bytes, not text: a UTF-16
+        # list is recognised by its BOM before the decode (test_debloat_paths, test_windows_unicode...).
         source = (ROOT / "tools" / "recovery.py").read_text(encoding="utf-8")
         self.assertIn("def read_list(", source)
         body = source.split("def read_list(", 1)[1].split("\ndef ", 1)[0]
-        self.assertRegex(body, r"try:\s*\n\s*text = Path\(path\)\.read_text\([^)]*\)\s*\n\s*except OSError")
+        self.assertRegex(body, r"try:\s*\n\s*data = Path\(path\)\.read_bytes\(\)\s*\n\s*except OSError")
+        self.assertIn('data.decode("utf-8-sig", errors="replace")', body)
 
     def test_a_list_with_bad_names_is_still_refused_by_read_list(self):
         # The new except OSError must not be the answer to these two: they were one-liners already.
