@@ -26,7 +26,9 @@ final class HeroArt {
         Bitmap src = live instanceof BitmapDrawable ? ((BitmapDrawable) live).getBitmap() : null;
         Bitmap half;
         if (src != null) {
-            Bitmap sw = src.getConfig() == Bitmap.Config.HARDWARE ? src.copy(Bitmap.Config.ARGB_8888, false) : src;
+            // A mutable copy: createScaledBitmap hands an immutable bitmap that is already the size asked for
+            // straight back, and that copy would be recycled below while it is still half.
+            Bitmap sw = src.getConfig() == Bitmap.Config.HARDWARE ? src.copy(Bitmap.Config.ARGB_8888, true) : src;
             if (sw == null) return null;
             half = Bitmap.createScaledBitmap(sw, W * 2, H * 2, true);
             if (sw != src) sw.recycle();
@@ -45,7 +47,8 @@ final class HeroArt {
             big.recycle();
         }
         Bitmap small = Bitmap.createScaledBitmap(half, W, H, true);
-        half.recycle();
+        // Not the tile's own bitmap, which is half when it is immutable and already that size.
+        if (half != src) half.recycle();
 
         int[] px = new int[W * H];
         small.getPixels(px, 0, W, 0, 0, W, H);
