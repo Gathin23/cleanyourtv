@@ -19,6 +19,16 @@
 # Kept on purpose: com.realsil.ota (firmware updater), com.realtek.tv and the com.realtek.tv.* inputs (Live TV,
 # HDMI, AV), com.realtek.globalkeyhandler (remote hot keys), YouTube, Play Store and Play services.
 # The factory app com.expressluck.tvfactory is installed and was never opened.
+#
+# Second unit: Thomson 65MG7C15, same product (Thomson_4K_RATV3), device, board and build UKRE.260524.089, on
+# built-in Ethernet. Cleaned on 2026-11-19 with launcher/ as Home, and in daily use until 2026-12-08. Rebooted twice
+# after applying: everything stayed disabled, Home came up on launcher/ and Ethernet came back on its own.
+# - Off there: feedback, partnersetup, Anoki ACR, retailmode, partnercustomizer, karaoke.userguide, play.games,
+#   videos and kara from this list, HbbTV, and the entries under "Second unit" at the end.
+# - Kept there, so comment out their lines below to match it: katniss (the mic works) and rtk.mediabrowser.
+# - setupwraith claims HOME ahead of a new launcher, so it was disabled before launcherx. That TV had no saved
+#   Wi-Fi network; on Wi-Fi it can own the network, as on the first unit. Casting still works there without it.
+# - Sideloading a HOME app works. The remote's buttons without launcherx are in README.md here.
 
 # Tracking
 tv.anoki.acr.anokiacroptin             # Anoki ACR (automatic content recognition)
@@ -43,3 +53,10 @@ com.google.android.videos              # Google TV movie store
 com.google.android.katniss             # Google Assistant (remote mic button); keyboard dictation stays
 com.realtek.kara                       # karaoke microphone
 com.rtk.mediabrowser                   # USB media player (VLC installed instead)
+
+# Second unit (65MG7C15), off by its owner's choice; uncomment what you don't use
+# com.google.android.syncadapters.calendar  # calendar sync
+# com.google.android.youtube.tvmusic        # YouTube Music
+# com.google.android.apps.tv.dreamx         # Ambient screensaver; pick another screensaver first
+# com.google.android.tungsten.setupwraith   # only for launcher/ as Home; can own the saved Wi-Fi, and casting can stop without it
+# com.google.android.apps.tv.launcherx      # stock Home: launcher/build-and-install.sh disables it, after launcher/ is Home

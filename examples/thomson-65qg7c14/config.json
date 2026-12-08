@@ -1,0 +1,12 @@
+{
+  "hidden_apps": ["com.realtek.tv"],
+  "live_tv_package": "com.realtek.tv",
+  "settings_key_keycodes": [83],
+  "app_keys": [
+    "190:com.google.android.youtube.tv",
+    "191:com.netflix.ninja",
+    "195:com.amazon.amazonvideo.livingroom",
+    "193:com.disney.disneyplus"
+  ],
+  "volume_pauses_filter": true
+}
