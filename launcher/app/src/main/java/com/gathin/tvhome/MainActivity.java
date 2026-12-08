@@ -1259,7 +1259,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** True when PackageManager reports apps changed since the last rebuild (one binder call). */
     private boolean packagesChangedSinceRebuild() {
-        if (packageSequence == 0) return false;
         ChangedPackages changed = getPackageManager().getChangedPackages(packageSequence);
         if (changed == null || changed.getPackageNames().isEmpty()) return false;
         for (String pkg : changed.getPackageNames()) adapter.invalidatePackage(pkg);
