@@ -70,6 +70,12 @@ app library) and **App info** where the firmware has that page. Add to dock asks
 swaps the app into it; Replace asks for the app instead, and the two swap places. Back goes a step back,
 and from the first step it leaves the menu. An empty dock place has no menu.
 
+**Edit dock** (the Settings menu row, with `dock_row`) starts the same mode from the other end: focus begins
+on the dock, OK on a place dims the other places, and focus moves on to the grid, where OK on any tile swaps
+that app into the chosen place and ends the mode. Arrows move focus as usual, and an app under OK is never
+opened while the mode is on. Back goes one step back - from choosing the app to choosing the place, then out
+of the mode - and leaving the mode is where the new order is saved, so Back twice is a way out without a swap.
+
 The launcher's own page has these rows, top to bottom:
 
 - **Reorder apps**, only with `launcher_settings_button`, the same as the menu's.
