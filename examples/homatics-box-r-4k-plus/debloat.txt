@@ -1,0 +1,79 @@
+# Homatics Box R 4K Plus (SEI Robotics, product SEI804HM, device YYJ, Amlogic S905X4), B21 remote
+# Android TV 14 (SDK 34), build UKG3.250803.001.8963, stock Android TV launcher (com.google.android.tvlauncher)
+# One unit in Czechia, on Ethernet. Applied on 2026-12-05 in six small batches with tools/disable.sh, one
+# screenshot and a Home check after each; one reboot check, not yet lived with for several days.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/homatics-box-r-4k-plus/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/homatics-box-r-4k-plus/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.tvlauncher, kept as Home on this unit (no replacement launcher installed).
+# No tuner app in use: com.nes.seilivetv shipped disabled, as did com.android.tv.frameworkpackagestubs.
+# Another owner's first-session report on the same build, with the reference launcher as Home and paired
+# Wireless debugging: docs/devices/homatics-box-r-4k-plus.md.
+#
+# How it was tested: the 16 active lines below plus the six streaming lines this owner does not use (commented
+# out at the end), 22 packages in all. After a reboot all 22 were still disabled and Home came back on
+# com.google.android.tvlauncher. Wi-Fi was not checked (the box is on Ethernet; setupwraith was left alone).
+#
+# Opening and closing ADB: Device Preferences > About > press Build seven times, then Developer options >
+# USB debugging. There is no separate Network debugging entry here: USB debugging also opens port 5555.
+# - This unit accepted a brand-new ADB key without any "Allow USB debugging?" prompt (ro.adb.secure is 1,
+#   user build), so anyone on the network gets a shell while USB debugging is on. Never leave it on.
+# - When you are done: switch USB debugging off, use "Revoke USB debugging authorisations", reboot, and
+#   `tools/adb-closed.py <tv ip>` must report 5555 closed.
+#
+# Known quirks on this firmware:
+# - The remote's Netflix button sends KEYCODE_STEM_1 and the firmware handles it itself ("netflix key do one
+#   touch play" in logcat): with Netflix disabled it does nothing, and a key helper cannot remap it (the same
+#   as examples/rocktek-g2). The Prime Video button (scancode 230) goes through com.nes.tvglobalkeyhandler and
+#   does nothing once Prime Video is disabled. The YouTube button keeps working.
+# - The APP button is set natively in Device Preferences > APP Key Definition; no accessibility helper needed.
+# - With the reference launcher installed only as a key helper (stock launcher kept as Home, its accessibility
+#   service bound), a short OK on a favourite app in com.google.android.tvlauncher opened the
+#   Open/Move/Remove menu instead of starting the app. The helper was uninstalled and the launcher behaved
+#   normally again, so this unit uses no key helper.
+# - Two Google Play Movies rows ("Top selling movies", "Recently added") cannot be removed in the stock
+#   launcher's Customise channels, and stay with com.google.android.videos disabled. The other rows switch off
+#   there (Settings > Device Preferences > Home screen > Customise channels).
+#
+# Kept on purpose:
+# - com.droidlogic.* (Amlogic SoC services, HDMI-CEC, audio)
+# - com.nes.blerc, com.nes.remoteota.* (remote pairing and remote firmware), com.nes.tvglobalkeyhandler,
+#   com.sei.hdmi.services and the other SEI/NES services
+# - com.google.android.tts (the Assistant's voice), com.google.android.katniss (Assistant, mic button),
+#   com.google.android.tv.remote.service (phone remote), com.google.android.youtube.tv
+# - com.google.android.backdrop (Ambient mode screensaver, owner's choice)
+# - Play Store, Play Services, Gboard (com.google.android.inputmethod.latin) and setupwraith
+
+# Telemetry, feedback and on-device ad services
+com.google.android.feedback
+com.google.android.partnersetup                 # Google partner attribution
+com.android.adservices.api                      # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services    # ad personalisation
+com.android.federatedcompute.services           # federated ad/usage learning
+com.nes.bugreportsender                         # NES bug report mailer
+com.android.tv.feedbackconsent                  # feedback consent dialog
+
+# Home screen recommendations (stock launcher kept)
+com.google.android.tvrecommendations            # recommendation rows for the stock launcher
+com.nes.leanbacklauncher.partnercustomizer      # NES row and partner config for the stock launcher
+
+# Partner auto-installs and factory tests that run from boot (never start these)
+android.autoinstalls.config.sei                 # Play auto-install of partner apps
+com.nes.dvb.playtest                            # DVB factory play test, starts at boot
+com.utsmta.app                                  # factory test, listens for USB sticks from boot
+
+# Unused preloads
+com.android.printspooler
+com.google.android.syncadapters.calendar
+com.google.android.play.games
+com.google.android.marvin.talkback              # re-enable if you need the screen reader
+
+# This set has these off; uncomment the ones you don't use
+# com.netflix.ninja                             # Netflix; its remote button then does nothing (see quirks)
+# com.netflix.tokenmanager                      # Netflix companion
+# com.amazon.amazonvideo.livingroom             # Prime Video; its remote button then does nothing
+# com.google.android.youtube.tvmusic            # YouTube Music
+# com.google.android.apps.mediashell            # Chromecast built-in
+# com.google.android.videos                     # Google TV / Play Movies
