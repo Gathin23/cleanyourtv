@@ -570,6 +570,7 @@ are indexed further down this page.
 
 Notes for models that have no tested list yet live in [`docs/devices/`](../docs/devices/):
 
+- [HD+ IP TV-Stick](../docs/devices/hdplus-ip-tv-stick-sei900hdplus.md) (`SEI900HDPLUS`, SEI Robotics, Amlogic/Droidlogic with the NES `com.nes.*` stack, Android TV 14 `UKG3.250826.001`): the app matched no profile and left the Home switch blocked (`WIZARD_STAYS_ON`), with Home on `com.google.android.tvlauncher` at priority 2 and only `FallbackHome` behind it; the preload and operator apps the box carries, and the `pm disable-user` refusal its NES siblings hit; an observed-state note, no packages disabled and no tested list.
 - [DALTON 85" CS2560U / Noah7](../docs/devices/dalton-85-cs2560u-noah7.md) (HiSilicon Hi3751V553, Android 14): Source-key mapping and Hikeen/Zeasn panel; picture and sound verified on TV, AV and HDMI1–3.
 - [Xiaomi F Pro L55MB-FPEU](../docs/devices/xiaomi-l55mb-fpeu.md) (`AFTBR92D74`, `ginzaeu`, Fire OS 8.1.8.5 / Android 11, `RS8185.3885N`): initial one-session report; 20 packages remain disabled after reboot, five ad packages return, Amazon Music and satellite TV retained; no several-day list yet.
 - [Magcubic HY320 Pro](../docs/devices/magcubic-hy320-pro.md) (Android 14 / SDK 34, `Projector_20260713.153921`): APK/Home observations, stock projector controls kept, and separately maintained helper-free launcher source; no tested disable list.
