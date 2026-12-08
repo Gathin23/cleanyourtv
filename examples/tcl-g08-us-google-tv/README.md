@@ -276,7 +276,7 @@ disabled packages were still disabled after a reboot. One day of use so far.
   anything was changed and is TCL's own setting; leave it.
 - **Not checked yet:** Cast from a phone over several days (the fourth unit's freezer problem), Live TV with an
   aerial, and the HDMI inputs beyond the Input panel opening.
-## Eighth unit: TCL 55A400U, a custom Home with the Assistant role handed over
+## Ninth unit: TCL 55A400U, a custom Home with the Assistant role handed over
 TCL 55A400U (A400 series, 55"), device `G08`, product `G08_4K_US`, firmware `UTT2.250416.001 AU16` (as on the
 first unit), Android 14, security patch 2025-12-05, MediaTek MT9653, about 2.4 GB RAM, on Wi-Fi with the TV
 speakers. Set up from 3 December 2026 by hand with `pm disable-user --user 0`, one package per call, and seen

@@ -985,7 +985,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             waitingForStorage = true;
             IntentFilter storageFilter = new IntentFilter();
             storageFilter.addAction(Intent.ACTION_MEDIA_MOUNTED);
-            storageFilter.addAction(Intent.ACTION_MEDIA_AVAILABLE);
             storageFilter.addDataScheme("file");
             registerReceiver(storageReceiver, storageFilter);
             handler.postDelayed(storageTimeout, 10_000);

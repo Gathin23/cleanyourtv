@@ -2,5 +2,5 @@
   "tv": "XGIMI MoGo 2 / MoGo 2 Pro projector (MoGo, xgimiapollo, pokemon)",
   "os": "Android TV 11",
   "brand": "XGIMI",
-  "notes": "XGIMI usage reporter and bug-report uploader, factory and burn-in test apps, Google feedback, TED, XGIMI music, Play Games and idle background services; Chromecast, Smart Connect and the firmware updater off by choice on one unit and kept on the other; hardware services kept, voice optional; HDMI opens from the launcher's Inputs menu without `input_action`; Netflix's TV app refuses this model (the regular Android app runs); two units, short tests with two reboots each"
+  "notes": "XGIMI usage reporter and bug-report uploader, factory and burn-in test apps, Google feedback, TED, XGIMI music, Play Games and idle background services; Chromecast, Smart Connect and the firmware updater off by choice on one unit and kept on the other; hardware services kept, voice optional; HDMI opens from the launcher's Inputs menu without `input_action`; Netflix's TV app refuses this model (the regular Android app runs); two units, short tests with two reboots each; an [independent run on a third unit](xgimi-mogo-2/independent-validation-2026-12-07.md)"
 }
