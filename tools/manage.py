@@ -1187,6 +1187,7 @@ def cmd_set(key, value, theme_folder):
     item = find(key)
     if not item or item["kind"] != "switch":
         sys.exit(f"no switch called {key}")
+    key = item["id"]
     folder = Path(theme_folder).resolve()
     problem = own_folder_problem(folder)
     if problem:
