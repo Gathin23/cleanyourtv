@@ -1623,11 +1623,14 @@ turned off in Settings stays off.
   helper before Home has started the launcher's process, or after standby has killed it
   (`PowerVtImp: kill 3rd app`), the start is refused and Android 11 never retries. The firmware lets an
   app through only when it is switched on in **Device Assistant > App Manager > Self-launched
-  applications** ("Launch Management"), and that screen lists only apps with a `BOOT_COMPLETED`
-  receiver, which the launcher does not have, so it cannot be switched on there today. The setting
-  behind that screen (`allowed_self_launch_3rd_packages`, global) cannot be set by hand either: the
-  firmware reads it once per boot and `com.hisense.tv.protector` rewrites it from its own list at every
-  start. Until then, reinstalling the launcher binds the helper again. Seen on a Hisense 55A53FUA (`songshan`,
+  applications** ("Launch Management"), and that screen lists only apps that request
+  `RECEIVE_BOOT_COMPLETED` and whose manifest declares an enabled `BOOT_COMPLETED` receiver (a state set
+  at run time does not count). Install with `BOOT_LISTING=1` (`-BootListing` in PowerShell), which builds
+  the launcher's do-nothing receiver enabled, then switch Home on in that screen; the Sleep Timer add-on
+  has its own receiver and is listed as it is. The setting behind that screen
+  (`allowed_self_launch_3rd_packages`, global) cannot be set by hand: the firmware reads it once per boot
+  and `com.hisense.tv.protector` rewrites it from its own list at every start. Without `BOOT_LISTING=1`,
+  reinstalling the launcher binds the helper again until the next restart. Seen on a Hisense 55A53FUA (`songshan`,
   Android 11, `RTT2.220118.001`); the full trace is in
   [#3304](https://github.com/Gathin23/cleanyourtv/issues/3304).
 

@@ -18,6 +18,8 @@
          list (ServiceRepair). Granted with pm grant by build-and-install when a helper is enabled. -->
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
         tools:ignore="ProtectedPermissions" />
+    <!-- Only so Hisense's Launch Management can list the launcher (BootListing below); nothing runs at boot. -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <!-- YaOS (Yandex TV OS): HDMI, AV and the tuner all play in com.yandex.tv.live, whose activities require
          this permission (protection level normal, so it is granted at install). Ignored on other TVs. -->
     <uses-permission android:name="yandex.tv.permission.ACCESS_TV_SOURCE" />
@@ -239,6 +241,21 @@
             android:permission="android.permission.WRITE_SECURE_SETTINGS">
             <intent-filter>
                 <action android:name="com.gathin.tvhome.GUARD" />
+            </intent-filter>
+        </receiver>
+
+        <!-- Does nothing. Hisense songshan (Android 11) lets a third-party app's process start in the background,
+             which the remote's accessibility helpers need after a restart, only when the app is switched on in
+             Device Assistant > App Manager > Self-launched applications, and that screen lists only apps with a
+             BOOT_COMPLETED receiver that the manifest declares enabled; the state an app sets at run time does not
+             count (#3304). So it is disabled in every build but one made with BOOT_LISTING=1 (build-and-install),
+             and changes nothing on other TVs. -->
+        <receiver
+            android:name=".BootListing"
+            android:enabled="${bootListing}"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
             </intent-filter>
         </receiver>
 
