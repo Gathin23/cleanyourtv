@@ -45,7 +45,7 @@
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN kapalı</string>
     <string name="home_settings">Varsayılan ana ekranı seç</string>
-    <string name="home_settings_help">CleanYourTV\'yi ana ekran olarak kullanmayı bırakmak için TV\'nin kendi ana ekranını, geri dönmek için CleanYourTV\'yi seçin. TV\'nin kendi başlatıcısı etkin olmalı ve TV bir ana ekran seçici sunmalıdır. Devre dışı bırakıldıysa önce geri yükleme betiğini kullanın.</string>
+    <string name="home_settings_help">Clean TV OS\'yi ana ekran olarak kullanmayı bırakmak için TV\'nin kendi ana ekranını, geri dönmek için Clean TV OS\'yi seçin. TV\'nin kendi başlatıcısı etkin olmalı ve TV bir ana ekran seçici sunmalıdır. Devre dışı bırakıldıysa önce geri yükleme betiğini kullanın.</string>
     <string name="input_key_service_description">Uzaktan kumandanın Giriş tuşuna basıldığında giriş seçiciyi açar.</string>
     <string name="home_key_name">Ana ekran tuşu</string>
     <string name="home_key_description">Uzaktan kumandanın ana ekran tuşunun bu başlatıcıyı açmasını sağlar.</string>

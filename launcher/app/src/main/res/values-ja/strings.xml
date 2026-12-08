@@ -45,7 +45,7 @@
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN オフ</string>
     <string name="home_settings">既定のホームを選択</string>
-    <string name="home_settings_help">元のホームを選ぶと、CleanYourTVはホームとして使われなくなります。CleanYourTVを選ぶと元に戻せます。元のランチャーが有効で、TVがホームの選択画面に対応している必要があります。無効にしていた場合は、先に復元スクリプトを実行してください。</string>
+    <string name="home_settings_help">元のホームを選ぶと、Clean TV OSはホームとして使われなくなります。Clean TV OSを選ぶと元に戻せます。元のランチャーが有効で、TVがホームの選択画面に対応している必要があります。無効にしていた場合は、先に復元スクリプトを実行してください。</string>
     <string name="launcher_settings">ランチャー設定</string>
     <string name="native_settings">TV本体の設定</string>
     <string name="columns_label">1行あたりのアプリ数</string>
