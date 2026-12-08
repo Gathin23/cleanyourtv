@@ -29,8 +29,17 @@ to a heading the README does not have with every test still green. A folder link
 its README.md, which is where the heading has to be, and a folder with no README.md is reported
 because nothing there can give the section.
 
+One page in this tree is written somewhere else: the TV tables' Notes cell is a `notes` string in an
+`examples/*/tv.json`, rendered as markdown where `tools/gen_tables.py` puts it, and `markdown_files()`
+walks `.md` only, so no check above ever read one. Those cells are 100-odd links a reader clicks in the
+tallest table on the site, and a broken one was invisible: changing the folder-and-section link in
+`examples/tcl-55c7k-uk/tv.json` to a section its README does not have left the whole suite green.
+`table_note_links()` holds every note cell to the same two rules, resolved from the table's own folder
+because that is where the text is rendered.
+
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
+import json
 import os
 import re
 import tempfile
@@ -163,6 +172,42 @@ def dangling_anchors(root):
     return out
 
 
+def table_note_links(root):
+    """(folder, destination) for every link in a TV table's Notes cell that leads nowhere.
+
+    The cell is a `notes` string in `examples/<folder>/tv.json`, rendered as markdown in
+    `examples/README.md`, so a relative destination is resolved from that page's folder - not from the
+    TV's own folder, which is where the file it sits in lives. The rules are the two above: the file
+    has to be there (a folder counts as its README.md) and the section has to be one that page gives.
+    """
+    root = Path(root)
+    table = root / "examples" / "README.md"
+    out = []
+    for path in sorted((root / "examples").glob("*/tv.json")):
+        try:
+            notes = json.loads(path.read_text(encoding="utf-8")).get("notes") or ""
+        except (OSError, ValueError):
+            continue
+        for target in MARKDOWN_LINK.findall(FENCE.sub("", notes)):
+            if target.startswith(EXTERNAL):
+                continue
+            local, _, anchor = target.partition("#")
+            if not local:
+                continue
+            page = (table.parent / unquote(local)).resolve()
+            anchor = unquote(anchor).strip()
+            if not page.exists():
+                out.append((path.parent.name, target))
+                continue
+            if not anchor:
+                continue
+            if page.is_dir():
+                page = page / "README.md"
+            if not page.is_file() or anchor.lower() not in anchors(page):
+                out.append((path.parent.name, target))
+    return out
+
+
 class RepositoryLinksTest(unittest.TestCase):
     def test_every_relative_link_resolves(self):
         broken = broken_links(ROOT)
@@ -197,6 +242,42 @@ class RepositoryLinksTest(unittest.TestCase):
                 if "#" in target and not target.startswith(("http://", "https://", "mailto:", "data:", "<")):
                     anchors_checked += 1
         self.assertGreaterEqual(anchors_checked, 40, f"only {anchors_checked} in-repository anchors")
+
+
+class TableNotesTest(unittest.TestCase):
+    def test_every_note_cell_link_resolves(self):
+        # The Notes cell is markdown written in examples/*/tv.json and rendered in examples/README.md,
+        # so its links are relative to that page's folder, not to the TV's own folder.
+        broken = table_note_links(ROOT)
+        message = "\n".join(f"{folder} -> {target}" for folder, target in broken)
+        self.assertEqual([], broken, "note cell links that lead nowhere:\n" + message)
+        # A glob that stopped matching would pass this silently; count what was actually read.
+        links = 0
+        for path in (ROOT / "examples").glob("*/tv.json"):
+            notes = json.loads(path.read_text(encoding="utf-8")).get("notes") or ""
+            links += len([t for t in MARKDOWN_LINK.findall(notes) if not t.startswith(EXTERNAL)])
+        self.assertGreaterEqual(links, 60, f"only {links} relative note links read")
+
+    def test_a_note_cell_link_to_a_missing_section_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "examples" / "some-tv"
+            folder.mkdir(parents=True)
+            (root / "examples" / "README.md").write_text("# Tested lists\n", encoding="utf-8")
+            (folder / "README.md").write_text("## Compatibility report: a second set\n", encoding="utf-8")
+            (folder / "tv.json").write_text(json.dumps({
+                "tv": "Some TV",
+                "os": "Android TV 11",
+                "brand": "Some",
+                "notes": "a [report](some-tv/#compatibility-report-a-second-set), a "
+                         "[gone section](some-tv/#compatibility-report-a-third-set), a "
+                         "[moved list](some-tv/debloat-moved.txt) and [the web](https://example.com/#x)",
+            }), encoding="utf-8")
+            self.assertEqual(
+                [("some-tv", "some-tv/#compatibility-report-a-third-set"),
+                 ("some-tv", "some-tv/debloat-moved.txt")],
+                table_note_links(root),
+            )
 
 
 class AnchorTest(unittest.TestCase):
