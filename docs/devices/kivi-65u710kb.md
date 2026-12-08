@@ -1,9 +1,10 @@
 # KIVI 65U710KB (`bangbae`, MediaTek m7322, Android TV 11): the Netflix key crashes the TV service and the picture settings stop applying
 
 Owner report: one unit, no issue number. A debloated set on the vendor MediaTek stack, launcher
-installed and Home, Netflix disabled by choice. Pressing the remote's Netflix key afterwards took
-the TV's settings service down, and nothing said so: the picture and sound menus kept saving their
-numbers while the panel did not change, until the owner rebooted the next day.
+installed and Home, Netflix disabled by choice when this was reported. Pressing the remote's
+Netflix key afterwards took the TV's settings service down, and nothing said so: the picture and
+sound menus kept saving their numbers while the panel did not change, until the owner rebooted
+the next day.
 
 ## Identify the firmware
 
@@ -130,6 +131,9 @@ None of these worked on this build, and each one is cheap to rule out again:
    this only if the owner is prepared to see Netflix start - a disabled streaming app does not
    disarm its remote button.
 
+The published list takes this second way: `com.netflix.ninja` is commented out, so the key opens
+Netflix instead of taking the TV service down.
+
 ## For the same board
 
 The closest list is [`examples/kivi-43u740nb/`](../../examples/kivi-43u740nb/debloat.txt), the
@@ -139,7 +143,7 @@ customizer, `com.mediatek.testpq`, `com.mediatek.mtc.factory`, `mediatek.factory
 sets ship different remotes, this one a KIVI RC20; on this set those six packages were off for
 weeks and the RC20 still opened the Input menu, paired and reconnected its Bluetooth remote after a
 full power cycle, applied picture settings after a reboot and read a USB stick, so the list here
-disables all 50. The 43-inch keep-advice is about that set's remote, not this one.
+disables all 48. The 43-inch keep-advice is about that set's remote, not this one.
 
 The lists that handle this button meet it as `com.mstar.netflixobserver`, and each one decides
 differently: the Xiaomi Mi TV 4S and MiTV-MSSP3 lists disable the package, the OnePlus TV keeps it
@@ -156,7 +160,7 @@ tools/tv.py 'dumpsys package com.mediatek.tv.service | grep -i NetflixKeyReceive
 
 A package answer means the list can decide; only the second line means the key cannot be disabled
 from the shell, and the owner has to live with it or keep the app enabled. The rest of the cleanup
-on this unit - 50 packages, launcher as Home, reboot-checked, and the six same-board packages
+on this unit - 48 packages, launcher as Home, reboot-checked, and the six same-board packages
 confirmed unnecessary with this set's own remote - is published as
 [`examples/kivi-65u710kb/`](../../examples/kivi-65u710kb/debloat.txt). Its vendor stack
 (`com.mediatek.tvinput`, `com.mediatek.tv.agent`, MediaTek, stock `com.google.android.tvlauncher`)

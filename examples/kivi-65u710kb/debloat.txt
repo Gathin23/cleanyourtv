@@ -28,7 +28,7 @@
 #   com.mediatek.tv.service starts com.netflix.action.NETFLIX_KEY_START without a try/catch, so
 #   pressing the key with Netflix off crashes the TV service; the picture and sound sliders then
 #   only write Settings.Global until a reboot. There is no shell way to disable that receiver;
-#   details in docs/devices/kivi-65u710kb.md. Reboot after an accidental press, or keep Netflix on.
+#   details in docs/devices/kivi-65u710kb.md. This list keeps Netflix on for that reason.
 # - Same fingerprint and build as examples/kivi-43u740nb (43U740NB), the conservative list for this
 #   firmware. It keeps fusion.android.tv.demo, the partner customizer, testpq, mtc.factory,
 #   factorymenu.ui and the setup wizard for the Input key, Bluetooth pairing and picture settings.
@@ -95,11 +95,14 @@ com.google.android.syncadapters.calendar
 # disable.sh's Home guard leaves this line on until then.
 com.google.android.tvlauncher
 
+# --- kept on shared lists, off by owner choice on this set ------------------
+# com.android.vending                   # Play Store: shared lists keep it; uncomment to remove it
+# com.netflix.ninja                     # kept: this set's Netflix key crashes com.mediatek.tv.service
+#                                       # while Netflix is disabled, see the Netflix-key note above
+
 # --- requested by the owner (not used on this TV) ---------------------------
-com.android.vending                     # Play Store
 com.google.android.youtube.tv
 com.google.android.youtube.tvmusic
-com.netflix.ninja                       # see the Netflix-key note above
 com.amazon.amazonvideo.livingroom
 com.google.android.play.games
 com.mediatek.wwtv.mediaplayer           # built-in USB player; Kodi reads the stick instead
