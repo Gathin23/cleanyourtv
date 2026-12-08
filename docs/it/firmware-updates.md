@@ -40,9 +40,13 @@ Esce con `0` quando la TV corrisponde ancora all'elenco, `1` quando qualcosa si 
 riuscito a controllare affatto: la TV non ha risposto, nessuno ha accettato in tempo la richiesta «Consentire il debug
 USB?», il percorso dell'elenco non esiste, l'elenco disattiva i pacchetti di sistema di Android oppure, con `--fix`,
 il record di ripristino di questa TV e di questo elenco non si può leggere o aggiornare (in quel caso sulla TV non
-cambia nulla). Solo l'1 è una deriva, quindi un lavoro che manda una mail solo sull'1 resta zitto mentre il controllo
-non è mai partito; manda la mail su tutto tranne lo 0, oppure anche sul 2, e un lavoro settimanale su un server di casa
-o su un Raspberry Pi basta per saperlo:
+cambia nulla). Esce con 2 anche una TV che non sa dire quale app possiede la Home: `cmd package` non esiste prima di
+Android 7 e, quando `dumpsys activity` non nomina nessun processo Home, l'esecuzione non ha alcun resoconto da fare e
+non cambia nulla ([#795](https://github.com/Gathin23/cleanyourtv/issues/795)). Quelle TV leggono la Home da
+`dumpsys activity`, la stessa riga che `tools/disable.sh` legge già, quindi una che lì nomina il suo processo Home
+viene controllata come le altre. Solo l'1 è una deriva, quindi un lavoro che manda una mail solo sull'1 resta zitto
+mentre il controllo non è mai partito; manda la mail su tutto tranne lo 0, oppure anche sul 2, e un lavoro settimanale
+su un server di casa o su un Raspberry Pi basta per saperlo:
 
 ```bash
 0 9 * * 1 cd ~/cleanyourtv && TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/check.py examples/<la tua tv>/debloat.txt

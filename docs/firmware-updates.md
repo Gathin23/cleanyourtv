@@ -40,6 +40,11 @@ It exits with `0` when the TV still matches the list, `1` when something drifted
 could not check at all: the TV did not answer, nobody accepted the "Allow USB debugging?" prompt in
 time, the list path is not there, the list disables Android's core packages, or, under `--fix`, the
 recovery record for this TV and list cannot be read or updated (nothing is changed on the TV then).
+A set that cannot say which app owns Home exits 2 as well: `cmd package` does not exist before
+Android 7, and when `dumpsys activity` names no Home process either, the run has no report to make
+and changes nothing ([#795](https://github.com/Gathin23/cleanyourtv/issues/795)). Those sets are read
+from `dumpsys activity`, the same line `tools/disable.sh` already reads, so one that names its Home
+process there is checked as usual.
 Only 1 is drift, so
 a job that mails on 1 alone stays quiet while the check never ran; mail on anything but 0, or on 2 as
 well, and a weekly job on a home server or a Pi is enough to hear about it:
