@@ -78,7 +78,7 @@ say to forget and re-join the network **before** disabling it, and `tools/disabl
 
 **One failure was not explained.** On the first attempt both packages were disabled, then the box was
 rebooted straight away: the HDMI signal stayed, the screen was black and the remote did nothing. The box
-has no reset button; it was recovered with a hardware reset from a pad on the board. The cause was not
+has no reset button; it was recovered with a [hardware reset from a pad on the board](#hardware-factory-reset-black-screen-or-boot-loop). The cause was not
 identified. The second time this order was followed, with a reboot test that passed:
 
 1. Pair Wireless debugging (`adb pair`) so ADB can be reached after a reboot.
@@ -88,6 +88,73 @@ identified. The second time this order was followed, with a reboot test that pas
 
 With a box that has no reset button, the pairing step and not disabling both packages in one go are what
 make a mistake recoverable.
+
+## Hardware factory reset (black screen or boot loop)
+
+**This erases the box.** Apps, the Google account and the saved Wi-Fi network are deleted, and every package
+you disabled comes back. Afterwards you go through Google TV setup again and re-apply the list in the order
+above. Use this only when the box shows no usable picture (black screen or infinite Google TV boot
+animation) and ADB cannot reach it (`adb connect <tv ip>` fails). First try unplugging the power for a
+minute, then waiting five minutes after plugging it back in.
+
+The LEAP-S3 has no reset button on the outside and no screws: do not peel off the rubber feet or the bottom
+label looking for them. Inside, the board (`KB-6160A` / `4E16000A0`) has an empty spot marked `SW01` where
+a reset button would have been soldered. Connecting two of its pads while plugging in power triggered a
+factory reset on this unit.
+
+You need a thin plastic tool (guitar pick, spudger or old plastic card) and metal tweezers or a straightened
+paperclip. Opening the case may void the warranty, and the clips can snap if forced. The power is 12 V from
+the adapter, too low to give you a shock: the risk is to the box if a tip slips.
+
+### 1. Open the case
+
+Unplug every cable from the box first. The bottom cover is held on solely by four internal plastic clips, one
+in each corner.
+
+![Back of the LEAP-S3 shell showing the pry gap below the 12V power port](strong-leap-s3-shell.jpg)
+
+- Find the small pry gap in the seam directly below the `12V=1A` power port on the back.
+- Push your plastic tool into that gap and work around the seam toward each corner until the four clips let go.
+
+### 2. Locate `SW01`
+
+Leave the board sitting in its slot inside the case, and put the box on a non-metal table with no loose
+screws, coins or foil nearby. Two thin black Wi-Fi antenna wires are clipped onto the board at `JW03` and
+`JW04` - do not pull on them, and you do not need to unplug them or flip the board to reach `SW01`.
+
+![Front side of the LEAP-S3 board showing SW01 next to the side USB port, 2TP1 to avoid, and JW03/JW04 antenna sockets](strong-leap-s3-pcb-front.jpg)
+
+*(In this photo the board is lifted out of the case with the antenna wires unplugged; inside your box the
+two black wires are still attached at the orange circles.)*
+
+### 3. Connect the `SW01` pads and plug in power
+
+![Close-up of SW01 showing the middle signal pad, flat edge ground pads, USB shell ground, and 2TP1 to avoid](strong-leap-s3-sw01.jpg)
+
+*(This close-up is turned a quarter turn compared to the board photo above: the board edge is at the bottom
+and the side USB port is at the bottom right.)*
+
+1. Keep the power unplugged. Connect HDMI and switch your TV to that input so you can watch.
+2. The two spots to connect are:
+   - the narrow **middle** pad of `SW01` (green box), and
+   - either of the **flat pads along the very edge of the board** at the ends of `SW01` (blue boxes), or the
+     **metal casing of the side USB port** right next to it (often steadier to hold against). Do not touch the
+     pads directly to the left or right of the middle pad.
+3. Touch nothing else, especially the orange dot labelled `2TP1` just above `SW01` (red cross).
+4. Hold the tweezers or paperclip so the tips touch both spots. Still holding, plug in the `12V=1A` power
+   cable, keep holding for **5 to 8 seconds**, then let go.
+5. On the unit tried here, bridging `SW01` at power-on went straight into a **factory reset** (without
+   stopping at an interactive recovery menu) and cleared an infinite Google TV boot animation. Leave it
+   plugged in: the first boot after a reset takes several minutes, and it is done when the Google TV setup
+   screen appears.
+
+If nothing changes after a few minutes, unplug power and try again, making sure both tips touch bare metal.
+Tip: if you happen to have a 330 Ω to 1 kΩ resistor, bridging through it instead of bare metal limits the
+current if a tip slips.
+
+Unplug power before snapping the bottom cover back into the four corner clips. If you ever do lift the board
+out, pop `JW03` and `JW04` straight up from under their gold plugs rather than pulling on the black wires,
+then press them flat back down until they click.
 
 ## Remote buttons
 
@@ -147,6 +214,8 @@ it was left enabled.
 ## Limits
 
 - This note covers one unit, about a day and a half and two reboots. A second unit is still untested.
+- The `SW01` hardware factory reset was confirmed on this unit to clear an infinite Google TV boot loop (the
+  earlier black-screen failure was also recovered via a board pad).
 - The list was applied by hand, not through `tools/disable.sh`. That script and `tools/recovery.py` were
   run on two of the packages (`com.oem.qa`, `com.sdt.producttest`) and worked; `restore.sh` and the full
   list were not run through them.
