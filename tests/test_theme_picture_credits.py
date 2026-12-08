@@ -22,10 +22,14 @@ What is judged, for every theme that carries a CREDITS.md:
   state one (read through one spelling, so `CC0 1.0` and `CC0` are the same licence and `CC BY-SA 3.0`
   and `CC BY-SA 4.0` are not);
 - the file states a licence at all: a list of photographers with no licence is not the credit the page
-  asks for.
+  asks for;
+- one picture shipped by two theme folders: when either folder's file credits it, the other folder names
+  it too. `themes/glass/wallpaper.jpg` is byte for byte the picture `themes/cinematic/CREDITS.md` credits
+  to its author, and the `glass/` row said nothing about it and the folder shipped no file, so the repo
+  redistributed a borrowed picture with no line saying where it came from.
 
 Not judged: a theme with pictures and no CREDITS.md. These ship no file because their pictures are their
-own: `aurora/`, `dussehra/` and `glass/` one wallpaper drawn for the theme, `blocky/`, `scenes/` and
+own: `aurora/` and `dussehra/` one wallpaper drawn for the theme, `blocky/`, `scenes/` and
 `ruska/` every picture drawn from code in this tree (`tools/blocky_wallpapers.py`,
 `tools/scenes_wallpapers.py`, `themes/ruska/make_wallpaper.py`), and `orba/` a wallpaper its row says is
 drawn in code. Asking for the file of all of them would be a new rule rather than the one the page states.
@@ -34,6 +38,7 @@ over every theme folder, so one more theme of that kind is read without this pag
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
+import hashlib
 import re
 import tempfile
 import unittest
@@ -172,11 +177,52 @@ def problems(folder):
     return out
 
 
+def credits_text(folder):
+    """The folder's CREDITS.md read as text, or an empty string when it ships none."""
+    path = folder / "CREDITS.md"
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def shared_picture_problems(folders):
+    """A picture two theme folders ship, credited in one of them and named in neither file of the other.
+
+    Byte for byte, because a picture copied between themes is the same redistribution in both and only
+    one of them usually states where it came from: `themes/glass/wallpaper.jpg` and
+    `themes/cinematic/wallpaper.jpg` are one file, and only the cinematic theme's CREDITS.md credits it.
+    A picture two folders ship and neither credits is not judged - that is the code-drawn and
+    drawn-for-the-theme case above.
+    """
+    groups = {}
+    for folder in folders:
+        for path in pictures(folder):
+            groups.setdefault(hashlib.sha256(path.read_bytes()).hexdigest(), []).append((folder, path))
+    out = []
+    for digest in sorted(groups):
+        hits = groups[digest]
+        if len({folder for folder, _ in hits}) < 2:
+            continue
+        credited = [folder for folder, path in hits
+                    if licence(credits_text(folder)) and path.name in named(credits_text(folder))]
+        if not credited:
+            continue
+        for folder, path in hits:
+            if folder in credited:
+                continue
+            out.append(f"themes/{folder.name}/{path.name} is the same picture "
+                       f"themes/{credited[0].name}/CREDITS.md credits, and themes/{folder.name}/ names no "
+                       f"credit for it")
+    return out
+
+
 class ThemeCreditsTest(unittest.TestCase):
     def test_every_picture_a_theme_ships_is_credited(self):
         found = []
         for folder in themes():
             found.extend(problems(folder))
+        self.assertEqual([], found, "\n" + "\n".join(found))
+
+    def test_a_picture_two_folders_ship_is_credited_in_both(self):
+        found = shared_picture_problems(themes())
         self.assertEqual([], found, "\n" + "\n".join(found))
 
     def test_the_walk_reads_the_files_and_the_pictures_the_tree_carries(self):
@@ -350,6 +396,48 @@ class TheProblemsFound(unittest.TestCase):
     def test_a_theme_with_no_credits_file_is_quiet(self):
         self.picture("001.jpg")
         self.assertEqual([], problems(self.folder))
+
+
+class TheSharedPicture(unittest.TestCase):
+    """shared_picture_problems(): one picture, two folders, and the credit in one of them."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.one = self.root / "themes" / "one"
+        self.two = self.root / "themes" / "two"
+        for folder in (self.one, self.two):
+            folder.mkdir(parents=True)
+            (folder / "wallpaper.jpg").write_bytes(b"\xff\xd8 the same picture")
+
+    def credits(self, folder, text):
+        (folder / "CREDITS.md").write_text(text, encoding="utf-8")
+
+    def test_the_uncredited_copy_is_reported(self):
+        self.credits(self.one, "- `wallpaper.jpg`: a dark gradient, CC0 1.0\n")
+        self.assertEqual(
+            ["themes/two/wallpaper.jpg is the same picture themes/one/CREDITS.md credits, and themes/two/ "
+             "names no credit for it"],
+            shared_picture_problems([self.one, self.two]))
+
+    def test_two_folders_that_both_credit_it_are_quiet(self):
+        credit = "- `wallpaper.jpg`: a dark gradient, CC0 1.0\n"
+        self.credits(self.one, credit)
+        self.credits(self.two, credit)
+        self.assertEqual([], shared_picture_problems([self.one, self.two]))
+
+    def test_two_folders_that_both_ship_it_uncredited_are_quiet(self):
+        # The code-drawn and drawn-for-the-theme case: no file states it came from anywhere.
+        self.assertEqual([], shared_picture_problems([self.one, self.two]))
+
+    def test_a_folder_that_credits_another_picture_does_not_credit_this_one(self):
+        self.credits(self.one, "- `wallpaper.jpg`: a dark gradient, CC0 1.0\n")
+        self.credits(self.two, "- `001.jpg`: a different picture, CC0 1.0\n")
+        self.assertEqual(
+            ["themes/two/wallpaper.jpg is the same picture themes/one/CREDITS.md credits, and themes/two/ "
+             "names no credit for it"],
+            shared_picture_problems([self.one, self.two]))
 
 
 if __name__ == "__main__":
