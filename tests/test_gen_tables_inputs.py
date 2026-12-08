@@ -374,6 +374,15 @@ class UnchangedTest(unittest.TestCase):
             self.assertIn("Out of date", out)
             self.assertEqual(metadata.read_bytes(), before)
 
+    def test_a_tv_json_with_a_utf8_bom_is_read(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = valid(tmp)
+            metadata = root / "examples" / "tcl-a" / "tv.json"
+            metadata.write_bytes(b"\xef\xbb\xbf" + metadata.read_bytes())
+            code, out, err = run("--root", str(root))
+            self.assertEqual(code, 0, err)
+            self.assertNotIn("not valid JSON", out + err)
+
     def test_a_readable_patch_is_still_applied(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = valid(tmp)
