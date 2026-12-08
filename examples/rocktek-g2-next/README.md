@@ -2,8 +2,15 @@
 
 Tested on one RockTek G2 Next, reported as `RT-G2 Next`, with Google TV 14 (SDK 34),
 firmware `URO4.260304.046.15466781`, and built-in Ethernet on 2026-12-08.
-This was a single session with reboot checks. The [RockTek G2 list](../../examples/rocktek-g2/debloat.txt)
+This was a single session with reboot checks. The [RockTek G2 list](../rocktek-g2/debloat.txt)
 covers the older RT-G2 on a different firmware.
+
+## What is in this folder
+
+| File | Purpose |
+|---|---|
+| `debloat.txt` | Draft of the six default disables, with five owner-selected media apps commented out |
+| `tv.json` | Model and firmware notes for the generated TV tables |
 
 ## Home selection
 
@@ -55,7 +62,8 @@ such as `https://tv.google.com/show/`. The remote checks were performed with Goo
 
 ## Package observations
 
-Eleven package disables for user 0 held after reboot.
+The six active entries and five commented media apps were all disabled for user 0
+on the tested unit. All eleven disables held after reboot.
 
 - Google Feedback (`com.google.android.feedback`) and TV Feedback Consent
   (`com.android.tv.feedbackconsent`).
