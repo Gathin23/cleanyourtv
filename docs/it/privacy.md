@@ -69,3 +69,36 @@ La stessa lista dice che Samba TV si collega anche a un indirizzo fisso, `216.18
 firewall del router ferma. Una TV che risolve i nomi tramite il proprio DNS over HTTPS salta del tutto il blocco DNS,
 e i produttori rinominano gli host, quindi controlla il log del resolver per i nomi nuovi invece di fidarti che la
 lista resti completa.
+
+### I server di TCL, per una TV che tiene `com.tcl.ttvs`
+
+Disattivare `com.tcl.ttvs` toglie anche l'aggiornamento del firmware e le schermate di Aggiornamento sistema, quindi
+si può decidere di tenerlo e bloccarne i server. Questi sono i domini del cloud di TCL citati nelle app TCL di una
+TCL 55C7L (G08_4K_GB, UTT2.250416.001 AU02, firmware europeo), con a cosa servono e quali la TV ha davvero chiesto
+nel log del resolver in una settimana (novembre 2026):
+
+| Blocca | A cosa serve a TCL | Chiesto |
+|---|---|---|
+| `leiniao.com` | il cloud di TCL: statistiche di visione e d'uso, identificativi del dispositivo, configurazione remota, contenuti della home, app da preinstallare, ricerca e gli aggiornamenti del firmware (sotto) | sì, molti host |
+| `cedock.com` | registrazione del dispositivo ("informazioni di base" al produttore), host `eu-`, `as-` e `na-` | sì |
+| `tcllauncher.com` | contenuti TCL per la home e TCL Channel | sì |
+| `huan.tv` | il filtro del firmware (`eu-filter-upgrade.huan.tv`) e la pagina di amministrazione del menu di fabbrica | sì, il filtro del firmware |
+| `tclking.com` | diagnostica remota (fornisce l'indirizzo a cui mandarla) e il client Alexa | no |
+| `tclai.top` | locandine e titoli per il lettore USB, chiesti mandando il nome del file | no |
+| `my7v.com` | host di test e debug | no |
+
+Bloccare tutto `leiniao.com` e `huan.tv` ferma anche gli aggiornamenti del firmware: Impostazioni > Sistema >
+Informazioni > Aggiornamento sistema dà un errore di rete. Per aggiornare, consenti questi tre host per il tempo
+dell'aggiornamento e bloccali di nuovo dopo, oppure lasciali consentiti se vuoi che gli aggiornamenti arrivino da
+soli:
+
+```
+@@||on-hw-tdp-o.api.leiniao.com^
+@@||on-hwupgrade-o.api.leiniao.com^
+@@||eu-filter-upgrade.huan.tv^
+```
+
+`on-hw-tdp-o` è quello che serve al controllo degli aggiornamenti: senza, l'aggiornamento scrive nel log
+`Failed to connect to on-hw-tdp-o.api.leiniao.com`. Il firmware si scarica da un indirizzo che il server comunica al
+momento, quindi guarda il log del resolver durante l'aggiornamento. Come per l'ACR, un blocco DNS non ferma le
+connessioni fatte direttamente a un indirizzo IP, e i nomi qui sopra sono quelli di una build.
