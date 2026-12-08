@@ -39,4 +39,5 @@
     <locale android:name="ast" />
     <locale android:name="hu" />
     <locale android:name="sl" />
+    <locale android:name="ja" />
 </locale-config>
