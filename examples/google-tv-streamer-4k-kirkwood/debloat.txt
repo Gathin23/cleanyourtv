@@ -86,6 +86,22 @@
 #   If the guard skips setupwraith, re-join the Wi-Fi FIRST (so the network belongs to
 #   android.uid.system:1000) and re-run, or force it with FORCE_SETUPWRAITH=1. On Ethernet the risk of
 #   losing connectivity is nil, but the guard is about the saved network, not about the live link.
+# - With setupwraith disabled, opening Settings > Display & Sound triggers
+#   com.google.android.audioproxy to crash-loop (5 crashes in ~36 s). audioproxy is a persistent
+#   system app for Nest/external-speaker support; it reads cast credentials from setupwraith's
+#   CastInfoProvider (the same provider as #361). With that provider gone it throws NullPointerException
+#   and Android restarts it immediately, hitting the 5-crash threshold in one visit to that Settings
+#   page. After 5 crashes within the RescueParty window, Android runs RESET_SETTINGS_UNTRUSTED_DEFAULTS,
+#   clearing private_dns_mode, enabled_accessibility_services and screensaver_components back to their
+#   defaults (InputKeyService off, app-button mappings lost, screensaver back to dreamx). Further
+#   crashes within the same window escalate towards a reboot and the factory-reset prompt (#4721).
+#   Fix: disable audioproxy alongside setupwraith (see below; it is listed in the packages section).
+#   Cost: Nest speakers can no longer be used as TV speakers. HDMI audio and built-in speakers are
+#   unaffected. Restore order matters: re-enable setupwraith BEFORE re-enabling audioproxy.
+# - com.google.android.tv.remote.service must stay enabled on this build. It hosts
+#   AtvSearchAssistantService and SearchAssistantSupportedKeyCodesProvider. With it disabled the
+#   physical remote's mic button does nothing (the Assistant key sends ASSIST, but nothing receives
+#   it); it is NOT listed below.
 # - With launcherx disabled the YouTube button on the remote does nothing. It sends BUTTON_3
 #   (keycode 190). The launcher maps it itself: set app_keys to "190:com.google.android.youtube.tv"
 #   in config.xml (or a theme's config.json) and enable InputKeyService:
@@ -129,11 +145,11 @@
 # - Animation scales already ship at 0.5x on this build.
 #
 # Kept on purpose: Google Assistant (com.google.android.katniss), Cast receiver
-# (com.google.android.apps.mediashell), phone remote (com.google.android.tv.remote.service), Play Store /
-# Play Services, Gboard, Bluetooth, com.google.android.tv.dfuservice and
-# com.google.android.tv.overlay.dfuservice (remote firmware updates). The setup wizard
-# (com.google.android.tungsten.setupwraith) is disabled, but the Cast credentials it hosts are restored
-# with the enable/wait/disable ritual described above.
+# (com.google.android.apps.mediashell), phone remote AND mic-button host
+# (com.google.android.tv.remote.service), Play Store / Play Services, Gboard, Bluetooth,
+# com.google.android.tv.dfuservice and com.google.android.tv.overlay.dfuservice (remote firmware
+# updates). The setup wizard (com.google.android.tungsten.setupwraith) is disabled, but the Cast
+# credentials it hosts are restored with the enable/wait/disable ritual described above.
 
 # Telemetry, feedback and ads
 com.google.android.feedback
@@ -150,6 +166,12 @@ com.google.android.ext.adservices.api
 com.google.android.play.games
 com.google.android.videos                       # Google TV / Play Movies
 com.google.android.marvin.talkback              # re-enable if you need the screen reader
+# External-speaker control (Nest/Google Home speakers as TV audio output). Disabling this is
+# REQUIRED when setupwraith is disabled: audioproxy crash-loops on Settings > Display & Sound and
+# RescueParty clears accessibility and DNS settings (see quirks above). Cost: Nest speakers can no
+# longer act as TV speakers; HDMI and built-in audio are unaffected. Restore order: re-enable
+# setupwraith BEFORE re-enabling audioproxy.
+com.google.android.audioproxy
 
 # Stock home. launcher/build-and-install.sh disables launcherx itself once the new launcher is
 # installed and verified, and restore.sh re-enables it.
