@@ -7,7 +7,11 @@
    listings, nothing that cannot be checked. One row per article: an outlet often publishes its own short link
    to an article it already lists (`?p=<id>` on WordPress sites, `?cod=<id>`, `/article<id>.html`), and a second
    row for that address counts one article twice - a short link redirects to the permalink, so put the
-   permalink in the row that is already there.
+   permalink in the row that is already there. Where a link lands is one command:
+   `curl -sIL -o /dev/null -w '%{url_effective}\n' <url>` prints the address it ends at, so a row whose output
+   is not the URL in it is a second address for an article the page already has. The same outlet re-titling a
+   piece is the other shape, and no redirect gives that one away: the outlet and the headline are what show
+   the two rows are the same article.
 2. Update the counts in every place `tests/test_press_counts.py` checks: the `docs/PRESS.md` intro line, its
    index line, the card's alt text in every `README*.md` that shows `docs/card.jpg` - today `README.md` ("and N
    more: N articles from N countries"), the Dutch `README.nl.md` ("nog N media: N artikelen uit N landen") and
