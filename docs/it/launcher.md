@@ -111,9 +111,9 @@ della home.
 
 ## Lingue
 
-Inglese, tedesco, danese, spagnolo, spagnolo latinoamericano, catalano, francese, russo, serbo (latino), polacco, ceco,
+Inglese, tedesco, danese, spagnolo, spagnolo latinoamericano, catalano, francese, russo, serbo (latino), sloveno, polacco, ceco,
 italiano, portoghese, turco, arabo, ebraico, cinese semplificato, cinese tradizionale (Taiwan), thailandese, finlandese,
-vietnamita, bengalese, indonesiano, norvegese bokmål, svedese, olandese, uzbeco (latino), ucraino, coreano e asturiano.
+vietnamita, bengalese, indonesiano, norvegese bokmål, svedese, olandese, uzbeco (latino), ucraino, giapponese, coreano, asturiano, ungherese, greco e slovacco.
 Il launcher segue la lingua della TV. Da Android 13 si può impostare una lingua solo per il launcher:
 `tools/tv.py 'cmd locale set-app-locales com.gathin.tvhome --locales ca'`.
 
