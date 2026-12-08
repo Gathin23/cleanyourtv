@@ -24,7 +24,7 @@ and `sdkmanager "platforms;android-34" "build-tools;34.0.0"`. On Linux the insta
 The build reads one project property, `launcherApplicationId`
 ([`launcher/app/build.gradle`](../launcher/app/build.gradle)), and answers `com.gathin.tvhome` when it is
 not passed. It exists because some firmware only accepts a package name it allowlists as Home, so those
-sets are built under another id - `com.ts.launcher` on China-market Xiaomi, `com.coocaa.cleanhome` on a
+sets are built under another id - `com.ts.launcher` on China-market Xiaomi, `com.coocaa.tvhome` on a
 Coocaa. `launcher/build-and-install.sh` builds and installs the default id, and takes another one itself:
 `LAUNCHER_APPLICATION_ID=com.ts.launcher launcher/build-and-install.sh` (the PowerShell twin's
 `-LauncherApplicationId`) builds the APK under it and addresses it in the steps after - the start check,
