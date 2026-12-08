@@ -51,7 +51,7 @@ PS1_DEFAULT = re.compile(r"\$(?P<var>\w+) = if \(\$env:(?P<name>[A-Z][A-Z0-9_]*)
 # 34.0.0" on the page, "JDK 17, Android SDK 34, build-tools 34.0.0;" in the line a twin prints.
 TOOLCHAIN = re.compile(r"JDK (?P<jdk>\d+), Android SDK (?P<sdk>\d+)(?: and |, )"
                        r"build-tools (?P<tools>\d+(?:\.\d+)*)")
-FROM_LINE = re.compile(r"^FROM\s+\S+?:(?P<version>\d+)[-\w]*\s*$", re.M)
+FROM_LINE = re.compile(r"^FROM\s+[^\s:@]+:(?P<version>\d+)[-\w]*(?:@sha256:[0-9a-f]{64})?\s*$", re.M)
 ARG = re.compile(r"^ARG\s+(?P<name>\w+)=(?P<value>\S+)\s*$", re.M)
 SH_EXAMPLE = re.compile(r"^tools/docker-build\.sh(?P<rest>[^\n]*)$", re.M)
 PS1_EXAMPLE = re.compile(r"^tools\\docker-build\.ps1(?P<rest>[^\n]*)$", re.M)
@@ -337,6 +337,12 @@ class ReaderTest(unittest.TestCase):
                       "ARG BUILD_TOOLS=35.0.1\n")
         self.assertEqual((21, 35, "35.0.1"), image_toolchain(dockerfile))
         self.assertIsNone(image_toolchain("FROM eclipse-temurin:17-jdk\n"))
+
+    def test_a_digest_after_the_tag_is_not_read_as_the_jdk(self):
+        dockerfile = ("FROM eclipse-temurin:17-jdk@sha256:" + "0a" * 32 + "\n"
+                      "ARG COMPILE_SDK=34\n"
+                      "ARG BUILD_TOOLS=34.0.0\n")
+        self.assertEqual((17, 34, "34.0.0"), image_toolchain(dockerfile))
 
     def test_the_example_readers_drop_a_trailing_comment_and_fill_the_defaults(self):
         page = ("```bash\n"
