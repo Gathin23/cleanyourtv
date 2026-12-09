@@ -306,7 +306,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             openStartAppOnWake();
         }
     };
-    /** wait_storage: true until storage has mounted or the timeout fires, then false for the rest of the process. */
+    /** wait_storage: the wait happens once per process (at boot), not for every recreated activity. */
+    private static boolean storageWaitDone;
+    /** True from onCreate until storage has mounted or the timeout fires. */
     private boolean waitingForStorage;
     private final Runnable storageTimeout = () -> onStorageMounted();
     private final BroadcastReceiver storageReceiver = new BroadcastReceiver() {
@@ -431,9 +433,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())
                     && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
             // In the background this only marks the tiles stale; onResume rebuilds them once.
-            if (!tileRefresh.onPackagesChanged()) return;
-            reloadApps(false);
-            if (appLibrary != null) appLibrary.refresh();
+            onPackagesChanged();
         }
     };
     // Right after boot the clock is often wrong until network time arrives; don't wait a minute to catch up.
@@ -971,8 +971,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // another app is in front must still mark the tiles stale, or Home would have to rebuild on every return.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(packageReceiver, packageFilter, Context.RECEIVER_NOT_EXPORTED);
+            registerReceiver(packageReceiver, StorageWait.appsFilter(), Context.RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(packageReceiver, packageFilter);
+            registerReceiver(packageReceiver, StorageWait.appsFilter());
         }
         if (openOnStartOnWake) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -981,12 +983,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 registerReceiver(wakeReceiver, new IntentFilter(Intent.ACTION_SCREEN_ON));
             }
         }
-        if (cfg.waitStorage) {
+        if (StorageWait.shouldWait(cfg.waitStorage, storageWaitDone)) {
             waitingForStorage = true;
             IntentFilter storageFilter = new IntentFilter();
             storageFilter.addAction(Intent.ACTION_MEDIA_MOUNTED);
             storageFilter.addDataScheme("file");
             registerReceiver(storageReceiver, storageFilter);
+            // Adopted storage sends no MEDIA_MOUNTED; its apps arrive with a data-less broadcast.
+            registerReceiver(storageReceiver, StorageWait.appsFilter());
             handler.postDelayed(storageTimeout, 10_000);
         }
 
@@ -1425,13 +1429,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!onTile) hideGlass();
     };
 
+    private void onPackagesChanged() {
+        if (!tileRefresh.onPackagesChanged()) return;
+        reloadApps(false);
+        if (appLibrary != null) appLibrary.refresh();
+    }
+
     private void onStorageMounted() {
         if (!waitingForStorage) return;
         waitingForStorage = false;
+        storageWaitDone = true;
         handler.removeCallbacks(storageTimeout);
-        unregisterReceiver(storageReceiver);
-        reloadApps(false);
-        if (appLibrary != null) appLibrary.refresh();
+        unregisterReceiver(storageReceiver);   // one call drops both registrations
+        onPackagesChanged();
     }
 
     @Override
