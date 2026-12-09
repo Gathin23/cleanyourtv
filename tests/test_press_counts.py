@@ -22,13 +22,13 @@ moved the intro, the card's alt text and the card source left the four pages tel
 number in the picture and another in the story section two screens below it. The clause is read here too, in
 the order every translation writes it (article total, countries, videos), so the page and the list cannot disagree.
 
-The sentence just before it carries a second pair of numbers - the tree's own totals, "The lists now cover
-380 TV models from 101 brands" - which the card's alt text states as well ("387 TV models · 103 brands ·").
-tools/gen_tables.py rewrites the alt text and every table from examples/*/tv.json, so a maintainer
-regenerating them gets the new totals there and not in this sentence: main spent a round with 387 in the
-picture and 380 in the story below it, and nothing noticed. The pair is read here and held to the alt text
-beside it, which is where a regeneration lands - a contributor adding a list folder touches neither, so
-their PR stays green.
+The sentence just before it carries a second pair of numbers - the tree's own totals, the model count first
+and the brand count second - which the card's alt text states as well. Neither is written down here: they
+move with examples/*/tv.json, and main spent a round with one pair in the picture and the pair from before it
+in the story below, and nothing noticed. tools/gen_tables.py rewrites the alt text and every table from
+examples/*/tv.json, so a maintainer regenerating them gets the new totals there and not in this sentence: the
+pair is read here and held to the alt text beside it, which is where a regeneration lands - a contributor
+adding a list folder touches neither, so their PR stays green.
 
 One front page writes that paragraph without the picture: README.pt-BR.md has no docs/card.jpg, so the pages
 above - which come from the card - never reach it, and it sat at the 420 models and 108 brands README.md
@@ -99,7 +99,7 @@ STORY_WITHOUT_CARD = ("README.he.md", "README.pt-BR.md", "README.uz.md")
 # rewording, quietly falls out of.
 PRESS_LINK = re.compile(r"\[docs/PRESS\.md\]\(docs/PRESS\.md\)")
 NUMBER = re.compile(r"\d[\d.,]*")
-# The same paragraph's other sentence, "The lists now cover 380 TV models from 101 brands": the totals
+# The same paragraph's other sentence, "The lists now cover <n> TV models from <m> brands": the totals
 # examples/*/tv.json adds up to, which the card states too. A sentence ends where a period, "!" or "?" is
 # followed by space, so the counts written with a separator ("46.000 sterren", "5.700 forks", "1.4M
 # views") stay inside their sentence rather than being split off into a shorter one.
@@ -178,9 +178,12 @@ def coverage_numbers(text):
 def card_totals(alt):
     """(TV models, brands) the card's alt text states, in the order gen_tables.py writes them.
 
-    The alt text reads "387 TV models · 103 brands · 31 languages · 575 KB launcher" in each page's own
-    words, and tools/gen_tables.py's counts() rewrites those numbers in place from examples/*/tv.json, so
-    the first two integers are the tree's totals wherever the words around them were translated.
+    The alt text is a run of numbers in each page's own words - the models, then the brands, then the
+    languages and the launcher's size - and tools/gen_tables.py's counts() rewrites those numbers in place
+    from examples/*/tv.json, so the first two integers are the tree's totals wherever the words around
+    them were translated. The four are not written down here: this paragraph went on naming 387 models,
+    103 brands, 31 languages and a 575 KB launcher while the card had moved to 542, 148, 36 and 609 KB,
+    and the reader below only ever returns the first two.
     """
     numbers = [int(number.replace(",", "").replace(".", "")) for number in NUMBER.findall(alt)]
     return tuple(numbers[:2])
@@ -189,7 +192,7 @@ def card_totals(alt):
 def catalogue_numbers(text):
     """(TV models, brands) the story sentence before the coverage clause states, or None without the paragraph.
 
-    That sentence - "The lists now cover 380 TV models from 101 brands" - is the page's own copy of the
+    That sentence - "The lists now cover <n> TV models from <m> brands" - is the page's own copy of the
     totals its card states, and every translation writes the model count first and the brand count second.
     Only the last sentence before the coverage colon is read: the numbers above it are the repository's
     46K stars, 5.7K forks, 1.4M views and 260K clones, which are not the tree's totals. A tuple of any
