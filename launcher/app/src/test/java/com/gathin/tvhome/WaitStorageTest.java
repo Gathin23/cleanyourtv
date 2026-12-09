@@ -51,4 +51,14 @@ public class WaitStorageTest {
         assertTrue(actions.contains("android.intent.action.EXTERNAL_APPLICATIONS_AVAILABLE"));
         assertTrue(actions.contains("android.intent.action.EXTERNAL_APPLICATIONS_UNAVAILABLE"));
     }
+
+    @Test
+    public void appsBroadcastEndsWaitOnlyWhileWaiting() {
+        for (String action : StorageWait.APPS_ACTIONS) {
+            assertTrue(StorageWait.endsWait(action, true));
+            assertFalse("late availability is a plain package change", StorageWait.endsWait(action, false));
+        }
+        assertFalse(StorageWait.endsWait("android.intent.action.PACKAGE_ADDED", true));
+        assertFalse(StorageWait.endsWait(null, true));
+    }
 }

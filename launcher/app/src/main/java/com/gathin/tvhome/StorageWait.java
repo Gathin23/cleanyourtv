@@ -17,6 +17,11 @@ final class StorageWait {
         return enabled && !alreadyDone;
     }
 
+    /** While waiting, an apps broadcast ends the wait (which rebuilds the tiles) instead of rebuilding them a second time. */
+    static boolean endsWait(String action, boolean waiting) {
+        return waiting && java.util.Arrays.asList(APPS_ACTIONS).contains(action);
+    }
+
     /** No data scheme: these intents carry no package Uri, so a scheme filter would never match them. */
     static IntentFilter appsFilter() {
         IntentFilter filter = new IntentFilter();
