@@ -4,6 +4,8 @@ Seen on a Sony KD-65XH9296 (Android 12, `BRAVIA_VH1_EU-user 12 STT2.230505.001.S
 board in [`examples/sony-bravia-4k-vh1/`](../../examples/sony-bravia-4k-vh1/debloat.txt), on 2026-10-28.
 The launches below were tested over ADB; the tiles built from them and the Play-button remap were checked on the
 real remote. Other UK Sony sets with the YouView app (`com.youview.poa`) may behave the same; this one was not tried on them.
+Also confirmed on a UK KE48A9BU (BRAVIA_UR3, Android 10, 2026-12-09): iPlayer and Channel 4 open with
+the same intent and addresses, from shortcut tiles of their own.
 
 ## Do not disable `com.youview.poa` on a UK set
 
