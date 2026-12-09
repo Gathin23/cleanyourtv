@@ -57,6 +57,8 @@ public class MainActivity extends Activity {
         final List<Download> downloads = new ArrayList<>();
         final List<String> problems = new ArrayList<>();
         int queued;
+        /** A server's queue is not known: it was not read well, or its server did not answer before. */
+        boolean queueUnread;
     }
 
     /** One column of a view: where its rows go, the figure beside its heading, and the place under its rows. */
@@ -190,7 +192,7 @@ public class MainActivity extends Activity {
                 clear();
                 last = page;
                 lastDay = day;
-                queueStale = !page.problems.isEmpty();
+                queueStale = page.queueUnread;
                 if (!queueStale) queueOkAt = System.currentTimeMillis();
                 show(config, page, day, mine);
                 readDay = day;
@@ -214,7 +216,7 @@ public class MainActivity extends Activity {
                 readQueue(config.radarr, config.sonarr, page);
                 main.post(() -> {
                     if (mine != run || isFinishing()) return;
-                    if (page.problems.isEmpty()) {
+                    if (!page.queueUnread) {
                         last.downloads.clear();
                         last.downloads.addAll(page.downloads);
                         last.queued = page.queued;
@@ -230,8 +232,21 @@ public class MainActivity extends Activity {
                         return;
                     }
                     if (!shownStates.equals(now)) {
-                        clear();
+                        // The same rows come again in the same order: the focus goes back to its place in its column.
+                        // The foot is not cleared, so the Downloads link keeps the focus too.
+                        View focused = getCurrentFocus();
+                        LinearLayout column = null;
+                        int place = -1;
+                        for (Column c : new Column[] {added, today, coming}) {
+                            int i = c.rows.indexOfChild(focused);
+                            if (i >= 0) {
+                                column = c.rows;
+                                place = i;
+                            }
+                            c.rows.removeAllViews();
+                        }
                         show(config, last, lastDay, mine);
+                        if (column != null && place < column.getChildCount()) column.getChildAt(place).requestFocus();
                     }
                     showQueue(last, mine);
                     refreshLater(mine);
@@ -270,16 +285,19 @@ public class MainActivity extends Activity {
         if (series) get("Sonarr", s, Arr.historyUrl(s, false), p, body -> p.added.addAll(Arr.added(body, zone)));
         // A server that did not answer above is not asked again.
         readQueue(films ? r : null, series ? s : null, p);
+        if (r != null && !films || s != null && !series) p.queueUnread = true;
         // Within a day the films come first: they have no time.
         p.calendar.sort(Comparator.comparing((Release x) -> x.day).thenComparingLong(x -> x.atMs).thenComparing(x -> x.title));
         p.added.sort(Comparator.comparingLong((Release x) -> -x.atMs));
         return p;
     }
 
-    /** The queues of the servers that are not null, as one list in the order of the screen. */
+    /** The queues of the servers that are not null, as one list in the order of the screen. A problem here makes the queue unread. */
     private static void readQueue(Config.Server radarr, Config.Server sonarr, Page p) {
+        int before = p.problems.size();
         if (radarr != null) get("Radarr", radarr, Arr.queueUrl(radarr, true), p, body -> queued(p, Arr.queue(body)));
         if (sonarr != null) get("Sonarr", sonarr, Arr.queueUrl(sonarr, false), p, body -> queued(p, Arr.queue(body)));
+        if (p.problems.size() > before) p.queueUnread = true;
         p.downloads.sort(Download.ORDER);
     }
 
@@ -376,7 +394,8 @@ public class MainActivity extends Activity {
         today.foot.removeAllViews();
         if (!p.downloads.isEmpty()) {
             SpannableStringBuilder info = new SpannableStringBuilder(p.queued + " in the queue");
-            if (queueStale) info.append(", ").append(tint(stale, AMBER));
+            // The link has room for the words only: the Downloads view gives the time.
+            if (queueStale) info.append(", ").append(tint("not updated", AMBER));
             if (!stuck.isEmpty()) info.append(", ").append(tint(stuck.size() + " blocked", RED));
             View rule = new View(this);
             rule.setBackgroundColor(Row.GROUND);
