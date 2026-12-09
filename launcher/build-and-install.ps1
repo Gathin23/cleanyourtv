@@ -26,6 +26,8 @@ $OutputEncoding = New-Object System.Text.UTF8Encoding $false
 if (-not $TvHost) { throw 'pass -TvHost <tv ip> or set $env:TV_HOST' }
 $env:TV_HOST = $TvHost
 Set-Location $PSScriptRoot
+# One timestamped line before each step, so a long first build does not look like a hang (#4860).
+function Say([string]$Text) { Write-Host "[$(Get-Date -Format 'HH:mm:ss')] $Text" }
 
 $py = '..\tools\venv\Scripts\python.exe'
 # No venv yet: say how to make one, as build-and-install.sh does, instead of building first and then failing
@@ -35,6 +37,7 @@ if (-not (Test-Path $py)) { throw 'run: py -3 -m venv tools\venv; tools\venv\Scr
 # and b64push has pushed it (#576). Ask the TV first; the number comes from app\build.gradle (#3187).
 $minSdk = Select-String -Path 'app\build.gradle' -Pattern '^\s*minSdk\s+(\d{1,3})\s*$' -ErrorAction SilentlyContinue |
     Select-Object -First 1 | ForEach-Object { [int]$_.Matches[0].Groups[1].Value }
+Say "Checking the TV's Android version ($TvHost)"
 $ErrorActionPreference = 'Continue'
 $tvSdk = "$(@(& $py -I ..\tools\tv.py 'getprop ro.build.version.sdk' 2>$null) -join '')" -replace '[^0-9]', ''
 $ErrorActionPreference = 'Stop'
@@ -71,16 +74,25 @@ if ($env:SKIP_BUILD -ne '1') {
         "sdk.dir=$($sdk -replace '\\', '\\')" | Out-File -Encoding ascii local.properties
     }
 
+    # The first build downloads Gradle and the build dependencies before it starts, so say so (#4860).
+    $dist = Select-String -Path 'gradle\wrapper\gradle-wrapper.properties' -Pattern '^distributionUrl=.*/([^/]+)\.zip\s*$' -ErrorAction SilentlyContinue |
+        Select-Object -First 1 | ForEach-Object { $_.Matches[0].Groups[1].Value }
+    $gradleHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } else { Join-Path $env:USERPROFILE '.gradle' }
+    if ($dist -and -not (Get-ChildItem (Join-Path $gradleHome "wrapper\dists\$dist") -ErrorAction SilentlyContinue)) {
+        Say "First build: downloading Gradle ($dist) and the dependencies; this can take several minutes."
+    }
+    Say 'Building the launcher APK with Gradle'
     if ($LauncherApplicationId) {
-        .\gradlew.bat assembleRelease -q --console=plain "-PlauncherApplicationId=$appId"
+        .\gradlew.bat assembleRelease --console=plain "-PlauncherApplicationId=$appId"
     } else {
-        .\gradlew.bat assembleRelease -q --console=plain
+        .\gradlew.bat assembleRelease --console=plain
     }
     if ($LASTEXITCODE -ne 0) { throw 'Gradle build failed' }
 } elseif (-not (Test-Path 'app\build\outputs\apk\release\app-release.apk')) {
     throw 'SKIP_BUILD=1 but there is no app\build\outputs\apk\release\app-release.apk; build it first (tools\docker-build.ps1)'
 }
 
+Say 'Asking the TV which launcher owns Home'
 # Which app owns Home differs by build; ask the TV, but only accept a launcher we recognise (the answer
 # can also be Android's chooser "android", the setup wizard, or another third-party launcher).
 # ColorOS TV's com.heytap.tv.launcher stays out of the list below: recognising it would disable
@@ -133,8 +145,10 @@ if ($StockLauncher -eq 'com.google.android.apps.tv.launcherx') {
 $disableStock = if ($StockLauncher -eq 'none') { 'echo stock launcher left alone' } else { "pm disable-user --user 0 $StockLauncher" }
 
 $apk = 'app\build\outputs\apk\release\app-release.apk'
+Say "Pushing the APK to the TV ($([math]::Round((Get-Item $apk).Length / 1MB, 1)) MB)"
 & $py -I ..\tools\b64push.py $apk /data/local/tmp/tvhome.apk
 if ($LASTEXITCODE -ne 0) { throw 'APK upload failed' }
+Say 'Installing the APK'
 $out = & $py -I ..\tools\tv.py 'pm install -r /data/local/tmp/tvhome.apk; rm -f /data/local/tmp/tvhome.apk'
 Write-Host $out
 if ("$out" -match 'INSTALL_FAILED_OLDER_SDK') {
@@ -155,9 +169,11 @@ if ($LASTEXITCODE -ne 0 -or "$out" -notmatch 'Success') { throw 'pm install fail
 # launcher the home process until a restart, and Android then blocks the stock launcher's button launches (#1274).
 $startCmd = if ($StockLauncher -eq 'none') { "am start -W -n $appId/${appClassPrefix}MainActivity" }
             else { "am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $appId/${appClassPrefix}MainActivity" }
+Say 'Starting the new launcher'
 $start = (& $py -I ..\tools\tv.py $startCmd) -join "`n"
 Write-Host $start
 if ($LASTEXITCODE -ne 0 -or $start -notmatch 'Status: ok' -or $start -match '(?m)^Error') { throw "the new launcher did not start (see above); $StockLauncher was left enabled" }
+Say "Compiling the launcher on the TV$(if ($StockLauncher -ne 'none') { " and disabling $StockLauncher" })"
 @(
     "pm grant $appId android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted",
     "cmd package compile -m speed -f $appId",
@@ -171,6 +187,7 @@ if ($LASTEXITCODE -ne 0) { Write-Warning "tv.py --batch failed (exit code $LASTE
 # launcher is a HOME candidate whenever it is installed, so the chooser check below cannot tell a
 # switch that took from one that did not on its own (#4068). It prints "Success" when the preference
 # took; anything else means it did not.
+Say 'Setting the new launcher as Home and checking where Home resolves'
 $setHomeOut = (& $py -I ..\tools\tv.py "cmd package set-home-activity --user 0 $appId/${appClassPrefix}MainActivity" 2>$null) -join "`n"
 $setHomeOk = ($LASTEXITCODE -eq 0 -and $setHomeOut -match 'Success')
 
@@ -240,6 +257,7 @@ else { Write-Host "Home now resolves to $homeNow" }
 # Optional accessibility services, appended to enabled_accessibility_services without dropping others.
 function Enable-Service([string]$Name) {
     $svc = "$appId/${appClassPrefix}${Name}"
+    Say "Enabling $Name"
     # Through stdin: Windows PowerShell 5.1 drops the inner double quotes from a native argument, and the
     # TV's shell then fails with "no closing quote" while the service stays off.
     # TCL names the op AUTO_START or APP_AUTO_START; without write-settings the grant is lost at the next reboot.
@@ -264,6 +282,7 @@ if ($RestoreKeyServices) {
     $mark = 'secure-settings-revoked'
     $hint = 'the launcher may still hold it; run again with -RestoreKeyServices to keep it on purpose'
 }
+Say "$(if ($RestoreKeyServices) { 'Granting' } else { 'Revoking' }) WRITE_SECURE_SETTINGS"
 $out = ($step | & $py -I ..\tools\tv.py --batch) -join "`n"
 Write-Host $out
 # Only a line that is the marker and nothing else counts: tv.py --batch echoes the step, which contains it too.
