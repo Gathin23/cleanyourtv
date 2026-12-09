@@ -87,6 +87,25 @@ chassis (`KD-43XF7596BAEP`). Board is MediaTek mt5891 (`armeabi-v7a`, 2 GB RAM).
   packages remained disabled and CleanYourTV resumed cleanly at boot.
 - Live TV tuner (`com.sony.dtv.tvx`), inputs switching, and Kodi 21.3 Omega tested and running cleanly.
 
+## Fifth unit (43-inch KD-43XF7596, EU, 2026-12-09)
+
+Same identity, fingerprint and firmware build again (`BRAVIA 4K GB ATV3`, `BRAVIA_ATV3_4K_EU`,
+`PTT1.190515.001.S54 672201`, security patch 2022-01-05), on Wi-Fi. Only the "Works with Alexa" setup was off before
+the run, and the stock launcher was Home.
+
+- `tools/disable.sh` in four batches, with Home and the crash log checked after each. Every active line of the list
+  went, except the Assistant and its voice parser, YouTube Music and the ambient screensaver, which the owner uses.
+  The Japanese keyboard and Play Music are not installed on this unit.
+- By the owner's choice, mirroring, the DLNA trio, the SDDP broadcaster, partner setup, Netflix and Prime Video went too,
+  and so did the commented "Fifth unit" lines at the end of the list. With no antenna those include YouView, HbbTV, both
+  tuning prompts and the Recorded Title List, which this page otherwise leaves alone as untested. No crashes.
+- Launcher built from `launcher/` and installed with `launcher/build-and-install.sh`, with `live_tv_package` empty
+  and the Sony TV app and its programme guide hidden. After a reboot every package was still off, Home came up on the
+  launcher and Wi-Fi reconnected by itself. MemAvailable was about 660 MB before the run and about 965 MB after
+  the reboot.
+- The owner pressed Home, Input, Settings/Action Menu and the mic on the real remote, and all of them work. HDMI
+  picture was not checked on this unit. One session, not lived with for days.
+
 ## Kept on purpose
 
 Chromecast, screen mirroring, DLNA, the phone remote, Sony IP control (`webapi.core`, `remoteaccess`) and
