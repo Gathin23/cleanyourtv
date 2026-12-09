@@ -432,6 +432,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // Updates send REMOVED followed by ADDED; keep the tile until the new APK is ready.
             if (Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())
                     && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
+            if (StorageWait.endsWait(intent.getAction(), waitingForStorage)) {
+                onStorageMounted();
+                return;
+            }
             // In the background this only marks the tiles stale; onResume rebuilds them once.
             onPackagesChanged();
         }
@@ -971,6 +975,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // another app is in front must still mark the tiles stale, or Home would have to rebuild on every return.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(packageReceiver, packageFilter, Context.RECEIVER_NOT_EXPORTED);
+            // Adopted storage sends no MEDIA_MOUNTED; its apps arrive with a data-less broadcast.
             registerReceiver(packageReceiver, StorageWait.appsFilter(), Context.RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(packageReceiver, packageFilter);
@@ -989,8 +994,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             storageFilter.addAction(Intent.ACTION_MEDIA_MOUNTED);
             storageFilter.addDataScheme("file");
             registerReceiver(storageReceiver, storageFilter);
-            // Adopted storage sends no MEDIA_MOUNTED; its apps arrive with a data-less broadcast.
-            registerReceiver(storageReceiver, StorageWait.appsFilter());
             handler.postDelayed(storageTimeout, 10_000);
         }
 
@@ -1440,7 +1443,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         waitingForStorage = false;
         storageWaitDone = true;
         handler.removeCallbacks(storageTimeout);
-        unregisterReceiver(storageReceiver);   // one call drops both registrations
+        unregisterReceiver(storageReceiver);
         onPackagesChanged();
     }
 
