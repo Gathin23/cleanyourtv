@@ -223,15 +223,23 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean resumeInputOnWake;
     private boolean leftForInput;
     private boolean inputAtSleep;
+    /** When the screen came on with Home not in front yet: the firmware's Home can land after the broadcast. */
+    private long wokeAt;
     private final BroadcastReceiver sleepReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
             if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) {
                 inputAtSleep = leftForInput;
-            } else if (resumed) {
+                wokeAt = 0;
+                return;
+            }
+            if (autoSwitchInput) noteInputStates();
+            if (!resumeInputOnWake) return;
+            if (resumed) {
                 resumeInputAfterSleep();
             } else {
-                inputAtSleep = false;   // the input is still in front: the firmware put no Home over it
+                // Home may still come up: after a long sleep it resumed half a second after this broadcast (TCL G09).
+                wokeAt = SystemClock.elapsedRealtime();
             }
         }
     };
@@ -1024,7 +1032,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else {
             registerReceiver(packageReceiver, packageFilter);
         }
-        if (resumeInputOnWake) {
+        if (resumeInputOnWake || autoSwitchInput) {
             IntentFilter screen = new IntentFilter(Intent.ACTION_SCREEN_OFF);
             screen.addAction(Intent.ACTION_SCREEN_ON);
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -1056,9 +1064,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tim != null) {
             tim.registerCallback(inputCallback, handler);
-            if (autoSwitchInput) {
-                for (TvInputInfo info : tim.getTvInputList()) noteInputState(info.getId());
-            }
+            if (autoSwitchInput) noteInputStates();
         }
         if (cm != null) {
             cm.registerDefaultNetworkCallback(networkCallback);
@@ -1190,10 +1196,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onResume();
         resumed = true;
         inFront = true;
+        if (autoSwitchInput) noteInputStates();
         // resume_input_on_wake: the Home the firmware shows at power-on goes straight back to the input. Any other
         // Home means the person is on Home, so a later sleep does not count as asleep on an input.
-        if (inputAtSleep && getSystemService(PowerManager.class).isInteractive()) resumeInputAfterSleep();
-        else leftForInput = false;
+        if (inputAtSleep && getSystemService(PowerManager.class).isInteractive()
+                && (wokeAt == 0 || SystemClock.elapsedRealtime() - wokeAt < 5000)) {
+            resumeInputAfterSleep();
+        } else {
+            leftForInput = false;
+            inputAtSleep = false;
+        }
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -1517,7 +1529,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             unregisterReceiver(storageReceiver);
             waitingForStorage = false;
         }
-        if (resumeInputOnWake) unregisterReceiver(sleepReceiver);
+        if (resumeInputOnWake || autoSwitchInput) unregisterReceiver(sleepReceiver);
         wallpaperPlayer.close();
         ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);   // as registered
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
@@ -3370,6 +3382,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         }
         btnInputs.setVisibility(any ? View.VISIBLE : View.GONE);
+    }
+
+    /** auto_switch_input: read every input's state again. A change missed while the TV slept (the app freezer holds
+     *  callbacks back) left a port that was unplugged in its sleep looking connected, so plugging it in switched
+     *  nothing (TCL G09). */
+    private void noteInputStates() {
+        TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
+        if (tim == null) return;
+        try {
+            for (TvInputInfo info : tim.getTvInputList()) noteInputState(info.getId());
+        } catch (RuntimeException ignored) {
+        }
     }
 
     /** auto_switch_input: remember an input's state, so its next change can tell whether it came on. */
