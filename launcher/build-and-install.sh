@@ -155,9 +155,18 @@ echo "Stock launcher: $STOCK_LAUNCHER"
 # queries launcherx's content provider on every app button. With launcherx disabled that throws until
 # RescueParty resets settings (#2973, docs/TROUBLESHOOTING.md), so stop before anything is pushed.
 if [ "$STOCK_LAUNCHER" = com.google.android.apps.tv.launcherx ]; then
-  KEY_SERVICE=$("$PY" -I ../tools/tv.py 'pm path com.smartdevice.global.service' 2>/dev/null | tr -d '\r' || true)
-  USERS=$("$PY" -I ../tools/tv.py 'pm list users' 2>/dev/null | grep -c 'UserInfo{' || true)
-  if printf '%s\n' "$KEY_SERVICE" | grep -q '^package:' && [ "${USERS:-0}" -gt 1 ]; then
+  # Both probes in one call that prints a marker only after `pm list users` ran: a failed call must stop, not pass.
+  PROBE=$("$PY" -I ../tools/tv.py 'pm path com.smartdevice.global.service; pm list users && echo launcherx-guard-probed') || PROBE=""
+  PROBE=$(printf '%s\n' "$PROBE" | tr -d '\r')
+  if ! printf '%s\n' "$PROBE" | grep -qx 'launcherx-guard-probed'; then
+    echo "ERROR: could not check this TV for a second Android user and com.smartdevice.global.service." >&2
+    if [ -n "$PROBE" ]; then printf '%s\n' "$PROBE" | tail -n 5 >&2; fi
+    echo "Nothing was pushed or disabled. Run again, or use STOCK_LAUNCHER=none to keep launcherx and skip the check." >&2
+    exit 1
+  fi
+  KEY_SERVICE=$(printf '%s\n' "$PROBE" | grep '^package:' || true)
+  USERS=$(printf '%s\n' "$PROBE" | grep -c 'UserInfo{' || true)
+  if [ -n "$KEY_SERVICE" ] && [ "${USERS:-0}" -gt 1 ]; then
     echo "ERROR: this TV has $USERS Android users and com.smartdevice.global.service, which crashes on the remote's" >&2
     echo "app buttons once launcherx is disabled, until RescueParty resets settings (#2973). Nothing was pushed or disabled." >&2
     echo "Keep launcherx and run again with STOCK_LAUNCHER=none (stock_home_redirect), or remove a profile nobody uses" >&2
