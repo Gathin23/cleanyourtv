@@ -1,0 +1,61 @@
+# Tanix TX6S (model TX6s, Allwinner H616 with Alice UI), streaming box, Android 10 (SDK 29), firmware
+# cupid_p1-userdebug 10 QP1A.191105.004 eng.hanxia.20230316.173406 test-keys
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tanix-tx6s/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tanix-tx6s/debloat.txt com.oranth.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# The ROM reports ro.product.brand=Amlogic and device p281/cupid, but the board ships Allwinner H616
+# apps and the H616_Alice stock launcher, which is the Tanix TX6S build. There is no tuner and no HDMI
+# input, so there is no Live TV package. The stock launcher is com.oranth.tvlauncher; it is disabled
+# only after a replacement was confirmed as Home.
+#
+# This unit is on Ethernet with Wi-Fi off. ADB over 5555 comes from `adb tcpip 5555`: to close it,
+# run `adb usb` or switch USB debugging off in Developer options, then tools/adb-closed.py <tv ip>
+# has to report the port closed.
+#
+# Status: applied 2026-10-28 and lived with since; rebooted at least once (power cycle 2026-12-08).
+# Every package below stayed disabled, Home still resolved to com.gathin.tvhome (CleanYourTV, 3.1 and
+# then 3.6), and Ethernet came back on its own. Wi-Fi stayed off by choice.
+#
+# Kept: Play Store and Play Services, the on-screen keyboard, Bluetooth and the remote, the input and
+# network settings, and the owner's own apps.
+#
+# Off on this unit but left out of the shared list: the factory menu (com.oranth.factory, which stays
+# alone), the firmware updaters, YouTube, Kodi, voice search, the USB video player and the
+# provisioning app. Those lines are commented out below: uncomment only what you do not use, and
+# re-enable the provisioning app before a factory reset.
+
+# Google setup, backup and migration
+com.google.android.apps.pixelmigrate     # phone-to-TV migration, meaningless once the box is set up
+com.google.android.apps.restore          # restore from a phone
+com.google.android.backuptransport       # Google backup transport
+com.google.android.carriersetup          # carrier setup; a box has no carrier
+com.google.android.configupdater         # Google config updater
+com.google.android.feedback              # crash and usage feedback
+com.google.android.onetimeinitializer    # one-time setup helper
+com.google.android.partnersetup          # partner setup
+
+# Google account sync, which a TV does not need
+com.google.android.syncadapters.calendar
+com.google.android.syncadapters.contacts
+
+# System tracing
+com.android.traceur
+
+# Vendor log capture
+com.softwinner.awlogsettings             # log-capture settings
+
+# Stock launcher: com.oranth.tvlauncher (H616_Alice), disabled only after the replacement was Home.
+com.oranth.tvlauncher
+
+# Firmware updaters: off on this unit; uncomment both to disable updates (this 2023 build ships none)
+# com.softwinner.update
+# com.droidlogic.otaupgrade
+
+# Owner's choices: off on this unit, kept on in the shared list
+# com.google.android.youtube.tv
+# org.xbmc.kodi
+# com.google.android.googlequicksearchbox  # the Google app behind voice search and the Assistant
+# com.softwinner.TvdVideo                  # stock USB video player
+# com.softwinner.provision                 # provisioning app; re-enable before a factory reset

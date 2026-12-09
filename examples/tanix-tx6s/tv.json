@@ -1,0 +1,6 @@
+{
+  "tv": "Tanix TX6S (Allwinner H616, Alice UI), streaming box",
+  "os": "Android 10",
+  "brand": "Tanix",
+  "notes": "Stock Alice launcher, vendor log settings, Google setup/backup/sync helpers, Feedback and system tracing off; the stock `com.oranth.tvlauncher` disabled after the replacement was Home; 13 packages disabled; updaters, factory menu, YouTube, Kodi, voice search, the USB player and provisioning off on this unit and left commented out"
+}
