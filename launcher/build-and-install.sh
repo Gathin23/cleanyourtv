@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 : "${TV_HOST:?set TV_HOST to the TV IP address, e.g. TV_HOST=192.168.1.50 $0}"
+# One timestamped line before each step, so a long first build does not look like a hang (#4860).
+say() { echo "[$(date +%H:%M:%S)] $*"; }
 TOOLS="$(cd ../tools && (pwd -W 2>/dev/null || pwd))"   # absolute (Windows form on Git Bash, for Windows Python), so the venv's Python doesn't warn about "../" in its prefix
 PY=$TOOLS/venv/bin/python
 [ -x "$PY" ] || PY=$TOOLS/venv/Scripts/python.exe
@@ -13,6 +15,7 @@ export MSYS_NO_PATHCONV=1
 # spent a minute building and b64push has pushed the APK to the TV (#576). Ask the TV first. The
 # number comes from the build file, so it follows the launcher instead of a hard-coded copy here.
 MIN_SDK=$(sed -n 's/^[[:space:]]*minSdk[[:space:]][[:space:]]*\([0-9]\{1,3\}\)[[:space:]]*$/\1/p' app/build.gradle 2>/dev/null | head -n 1 || true)
+say "Checking the TV's Android version ($TV_HOST)"
 TV_SDK=$("$PY" -I "$TOOLS/tv.py" 'getprop ro.build.version.sdk' 2>/dev/null | tr -dc '0-9' || true)
 if [ -n "$MIN_SDK" ] && [ -n "$TV_SDK" ] && [ "$TV_SDK" -lt "$MIN_SDK" ]; then
   echo "ERROR: this TV runs SDK $TV_SDK and the launcher is built with minSdk $MIN_SDK (app/build.gradle)," >&2
@@ -86,15 +89,22 @@ export PATH="$JAVA_HOME/bin:$PATH"
 # syntax is incorrect"), and since the file is only written when missing, build-and-install.ps1 kept failing
 # on it too. Forward slashes work everywhere.
 [ -f local.properties ] || echo "sdk.dir=$(printf '%s' "$ANDROID_HOME" | tr '\\' '/')" > local.properties
+# The first build downloads Gradle and the build dependencies before it starts, so say so (#4860).
+GRADLE_DIST=$(sed -n 's#^distributionUrl=.*/\([^/]*\)\.zip[[:space:]]*$#\1#p' gradle/wrapper/gradle-wrapper.properties 2>/dev/null | head -n 1 || true)
+if [ -n "$GRADLE_DIST" ] && [ -z "$(ls -A "${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/$GRADLE_DIST" 2>/dev/null)" ]; then
+  say "First build: downloading Gradle ($GRADLE_DIST) and the dependencies; this can take several minutes."
+fi
+say "Building the launcher APK with Gradle"
 if [ -n "$LAUNCHER_APPLICATION_ID" ]; then
-  ./gradlew assembleRelease -q --console=plain -PlauncherApplicationId="$APP_ID"
+  ./gradlew assembleRelease --console=plain -PlauncherApplicationId="$APP_ID"
 else
-  ./gradlew assembleRelease -q --console=plain
+  ./gradlew assembleRelease --console=plain
 fi
 elif [ ! -f app/build/outputs/apk/release/app-release.apk ]; then
   echo "ERROR: SKIP_BUILD=1 but there is no app/build/outputs/apk/release/app-release.apk; build it first (tools/docker-build.sh)." >&2
   exit 1
 fi
+say "Asking the TV which launcher owns Home"
 # Which app owns Home differs by build (com.google.android.tvlauncher on Android TV,
 # com.google.android.apps.tv.launcherx on newer Google TV), so ask the TV instead of guessing.
 # Only a launcher we recognise is accepted: the answer can also be Android's chooser ("android"),
@@ -169,7 +179,9 @@ HOME_QUERY='cmd package resolve-activity --brief -a android.intent.action.MAIN -
 if [ "$STOCK_LAUNCHER" = none ]; then DISABLE_STOCK="echo stock launcher left alone"
 else DISABLE_STOCK="pm disable-user --user 0 $STOCK_LAUNCHER"; fi
 APK=app/build/outputs/apk/release/app-release.apk
+say "Pushing the APK to the TV ($(wc -c < "$APK" | awk '{ printf "%.1f", $1 / 1048576 }') MB)"
 "$PY" -I ../tools/b64push.py "$APK" /data/local/tmp/tvhome.apk
+say "Installing the APK"
 # Install on its own: in the batch below a failed install (e.g. "not enough space" on a full /data)
 # would not stop the stock launcher from being disabled.
 OUT=$("$PY" -I ../tools/tv.py 'pm install -r /data/local/tmp/tvhome.apk; rm -f /data/local/tmp/tvhome.apk')
@@ -202,6 +214,7 @@ if [ "$STOCK_LAUNCHER" = none ]; then
 else
   START_CMD="am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $APP_ID/${APP_CLASS_PREFIX}MainActivity"
 fi
+say "Starting the new launcher"
 START_OUT=$("$PY" -I ../tools/tv.py "$START_CMD")
 echo "$START_OUT"
 # Both halves matter: some builds answer "Status: ok" for a task that was merely brought to the
@@ -210,6 +223,8 @@ if ! printf '%s' "$START_OUT" | grep -qF 'Status: ok' || printf '%s' "$START_OUT
   echo "ERROR: the new launcher did not start (see above); $STOCK_LAUNCHER was left enabled." >&2
   exit 1
 fi
+if [ "$STOCK_LAUNCHER" = none ]; then say "Compiling the launcher on the TV"
+else say "Compiling the launcher on the TV and disabling $STOCK_LAUNCHER"; fi
 printf '%s\n' \
   "pm grant $APP_ID android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted" \
   "cmd package compile -m speed -f $APP_ID" \
@@ -220,6 +235,7 @@ printf '%s\n' \
 # is installed, so the chooser check below cannot tell a successful switch from a failed one on its
 # own (#4068). `cmd package set-home-activity` prints "Success" when the preference took; anything
 # else (a SecurityException, "Failure", an empty answer from a dropped link) means it did not.
+say "Setting the new launcher as Home and checking where Home resolves"
 SET_HOME_OUT=$("$PY" -I ../tools/tv.py "cmd package set-home-activity --user 0 $APP_ID/${APP_CLASS_PREFIX}MainActivity" 2>/dev/null || true)
 case "$SET_HOME_OUT" in
   *Success*) SET_HOME_OK=yes ;;
@@ -323,6 +339,7 @@ esac
 # switch accessibility off and write it back (as tools/theme.sh does).
 enable_service() {   # appends to enabled_accessibility_services without dropping other services
   svc=$APP_ID/$APP_CLASS_PREFIX$1
+  say "Enabling $1"
   "$PY" -I ../tools/tv.py "cmd appops set $APP_ID AUTO_START allow 2>/dev/null; cmd appops set $APP_ID APP_AUTO_START allow 2>/dev/null; appops write-settings 2>/dev/null; s=\$(settings get secure enabled_accessibility_services); case \"\$s\" in *$1*) settings put secure enabled_accessibility_services ''; settings put secure accessibility_enabled 0; sleep 1; settings put secure enabled_accessibility_services \"\$s\" ;; null|'') settings put secure enabled_accessibility_services $svc ;; *) settings put secure enabled_accessibility_services \"\$s:$svc\" ;; esac; settings put secure accessibility_enabled 1; echo $1 enabled"
 }
 if [ "${INPUT_KEY_SERVICE:-0}" = 1 ]; then enable_service InputKeyService; fi
@@ -346,6 +363,7 @@ else
   HINT="the launcher may still hold it; run again with RESTORE_KEY_SERVICES=1 to keep it on purpose"
 fi
 # A tv.py that cannot reach the TV fails here too, and gets the same message instead of stopping the script bare.
+if [ "${RESTORE_KEY_SERVICES:-0}" = 1 ]; then say "Granting WRITE_SECURE_SETTINGS"; else say "Revoking WRITE_SECURE_SETTINGS"; fi
 OUT=$("$PY" -I ../tools/tv.py "$STEP") || OUT=""
 echo "$OUT"
 # Only a line that is the marker and nothing else counts: the step's own text contains it too.

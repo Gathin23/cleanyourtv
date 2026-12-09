@@ -52,7 +52,8 @@ class OptInTest(unittest.TestCase):
             plain = [line for line in body.splitlines()
                      if task in line and "PlauncherApplicationId" not in line]
             self.assertTrue(plain, "the plain build line is still there")
-            self.assertTrue(any(line.strip().endswith("assembleRelease -q --console=plain")
+            # Without -q since #4860: Gradle's task lines are what shows a long first build is moving.
+            self.assertTrue(any(line.strip().endswith("assembleRelease --console=plain")
                                 for line in plain), plain)
 
     def test_the_default_is_read_from_gradle_not_copied(self):
