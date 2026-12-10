@@ -21,4 +21,8 @@
     <string name="preview">Voorbeeld</string>
     <string name="seconds_per_picture">Tijd per foto: %d seconden</string>
     <string name="idle_minutes">Screensaver starten na: %d minuten</string>
+    <string name="option_web">Bing-foto\'s van de dag (alleen schermvullend)</string>
+    <string name="web_info">100 foto\'s van de dag van Bing op de TV (ongeveer 340 MB op een 4K-TV), de nieuwste en andere vanaf december 2023, elke dag 10 geruild voor andere. Alleen foto\'s die minstens zo groot zijn als het paneel van de TV, elk met naamsvermelding. Gebruikt bing.com, en eens per week een lijst van eerdere foto\'s van bing.npanuhin.me, terwijl de screensaver loopt. Uit: er wordt niets opgehaald.</string>
+    <string name="web_fetching_title">Foto\'s van internet ophalen</string>
+    <string name="web_fetching_body">De eerste foto\'s verschijnen zodra ze zijn gedownload. Hiervoor is een internetverbinding nodig.</string>
 </resources>

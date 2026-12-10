@@ -21,4 +21,8 @@
     <string name="preview">Anteprima</string>
     <string name="seconds_per_picture">Tempo per foto: %d secondi</string>
     <string name="idle_minutes">Avvia screensaver dopo: %d minuti</string>
+    <string name="option_web">Foto del giorno di Bing (solo a schermo intero)</string>
+    <string name="web_info">100 foto del giorno di Bing sulla TV (circa 340 MB su una TV 4K), le più recenti e altre da dicembre 2023, 10 scambiate con altre ogni giorno. Solo immagini grandi almeno quanto il pannello della TV, ognuna con i crediti. Usa bing.com, e una volta a settimana un elenco di foto passate da bing.npanuhin.me, mentre il salvaschermo è attivo. Se è spento, non viene scaricato nulla.</string>
+    <string name="web_fetching_title">Scarico le foto dal web</string>
+    <string name="web_fetching_body">Le prime foto compaiono appena scaricate. Serve una connessione a Internet.</string>
 </resources>

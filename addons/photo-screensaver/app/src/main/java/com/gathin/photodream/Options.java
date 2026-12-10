@@ -12,6 +12,7 @@ final class Options {
     static final String DATES = "photo_dates";
     static final String SKY = "sky";
     static final String PRINTS = "prints";
+    static final String WEB = "web_photos";
     static final String WEATHER = "weather";
     static final String ANIMATION = "animation";
     static final String SECONDS_PER_PICTURE = "seconds_per_picture";
@@ -24,6 +25,8 @@ final class Options {
     final boolean dates;
     final boolean sky;
     final boolean prints;
+    /** Bing's photos of the day, downloaded while the slideshow runs (WebPhotos). */
+    final boolean web;
     final boolean weather;
     final boolean animation;
     final int secondsPerPicture;
@@ -35,6 +38,7 @@ final class Options {
         dates = p.getBoolean(DATES, false);
         sky = p.getBoolean(SKY, false);
         prints = p.getBoolean(PRINTS, false);
+        web = p.getBoolean(WEB, false);
         weather = p.getBoolean(WEATHER, false);
         animation = p.getBoolean(ANIMATION, true);
         secondsPerPicture = p.getInt(SECONDS_PER_PICTURE,

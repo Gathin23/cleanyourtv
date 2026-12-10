@@ -21,4 +21,8 @@
     <string name="preview">Preview</string>
     <string name="seconds_per_picture">Time per picture: %d seconds</string>
     <string name="idle_minutes">Start screensaver after: %d minutes</string>
+    <string name="option_web">Bing photos of the day (full screen only)</string>
+    <string name="web_info">100 of Bing\'s photos of the day kept on the TV (about 340 MB on a 4K TV), the newest and others from December 2023 on, 10 traded for others each day. Only pictures at least as large as the TV\'s panel, each with its credit. Uses bing.com, and a list of past photos from bing.npanuhin.me once a week, while the screensaver runs. Off: nothing is fetched.</string>
+    <string name="web_fetching_title">Fetching photos from the web</string>
+    <string name="web_fetching_body">The first pictures show as soon as they are downloaded. This needs an internet connection.</string>
 </resources>
