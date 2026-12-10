@@ -21,7 +21,7 @@ It needs JDK 17 and Android SDK platform 34. On macOS: `brew install openjdk@17 
 and `sdkmanager "platforms;android-34" "build-tools;34.0.0"`. On Linux the install script finds
 `~/Android/Sdk` and the `java` on your PATH.
 
-The build reads one project property, `launcherApplicationId`
+The build reads two project properties. The first is `launcherApplicationId`
 ([`launcher/app/build.gradle`](../launcher/app/build.gradle)), and answers `com.gathin.tvhome` when it is
 not passed. It exists because some firmware only accepts a package name it allowlists as Home, so those
 sets are built under another id - `com.ts.launcher` on China-market Xiaomi, `com.coocaa.tvhome` on a
@@ -35,6 +35,11 @@ beforehand. The classes do not follow the id, so the component reads
 differ. Building outside the script still works: `./gradlew assembleRelease -PlauncherApplicationId=<id>`
 leaves the APK in `launcher/app/build/outputs/apk/release/app-release.apk`. The
 [device notes](devices/) and [Troubleshooting](TROUBLESHOOTING.md) name the id each such set wants.
+
+The second is `bootListing`, `false` unless passed. `BOOT_LISTING=1 launcher/build-and-install.sh` (the
+PowerShell twin's `-BootListing`) builds the launcher's do-nothing `BOOT_COMPLETED` receiver enabled, so
+Hisense's Launch Management lists the launcher and it can be switched on there. Hisense `songshan` sets on
+Android 11 need it for the remote's helpers to bind after a restart; see [Troubleshooting](TROUBLESHOOTING.md).
 
 ## Configure
 

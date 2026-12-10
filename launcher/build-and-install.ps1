@@ -12,13 +12,16 @@
 #                             to a launcher installed under a name on its allowlist (Xiaomi China sets on
 #                             Android 14 want com.ts.launcher; docs/devices/xiaomi-mitv-mftr0-hyperos3.md).
 #                             Omitted, app\build.gradle's default is used and nothing changes.
+#        [-BootListing]       builds the do-nothing BootListing receiver enabled, so Hisense's Launch Management
+#                             lists the launcher and it can be switched on there (songshan, Android 11; #3304)
 param(
     [string]$TvHost = $env:TV_HOST,
     [string]$StockLauncher = '',
     [switch]$InputKeyService,
     [switch]$HomeKeyService,
     [switch]$RestoreKeyServices,
-    [string]$LauncherApplicationId = $env:LAUNCHER_APPLICATION_ID
+    [string]$LauncherApplicationId = $env:LAUNCHER_APPLICATION_ID,
+    [switch]$BootListing = ($env:BOOT_LISTING -eq '1')
 )
 $ErrorActionPreference = 'Stop'
 # Pipe plain UTF-8 to native commands; the default here prepends a BOM that corrupts the first command.
@@ -71,6 +74,8 @@ if ($env:SKIP_BUILD -ne '1') {
         "sdk.dir=$($sdk -replace '\\', '\\')" | Out-File -Encoding ascii local.properties
     }
 
+    # -BootListing: the do-nothing BootListing receiver built enabled (Hisense Launch Management, #3304).
+    $env:ORG_GRADLE_PROJECT_bootListing = if ($BootListing) { 'true' } else { 'false' }
     if ($LauncherApplicationId) {
         .\gradlew.bat assembleRelease -q --console=plain "-PlauncherApplicationId=$appId"
     } else {
