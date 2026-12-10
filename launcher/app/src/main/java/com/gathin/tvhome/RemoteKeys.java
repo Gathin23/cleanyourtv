@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
  * so both may call handle() for one event, and it answers each press once.
  * A target of "input:<input id>" switches to that TV input (an HDMI port) instead of opening an app, a target
  * of "inputs" opens the input switcher, for a remote whose source button sends a key Android does not map,
- * one of the action words (back, home, recents, mute, sleep, screensaver, settings, wifi, library) does that action, and
+ * one of the action words (back, home, recents, mute, sleep, screensaver, settings, wifi, library, notifications) does that action, and
  * "package/.Activity" opens that activity rather than the app's launcher entry (an add-on's quick bar, say), and
  * "action:<intent action>" starts that action (TCL's picture panel: action:android.settings.DISPLAY_SETTINGS).
  */
@@ -346,6 +346,9 @@ final class RemoteKeys {
             case "back": return AccessibilityService.GLOBAL_ACTION_BACK;
             case "home": return AccessibilityService.GLOBAL_ACTION_HOME;
             case "recents": return AccessibilityService.GLOBAL_ACTION_RECENTS;
+            // The system opens its own panel (the Google TV dashboard, with the audio output and Wi-Fi tiles). Its
+            // activity needs STATUS_BAR_SERVICE, so "action:...TOGGLE_NOTIFICATION_HANDLER_PANEL" is refused.
+            case "notifications": return AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS;
             case "sleep": return sdk >= 28 ? AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN : 0;
             default: return 0;
         }
@@ -358,7 +361,7 @@ final class RemoteKeys {
     static boolean isAction(String target) {
         switch (target) {
             case "back": case "home": case "recents": case "mute": case "sleep":
-            case "screensaver": case "settings": case "wifi": case "library": case "ignore":
+            case "screensaver": case "settings": case "wifi": case "library": case "ignore": case "notifications":
                 return true;
             default:
                 return false;
