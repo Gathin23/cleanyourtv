@@ -53,6 +53,18 @@
 # Also verified safe debloat of com.google.android.videos, com.google.android.youtube.tvmusic,
 # com.google.android.tvrecommendations, and com.google.android.play.games for user 0, with YouTube,
 # Chromecast and Live TV (tvx) remaining fully functional.
+# Fifth unit, 2026-12-09: another 43-inch KD-43XF7596 (EU, Wi-Fi), same identity and fingerprint, security patch
+# 2022-01-05. Only com.sony.dtv.smarthomesettings was off before the run, and com.google.android.tvlauncher was Home.
+# Applied with tools/disable.sh in four batches, Home and the crash log checked after each: every active line except
+# com.google.android.katniss, com.google.android.speech.pumpkin, com.google.android.youtube.tvmusic and
+# com.google.android.backdrop (in use; the owner keeps the Assistant). inputmethod.japanese and music are not
+# installed on it. By choice also screnmirroring.com, networkapp.wifidirect, the DLNA trio, b2b.vendorprotocol,
+# partnersetup and Prime Video from the "Left enabled" block, and the "Fifth unit" lines at the end, which
+# include Netflix, YouView, HbbTV and the tuning prompts (no antenna there). No crashes. launcher/ installed
+# (live_tv_package empty, com.sony.dtv.tvx and its programme guide hidden). Rebooted: every package stayed
+# disabled, mFocusedApp was com.gathin.tvhome and Wi-Fi reconnected on its own. MemAvailable was about 660 MB
+# before the run and about 965 MB after the reboot. The owner pressed Home, Input, Settings/Action Menu and the
+# mic on the real remote: all work. HDMI picture was not checked. One session, not lived with for days.
 # Notes from this firmware:
 # - Android 9 has no topResumedActivity line: check apps and inputs with
 #   `dumpsys activity activities | grep mResumedActivity`, and the input with
@@ -134,3 +146,17 @@ com.android.printspooler                       # printing, nothing to print to
 # com.amazon.amazonvideo.livingroom            # Prime Video
 # com.sony.dtv.systemupdate                    # Sony firmware updates
 # com.google.android.partnersetup              # RLZ partner pings; untested on these Sony lists
+
+# Off on the fifth unit, not tried on the other units. Uncomment any line to disable it too. The first six are for
+# a set with no antenna; keep com.sony.dtv.tvx either way, it carries the HDMI inputs.
+# com.sony.dtv.youview                         # YouView, a UK broadcast service
+# com.youview.tv.servicehost                   # YouView's reporting and update services
+# com.sony.dtv.hbbtvlauncher                   # HbbTV
+# com.sony.dtv.tuningconfirmation_dvbt         # DVB-T tuning prompt
+# com.sony.dtv.tuningconfirmation_dvbs         # DVB-S tuning prompt
+# com.sony.dtv.tvxlauncher.titlelist           # Recorded Title List tile
+# com.google.android.onetimeinitializer        # first-boot setup, runs once
+# com.google.android.syncadapters.calendar     # calendar sync
+# com.google.android.marvin.talkback           # TalkBack screen reader; keep it if anyone relies on it
+# This set has these off by the owner's choice; uncomment the ones you don't use.
+# com.netflix.ninja                            # Netflix
