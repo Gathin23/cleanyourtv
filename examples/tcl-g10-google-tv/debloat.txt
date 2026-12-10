@@ -138,6 +138,15 @@
 # (versionUpdateApp), so keep it. The saved setup Wi-Fi belonged to setupwraith: forgotten and
 # re-joined in Settings first, after which disabling it kept Wi-Fi. The launcher took Home only once
 # setupwraith was off, and Home, Wi-Fi and ADB came back after the reboot.
+# That S551G then updated itself over the air to Android 14, build UTT2.250416.001 AU12 (security patch
+# 2026-06-05), once ttvs was back on. launcherx and setupwraith had been disabled on Android 12 and the update
+# kept them off; the set booted into the reference launcher as Home and ran 12 days on it, unlike the AU12
+# boot loop below, where launcherx was disabled after the update. Samba TV ACR came back on with the update and
+# was disabled again. On AU12 TclShortCutKeyManager no longer acts on the remote's app buttons ("dont have
+# behave:4062" in logcat), even with partnercustomizer re-enabled; app_keys through InputKeyService brought
+# them all back, confirmed with the real remote: Netflix 4062, Prime Video 4099, YouTube 190 (not 4065 as on
+# the units above) and Apple TV 4160. APP_AUTO_START is gone on that build; ASSOC_START and AUTO_START work
+# (docs/TROUBLESHOOTING.md), and a poster add-on's provider stayed blocked until it had ASSOC_START too.
 #
 # Also used on a TCL Smart TV (device G10, product G10_4K_GB_NF_32BIT, Realtek rtd6748),
 # Android 14 / SDK 34, build UTT2.250416.001 AU02 — the first Android 14 unit on this list
