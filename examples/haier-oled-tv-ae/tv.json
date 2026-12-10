@@ -1,0 +1,6 @@
+{
+  "tv": "Haier OLED TV AE (HRT51EUOL, irvine, MediaTek)",
+  "os": "Google TV 14",
+  "brand": "Haier",
+  "notes": "Anoki ACR, Haier Evo (Yandex Ads, AppMetrica), hOn and smart-device services, cleaner, e-manual, partner rows, retail demo; `com.haier.apps` kept for the Kinopoisk button; Evo and the Haier tab come back at every boot; setupwraith owned the only saved Wi-Fi (rejoined first) and casting still worked without it; gear (keycode 83) and TV (scan 362) need HOME_KEY_SERVICE, and held volume then repeats only after a first press"
+}
