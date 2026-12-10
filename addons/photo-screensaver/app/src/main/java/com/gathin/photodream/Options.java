@@ -18,6 +18,7 @@ final class Options {
     static final String LATITUDE = "weather_latitude";
     static final String LONGITUDE = "weather_longitude";
     static final String ANIMATION = "animation";
+    static final String SHARP = "sharp";
     static final String SECONDS_PER_PICTURE = "seconds_per_picture";
     static final String IDLE_MINUTES = "idle_minutes";
     static final String SHUFFLE = "shuffle";
@@ -35,6 +36,7 @@ final class Options {
     final double latitude;
     final double longitude;
     final boolean animation;
+    final boolean sharp;
     final int secondsPerPicture;
     final int idleMinutes;
     final boolean shuffle;
@@ -50,6 +52,7 @@ final class Options {
         latitude = p.getFloat(LATITUDE, 0f);
         longitude = p.getFloat(LONGITUDE, 0f);
         animation = p.getBoolean(ANIMATION, true);
+        sharp = p.getBoolean(SHARP, false);
         secondsPerPicture = p.getInt(SECONDS_PER_PICTURE,
                 Media.seconds(Photos.read(dir == null ? null : new File(dir, Media.SECONDS))));
         idleMinutes = p.getInt(IDLE_MINUTES, DEFAULT_IDLE_MINUTES);
