@@ -1,6 +1,6 @@
 """The launcher's language count is read on every front page that states it, not only the generated ones.
 
-The card's alt text and the `| **31 languages** |` feature row both carry the number of languages the
+The card's alt text and the `| **<n> languages** |` feature row both carry the number of languages the
 launcher ships, and `tools/gen_tables.py` writes it for the pages in its TRANSLATIONS map (README.md,
 README.nl.md, README.de.md, README.uk.md, README.tr.md) and for `tools/readme_stats.py`'s STATS, which
 the pictures are drawn from. Two more front pages state the same number in that row and carry neither
@@ -59,7 +59,7 @@ LANG_ROW = {
     "README.uz.md": "til",
 }
 
-# `| **31 languages** | Follows the TV's language ...`. A step row such as `| **1. On the TV** |` is not
+# `| **<n> languages** | Follows the TV's language ...`. A step row such as `| **1. On the TV** |` is not
 # one: the number there is followed by a period, not by a space and the word.
 ROW = re.compile(r"^\| \*\*(\d+) ([^*|\n]+?)\*\* \|", re.M)
 
