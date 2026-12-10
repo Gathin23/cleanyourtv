@@ -35,11 +35,12 @@ tools/venv/bin/python -I tools/tv.py 'pm disable-user --user 0 com.google.androi
 tools/venv/bin/python -I tools/tv.py 'cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity'
 ```
 
-`com.google.android.tvlauncher` is one of the four stock launchers the installer already knows by name,
-so a plain run of the installer runs those two commands itself once it has confirmed the new launcher
-starts; they are written out here because that is the route this set was actually handed over by. Both
-halves are needed: on Android 9 `cmd package set-home-activity` wants a component (`package/activity`)
-and not a package alone, which is why the installer's own undo resolves the component on the TV first.
+`com.google.android.tvlauncher` is one of the stock launchers the installer already knows by name
+(`KNOWN_STOCK_LAUNCHERS` in that script), so a plain run of the installer runs those two commands
+itself once it has confirmed the new launcher starts; they are written out here because that is the
+route this set was actually handed over by. Both halves are needed: on Android 9
+`cmd package set-home-activity` wants a component (`package/activity`) and not a package alone,
+which is why the installer's own undo resolves the component on the TV first.
 
 The way back, which a set with no list needs just as much:
 
