@@ -127,6 +127,19 @@ def unnamed(block, names=NAMES):
     return sorted({name for name in names.values() if name not in block})
 
 
+def listed(block):
+    """The language names the block lists, in page order.
+
+    The list is one paragraph: names separated by commas and the last one after `and` ("Greek and
+    Slovak"), then a full stop and the sentence that says how the launcher picks one. Splitting on the
+    separators rather than matching names as words is what keeps "Spanish" from being counted inside
+    "Latin American Spanish".
+    """
+    paragraph = block.strip().split("\n\n")[0].replace("\n", " ")
+    sentence = paragraph.split(". ")[0].rstrip(". ")
+    return [name.strip() for name in re.split(r",\s*|\s+and\s+", sentence) if name.strip()]
+
+
 class LocaleConfigTest(unittest.TestCase):
     def test_every_translated_folder_is_registered(self):
         folders, locales = translated(), registered()
@@ -159,6 +172,30 @@ class LocaleConfigTest(unittest.TestCase):
         self.assertEqual([], unnamed(block),
                          "docs/launcher.md's Languages list leaves these out, though the count above it "
                          "includes them")
+
+    def test_the_languages_list_names_each_language_once(self):
+        """A language joins the list in its place, not appended beside the copy already in it.
+
+        The `unnamed()` check above asks only whether a name is anywhere in the section, so a language
+        written twice passes it. Round BO is the case: it merged the Greek and Slovak translations in
+        with the two that were already there (el, ja, sk, sl) and the page came out reading
+        "..., Asturian, Hungarian, Slovenian, Japanese, Greek and Slovak" - Slovenian and Japanese each
+        named twice, and nothing in the suite read it.
+        """
+        names = listed(languages_block(FRONT.read_text(encoding="utf-8")))
+        self.assertGreaterEqual(len(names), 20, "the Languages list was not read")
+        repeated = sorted({name for name in names if names.count(name) > 1})
+        self.assertEqual([], repeated,
+                         "docs/launcher.md's Languages list names each of these twice, so the list a "
+                         "reader counts is longer than the set it means: " + ", ".join(repeated))
+
+    def test_the_languages_list_is_the_set_the_launcher_ships(self):
+        """Each shipped language once, and no name that is not one: a typo is a language missing."""
+        names = listed(languages_block(FRONT.read_text(encoding="utf-8")))
+        self.assertGreaterEqual(len(names), 20, "the Languages list was not read")
+        self.assertEqual(sorted(set(NAMES.values()) | {"English"}), sorted(set(names)),
+                         "docs/launcher.md's Languages list and the launcher's own translations are "
+                         "not the same set of languages")
 
     def test_the_name_table_covers_every_folder(self):
         # NAMES is the only map from a qualifier to a name. A language it does not know would be
@@ -207,6 +244,19 @@ class ReaderTest(unittest.TestCase):
     def test_a_page_that_names_nothing_is_reported(self):
         self.assertEqual(["Danish", "German"], unnamed("", {"da": "Danish", "de": "German"}))
         self.assertEqual([], unnamed("German, Danish", {"da": "Danish", "de": "German"}))
+
+    def test_the_languages_are_read_in_page_order(self):
+        block = "German, Latin American Spanish and Danish. The launcher follows the TV's language.\n"
+        self.assertEqual(["German", "Latin American Spanish", "Danish"], listed(block))
+
+    def test_a_wrapped_entry_is_read_as_one_name(self):
+        block = ("German,\nLatin American Spanish and\nSimplified Chinese. The launcher follows the\n"
+                 "TV's language.\n")
+        self.assertEqual(["German", "Latin American Spanish", "Simplified Chinese"], listed(block))
+
+    def test_the_prose_after_the_list_is_not_read_as_a_language(self):
+        block = "German and Danish. The launcher follows the TV's language.\n"
+        self.assertEqual(["German", "Danish"], listed(block))
 
 
 if __name__ == "__main__":
