@@ -44,7 +44,8 @@ import java.util.Set;
  *
  * With home_long_press_home set, it takes every Home press, so one held past the long-press timeout opens this launcher
  * instead of Android's ALL_APPS action, which nothing answers once the stock launcher is disabled (Philips TPM191E).
- * An app_keys hold entry for Home (hold:KEYCODE_HOME:notifications) then runs on a held press, and a tap still opens Home.
+ * An app_keys hold entry for Home (hold:KEYCODE_HOME:notifications) then runs on a held press, and a tap still opens Home
+ * (or runs Home's own tap entry, when app_keys has one).
  *
  * Enable over adb:
  *   settings put secure enabled_accessibility_services com.gathin.tvhome/.HomeKeyService
@@ -324,11 +325,13 @@ public class HomeKeyService extends AccessibilityService {
             return true;
         }
         // home_long_press_home: Android never sees the Home key, so a held press cannot turn into ALL_APPS. A hold-only
-        // app_keys entry runs on a held press instead (the system's panel, say), and a tap opens Home as before.
+        // app_keys entry runs on a held press instead (the system's panel, say), and a tap opens Home as before. Which
+        // of the two a press was is RemoteKeys' answer: the event's own down time can be another key's, and an UP sent
+        // before HOLD_MS can arrive after the hold ran.
         if (homeLongPressHome && event.getKeyCode() == KeyEvent.KEYCODE_HOME) {
             if (homeHold) {
                 RemoteKeys.handle(this, event, null, hold);
-                if (!isShortPress(event.getDownTime(), event.getEventTime(), RemoteKeys.HOLD_MS)) return true;
+                if (RemoteKeys.held(event)) return true;
             }
             if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
             return true;

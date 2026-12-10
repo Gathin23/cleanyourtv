@@ -286,9 +286,9 @@
          there. HomeKeyService (HOME_KEY_SERVICE=1) then takes the Home key itself and opens Home on release. Needs
          key_filter, so held keys such as Volume Up/Down stop repeating (confirmed on that Philips; single presses
          still step). An app_keys hold entry for Home, as hold:KEYCODE_HOME:notifications, runs on a press held for
-         half a second instead, and a tap still opens Home (Philips TA1, Google TV 14, where the helper has to take Home
-         and the held press used to open the dashboard with its audio output tile). A theme's config.json can set it
-         too. Off by default. -->
+         half a second instead, and a tap still opens Home unless Home has a tap entry too (Philips TA1, Google TV 14,
+         where the helper has to take Home and the held press used to open the dashboard with its audio output tile).
+         A theme's config.json can set it too. Off by default. -->
     <bool name="home_long_press_home">false</bool>
 
     <!-- Show the Solar Hijri (Shamsi) date used in Iran and Afghanistan, e.g. "27 Mehr 1405", above the
