@@ -90,6 +90,19 @@
 # drive were checked after restarts with the final set.
 # Status: KJ-48A9S with this set in daily use since 2026-11-17 (13 days); still disabled after a restart on
 # 2026-11-30.
+# Eighth unit: KE48A9BU (A9 OLED 2020, UK), same BRAVIA_UR3_EU build QTG3.200305.006.S97 662301.
+# Its menus differ from the prompt: About and Developer options are under Settings > System, the entry
+# to press seven times is "Android TV OS build", and Developer options shows a single "ADB debugging"
+# toggle (no USB debugging), which opened port 5555 on its own. Applied on 2026-12-09 in four batches
+# with a screenshot after each: the 13 list lines its owner did not keep (the assistant three stayed on
+# by choice; Play Movies and YouTube Music were already off), plus usercontext, the Sony bug-report
+# uploader, hotel mode, RS-232 support, recservice (no USB recording) and videoframeserver from the
+# blocks below, and Chromecast and the seeds.* smart-speaker link by choice. AirPlay and HomeKit kept.
+# Every package stayed disabled across two restarts. The reference launcher took Home through
+# launcher/build-and-install.sh with no key helper, and the TV came back to it after a restart. Every
+# button on the real remote worked afterwards.
+# Status: KE48A9BU one evening so far (2026-12-09).
+#
 # Not yet lived with for weeks; if something breaks, re-enable with `pm enable <package>`
 # and please report it.
 

@@ -7,9 +7,11 @@ Fire TV. For Samsung, LG, Roku and other non-Android TVs, use https://cleanyour.
 it turns off the tracking with the remote. If you cloned this repo, mention that: the assistant can reuse `tools/` and `launcher/`
 instead of writing them from scratch, and only needs to edit `launcher/.../values/config.xml`.
 
-Before you start, on the TV: Settings → Device Preferences → About → press OK on "Build" 7 times,
-then go back → Developer options → turn on USB debugging (and Network/ADB debugging if your TV
-shows it). Keep the TV on. Some boxes cut power to their USB port while USB debugging is on, so a
+Before you start, on the TV: Settings → Device Preferences → About → press OK on "Build" 7 times
+(some Sony sets: Settings → System → About → "Android TV OS build"), then go back → Developer options
+(under System on those sets) → turn on USB debugging (and Network/ADB debugging if your TV shows it;
+some Sony sets show only "ADB debugging", which is enough on its own). Keep the TV on.
+Some boxes cut power to their USB port while USB debugging is on, so a
 USB speaker or drive plugged into it goes dead until you switch debugging off again. A USB Ethernet
 adapter on that port can drop the same way, so plan to do the whole session in one sitting.
 
