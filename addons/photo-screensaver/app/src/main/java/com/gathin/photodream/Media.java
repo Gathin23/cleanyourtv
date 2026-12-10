@@ -11,6 +11,8 @@ import java.util.regex.Pattern;
 /** Which files the screensaver shows and FilesProvider accepts, and how big a picture is decoded. */
 final class Media {
     static final String PICTURES = "pictures";
+    /** Where the web photos option keeps what it downloaded (WebPhotos). The provider never writes here. */
+    static final String WEB = "web";
     static final String SECONDS = "seconds.txt";
     static final int DEFAULT_SECONDS = 20;
     static final int MAX_FILES = 100;

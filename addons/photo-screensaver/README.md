@@ -24,6 +24,7 @@ slideshow. Google TV has no settings entry for other screensavers, so there it i
 | Time and date | A line along the bottom with the time and the date, moved a little every minute against burn-in |
 | The time with each picture | The line shows for 10 seconds as each picture comes in, then fades away, so nothing stays on screen. Full screen only: with three prints the line stays |
 | When a picture was taken | Month and year, from a name ending in the date (`trip-20231202.jpg`) or else the camera's EXIF date |
+| Bing photos of the day | 100 of Bing's photos of the day (about 340 MB on a 4K TV), the newest and others from December 2023 on, downloaded while the slideshow runs, each with its credit in the top right corner. Full screen only; see [Bing photos of the day](#bing-photos-of-the-day) |
 | Three prints | Three pictures at a time as tilted prints, the whole picture, never cropped; clips are skipped |
 | Sky | Behind the prints, a sky that follows the time of day |
 | Weather | Temperature and a symbol, from the TV's rough location and Open-Meteo, every 30 minutes |
@@ -78,6 +79,36 @@ your TV (TV settings > screensaver > Photos > settings) or hold OK / press Menu 
 launcher's Home. The idle timeout (when the screensaver starts) is set via `sync.ps1 -IdleMinutes` or the
 `IDLE_MINUTES` environment variable with `sync.sh`.
 
+## Bing photos of the day
+
+Off by default. With it on, the slideshow adds pictures it downloads itself to the ones you synced, so it
+also works with an empty `pictures/` folder. It keeps a pool of 100 of Bing's photos of the day on the TV:
+
+- **The newest days**, from Bing's own feed (`www.bing.com/HPImageArchive.aspx`, in the TV's market), which
+  lists the last 15 days and is asked at most every six hours.
+- **Past days**, picked at random from the list that the open-source
+  [Bing Wallpaper Archive](https://github.com/npanuhin/Bing-Wallpaper-Archive) publishes for Bing's US
+  edition. That list is a third-party file (`bing.npanuhin.me/US/en.json`, about 5 MB), read at most once a
+  week and kept on the TV as a text file of about 185 KB. Only its days with a 4K picture on bing.com are
+  used, which is December 2023 on: 1,089 days in December 2026. Bing's own feed reaches back only 15 days.
+
+Once the pool is full, 10 of the pictures downloaded longest ago are traded each day for others from the
+list. Every picture comes from bing.com itself: an address in the list that is not a 4K picture on bing.com
+is ignored, so the list cannot send the TV anywhere else. If the archive goes away, the feed carries on
+alone.
+
+Only pictures at least as large as the TV's panel are kept, so nothing on screen is an enlargement: 3840x2160
+on a 4K TV, and Bing's 1080p version on a 1080p panel. Each picture's credit (what it shows and who took it)
+is stored beside it and shown in the top right corner while the picture is on screen. Three prints use the
+synced pictures only.
+
+**Download size:** at 4K the pictures average about 3.4 MB, so the pool takes about 340 MB in
+`Android/data/com.gathin.photodream/files/web`. After that, a day the screensaver runs costs about 40 MB (the
+10 traded pictures and the new day's), plus the 5 MB list once a week. Downloads happen only while the
+screensaver or the card's slideshow runs, never in the background, and stop when it stops. On the first run
+"Fetching photos from the web" shows until the first picture lands. The pictures stay on the TV when the
+option is switched off, unseen, and go when the app is removed.
+
 ## Memory
 
 At most two screen-sized pictures are held, as GPU bitmaps, and one hardware video player. A 4K picture
@@ -86,12 +117,18 @@ is decoded at screen size. On a TCL 43P69K (1.5 GB) a 1080p clip played with the
 
 ## Permissions
 
-- **Network: `INTERNET` and `ACCESS_COARSE_LOCATION`**, used only by the weather option, which is off by
-  default. With it on, the TV's rough location, rounded to two decimals (about 1 km), goes to
-  `api.open-meteo.com` every 30 minutes while the screensaver runs, and the temperature and weather code
-  come back, with whether it is day. Nothing else goes out; with the weather off, the app makes no network connection at all.
-- No storage permission and no background service: the pictures stay on the TV in the app's own folder
-  (`Android/data/com.gathin.photodream/files/pictures`), removed with the app.
+- **Network: `INTERNET` and `ACCESS_COARSE_LOCATION`**. `INTERNET` is used only by the weather and the Bing
+  photos options, both off by default, and the location only by the weather. With the weather on, the TV's
+  rough location, rounded to two decimals (about 1 km), goes to `api.open-meteo.com` every 30 minutes while
+  the screensaver runs, and the temperature and weather code come back, with whether it is day. With Bing
+  photos on, the app asks Bing's feed at `www.bing.com` which pictures there are, reads the list of past ones
+  from the third-party `bing.npanuhin.me` once a week, and downloads the pictures from `bing.com`, about
+  340 MB for the pool on a 4K TV ([Bing photos of the day](#bing-photos-of-the-day)). Those requests carry
+  the app's name and this repository's address as the User-Agent, and the feed's also the TV's language and
+  country (`mkt=en-US`); no location, no account and nothing that identifies the TV beyond its network
+  address. Nothing else goes out; with both options off, the app makes no network connection at all.
+- No storage permission and no background service: the pictures stay on the TV in the app's own folders
+  (`Android/data/com.gathin.photodream/files/pictures`, and `files/web` for Bing's), removed with the app.
 - **`SlideshowActivity`** (exported) is the module card; **`SettingsActivity`** (exported) is opened by the
   TV's screensaver settings. Both only show the slideshow or change its options.
 - **`FilesProvider`** (exported) is how `sync.sh` writes the pictures, so the app owns them: on TCL G10 a
@@ -105,3 +142,7 @@ is decoded at screen size. On a TCL 43P69K (1.5 GB) a 1080p clip played with the
 ## Tested on
 
 TCL 43P69K (G10, Google TV 12, Realtek), Netherlands.
+
+Bing photos of the day: TCL 75QM8L (G17, Google TV 14, MediaTek), US, from 14 November to 9 December 2026,
+one unit. The pool filled to 100 pictures from the feed and the archive's list, 343 MB in all, and a picture
+taken out of it was downloaded again at 3840x2160 with its credit.

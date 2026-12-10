@@ -35,6 +35,9 @@ import java.util.concurrent.Executors;
  * into the next after the configured interval. Two screen-sized pictures at most, held as GPU bitmaps.
  * MP4 clips play once, muted and cropped to fill the screen, on the hardware decoder (one player at a time),
  * then the loop moves on.
+ *
+ * With the web photos option on, the pictures WebPhotos downloads join the synced ones, each with its credit
+ * in the top right corner.
  */
 final class Slides {
 
@@ -48,7 +51,17 @@ final class Slides {
     /** The month and year of the picture on screen, or null when the option is off. */
     private final TextView caption;
     private final View empty;
+    /** The credit of the web picture on screen; hidden unless the web photos option is on. */
+    private final TextView credit;
     private ExecutorService decoder;
+    /** The app's folder, which holds pictures/ and, with the web photos option, web/. */
+    private final File dir;
+    private final boolean webOn;
+    /** The smallest picture the web photos option keeps: the panel's size. */
+    private final int webMinW;
+    private final int webMinH;
+    private WebPhotos web;
+    private ExecutorService network;
     private ImageView front;
     private ImageView back;
     private final TextureView video;
@@ -58,7 +71,8 @@ final class Slides {
     private File pendingClip;
     /** Bumped for every clip so callbacks of a released player are ignored. */
     private int clipGeneration;
-    private final List<File> images;
+    /** Replaced as a whole when a web picture lands, so the decoder thread always reads a finished list. */
+    private volatile List<File> images;
     private final SharedPreferences preferences;
     private final long interval;
     private final boolean animationEnabled;
@@ -70,9 +84,10 @@ final class Slides {
 
     private final Runnable advance = this::showNext;
 
-    Slides(Context context, FrameLayout stage, TextView caption, View empty) {
+    Slides(Context context, FrameLayout stage, TextView caption, TextView credit, View empty) {
         this.context = context;
         this.caption = caption;
+        this.credit = credit;
         this.empty = empty;
         video = new TextureView(context);
         video.setAlpha(0f);
@@ -106,6 +121,14 @@ final class Slides {
         animationEnabled = options.animation;
         images = dir == null ? new ArrayList<>() : Media.list(new File(dir, Media.PICTURES));
         if (caption != null) caption.setAlpha(0f);
+        this.dir = dir;
+        webOn = options.web && dir != null;
+        int[] screen = WebPhotos.panel(context, metrics);
+        webMinW = screen[0];
+        webMinH = screen[1];
+        if (webOn) images = listAll();
+        credit.setAlpha(0f);
+        if (!webOn) credit.setVisibility(View.GONE);
     }
 
     private ImageView image(FrameLayout stage) {
@@ -117,9 +140,54 @@ final class Slides {
         return view;
     }
 
+    /** The synced pictures and clips, then what the web photos option has downloaded. */
+    private List<File> listAll() {
+        List<File> all = new ArrayList<>();
+        if (dir == null) return all;
+        all.addAll(Media.list(new File(dir, Media.PICTURES)));
+        if (webOn) all.addAll(WebPhotos.list(dir));
+        return all;
+    }
+
+    /** Main thread: a web picture has landed and joins the pictures still to come. */
+    private void added(File picture) {
+        if (!running) return;
+        boolean first = images.isEmpty();
+        images = listAll();
+        empty.setVisibility(View.GONE);
+        if (first) showNext();
+    }
+
+    /** Fades the credit out and, for a web picture, back in with that picture's credit. */
+    private void showCredit(String by) {
+        if (!webOn) return;
+        credit.animate().cancel();
+        if (by.isEmpty()) {
+            credit.animate().alpha(0f).setDuration(FADE_MS / 2).start();
+            return;
+        }
+        credit.animate().alpha(0f).setDuration(FADE_MS / 2).withEndAction(() -> {
+            credit.setText(by);
+            credit.animate().alpha(1f).setDuration(FADE_MS / 2).start();
+        }).start();
+    }
+
     void start() {
         running = true;
         empty.setVisibility(images.isEmpty() ? View.VISIBLE : View.GONE);
+        if (webOn && images.isEmpty()) {
+            // Nothing downloaded yet: say that pictures are on their way instead of asking for a sync.
+            ((TextView) empty.findViewById(R.id.emptyTitle)).setText(R.string.web_fetching_title);
+            ((TextView) empty.findViewById(R.id.emptyBody)).setText(R.string.web_fetching_body);
+            empty.findViewById(R.id.emptyPath).setVisibility(View.GONE);
+        }
+        if (webOn && network == null) {
+            // A new one for every start: once stopped, a WebPhotos stays stopped.
+            WebPhotos fetcher = new WebPhotos(context, dir, webMinW, webMinH);
+            web = fetcher;
+            network = Executors.newSingleThreadExecutor();
+            network.execute(() -> fetcher.refresh(picture -> handler.post(() -> added(picture))));
+        }
         if (decoder == null) decoder = Executors.newSingleThreadExecutor();
         showNext();
     }
@@ -129,6 +197,10 @@ final class Slides {
         handler.removeCallbacksAndMessages(null);
         if (decoder != null) decoder.shutdownNow();
         decoder = null;
+        if (web != null) web.stop();
+        web = null;
+        if (network != null) network.shutdownNow();
+        network = null;
         if (front != null) { cancel(front); release(front); }
         if (back != null) { cancel(back); release(back); }
         pendingClip = null;
@@ -142,6 +214,7 @@ final class Slides {
             Bitmap bitmap = null;
             File clip = null;
             String date = "";
+            String by = "";
             // Skip unreadable pictures, but stop after one round so a folder of broken files doesn't spin.
             for (int tries = 0; tries < images.size() && bitmap == null && clip == null; tries++) {
                 File file = Media.next(images, preferences.getString("image", ""));
@@ -151,11 +224,13 @@ final class Slides {
                 } else {
                     bitmap = decode(file);
                     if (bitmap != null && caption != null) date = Photos.dateOf(file);
+                    if (bitmap != null && webOn) by = WebPhotos.credit(file);
                 }
             }
             Bitmap shown = bitmap;
             File playing = clip;
             String shownDate = date;
+            String shownBy = by;
             handler.post(() -> {
                 if (!running) {
                     if (shown != null) shown.recycle();
@@ -163,12 +238,14 @@ final class Slides {
                 }
                 if (playing != null) {
                     showCaption("");
+                    showCredit("");
                     playVideo(playing);   // moves on when the clip ends
                     return;
                 }
                 if (shown != null) {
                     crossfade(shown);
                     showCaption(shownDate);
+                    showCredit(shownBy);
                 }
                 // A single picture still drifts on: it fades into itself with a new zoom.
                 handler.postDelayed(advance, interval);

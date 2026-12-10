@@ -70,6 +70,13 @@ public class SettingsActivity extends Activity {
 
         list.addView(createSpacer(dp(16)));
 
+        list.addView(toggle(Options.WEB, R.string.option_web, null));
+        TextView webInfo = new TextView(this);
+        webInfo.setText(R.string.web_info);
+        webInfo.setPadding(dp(8), 0, dp(8), dp(8));
+        list.addView(webInfo);
+        list.addView(createSpacer(dp(16)));
+
         secondsLabel = new TextView(this);
         secondsLabel.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         secondsLabel.setPadding(dp(8), 0, 0, dp(8));
