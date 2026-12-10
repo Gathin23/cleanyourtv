@@ -1,0 +1,6 @@
+{
+  "tv": "Sber Salute TV (SaluteTV, CVTE board, Amlogic t5d, 1.5 GB), Russia",
+  "os": "Android 13",
+  "brand": "Sber",
+  "notes": "Third StarOS list, the low-RAM CVTE/Amlogic t5d board: Sber surveys, beta programme, bug reporter, cleaner, gamepad stub, the smart home promo and the Huawei Cast/MHshare/DLNA screen-sharing receivers; app catalogue, TV inputs, keyboard, settings and the platform service behind the Salute assistant kept; no replacement launcher was installed, so Sber's own launcher stays Home; the content apps sit in the list commented out; 5 GHz Wi-Fi power save and a boot-time init abort are written up in [the folder README](sber-salute-tv-t5d/README.md); reboot-checked"
+}
