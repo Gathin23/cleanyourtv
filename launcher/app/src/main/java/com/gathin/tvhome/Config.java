@@ -436,7 +436,23 @@ final class Config {
 
     /** The folder the theme tools push into; null when external storage is unavailable. */
     static File dir(Context ctx) {
+        // getExternalFilesDir() iterates every mounted volume to create Android/data/<pkg>/files on
+        // each one. On a read-only NTFS USB drive that mkdir hangs for ~48 s (#4868). Construct the
+        // primary path directly once it already exists, so the USB volume is never touched. Fall back
+        // to getExternalFilesDir() only on the first install, when the primary folder does not exist yet.
+        // getExternalStorageDirectory() is deprecated since API 29 but returns the same primary volume
+        // path on all Android TV firmwares (single-user; the multi-user scenario it was deprecated for
+        // does not apply here).
+        @SuppressWarnings("deprecation")
+        File primary = new File(Environment.getExternalStorageDirectory(),
+                "Android/data/" + ctx.getPackageName() + "/files");
+        if (primary.isDirectory()) return primary;
         return ctx.getExternalFilesDir(null);
+    }
+
+    /** Routing extracted for testing: return primary when it exists, otherwise fallback. */
+    static File dirFrom(File primary, File fallback) {
+        return primary.isDirectory() ? primary : fallback;
     }
 
     static Config load(Context ctx) {
