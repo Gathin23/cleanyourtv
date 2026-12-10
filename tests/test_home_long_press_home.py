@@ -55,6 +55,21 @@ class TestHomeLongPressHomeWiring(unittest.TestCase):
         self.assertRegex(block, r'ACTION_UP\s*&&\s*!event\.isCanceled\(\)\)\s*openHome\(\)',
                          "Home must open on release, once per press")
 
+    def test_a_hold_only_app_keys_entry_runs_on_a_held_press_and_a_tap_still_opens_home(self):
+        # "hold:KEYCODE_HOME:notifications" beside the switch: RemoteKeys must not take the press (a hold-only entry
+        # swallows the tap), the helper arms the hold itself, and a press held for HOLD_MS leaves Home alone.
+        takes = HOME_KEY.find('homeLongPressHome && event.getKeyCode() == KeyEvent.KEYCODE_HOME')
+        redirect = HOME_KEY.find('event.getKeyCode() == KeyEvent.KEYCODE_HOME && !stockHome.isEmpty()')
+        block = HOME_KEY[takes:redirect]
+        self.assertRegex(HOME_KEY, r'!homeHold\s*&&[^;{]*RemoteKeys\.handle\(this, event, tap, hold\)',
+                         "RemoteKeys must not consume Home for a hold-only entry: its tap would do nothing")
+        arms, held, opens = (block.find('RemoteKeys.handle(this, event, null, hold)'),
+                             block.find('RemoteKeys.HOLD_MS)) return true'), block.find('openHome()'))
+        self.assertNotEqual(arms, -1, "the hold entry must be armed on the Home press")
+        self.assertNotEqual(held, -1, "a press held for HOLD_MS ran the hold entry and must not open Home too")
+        self.assertLess(arms, held)
+        self.assertLess(held, opens, "the held press has to return before Home opens")
+
     def test_docs_name_it(self):
         self.assertIn('`home_long_press_home`', THEMES_README, "themes/README.md Keys table needs a row")
         self.assertIn('home_long_press_home', TROUBLE, "TROUBLESHOOTING.md should point the symptom at it")
