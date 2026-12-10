@@ -595,9 +595,11 @@ final class PanchangEngine {
         List<String> festivalsEn = new ArrayList<>();
         boolean makarSankranti = date.getMonthValue() == 1
                 && sunEntersSidereal(date, sunsetMin, zone, 270.0);
+        boolean meshaSankranti = date.getMonthValue() == 4
+                && sunEntersSidereal(date, sunsetMin, zone, 0.0);
         boolean isMajor = populateFestivals(
                 date, isAdhikMaas ? -1 : monthIndex, monthIndex, isShukla, pakshaTithiNum, tithiIndex,
-                sunSidereal, makarSankranti, weekdayIndex, festivalsHi, festivalsEn
+                makarSankranti, meshaSankranti, weekdayIndex, festivalsHi, festivalsEn
         );
 
         boolean hasVratBanner = false;
@@ -685,7 +687,7 @@ final class PanchangEngine {
     /** monthIndex is -1 in an adhik month, whose days keep no month-keyed festival. */
     private static boolean populateFestivals(
             LocalDate date, int monthIndex, int monthNameIndex, boolean isShukla, int pakshaTithi, int tithiIndex,
-            double sunSidereal, boolean makarSankranti, int weekdayIndex, List<String> hi, List<String> en) {
+            boolean makarSankranti, boolean meshaSankranti, int weekdayIndex, List<String> hi, List<String> en) {
         boolean major = false;
 
         if (makarSankranti) {
@@ -697,7 +699,7 @@ final class PanchangEngine {
             hi.add("लोहड़ी");
             en.add("Lohri");
         }
-        if (date.getMonthValue() == 4 && (date.getDayOfMonth() == 13 || date.getDayOfMonth() == 14) && sunSidereal < 2.0) {
+        if (meshaSankranti) {
             hi.add("बैसाखी / मेष संक्रांति");
             en.add("Baisakhi / Mesha Sankranti");
             major = true;
