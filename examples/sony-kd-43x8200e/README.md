@@ -99,4 +99,4 @@ closed when the job ends.
 ## Public mirror
 
 The same folder, plus the setup notes for this set, is mirrored at
-<https://github.com/nrv-96/cleanyourtv-sony-kd-43x8200e> — useful while this list is not merged yet.
+<https://github.com/nrv-96/cleanyourtv-sony-kd-43x8200e>.
