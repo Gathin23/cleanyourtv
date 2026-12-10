@@ -1,0 +1,63 @@
+# Wanbo Vali 1 Pro projector (SDMC-built; ro.product.model "Vali1 Pro", device coorg, board merak,
+# MediaTek mt5896), 1.8 GB RAM, 1920x1080 at 320 dpi, Google TV 14 (API 34, first API level 34),
+# build UKN6.260116.042, software V14.1.0.28, security patch 2026-04-01. Switzerland.
+# Fingerprint: wanbo/Vali1_Pro/coorg:14/UKN6.260116.042/15032136:user/release-keys
+#
+# Apply:   TV_HOST=<projector ip> TV_PORT=<port> tools/disable.sh examples/wanbo-vali-1-pro/debloat.txt
+# Undo:    TV_HOST=<projector ip> TV_PORT=<port> tools/restore.sh examples/wanbo-vali-1-pro/debloat.txt
+# Everything is DISABLED for user 0, never uninstalled. Comment out any line you want to keep.
+#
+# ADB: only Wireless debugging is offered (Settings > System > Developer options), with a pairing code;
+# ro.adb.secure=1. It switched itself off at the restart and came back on a new port. When done, switch
+# Wireless debugging off again, revoke the authorisations, and check its port with
+# `tools/adb-closed.py <projector ip> <port>`.
+#
+# Applied 2026-12-08 in three batches, checked on the projector after each. Restarted once: all 18 packages it
+# disabled then (incl. Prime Video and Disney+) stayed disabled, nothing re-enabled at boot, Wi-Fi reconnected on its own.
+# NOT YET LIVED WITH FOR DAYS: one evening of use so far; the follow-up will be added to this header.
+# Applied with pm disable-user one package per call from Windows (platform-tools), not with tools/disable.sh.
+#
+# Not the platform of examples/wanbo-x5-pro (Amlogic Skyworth stick). Debloat only: the stock home
+# (launcherx) and setupwraith stay enabled. setupwraith owns the saved Wi-Fi on this unit
+# (`dumpsys wifi`: cname=com.google.android.tungsten.setupwraith), so disabling it would delete the network.
+# Only Wireless debugging (pairing) is offered; ro.adb.secure=1. No HDMI-only Live TV app on screen:
+# com.mediatek.tv.oneworld.tvcenter ships disabled, HDMI goes through com.mediatek.tis/.HdmiInputService.
+# Already disabled at the factory: com.mediatek.dtv.tvinput.isdbtuner, com.mediatek.dtv.tvinput.atsctuner,
+# com.mediatek.tv.oneworld.tvcenter.
+#
+# KEEP (checked with dumpsys package, none launched):
+# - com.mediatek.tv.retaildemo: despite the name, receives com.mstar.android.intent.action.TV_INPUT_BUTTON
+#   (the remote's Input key), as fusion.android.tv.demo does on benq-gv32.
+# - com.mediatek.autoadjustmentservice (auto focus / screen fit), com.mediatek.trapezoidapp (keystone).
+# - com.sdmc.service (GLOBAL_BUTTON, power, boot), com.sdmc.btservice, com.sdmc.remotecontrolservice.
+# - com.mediatek.extservice (picture quality, audio, CEC, mic), com.mediatek.tis, com.mediatek.tv.agent,
+#   com.mediatek.tv.settings, com.mediatek.network (system uid), com.dolby.android.audio.service.
+# - com.mediatek.tv.systemupdater (firmware updates), com.mediatek.miracast (screen mirroring).
+# - com.google.android.apps.mediashell (Chromecast) and com.google.android.apps.tv.dreamx (Ambient): owner uses them.
+# - com.mediatek.tv.launcher.partner: partner config for the stock home; left on since launcherx stays.
+# - Factory tools, never opened: com.sdmc.sdmcfactory, com.sdmc.keyburn, mediatek.factorymenu.ui.
+
+# --- Batch 1: Google telemetry and ad services ---
+com.google.android.feedback                  # Google feedback / bug reports
+com.android.tv.feedbackconsent               # feedback consent prompt
+com.android.adservices.api                   # Privacy Sandbox ad services (Topics, attribution)
+com.android.federatedcompute.services        # federated learning
+com.android.ondevicepersonalization.services # on-device ad personalisation
+com.google.android.partnersetup              # partner-app attribution pings
+
+# --- Batch 2: unused on a projector ---
+com.google.android.play.games
+com.android.dynsystem                        # Dynamic System Updates
+com.android.healthconnect.controller
+com.android.health.connect.backuprestore
+com.android.cameraextensions                 # no camera
+com.android.hotspot2.osulogin                # Passpoint hotspot sign-in
+com.google.android.syncadapters.calendar     # calendar sync
+
+# --- Batch 3: off by owner's choice (comment out to keep) ---
+com.google.android.katniss                   # Assistant / voice search; may come back after updates
+com.google.android.marvin.talkback           # TalkBack screen reader
+com.google.android.tts                       # Google text-to-speech (TalkBack off)
+# This set has these off (preinstalled at setup); uncomment the ones you don't use.
+# com.amazon.amazonvideo.livingroom          # Prime Video
+# com.disney.disneyplus                      # Disney+

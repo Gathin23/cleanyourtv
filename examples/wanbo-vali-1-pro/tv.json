@@ -1,0 +1,6 @@
+{
+  "tv": "Wanbo Vali 1 Pro projector (SDMC, Vali1_Pro, coorg, MediaTek mt5896), Switzerland",
+  "os": "Google TV 14",
+  "brand": "Wanbo",
+  "notes": "First Vali 1 Pro list, one evening of use so far (not yet lived with for days): Google feedback, Privacy Sandbox ad services, partner attribution, Health Connect, calendar sync, Play Games; Assistant, TalkBack and TTS off by choice; Prime Video and Disney+ left commented out. Debloat only: launcherx and setupwraith stay (setupwraith owns the saved Wi-Fi); `com.mediatek.tv.retaildemo` kept (it receives the Input key), autofocus, keystone, SDMC remote/power services, Miracast, Chromecast and OTA kept; Wireless debugging only; reboot-checked"
+}
