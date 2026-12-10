@@ -1585,7 +1585,14 @@ A force stop of the launcher (Settings > Apps, a cleaner app, `am force-stop`) t
 that list. With `restore_key_services` on (`config.xml` or a theme) and `WRITE_SECURE_SETTINGS` granted
 (`RESTORE_KEY_SERVICES=1` on every install, `-RestoreKeyServices` on Windows; an install without it takes
 the grant back), Home puts the helpers that were running back on the list the next time it starts; a helper
-turned off in Settings stays off.
+turned off in Settings stays off. Replacing the APK does the same: the `pm install -r` that
+`launcher/build-and-install.sh` runs drops the helpers from that list, so a reinstall without the
+`HOME_KEY_SERVICE`/`INPUT_KEY_SERVICE` switches the first install used comes back with the remapped app keys
+dead and the gear answering only on Home, where `MainActivity` handles it itself - `restore_key_services`, if it
+is on and granted, puts the helpers back at the next Home start, and the two writes below do it by hand. The
+installer writes back only the helpers its switches ask for, so upgrade with the same switches. Seen on a TCL
+50P7K (`G09`, Google TV 12, `STT2.230203.001.AS24`) after a reinstall
+([#4574](https://github.com/Gathin23/cleanyourtv/issues/4574)).
 
 - **The Settings key still opens the panel on Home, and does nothing anywhere else.** That is the same
   force stop, not a broken panel: Home handles `KEYCODE_SETTINGS` itself while `MainActivity` is in front,
