@@ -71,7 +71,8 @@ class TestHomeLongPressHomeWiring(unittest.TestCase):
         self.assertNotEqual(arms, -1, "the hold entry must be armed on the Home press")
         self.assertNotEqual(held, -1, "a press that ran the hold entry must not open Home too")
         self.assertNotIn('getDownTime', block, "the event's down time can be another key's")
-        self.assertRegex(REMOTE_KEYS, r'static boolean held\(KeyEvent event\)[^}]*presses\.held\(button\(event\)\)',
+        self.assertRegex(REMOTE_KEYS, r'static boolean held\(KeyEvent event\) \{\s*'
+                                      r'return presses != null && presses\.held\(button\(event\)\);',
                          "held() must ask the record of this button's press")
         self.assertLess(arms, held)
         self.assertLess(held, opens, "the held press has to return before Home opens")
