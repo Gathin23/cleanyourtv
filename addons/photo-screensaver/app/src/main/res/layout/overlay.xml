@@ -26,6 +26,23 @@
         android:shadowColor="#CC000000"
         android:shadowRadius="8" />
 
+    <!-- The web photos option's credit: what the picture shows and who made it. Top right, clear of the
+         date of a picture (top left) and of the bottom line. -->
+    <TextView
+        android:id="@+id/credit"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="72dp"
+        android:layout_marginTop="44dp"
+        android:maxWidth="560dp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:textColor="#CCFFFFFF"
+        android:textSize="14sp"
+        android:shadowColor="#CC000000"
+        android:shadowRadius="8" />
+
     <LinearLayout
         android:id="@+id/empty"
         android:layout_width="wrap_content"
@@ -36,6 +53,7 @@
         android:visibility="gone">
 
         <TextView
+            android:id="@+id/emptyTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/empty_title"
@@ -43,6 +61,7 @@
             android:textSize="28sp" />
 
         <TextView
+            android:id="@+id/emptyBody"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"

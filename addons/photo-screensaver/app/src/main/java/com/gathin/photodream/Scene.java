@@ -77,6 +77,7 @@ final class Scene {
         bottomLine = overlay.findViewById(R.id.bottomLine);
         weather = overlay.findViewById(R.id.weather);
         TextView caption = overlay.findViewById(R.id.caption);
+        TextView credit = overlay.findViewById(R.id.credit);
         View empty = overlay.findViewById(R.id.empty);
         File dir = context.getExternalFilesDir(null);
         ((TextView) overlay.findViewById(R.id.emptyPath)).setText(
@@ -94,11 +95,13 @@ final class Scene {
 
         if (options.prints) {
             caption.setVisibility(View.GONE);
+            // The prints show the synced pictures only: the web photos and their credit are full screen's.
+            credit.setVisibility(View.GONE);
             prints = new Prints(context, stage, options.clock || options.weather ? bottomLine : null, empty,
                     options.dates);
             slides = null;
         } else {
-            slides = new Slides(context, stage, options.dates ? caption : null, empty);
+            slides = new Slides(context, stage, options.dates ? caption : null, credit, empty);
             prints = null;
             if (!options.dates) caption.setVisibility(View.GONE);
             if (options.clockFades && (options.clock || options.weather)) {

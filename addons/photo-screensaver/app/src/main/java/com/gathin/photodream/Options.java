@@ -12,6 +12,7 @@ final class Options {
     static final String DATES = "photo_dates";
     static final String SKY = "sky";
     static final String PRINTS = "prints";
+    static final String WEB = "web_photos";
     static final String WEATHER = "weather";
     /** The town typed for the weather, as the geocoding named it, and where it is. */
     static final String PLACE = "weather_place";
@@ -30,6 +31,8 @@ final class Options {
     final boolean dates;
     final boolean sky;
     final boolean prints;
+    /** Bing's photos of the day, downloaded while the slideshow runs (WebPhotos). */
+    final boolean web;
     final boolean weather;
     /** "" when no town is set: then the weather uses the TV's own location. */
     final String place;
@@ -47,6 +50,7 @@ final class Options {
         dates = p.getBoolean(DATES, false);
         sky = p.getBoolean(SKY, false);
         prints = p.getBoolean(PRINTS, false);
+        web = p.getBoolean(WEB, false);
         weather = p.getBoolean(WEATHER, false);
         place = p.getString(PLACE, "");
         latitude = p.getFloat(LATITUDE, 0f);
