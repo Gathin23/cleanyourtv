@@ -261,6 +261,60 @@ public class RemoteKeysTest {
         assertTrue(remote.opened.isEmpty());
     }
 
+    @Test public void aTapIsNotHeld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.up("1:3:0", 1217, 1000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+    }
+
+    @Test public void aPressIsHeldOnceItsHoldRanWhateverItsReleaseReports() {
+        // Home held, its hold runs, then a D-pad key goes down at 1550: Home's UP can report that down time.
+        Remote chorded = new Remote();
+        chorded.down("1:3:0", 1000, "hold");
+        assertFalse(chorded.presses.held("1:3:0"));
+        chorded.holdTimeout();
+        assertTrue(chorded.presses.held("1:3:0"));
+        chorded.up("1:3:0", 1600, 1550, null, "hold");
+        assertTrue(chorded.presses.held("1:3:0"));
+        // Released after 490 ms, but the timer ran before that UP was delivered.
+        Remote late = new Remote();
+        late.down("1:3:0", 1000, "hold");
+        late.holdTimeout();
+        late.up("1:3:0", 1490, 1000, null, "hold");
+        assertTrue(late.presses.held("1:3:0"));
+        assertEquals(Arrays.asList("hold"), late.opened);
+    }
+
+    @Test public void aReleaseAtTheDeadlineAheadOfTheTimerIsHeld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.up("1:3:0", 1000 + RemoteKeys.HOLD_MS, 1000, null, "hold");
+        assertTrue(remote.presses.held("1:3:0"));
+        assertEquals(Arrays.asList("hold"), remote.opened);
+    }
+
+    @Test public void theNextPressStartsUnheld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.holdTimeout();
+        remote.up("1:3:0", 1800, 1000, null, "hold");
+        remote.down("1:3:0", 2000, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+        remote.up("1:3:0", 2100, 2000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+    }
+
+    @Test public void aReleaseWithoutItsDownIsHeldByTheEventsDownTime() {
+        Remote remote = new Remote();
+        assertFalse(remote.presses.held("1:3:0"));
+        remote.up("1:3:0", 1700, 1000, null, "hold");
+        assertTrue(remote.presses.held("1:3:0"));
+        // The earlier held press must not make this tap read as held.
+        remote.up("1:3:0", 2100, 2000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+    }
+
     @Test public void aHelperUnboundBeforeTheHoldCancelsIt() {
         Remote remote = new Remote();
         remote.down("home", "1:190:0", 1000, "hold");
