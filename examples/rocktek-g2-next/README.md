@@ -9,7 +9,7 @@ covers the older RT-G2 on a different firmware.
 
 | File | Purpose |
 |---|---|
-| `debloat.txt` | Draft of the six default disables, with five owner-selected media apps commented out |
+| `debloat.txt` | The six default disables, with five owner-selected media apps commented out |
 | `tv.json` | Model and firmware notes for the generated TV tables |
 
 ## Home selection

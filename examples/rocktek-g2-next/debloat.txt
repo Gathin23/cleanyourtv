@@ -3,7 +3,7 @@
 # Apply:   TV_HOST=<box ip> tools/disable.sh examples/rocktek-g2-next/debloat.txt
 # Undo:    TV_HOST=<box ip> tools/restore.sh examples/rocktek-g2-next/debloat.txt com.google.android.apps.tv.launcherx
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
-# Draft: several-day testing is pending.
+# Tested in one session with reboot checks; longer use not yet reported.
 # Reboot-checked on Ethernet: all eleven observed disables held and the Home redirect worked.
 #
 # Keep Google TV Home (com.google.android.apps.tv.launcherx) and the setup wizard

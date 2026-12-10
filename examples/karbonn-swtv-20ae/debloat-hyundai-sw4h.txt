@@ -13,8 +13,9 @@
 # stock launcher is left to that script and is only named in a comment here.
 #
 # Status: applied 2026-11-24 in one session from Windows over Wi-Fi, after the CleanYourTV launcher had
-# taken Home; one reboot, every disable held. Not yet lived with for days: this PR stays a draft until
-# it has been in daily use, and this line moves with it.
+# taken Home; one reboot, every disable held. Two weeks of daily use by 8 Dec with nothing re-enabled: Home
+# stays on the launcher, Wi-Fi comes back on its own, Play updates apps, and the Input key, the Netflix
+# button, HDMI 1-4 and casting from a phone all work.
 #
 # Nothing was re-enabled so far. The set was chosen by measuring what ran at boot on this unit:
 # available RAM went from 770 MB to 902 MB and swap in use from 186 MB to 20 MB after it plus the

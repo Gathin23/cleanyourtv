@@ -54,10 +54,10 @@ com.android.cameraextensions                 # no camera
 com.android.hotspot2.osulogin                # Passpoint hotspot sign-in
 com.google.android.syncadapters.calendar     # calendar sync
 
-# --- Batch 3: off by owner's choice (comment out to keep) ---
-com.google.android.katniss                   # Assistant / voice search; may come back after updates
-com.google.android.marvin.talkback           # TalkBack screen reader
-com.google.android.tts                       # Google text-to-speech (TalkBack off)
+# --- Batch 3: off on this projector by its owner's choice; uncomment the ones you don't use ---
+# com.google.android.katniss                   # Assistant / voice search; may come back after updates
+# com.google.android.marvin.talkback           # TalkBack screen reader
+# com.google.android.tts                       # Google text-to-speech (TalkBack off)
 # This set has these off (preinstalled at setup); uncomment the ones you don't use.
 # com.amazon.amazonvideo.livingroom          # Prime Video
 # com.disney.disneyplus                      # Disney+
