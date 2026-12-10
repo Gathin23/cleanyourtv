@@ -245,7 +245,8 @@
          entry with "hold:" for the same button's long press:
          "hold:KEYCODE_BUTTON_8:org.xbmc.kodi" opens Kodi when held for half a second, while the unprefixed entry
          still opens on a tap; "hold:scan:490:..." works for scancodes. A key with only a hold entry does nothing
-         on a tap. A listed app that is not installed leaves the button doing nothing. Prefix an entry with "front:"
+         on a tap, except Home with home_long_press_home, where a tap still opens Home: "hold:KEYCODE_HOME:notifications"
+         there gives a held Home the Google TV dashboard back. A listed app that is not installed leaves the button doing nothing. Prefix an entry with "front:"
          for what a tap does while the button's own app is already in front (HOME_KEY_SERVICE=1), and use
          "guide:<package>" as a target to open that Live TV app's program guide: "172:com.vt.tv.tvcenter" with
          "front:172:guide:com.vt.tv.tvcenter" makes the Hisense hengshan Live TV button open Live TV, then its guide,
@@ -284,7 +285,10 @@
          remote does nothing (Philips TPM191E, Android 12). The long_press_timeout setting does not move that limit
          there. HomeKeyService (HOME_KEY_SERVICE=1) then takes the Home key itself and opens Home on release. Needs
          key_filter, so held keys such as Volume Up/Down stop repeating (confirmed on that Philips; single presses
-         still step). A theme's config.json can set it too. Off by default. -->
+         still step). An app_keys hold entry for Home, as hold:KEYCODE_HOME:notifications, runs on a press held for
+         half a second instead, and a tap still opens Home (Philips TA1, Google TV 14, where the helper has to take Home
+         and the held press used to open the dashboard with its audio output tile). A theme's config.json can set it
+         too. Off by default. -->
     <bool name="home_long_press_home">false</bool>
 
     <!-- Show the Solar Hijri (Shamsi) date used in Iran and Afghanistan, e.g. "27 Mehr 1405", above the
