@@ -407,10 +407,10 @@ over Wi-Fi, with no coding agent. Each shows a plan first, only switches apps of
 
 | App | For | By |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android phone | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows and Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Android phone | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android phone | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Android phone, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac and Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 These apps are independent projects, not affiliated with or endorsed by CleanYourTV or its maintainer, and each
 is provided as is under its own license. Report app problems in that app's repo. More at

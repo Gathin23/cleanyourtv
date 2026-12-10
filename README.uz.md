@@ -349,10 +349,10 @@ oʻchiradi va hamma narsani qaytara oladi:
 
 | Ilova | Uchun | Muallif |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows va Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Android telefon | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Android telefon, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac va Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Bu ilovalar mustaqil loyihalar; CleanYourTV yoki uning taʼminotchisi bilan bogʻliq emas va ular tomonidan
 maʼqullanmagan. Har biri oʻz litsenziyasi bilan, boricha taqdim etiladi. Ilova muammolarini shu ilovaning

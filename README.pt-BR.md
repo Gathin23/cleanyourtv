@@ -364,10 +364,10 @@ aplicativo mostra primeiro um plano, apenas desativa aplicativos e permite resta
 
 | Aplicativo | Para | Desenvolvido por |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Celular Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows e Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Celular Android | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Celular Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Celular Android, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac e Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Esses aplicativos são projetos independentes, sem vínculo ou endosso do CleanYourTV ou de seu mantenedor.
 Cada um é fornecido no estado em que se encontra, sob sua própria licença. Relate problemas nos respectivos

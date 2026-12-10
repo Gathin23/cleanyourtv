@@ -296,10 +296,10 @@ TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/check.py examples/<your tv>/
 
 | אפליקציה | מערכת | פיתוח |
 |---:|---:|---:|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | טלפון Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows ו־Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | טלפון Android | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | טלפון Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | טלפון Android, דרך Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac ו־Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 אלה פרויקטים עצמאיים, כל אחד ברישיון משלו. תקלות מדווחים במאגר של האפליקציה. [אפליקציות הקהילה](https://cleanyour.tv/app)
 

@@ -413,10 +413,10 @@ devre dışı bırakır ve her şeyi geri alabilir:
 
 | Uygulama | Platform | Geliştiren |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows ve Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Android telefon | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Android telefon, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac ve Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Bu uygulamalar bağımsız projelerdir; CleanYourTV veya bakımcısıyla bağlantılı değildir ve onlar tarafından
 onaylanmamıştır. Her biri kendi lisansıyla, olduğu gibi sunulur. Bir uygulamayla ilgili sorunları o uygulamanın deposuna

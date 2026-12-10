@@ -980,10 +980,10 @@ Ja. Onafhankelijke ontwikkelaars hebben gratis opensource-apps gebouwd op de tv-
 
 | App | Voor | Door |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android-telefoon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows en Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Android-telefoon | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android-telefoon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Android-telefoon, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac en Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Deze apps zijn onafhankelijke projecten, niet verbonden aan of goedgekeurd door CleanYourTV of de maintainer, en elke app wordt geleverd zoals hij is, onder een eigen licentie. Meld problemen met een app in de repo van die app. Meer op [cleanyour.tv/app](https://cleanyour.tv/app).
 

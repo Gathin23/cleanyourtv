@@ -308,10 +308,10 @@ TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/check.py examples/<your tv>/
 
 | แอป | สำหรับ | โดย |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | มือถือ Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows และ Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | มือถือ Android | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | มือถือ Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | มือถือ Android, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac และ Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 แอปเหล่านี้เป็นโปรเจกต์อิสระ ไม่ได้สังกัดหรือได้รับการรับรองจาก CleanYourTV หรือผู้ดูแล และแต่ละแอปให้บริการตามสภาพภายใต้ไลเซนส์ของตัวเอง แจ้งปัญหาของแอปที่ repo ของแอปนั้น ดูเพิ่มที่ [cleanyour.tv/app](https://cleanyour.tv/app)
 

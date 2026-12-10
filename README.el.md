@@ -416,10 +416,10 @@ TV_HOST=192.168.1.50 tools/venv/bin/python -I tools/check.py examples/<your tv>/
 
 | Εφαρμογή | Για | Από |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Κινητό Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows και Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Κινητό Android | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Κινητό Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Κινητό Android, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac και Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Οι εφαρμογές αυτές είναι ανεξάρτητα έργα, δεν συνδέονται με το CleanYourTV ή τον συντηρητή του ούτε έχουν την
 έγκρισή τους, και η καθεμία παρέχεται «ως έχει» με τη δική της άδεια χρήσης. Αναφέρετε τα προβλήματα μιας εφαρμογής

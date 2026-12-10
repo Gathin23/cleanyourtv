@@ -281,10 +281,10 @@ Sí. Desarrolladores independientes han creado aplicaciones gratuitas y de códi
 
 | Aplicación | Plataforma | Creada por |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Móvil Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows y Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Móvil Android | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Móvil Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Móvil Android, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac y Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Dichas aplicaciones son desarrollos independientes, sin relación formal ni respaldo por parte de CleanYourTV o de su mantenedor. Cada una se ofrece en el estado en que se encuentra bajo su propia licencia. Notifica cualquier inconveniente en sus respectivos repositorios. Consulta más información en [cleanyour.tv/app](https://cleanyour.tv/app).
 

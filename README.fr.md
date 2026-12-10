@@ -412,10 +412,10 @@ se contente de désactiver des applications, et peut tout rétablir :
 
 | Application | Pour | Par |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Téléphone Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows et Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Téléphone Android | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Téléphone Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Téléphone Android, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac et Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Ces applications sont des projets indépendants, ni affiliés à CleanYourTV ou à son mainteneur, ni approuvés par
 eux, et chacune est fournie en l'état sous sa propre licence. Signalez les problèmes d'une application dans le
