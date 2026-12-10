@@ -139,7 +139,7 @@ the `game_day` key (`config.xml` or a theme); there is no card prompt for it.
    |---|---|---|
    | `top_line` | text | The small top line, for example "Minnesota Wild at Dallas Stars". Rows without it are skipped. |
    | `word` | text | The word before the countdown: "Puck drop" shows "Puck drop in 2h 18m". Empty shows the countdown alone. |
-   | `start_ms`, `end_ms` | integer | Epoch milliseconds. Between them the panel says "Live now"; after `end_ms` the row is dropped. |
+   | `start_ms`, `end_ms` | integer | Epoch milliseconds. The start shows under the top line as its day and time, in the clock's date order and 12 or 24 hours. Between them the panel says "Live now"; after `end_ms` the row is dropped. |
    | `colour` | integer | ARGB of the short bar. |
    | `calendar` | text | Where the row came from; not shown. |
    | `turn_seconds` | integer | Seconds per turn, 10 to 120; anything else means 30. Read from the first row. |
