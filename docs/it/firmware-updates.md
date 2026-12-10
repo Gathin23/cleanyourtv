@@ -147,3 +147,19 @@ Su una TV precedente ad Android 8.0 (API 26) il launcher non si può installare 
 limite di compilazione, non un'impostazione - mentre gli elenchi valgono ancora dove il firmware permette alla shell
 di disattivare i pacchetti. Il punto `INSTALL_FAILED_OLDER_SDK` della [Risoluzione dei problemi](../TROUBLESHOOTING.md)
 ha i due numeri da leggere prima di cambiare qualcosa.
+
+## Quando lo strumento di aggiornamento dice che il sistema è aggiornato
+
+«Aggiornato» è quello che il produttore ha offerto a quella TV, non la build più recente su cui gira un'altra unità
+dello stesso modello, quindi due TV possono stare su build diverse e a entrambe viene detto che non c'è nulla da
+installare. Una cartella qui lo registra: [`examples/xiaomi-mitv-moor2`](../../examples/xiaomi-mitv-moor2/debloat.txt)
+contiene lo stesso MiTV-MOOR2 (venom, MediaTek) su `RTM5.220609.003.2674` e, come quarta unità, sulla più vecchia
+`RTM5.220609.003.1917`, dove l'elenco è andato avanti senza modifiche e tre delle sue righe sono state saltate perché
+quella build non porta quei pacchetti. [#4760](https://github.com/Gathin23/cleanyourtv/issues/4760) è un proprietario
+di quel modello rimasto su `.1917` per uno strumento di aggiornamento che dichiara il software aggiornato.
+
+Nulla qui cambia quale build viene offerta a una TV: un elenco disattiva solo pacchetti, quindi un'unità che il
+produttore non ha aggiornato non aspetta niente da questa pagina. Quello che vale la pena mandare sono il modello, il
+nome in codice e la build, che `tools/tv.py --probe` stampa come `ro.product.model`, `ro.product.device` e
+`ro.build.display.id`: gli stessi tre che chiedono la pagina di supporto e lo strumento di aggiornamento del
+produttore, e gli stessi tre che servono a una nota per un'altra unità dello stesso modello.
