@@ -186,6 +186,8 @@ public class MainActivity extends Activity {
         ZoneId zone = ZoneId.systemDefault();
         if (fresh) today.count.setText("reading…");
         net.execute(() -> {
+            // A read still queued when its screen went away, or a newer read began, is not sent.
+            if (mine != run) return;
             Page page = read(config, day, zone);
             main.post(() -> {
                 if (mine != run || isFinishing()) return;
@@ -212,6 +214,7 @@ public class MainActivity extends Activity {
                 return;
             }
             net.execute(() -> {
+                if (mine != run) return;
                 Page page = new Page();
                 readQueue(config.radarr, config.sonarr, page);
                 main.post(() -> {
