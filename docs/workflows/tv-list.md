@@ -3,7 +3,13 @@
 **When to use this:** you tested a TV's debloat list for a few days and want to share it, or you have a second unit or a fix for a list that exists.
 
 1. Check `examples/README.md` first. The same product code and firmware as an existing folder is usually a
-   second unit or a re-badge: add your notes to that folder instead of a new one.
+   second unit or a re-badge: add your notes to that folder instead of a new one. Where the model name does
+   not settle it, compare the package sets rather than the names: save your TV's once
+   (`tools/venv/bin/python -I tools/tv.py 'pm list packages' > work/packages.txt`, which `.gitignore` keeps
+   out of a clone) and run `tools/venv/bin/python -I tools/match.py work/packages.txt`. It prints, for every
+   package, how many lists in `examples/` disable it, how many keep it commented out and the note they most
+   often give it, so the folder whose list already carries most of your set is the one to start from, and the
+   packages no list names are the ones only your own run can decide on.
 2. Create `examples/<brand>-<model>/debloat.txt`, lower-case with hyphens. Copy the format of
    `examples/xiaomi-mi-tv-4a/debloat.txt`:
    - The first line is a comment with the exact model, Android version and firmware build
