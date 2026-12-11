@@ -12,6 +12,8 @@ import android.graphics.Typeface;
 import android.view.View;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.Locale;
 
 /**
  * Realistic 3D Pearlescent Lunar Moon-Orb Cell:
@@ -36,10 +38,32 @@ final class LunarDayCellView extends View {
     private final Path phasePath = new Path();
     private final RectF circleBounds = new RectF();
 
+    private static final DateTimeFormatter SPOKEN_DATE_FMT =
+            DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH);
+
+    private static final float[] CORONA_STOPS = {0.45f, 1.0f};
+    private static final float[] AMAVASYA_CORONA_STOPS = {0.55f, 1.0f};
+    private static final float[] LIT_STOPS = {0f, 0.62f, 1f};
+    private static final int[] DARK_SPHERE_AMAVASYA = {0xFF141622, 0xFF07080E};
+    private static final int[] DARK_SPHERE_NORMAL = {0xFF212636, 0xFF0E121B};
+    private static final int[] LIT_COLS_PURNIMA = {0xB8FFFBEB, 0x92FDE68A, 0x64D97706};
+    private static final int[] LIT_COLS_NORMAL = {0x9EFFFDF7, 0x76E2E8F0, 0x4894A3B8};
+
+    private final int[] coronaColorsScratch = new int[2];
+
     private LocalDate date;
     private PanchangEngine.DayPanchang panchang;
     private boolean isToday;
     private boolean isSelected;
+    private int langMode = LocationStore.LANG_BILINGUAL;
+
+    private int cachedW = -1;
+    private int cachedH = -1;
+    private boolean cachedFocused;
+    private boolean cachedPurnima;
+    private boolean cachedAmavasya;
+    private boolean cachedWaxing;
+    private int cachedIllumBucket = -1;
 
     LunarDayCellView(Context context) {
         super(context);
@@ -78,7 +102,13 @@ final class LunarDayCellView extends View {
         setFocusable(active);
         setFocusableInTouchMode(active);
         setClickable(active);
+        updateContentDescription();
         invalidate();
+    }
+
+    void setLanguageMode(int langMode) {
+        this.langMode = langMode;
+        updateContentDescription();
     }
 
     LocalDate getDate() {
@@ -92,17 +122,50 @@ final class LunarDayCellView extends View {
     void setSelectedDay(boolean selected) {
         if (this.isSelected != selected) {
             this.isSelected = selected;
+            updateContentDescription();
             invalidate();
         }
+    }
+
+    private void updateContentDescription() {
+        if (date == null || panchang == null) {
+            setContentDescription(null);
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append(SPOKEN_DATE_FMT.format(date));
+        if (langMode == LocationStore.LANG_HINDI) {
+            sb.append(", ").append(panchang.pakshaHi).append(' ').append(panchang.tithiHi);
+            if (!panchang.festivalsHi.isEmpty()) {
+                sb.append(", ").append(panchang.festivalsHi.get(0));
+            }
+            if (isToday) sb.append(", आज");
+            if (isSelected) sb.append(", चयनित");
+        } else {
+            sb.append(", ").append(panchang.pakshaEn).append(' ').append(panchang.tithiEn);
+            if (!panchang.festivalsEn.isEmpty()) {
+                sb.append(", ").append(panchang.festivalsEn.get(0));
+            }
+            if (isToday) sb.append(", Today");
+            if (isSelected) sb.append(", Selected");
+        }
+        setContentDescription(sb.toString());
     }
 
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, android.graphics.Rect previouslyFocusedRect) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
-        animate().scaleX(gainFocus ? 1.18f : 1.0f)
-                .scaleY(gainFocus ? 1.18f : 1.0f)
-                .setDuration(140)
-                .start();
+        float target = gainFocus ? 1.06f : 1.0f;
+        animate().cancel();
+        if (CircleIconButtonView.isReducedMotion(getContext())) {
+            setScaleX(target);
+            setScaleY(target);
+        } else {
+            animate().scaleX(target)
+                    .scaleY(target)
+                    .setDuration(140)
+                    .start();
+        }
         invalidate();
     }
 
@@ -118,7 +181,7 @@ final class LunarDayCellView extends View {
 
         float cx = w / 2f;
         float cy = h / 2f;
-        float r = Math.min(w, h) / 2f - 6.5f * d;
+        float r = Math.min(w, h) / 2f - 4.5f * d;
         circleBounds.set(cx - r, cy - r, cx + r, cy + r);
 
         boolean focused = isFocused();
@@ -127,37 +190,64 @@ final class LunarDayCellView extends View {
         boolean hasFest = !panchang.festivalsHi.isEmpty();
         float illum = panchang.moonIlluminationPercent / 100f;
         boolean waxing = panchang.moonPhaseAngle <= 180.0;
+        int illumBucket = panchang.moonIlluminationPercent;
 
-        // 1. Atmospheric Lunar Halo / Corona
-        if (focused || isPurnima || illum > 0.20f) {
-            float glowR = r + (focused ? 7.5f : (isPurnima ? 8.0f : (2.5f + illum * 4.5f))) * d;
-            int coreCol = isPurnima ? 0x58FDE68A : (focused ? 0x55F59E0B : (((int) (illum * 52) << 24) | 0xE2E8F0));
-            coronaPaint.setShader(new RadialGradient(
-                    cx, cy, glowR,
-                    new int[]{coreCol, 0x00000000},
-                    new float[]{0.45f, 1.0f},
-                    Shader.TileMode.CLAMP
-            ));
+        boolean shadersStale = (w != cachedW || h != cachedH || focused != cachedFocused
+                || isPurnima != cachedPurnima || isAmavasya != cachedAmavasya
+                || waxing != cachedWaxing || illumBucket != cachedIllumBucket);
+        if (shadersStale) {
+            cachedW = w;
+            cachedH = h;
+            cachedFocused = focused;
+            cachedPurnima = isPurnima;
+            cachedAmavasya = isAmavasya;
+            cachedWaxing = waxing;
+            cachedIllumBucket = illumBucket;
+
+            if (focused || isPurnima || illum > 0.25f) {
+                float glowR = r + (focused ? 5.5f : (isPurnima ? 6.0f : (2.0f + illum * 3.5f))) * d;
+                coronaColorsScratch[0] = isPurnima ? 0x44FDE68A
+                        : (focused ? 0x44F59E0B : (((int) (illum * 40) << 24) | 0xE2E8F0));
+                coronaColorsScratch[1] = 0x00000000;
+                coronaPaint.setShader(new RadialGradient(
+                        cx, cy, glowR, coronaColorsScratch, CORONA_STOPS, Shader.TileMode.CLAMP));
+            } else if (isAmavasya) {
+                float glowR = r + 5.5f * d;
+                coronaColorsScratch[0] = 0x44818CF8;
+                coronaColorsScratch[1] = 0x00000000;
+                coronaPaint.setShader(new RadialGradient(
+                        cx, cy, glowR, coronaColorsScratch, AMAVASYA_CORONA_STOPS, Shader.TileMode.CLAMP));
+            } else {
+                coronaPaint.setShader(null);
+            }
+
+            darkSpherePaint.setShader(new RadialGradient(
+                    cx - r * 0.25f, cy - r * 0.25f, r * 1.35f,
+                    isAmavasya ? DARK_SPHERE_AMAVASYA : DARK_SPHERE_NORMAL,
+                    null, Shader.TileMode.CLAMP));
+
+            if (!isAmavasya && illum > 0.02f) {
+                float lightCx = cx + (waxing ? r * 0.35f : -r * 0.35f);
+                float lightCy = cy - r * 0.18f;
+                litSpherePaint.setShader(new RadialGradient(
+                        lightCx, lightCy, r * 1.35f,
+                        isPurnima ? LIT_COLS_PURNIMA : LIT_COLS_NORMAL,
+                        LIT_STOPS, Shader.TileMode.CLAMP));
+            } else {
+                litSpherePaint.setShader(null);
+            }
+        }
+
+        // 1. Subdued Atmospheric Lunar Halo / Corona
+        if (focused || isPurnima || illum > 0.25f) {
+            float glowR = r + (focused ? 5.5f : (isPurnima ? 6.0f : (2.0f + illum * 3.5f))) * d;
             canvas.drawCircle(cx, cy, glowR, coronaPaint);
         } else if (isAmavasya) {
-            // Total Eclipse Corona on Amavasya
             float glowR = r + 5.5f * d;
-            coronaPaint.setShader(new RadialGradient(
-                    cx, cy, glowR,
-                    new int[]{0x44818CF8, 0x00000000},
-                    new float[]{0.55f, 1.0f},
-                    Shader.TileMode.CLAMP
-            ));
             canvas.drawCircle(cx, cy, glowR, coronaPaint);
         }
 
         // 2. 3D Earthshine Dark Lunar Sphere
-        darkSpherePaint.setShader(new RadialGradient(
-                cx - r * 0.25f, cy - r * 0.25f, r * 1.35f,
-                isAmavasya ? new int[]{0xFF141622, 0xFF07080E} : new int[]{0xFF212636, 0xFF0E121B},
-                null,
-                Shader.TileMode.CLAMP
-        ));
         canvas.drawCircle(cx, cy, r, darkSpherePaint);
 
         // 3. 3D Pearlescent Illuminated Moon Phase + Lunar Maria Texture
@@ -182,19 +272,6 @@ final class LunarDayCellView extends View {
             }
             phasePath.close();
 
-            // 3D Spherical Moonlight Shader (brightest toward sunlit limb, softer toward terminator)
-            float lightCx = cx + (waxing ? r * 0.35f : -r * 0.35f);
-            float lightCy = cy - r * 0.18f;
-            int[] litCols = isPurnima
-                    ? new int[]{0xB8FFFBEB, 0x92FDE68A, 0x64D97706}
-                    : new int[]{0x9EFFFDF7, 0x76E2E8F0, 0x4894A3B8};
-            litSpherePaint.setShader(new RadialGradient(
-                    lightCx, lightCy, r * 1.35f,
-                    litCols,
-                    new float[]{0f, 0.62f, 1f},
-                    Shader.TileMode.CLAMP
-            ));
-
             canvas.save();
             canvas.clipPath(phasePath);
             canvas.drawCircle(cx, cy, r, litSpherePaint);
@@ -216,31 +293,46 @@ final class LunarDayCellView extends View {
             }
         }
 
-        // 4. Subtle Unlit Sphere Rim / Focus Ring
+        // 4. Subtle Unlit Sphere Rim / Focus Ring (no thick white border on normal cells)
         if (focused) {
+            focusRingPaint.setStrokeWidth(2.4f * d);
             focusRingPaint.setColor(0xFFF59E0B);
             canvas.drawCircle(cx, cy, r + 1.2f * d, focusRingPaint);
         } else if (isToday) {
+            focusRingPaint.setStrokeWidth(1.8f * d);
             focusRingPaint.setColor(0xFFEA580C);
             canvas.drawCircle(cx, cy, r + 0.8f * d, focusRingPaint);
         } else if (isAmavasya) {
-            rimPaint.setColor(0xBB818CF8);
+            rimPaint.setStrokeWidth(0.9f * d);
+            rimPaint.setColor(0x88818CF8);
             canvas.drawCircle(cx, cy, r, rimPaint);
         } else {
-            rimPaint.setColor(0x3894A3B8);
+            rimPaint.setStrokeWidth(0.8f * d);
+            rimPaint.setColor(0x2894A3B8);
             canvas.drawCircle(cx, cy, r, rimPaint);
         }
 
-        // 5. High-Contrast Date Number centered in the Moon Orb
+        // 5. High-Contrast Centered Gregorian Date Only
         textPaint.setColor(focused ? 0xFFFFFBEB : Color.WHITE);
         Paint.FontMetrics fm = textPaint.getFontMetrics();
-        float textY = cy - (fm.ascent + fm.descent) / 2f - (hasFest ? 1.5f * d : 0f);
-        canvas.drawText(Integer.toString(date.getDayOfMonth()), cx, textY, textPaint);
+        float dateY = cy - (fm.ascent + fm.descent) * 0.5f - (hasFest ? 1.5f * d : 0f);
+        canvas.drawText(Integer.toString(date.getDayOfMonth()), cx, dateY, textPaint);
 
-        // 6. Subtle Festival / Vrat Indicator Dot
+        // 6. Subtle Festival / Vrat Indicator Dot (no lamp glyph)
         if (hasFest) {
+            dotPaint.setStyle(Paint.Style.FILL);
             dotPaint.setColor(panchang.isMajorFestival ? 0xFFF97316 : 0xFFFBBF24);
-            canvas.drawCircle(cx, cy + r - 4.6f * d, 2.3f * d, dotPaint);
+            canvas.drawCircle(cx, cy + r - 4.4f * d, 2.2f * d, dotPaint);
         }
+    }
+
+    /** Short tithi label: Hindi "शु.२" / "पूर्णिमा"; English "Sh 2" / "Kr 13" / "Full" / "New". */
+    static String shortTithiLabel(PanchangEngine.DayPanchang p, int langMode) {
+        if (langMode == LocationStore.LANG_ENGLISH) {
+            if (p.tithiIndex == 14) return "Full";
+            if (p.tithiIndex == 29) return "New";
+            return (p.isShuklaPaksha ? "Sh " : "Kr ") + p.pakshaTithiNum;
+        }
+        return p.tithiShortHi;
     }
 }

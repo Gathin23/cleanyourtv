@@ -36,6 +36,7 @@ final class IconTileView extends View {
         super(context);
         this.iconType = iconType;
         this.label = label;
+        setContentDescription(label);
         float d = context.getResources().getDisplayMetrics().density;
 
         setFocusable(true);
@@ -64,6 +65,7 @@ final class IconTileView extends View {
 
     void setLabel(String newLabel) {
         this.label = newLabel;
+        setContentDescription(newLabel);
         invalidate();
     }
 
@@ -77,10 +79,17 @@ final class IconTileView extends View {
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, android.graphics.Rect previouslyFocusedRect) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
-        animate().scaleX(gainFocus ? 1.15f : 1.0f)
-                .scaleY(gainFocus ? 1.15f : 1.0f)
-                .setDuration(140)
-                .start();
+        float target = gainFocus ? 1.04f : 1.0f;
+        animate().cancel();
+        if (CircleIconButtonView.isReducedMotion(getContext())) {
+            setScaleX(target);
+            setScaleY(target);
+        } else {
+            animate().scaleX(target)
+                    .scaleY(target)
+                    .setDuration(140)
+                    .start();
+        }
         invalidate();
     }
 

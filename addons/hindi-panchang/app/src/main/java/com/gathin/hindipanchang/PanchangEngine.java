@@ -5,11 +5,25 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 
 /**
  * High-precision Vedic Astronomical & Hindi Panchang Engine (Vikram Samvat · Purnimanta).
+ *
+ * Calendar & Tradition Assumptions:
+ * - Lunar month system: Purnimanta (month ends on Purnima; North Indian convention).
+ * - Ayanamsa: Lahiri (Chitrapaksha).
+ * - Tithi rule: Udaya Tithi (Tithi active at local sunrise), except:
+ *   - Solar ingresses (Makar Sankranti, Baisakhi): sunset-crossing rule.
+ *   - Pradosh Kaal festivals (Diwali, Holika Dahan): evening after local sunset.
+ *   - Nishita Kaal festivals (Maha Shivaratri, Krishna Janmashtami): local midnight.
+ * - Year rollover: Vikram Samvat increments at Chaitra Shukla Pratipada.
+ * - Day/Night spans: Measured between real local sunrise and sunset without artificial
+ *   2-hour clamps (high-latitude short winter days keep all daytime slots within [sunrise, sunset]).
+ *
  * Computes:
  * - True Solar & Lunar Longitudes (Jean Meeus) + Lahiri Chitrapaksha Ayanamsa
  * - Vikram Samvat Year, Purnimanta Month (with Adhik Maas detection), Paksha
@@ -170,6 +184,10 @@ final class PanchangEngine {
         }
     }
 
+    static final int SUN_NORMAL = 0;
+    static final int SUN_POLAR_DAY = 1;
+    static final int SUN_POLAR_NIGHT = 2;
+
     static final class DayPanchang {
         final LocalDate gregorianDate;
         final LocationStore.Place place;
@@ -213,6 +231,7 @@ final class PanchangEngine {
         final String sunRashiEn;
 
         // Solar & Lunar times (minutes from local midnight)
+        final int sunState;
         final int sunriseMin;
         final int sunsetMin;
         final int moonriseMin; // -1 if no moonrise on this civil date
@@ -284,7 +303,7 @@ final class PanchangEngine {
                 int karanaIndex, String karanaHi, String karanaEn, String karanaEndFormatted,
                 int moonRashiIndex, String moonRashiHi, String moonRashiEn,
                 int sunRashiIndex, String sunRashiHi, String sunRashiEn,
-                int sunriseMin, int sunsetMin, int moonriseMin, int moonsetMin,
+                int sunState, int sunriseMin, int sunsetMin, int moonriseMin, int moonsetMin,
                 String sunriseFormatted, String sunsetFormatted, String dayLengthFormatted,
                 String moonriseFormatted, String moonsetFormatted,
                 double moonPhaseAngle, int moonIlluminationPercent,
@@ -342,6 +361,7 @@ final class PanchangEngine {
             this.sunRashiIndex = sunRashiIndex;
             this.sunRashiHi = sunRashiHi;
             this.sunRashiEn = sunRashiEn;
+            this.sunState = sunState;
             this.sunriseMin = sunriseMin;
             this.sunsetMin = sunsetMin;
             this.moonriseMin = moonriseMin;
@@ -392,6 +412,9 @@ final class PanchangEngine {
         }
 
         ChoghadiyaSlot activeChoghadiyaAt(int minOfDay) {
+            if (sunState != SUN_NORMAL || dayChoghadiya.isEmpty()) {
+                return null;
+            }
             if (minOfDay >= sunriseMin && minOfDay < sunsetMin) {
                 for (ChoghadiyaSlot s : dayChoghadiya) {
                     if (minOfDay >= s.startMin && minOfDay < s.endMin) return s;
@@ -405,11 +428,26 @@ final class PanchangEngine {
         }
 
         boolean isInRahuKaal(int minOfDay) {
-            return minOfDay >= rahuStartMin && minOfDay <= rahuEndMin;
+            return sunState == SUN_NORMAL && minOfDay >= rahuStartMin && minOfDay <= rahuEndMin;
         }
 
         boolean isInAbhijit(int minOfDay) {
-            return minOfDay >= abhijitStartMin && minOfDay <= abhijitEndMin;
+            return sunState == SUN_NORMAL && minOfDay >= abhijitStartMin && minOfDay <= abhijitEndMin;
+        }
+    }
+
+    private static final int CACHE_LIMIT = 128;
+    private static final Map<String, DayPanchang> DAY_CACHE =
+            new LinkedHashMap<String, DayPanchang>(64, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, DayPanchang> eldest) {
+                    return size() > CACHE_LIMIT;
+                }
+            };
+
+    static void clearCache() {
+        synchronized (DAY_CACHE) {
+            DAY_CACHE.clear();
         }
     }
 
@@ -419,12 +457,31 @@ final class PanchangEngine {
 
     static DayPanchang calculate(LocalDate date, LocationStore.Place place) {
         ZoneId zone = place.zoneId();
+        String key = date.toEpochDay() + "|" + place.name + "|" + place.latitude
+                + "|" + place.longitude + "|" + zone.getId();
+        synchronized (DAY_CACHE) {
+            DayPanchang cached = DAY_CACHE.get(key);
+            if (cached != null) return cached;
+        }
+        DayPanchang computed = computeDay(date, place, zone);
+        synchronized (DAY_CACHE) {
+            DAY_CACHE.put(key, computed);
+        }
+        return computed;
+    }
+
+    private static DayPanchang computeDay(LocalDate date, LocationStore.Place place, ZoneId zone) {
         int[] sunTimes = computeSunriseSunset(date, place.latitude, place.longitude, zone);
         int sunriseMin = sunTimes[0];
         int sunsetMin = sunTimes[1];
-        int dayDurationMin = Math.max(120, sunsetMin - sunriseMin);
+        int sunState = sunTimes[2];
+        int solarNoonMin = sunTimes[3];
+        int dayDurationMin = Math.max(0, sunsetMin - sunriseMin);
+        int astroRefMin = (sunState == SUN_NORMAL)
+                ? sunriseMin
+                : Math.max(0, Math.min(1439, solarNoonMin - 360));
 
-        ZonedDateTime sunriseZdt = date.atStartOfDay().plusMinutes(sunriseMin).atZone(zone);
+        ZonedDateTime sunriseZdt = date.atStartOfDay().plusMinutes(astroRefMin).atZone(zone);
         double jdSunrise = toJulianDay(sunriseZdt.toInstant().getEpochSecond());
 
         double sunLonTrop = solarLongitude(jdSunrise);
@@ -460,8 +517,13 @@ final class PanchangEngine {
         double tithiEndJd = findTithiEndJd(jdSunrise, tithiIndex);
         String tithiEndFormatted = formatEndJd(tithiEndJd, date, zone);
 
-        // Check Kshaya / Vriddhi Tithi against next day's sunrise
-        double jdNextSunrise = jdSunrise + 1.0;
+        // Check Kshaya / Vriddhi Tithi against tomorrow's actual local sunrise (handles 23h/25h DST days)
+        LocalDate nextDate = date.plusDays(1);
+        int[] nextSunTimes = computeSunriseSunset(nextDate, place.latitude, place.longitude, zone);
+        int nextAstroRefMin = (nextSunTimes[2] == SUN_NORMAL)
+                ? nextSunTimes[0]
+                : Math.max(0, Math.min(1439, nextSunTimes[3] - 360));
+        double jdNextSunrise = wallMinuteJd(nextDate, nextAstroRefMin, zone);
         int nextSunriseTithi = (int) Math.floor(norm360(lunarLongitude(jdNextSunrise) - solarLongitude(jdNextSunrise)) / 12.0);
         String tithiSpanNote = "";
         if (nextSunriseTithi == tithiIndex) {
@@ -499,8 +561,8 @@ final class PanchangEngine {
         int vikramSamvat = computeVikramSamvat(date, monthIndex, isShukla);
         int weekdayIndex = date.getDayOfWeek().getValue() % 7;
 
-        // Moonrise & Moonset across the Hindu Ahoratra (Sunrise to next Sunrise)
-        int[] moonTimes = computeMoonriseMoonset(date, sunriseMin, place.latitude, place.longitude, zone);
+        // Moonrise & Moonset across the Hindu Ahoratra (Sunrise / civil fallback to +24h)
+        int[] moonTimes = computeMoonriseMoonset(date, astroRefMin, place.latitude, place.longitude, zone);
         int moonriseMin = moonTimes[0];
         int moonsetMin = moonTimes[1];
         String moonriseFormatted = moonriseMin >= 0
@@ -517,62 +579,107 @@ final class PanchangEngine {
         double illumFraction = (1.0 - Math.cos(Math.toRadians(elongation))) / 2.0;
         int moonIllumPct = (int) Math.round(illumFraction * 100.0);
 
-        // Muhurat calculations
-        int brahmaStart = sunriseMin - 96;
-        int brahmaEnd = sunriseMin - 48;
-        int pratahStart = sunriseMin - 48;
-        int pratahEnd = sunriseMin;
+        // Muhurat, Rahu Kaal, Yamaganda, Gulika & Choghadiya are only defined when normal
+        // sunrise and sunset occur; in polar day/night mark them unavailable.
+        int abhijitStart = -1;
+        int abhijitEnd = -1;
+        int rahuStart = -1;
+        int rahuEnd = -1;
+        String abhijitFormatted;
+        String brahmaFormatted;
+        String pratahFormatted;
+        String vijayFormatted;
+        String godhuliFormatted;
+        String rahuFormatted;
+        String rahuDurationFormatted;
+        String yamaFormatted;
+        String guliFormatted;
+        List<ChoghadiyaSlot> dayChog;
+        List<ChoghadiyaSlot> nightChog;
+        String shubhaSummaryStr;
 
-        int middayMin = sunriseMin + dayDurationMin / 2;
-        int muhurtaLen = Math.max(24, dayDurationMin / 15);
-        int abhijitStart = middayMin - muhurtaLen / 2;
-        int abhijitEnd = middayMin + muhurtaLen / 2;
+        if (sunState == SUN_NORMAL) {
+            int brahmaStart = sunriseMin - 96;
+            int brahmaEnd = sunriseMin - 48;
+            int pratahStart = sunriseMin - 48;
+            int pratahEnd = sunriseMin;
 
-        int vijayStart = sunriseMin + (dayDurationMin * 11) / 15;
-        int vijayEnd = sunriseMin + (dayDurationMin * 12) / 15;
-        int godhuliStart = sunsetMin - 12;
-        int godhuliEnd = sunsetMin + 12;
+            int middayMin = sunriseMin + dayDurationMin / 2;
+            int muhurtaLen = dayDurationMin <= 0 ? 0 : Math.min(dayDurationMin, Math.max(1, dayDurationMin / 15));
+            abhijitStart = middayMin - muhurtaLen / 2;
+            abhijitEnd = middayMin + muhurtaLen / 2;
 
-        // Rahu Kaal, Yamaganda, Gulika
-        int partLen = dayDurationMin / 8;
-        int[] rahuPart = {8, 2, 7, 5, 6, 4, 3};
-        int[] yamaPart = {5, 4, 3, 2, 1, 7, 6};
-        int[] guliPart = {7, 6, 5, 4, 3, 2, 1};
+            int vijayStart = sunriseMin + (dayDurationMin * 11) / 15;
+            int vijayEnd = sunriseMin + (dayDurationMin * 12) / 15;
+            int godhuliStart = sunsetMin - 12;
+            int godhuliEnd = sunsetMin + 12;
 
-        int rahuStart = sunriseMin + (rahuPart[weekdayIndex] - 1) * partLen;
-        int rahuEnd = rahuStart + partLen;
-        int rahuDur = rahuEnd - rahuStart;
-        String rahuDurationFormatted = (rahuDur / 60) + "h " + String.format(Locale.US, "%02dm", rahuDur % 60);
+            int partLen = dayDurationMin / 8;
+            int[] rahuPart = {8, 2, 7, 5, 6, 4, 3};
+            int[] yamaPart = {5, 4, 3, 2, 1, 7, 6};
+            int[] guliPart = {7, 6, 5, 4, 3, 2, 1};
 
-        int yamaStart = sunriseMin + (yamaPart[weekdayIndex] - 1) * partLen;
-        int yamaEnd = yamaStart + partLen;
-        int guliStart = sunriseMin + (guliPart[weekdayIndex] - 1) * partLen;
-        int guliEnd = guliStart + partLen;
+            rahuStart = sunriseMin + (rahuPart[weekdayIndex] - 1) * partLen;
+            rahuEnd = rahuStart + partLen;
+            int rahuDur = rahuEnd - rahuStart;
+            rahuDurationFormatted = (rahuDur / 60) + "h " + String.format(Locale.US, "%02dm", rahuDur % 60);
 
-        // Day & Night Choghadiya
-        List<ChoghadiyaSlot> dayChog = new ArrayList<>(8);
-        StringBuilder shubhaSummary = new StringBuilder();
-        for (int i = 0; i < 8; i++) {
-            int sStart = sunriseMin + i * partLen;
-            int sEnd = (i == 7) ? sunsetMin : (sStart + partLen);
-            int type = DAY_CHOG_ORDER[weekdayIndex][i];
-            ChoghadiyaSlot slot = new ChoghadiyaSlot(type, sStart, sEnd);
-            dayChog.add(slot);
-            if (slot.isBest) {
-                if (shubhaSummary.length() > 0) shubhaSummary.append(" · ");
-                shubhaSummary.append(slot.nameHi).append(" ").append(slot.timeRange);
+            int yamaStart = sunriseMin + (yamaPart[weekdayIndex] - 1) * partLen;
+            int yamaEnd = yamaStart + partLen;
+            int guliStart = sunriseMin + (guliPart[weekdayIndex] - 1) * partLen;
+            int guliEnd = guliStart + partLen;
+
+            dayChog = new ArrayList<>(8);
+            StringBuilder shubhaSummary = new StringBuilder();
+            for (int i = 0; i < 8; i++) {
+                int sStart = sunriseMin + i * partLen;
+                int sEnd = (i == 7) ? sunsetMin : (sStart + partLen);
+                int type = DAY_CHOG_ORDER[weekdayIndex][i];
+                ChoghadiyaSlot slot = new ChoghadiyaSlot(type, sStart, sEnd);
+                dayChog.add(slot);
+                if (slot.isBest) {
+                    if (shubhaSummary.length() > 0) shubhaSummary.append(" · ");
+                    shubhaSummary.append(slot.nameHi).append(" ").append(slot.timeRange);
+                }
             }
-        }
 
-        int nightDurationMin = 1440 - dayDurationMin;
-        int nightPartLen = nightDurationMin / 8;
-        List<ChoghadiyaSlot> nightChog = new ArrayList<>(8);
-        for (int i = 0; i < 8; i++) {
-            int sStart = sunsetMin + i * nightPartLen;
-            int sEnd = sStart + nightPartLen;
-            int type = NIGHT_CHOG_ORDER[weekdayIndex][i];
-            nightChog.add(new ChoghadiyaSlot(type, sStart, sEnd));
+            int nightDurationMinLocal = 1440 - dayDurationMin;
+            int nightPartLen = nightDurationMinLocal / 8;
+            nightChog = new ArrayList<>(8);
+            for (int i = 0; i < 8; i++) {
+                int sStart = sunsetMin + i * nightPartLen;
+                int sEnd = sStart + nightPartLen;
+                int type = NIGHT_CHOG_ORDER[weekdayIndex][i];
+                nightChog.add(new ChoghadiyaSlot(type, sStart, sEnd));
+            }
+
+            abhijitFormatted = formatRange(abhijitStart, abhijitEnd);
+            brahmaFormatted = formatRange(brahmaStart, brahmaEnd);
+            pratahFormatted = formatRange(pratahStart, pratahEnd);
+            vijayFormatted = formatRange(vijayStart, vijayEnd);
+            godhuliFormatted = formatRange(godhuliStart, godhuliEnd);
+            rahuFormatted = formatRange(rahuStart, rahuEnd);
+            yamaFormatted = formatRange(yamaStart, yamaEnd);
+            guliFormatted = formatRange(guliStart, guliEnd);
+            shubhaSummaryStr = shubhaSummary.toString();
+        } else {
+            String unavail = sunState == SUN_POLAR_DAY
+                    ? "Unavailable (Polar day)"
+                    : "Unavailable (Polar night)";
+            abhijitFormatted = unavail;
+            brahmaFormatted = unavail;
+            pratahFormatted = unavail;
+            vijayFormatted = unavail;
+            godhuliFormatted = unavail;
+            rahuFormatted = unavail;
+            rahuDurationFormatted = "—";
+            yamaFormatted = unavail;
+            guliFormatted = unavail;
+            dayChog = java.util.Collections.emptyList();
+            nightChog = java.util.Collections.emptyList();
+            shubhaSummaryStr = unavail;
         }
+        int nightDurationMin = 1440 - dayDurationMin;
 
         // Astrological Alerts: Bhadra, Panchak, Gandmool
         boolean hasBhadra = (karanaIndex == 6);
@@ -593,13 +700,41 @@ final class PanchangEngine {
         // Festivals & Sticky Vrat Status
         List<String> festivalsHi = new ArrayList<>();
         List<String> festivalsEn = new ArrayList<>();
+        int sankrantiRefMin = (sunState == SUN_NORMAL)
+                ? sunsetMin
+                : Math.max(0, Math.min(1439, solarNoonMin + 360));
         boolean makarSankranti = date.getMonthValue() == 1
-                && sunEntersSidereal(date, sunsetMin, zone, 270.0);
+                && sunEntersSidereal(date, sankrantiRefMin, zone, 270.0);
         boolean meshaSankranti = date.getMonthValue() == 4
-                && sunEntersSidereal(date, sunsetMin, zone, 0.0);
-        boolean isMajor = populateFestivals(
+                && sunEntersSidereal(date, sankrantiRefMin, zone, 0.0);
+        // App convention: Pradosh Kaal is evaluated at sunset + 24 min and Nishita at solar midnight,
+        // compared against the previous day so each festival lands on a single civil date.
+        // In polar day/night (sunState != SUN_NORMAL), no local sunset occurs, so sunset-dependent
+        // Pradosh and Nishita observances are marked unavailable (false) rather than using placeholder times.
+        boolean isDiwaliPradosh = false;
+        boolean isHolikaPradosh = false;
+        boolean isShivaratriNishita = false;
+        boolean isJanmashtamiNishita = false;
+        if (sunState == SUN_NORMAL) {
+            int pradoshMin = sunsetMin + 24;
+            int nishitaMin = sunsetMin + nightDurationMin / 2;
+            int pradoshTithi = tithiAtWallMinute(date, pradoshMin, zone);
+            int prevPradoshTithi = tithiAtWallMinute(date.minusDays(1), pradoshMin, zone);
+            int nishitaTithi = tithiAtWallMinute(date, nishitaMin, zone);
+            int prevNishitaTithi = tithiAtWallMinute(date.minusDays(1), nishitaMin, zone);
+            isDiwaliPradosh = (pradoshTithi == 29 && prevPradoshTithi != 29);
+            isHolikaPradosh = (pradoshTithi == 14 && prevPradoshTithi != 14);
+            isShivaratriNishita = (nishitaTithi == 28 && prevNishitaTithi != 28);
+            isJanmashtamiNishita = (nishitaTithi == 22 && prevNishitaTithi != 22);
+        }
+        int madhyahnaMin = (sunState == SUN_NORMAL) ? (sunriseMin + dayDurationMin / 2) : solarNoonMin;
+        int madhyahnaTithi = tithiAtWallMinute(date, madhyahnaMin, zone);
+        int prevMadhyahnaTithi = tithiAtWallMinute(date.minusDays(1), madhyahnaMin, zone);
+        boolean isGaneshMadhyahna = (madhyahnaTithi == 3 && prevMadhyahnaTithi != 3);
+        boolean isMajor = FestivalRules.populate(
                 date, isAdhikMaas ? -1 : monthIndex, monthIndex, isShukla, pakshaTithiNum, tithiIndex,
-                makarSankranti, meshaSankranti, weekdayIndex, festivalsHi, festivalsEn
+                makarSankranti, meshaSankranti, isDiwaliPradosh, isHolikaPradosh,
+                isShivaratriNishita, isJanmashtamiNishita, isGaneshMadhyahna, weekdayIndex, festivalsHi, festivalsEn
         );
 
         boolean hasVratBanner = false;
@@ -637,17 +772,37 @@ final class PanchangEngine {
             hasVratBanner = true;
             vratTitleHi = "प्रदोष व्रत (संध्या शिव पूजन)";
             vratTitleEn = "Pradosh Vrat (Evening Shiva Puja)";
-            vratRuleHi = "प्रदोष काल पूजा मुहूर्त: " + formatRange(sunsetMin - 24, sunsetMin + 48) + " · चन्द्रोदय: " + moonriseFormatted;
-            vratRuleEn = "Pradosh Puja Window: " + formatRange(sunsetMin - 24, sunsetMin + 48) + " · Moonrise: " + moonriseFormatted;
+            if (sunState == SUN_NORMAL) {
+                vratRuleHi = "प्रदोष काल पूजा मुहूर्त: " + formatRange(sunsetMin - 24, sunsetMin + 48) + " · चन्द्रोदय: " + moonriseFormatted;
+                vratRuleEn = "Pradosh Puja Window: " + formatRange(sunsetMin - 24, sunsetMin + 48) + " · Moonrise: " + moonriseFormatted;
+            } else {
+                String polarTagHi = (sunState == SUN_POLAR_DAY) ? "उपलब्ध नहीं (ध्रुवीय दिन)" : "उपलब्ध नहीं (ध्रुवीय रात्रि)";
+                String polarTagEn = (sunState == SUN_POLAR_DAY) ? "Unavailable (Polar day — no sunset)" : "Unavailable (Polar night — no sunset)";
+                vratRuleHi = "प्रदोष काल पूजा मुहूर्त: " + polarTagHi + " · चन्द्रोदय: " + moonriseFormatted;
+                vratRuleEn = "Pradosh Puja Window: " + polarTagEn + " · Moonrise: " + moonriseFormatted;
+            }
         } else if (!festivalsHi.isEmpty()) {
             hasVratBanner = true;
             vratTitleHi = "पर्व / विशेष योग: " + festivalsHi.get(0);
             vratTitleEn = "Festival / Special Yoga: " + festivalsEn.get(0);
-            vratRuleHi = "अभिजीत मुहूर्त: " + formatRange(abhijitStart, abhijitEnd) + " · चन्द्रोदय: " + moonriseFormatted;
-            vratRuleEn = "Abhijit Muhurat: " + formatRange(abhijitStart, abhijitEnd) + " · Moonrise: " + moonriseFormatted;
+            vratRuleHi = "अभिजीत मुहूर्त: " + abhijitFormatted + " · चन्द्रोदय: " + moonriseFormatted;
+            vratRuleEn = "Abhijit Muhurat: " + abhijitFormatted + " · Moonrise: " + moonriseFormatted;
         }
 
         int subIdx = Math.abs(date.getDayOfYear()) % SUBHASHITAS.length;
+
+        String sunriseFormatted;
+        String sunsetFormatted;
+        if (sunState == SUN_POLAR_DAY) {
+            sunriseFormatted = "No sunrise (Polar day)";
+            sunsetFormatted = "No sunset (Polar day)";
+        } else if (sunState == SUN_POLAR_NIGHT) {
+            sunriseFormatted = "No sunrise (Polar night)";
+            sunsetFormatted = "No sunset (Polar night)";
+        } else {
+            sunriseFormatted = formatMinutes12h(sunriseMin);
+            sunsetFormatted = formatMinutes12h(sunsetMin);
+        }
 
         return new DayPanchang(
                 date, place, vikramSamvat,
@@ -662,283 +817,26 @@ final class PanchangEngine {
                 karanaIndex, KARANAS_HI[karanaIndex], KARANAS_EN[karanaIndex], karanaEndFormatted,
                 moonRashiIndex, RASHIS_HI[moonRashiIndex], RASHIS_EN[moonRashiIndex],
                 sunRashiIndex, RASHIS_HI[sunRashiIndex], RASHIS_EN[sunRashiIndex],
-                sunriseMin, sunsetMin, moonriseMin, moonsetMin,
-                formatMinutes12h(sunriseMin), formatMinutes12h(sunsetMin), dayLengthFormatted,
+                sunState, sunriseMin, sunsetMin, moonriseMin, moonsetMin,
+                sunriseFormatted, sunsetFormatted, dayLengthFormatted,
                 moonriseFormatted, moonsetFormatted,
                 elongation, moonIllumPct,
-                abhijitStart, abhijitEnd, formatRange(abhijitStart, abhijitEnd),
-                formatRange(brahmaStart, brahmaEnd),
-                formatRange(pratahStart, pratahEnd),
-                formatRange(vijayStart, vijayEnd),
-                formatRange(godhuliStart, godhuliEnd),
-                rahuStart, rahuEnd, formatRange(rahuStart, rahuEnd), rahuDurationFormatted,
-                formatRange(yamaStart, yamaEnd),
-                formatRange(guliStart, guliEnd),
+                abhijitStart, abhijitEnd, abhijitFormatted,
+                brahmaFormatted,
+                pratahFormatted,
+                vijayFormatted,
+                godhuliFormatted,
+                rahuStart, rahuEnd, rahuFormatted, rahuDurationFormatted,
+                yamaFormatted,
+                guliFormatted,
                 hasBhadra, bhadraNoteHi, bhadraNoteEn,
                 hasPanchak, panchakNoteHi, panchakNoteEn,
                 hasGandmool, gandmoolNoteHi, gandmoolNoteEn,
-                dayChog, nightChog, shubhaSummary.toString(),
+                dayChog, nightChog, shubhaSummaryStr,
                 festivalsHi, festivalsEn, isMajor,
                 hasVratBanner, vratTitleHi, vratTitleEn, vratRuleHi, vratRuleEn,
                 SUBHASHITAS[subIdx][0], SUBHASHITAS[subIdx][1], SUBHASHITAS[subIdx][2]
         );
-    }
-
-    /** monthIndex is -1 in an adhik month, whose days keep no month-keyed festival. */
-    private static boolean populateFestivals(
-            LocalDate date, int monthIndex, int monthNameIndex, boolean isShukla, int pakshaTithi, int tithiIndex,
-            boolean makarSankranti, boolean meshaSankranti, int weekdayIndex, List<String> hi, List<String> en) {
-        boolean major = false;
-
-        if (makarSankranti) {
-            hi.add("मकर संक्रांति / उत्तरायण");
-            en.add("Makar Sankranti / Uttarayan");
-            major = true;
-        }
-        if (date.getMonthValue() == 1 && date.getDayOfMonth() == 13) {
-            hi.add("लोहड़ी");
-            en.add("Lohri");
-        }
-        if (meshaSankranti) {
-            hi.add("बैसाखी / मेष संक्रांति");
-            en.add("Baisakhi / Mesha Sankranti");
-            major = true;
-        }
-
-        if (monthIndex == 0 && isShukla && pakshaTithi == 1) {
-            hi.add("हिंदू नववर्ष · चैत्र नवरात्रि प्रारंभ");
-            en.add("Hindu New Year · Chaitra Navratri Begins");
-            major = true;
-        }
-        if (monthIndex == 0 && isShukla && pakshaTithi == 9) {
-            hi.add("श्री राम नवमी");
-            en.add("Sri Ram Navami");
-            major = true;
-        }
-        if (monthIndex == 0 && tithiIndex == 14) {
-            hi.add("हनुमान जयंती · चैत्र पूर्णिमा");
-            en.add("Hanuman Jayanti · Chaitra Purnima");
-            major = true;
-        }
-        if (monthIndex == 1 && isShukla && pakshaTithi == 3) {
-            hi.add("अक्षय तृतीया (परशुराम जयंती)");
-            en.add("Akshaya Tritiya");
-            major = true;
-        }
-        if (monthIndex == 1 && tithiIndex == 14) {
-            hi.add("बुद्ध पूर्णिमा · वैशाख पूर्णिमा");
-            en.add("Buddha Purnima");
-            major = true;
-        }
-        if (monthIndex == 2 && !isShukla && tithiIndex == 29) {
-            hi.add("वट सावित्री व्रत · शनि जयंती");
-            en.add("Vat Savitri Vrat · Shani Jayanti");
-            major = true;
-        }
-        if (monthIndex == 2 && isShukla && pakshaTithi == 10) {
-            hi.add("गंगा दशहरा");
-            en.add("Ganga Dussehra");
-            major = true;
-        }
-        if (monthIndex == 2 && isShukla && pakshaTithi == 11) {
-            hi.add("निर्जला एकादशी");
-            en.add("Nirjala Ekadashi");
-            major = true;
-        }
-        if (monthIndex == 3 && isShukla && pakshaTithi == 2) {
-            hi.add("जगन्नाथ रथयात्रा");
-            en.add("Jagannath Rath Yatra");
-            major = true;
-        }
-        if (monthIndex == 3 && isShukla && pakshaTithi == 11) {
-            hi.add("देवशयनी आषाढ़ी एकादशी");
-            en.add("Devshayani Ekadashi");
-            major = true;
-        }
-        if (monthIndex == 3 && tithiIndex == 14) {
-            hi.add("गुरु पूर्णिमा (व्यास पूर्णिमा)");
-            en.add("Guru Purnima");
-            major = true;
-        }
-        if (monthIndex == 4 && isShukla && pakshaTithi == 3) {
-            hi.add("हरियाली तीज");
-            en.add("Hariyali Teej");
-            major = true;
-        }
-        if (monthIndex == 4 && isShukla && pakshaTithi == 5) {
-            hi.add("नाग पंचमी");
-            en.add("Nag Panchami");
-            major = true;
-        }
-        if (monthIndex == 4 && tithiIndex == 14) {
-            hi.add("रक्षा बंधन · श्रावण पूर्णिमा");
-            en.add("Raksha Bandhan");
-            major = true;
-        }
-        if (monthNameIndex == 4 && weekdayIndex == 1) {
-            hi.add("श्रावण सोमवार व्रत");
-            en.add("Shravan Somwar Vrat");
-        }
-        if (monthIndex == 5 && !isShukla && pakshaTithi == 8) {
-            hi.add("श्री कृष्ण जन्माष्टमी");
-            en.add("Sri Krishna Janmashtami");
-            major = true;
-        }
-        if (monthIndex == 5 && isShukla && pakshaTithi == 3) {
-            hi.add("हरितालिका तीज");
-            en.add("Haritalika Teej");
-            major = true;
-        }
-        if (monthIndex == 5 && isShukla && pakshaTithi == 4) {
-            hi.add("गणेश चतुर्थी");
-            en.add("Ganesh Chaturthi");
-            major = true;
-        }
-        if (monthIndex == 5 && isShukla && pakshaTithi == 14) {
-            hi.add("अनंत चतुर्दशी (गणेश विसर्जन)");
-            en.add("Anant Chaturdashi");
-            major = true;
-        }
-        if (monthIndex == 6 && !isShukla && pakshaTithi == 1) {
-            hi.add("पितृ पक्ष (श्राद्ध) प्रारंभ");
-            en.add("Pitru Paksha Begins");
-        }
-        if (monthIndex == 6 && tithiIndex == 29) {
-            hi.add("सर्वपितृ अमावस्या (महालया)");
-            en.add("Sarva Pitru Amavasya");
-            major = true;
-        }
-        if (monthIndex == 6 && isShukla && pakshaTithi == 1) {
-            hi.add("शारदीय नवरात्रि प्रारंभ (कलश स्थापना)");
-            en.add("Sharad Navratri Begins");
-            major = true;
-        }
-        if (monthIndex == 6 && isShukla && pakshaTithi == 8) {
-            hi.add("दुर्गा महाष्टमी");
-            en.add("Durga Ashtami");
-            major = true;
-        }
-        if (monthIndex == 6 && isShukla && pakshaTithi == 9) {
-            hi.add("महानवमी");
-            en.add("Maha Navami");
-            major = true;
-        }
-        if (monthIndex == 6 && isShukla && pakshaTithi == 10) {
-            hi.add("विजयादशमी (दशहरा)");
-            en.add("Vijayadashami (Dussehra)");
-            major = true;
-        }
-        if (monthIndex == 6 && tithiIndex == 14) {
-            hi.add("शरद पूर्णिमा (कोजागरी)");
-            en.add("Sharad Purnima");
-            major = true;
-        }
-        if (monthIndex == 7 && !isShukla && pakshaTithi == 4) {
-            hi.add("करवा चौथ (संकष्टी चतुर्थी)");
-            en.add("Karwa Chauth");
-            major = true;
-        }
-        if (monthIndex == 7 && !isShukla && pakshaTithi == 8) {
-            hi.add("अहोई अष्टमी");
-            en.add("Ahoi Ashtami");
-            major = true;
-        }
-        if (monthIndex == 7 && !isShukla && pakshaTithi == 13) {
-            hi.add("धनतेरस (धन्वन्तरि जयंती)");
-            en.add("Dhanteras");
-            major = true;
-        }
-        if (monthIndex == 7 && !isShukla && pakshaTithi == 14) {
-            hi.add("नरक चतुर्दशी (छोटी दीपावली)");
-            en.add("Chhoti Diwali");
-            major = true;
-        }
-        if (monthIndex == 7 && tithiIndex == 29) {
-            hi.add("दीपावली (लक्ष्मी-गणेश पूजन)");
-            en.add("Diwali · Lakshmi Puja");
-            major = true;
-        }
-        if (monthIndex == 7 && isShukla && pakshaTithi == 1) {
-            hi.add("गोवर्धन पूजा · अन्नकूट");
-            en.add("Govardhan Puja · Annakut");
-            major = true;
-        }
-        if (monthIndex == 7 && isShukla && pakshaTithi == 2) {
-            hi.add("भाई दूज (यम द्वितीया)");
-            en.add("Bhai Dooj");
-            major = true;
-        }
-        if (monthIndex == 7 && isShukla && pakshaTithi == 6) {
-            hi.add("छठ महापर्व (सूर्य षष्ठी)");
-            en.add("Chhath Puja");
-            major = true;
-        }
-        if (monthIndex == 7 && isShukla && pakshaTithi == 11) {
-            hi.add("देवउठनी (प्रबोधिनी) एकादशी · तुलसी विवाह");
-            en.add("Devuthani Ekadashi · Tulsi Vivah");
-            major = true;
-        }
-        if (monthIndex == 7 && tithiIndex == 14) {
-            hi.add("कार्तिक पूर्णिमा · देव दीपावली · गुरु नानक जयंती");
-            en.add("Kartik Purnima · Dev Deepawali");
-            major = true;
-        }
-        if (monthIndex == 8 && isShukla && pakshaTithi == 11) {
-            hi.add("गीता जयंती · मोक्षदा एकादशी");
-            en.add("Gita Jayanti · Mokshada Ekadashi");
-            major = true;
-        }
-        if (monthIndex == 10 && tithiIndex == 29) {
-            hi.add("मौनी अमावस्या");
-            en.add("Mauni Amavasya");
-            major = true;
-        }
-        if (monthIndex == 10 && isShukla && pakshaTithi == 5) {
-            hi.add("बसंत पंचमी (सरस्वती पूजा)");
-            en.add("Basant Panchami · Saraswati Puja");
-            major = true;
-        }
-        if (monthIndex == 11 && !isShukla && (pakshaTithi == 13 || pakshaTithi == 14)) {
-            if (pakshaTithi == 14) {
-                hi.add("महाशिवरात्रि");
-                en.add("Maha Shivaratri");
-                major = true;
-            }
-        }
-        if (monthIndex == 11 && tithiIndex == 14) {
-            hi.add("होलिका दहन · फाल्गुन पूर्णिमा");
-            en.add("Holika Dahan · Phalguna Purnima");
-            major = true;
-        }
-        if (monthIndex == 0 && !isShukla && pakshaTithi == 1) {
-            hi.add("होली (धुलेंडी / रंगोत्सव)");
-            en.add("Holi (Dhulandi)");
-            major = true;
-        }
-
-        // Recurring household Vrats
-        if (pakshaTithi == 11 && hi.isEmpty()) {
-            hi.add((isShukla ? "शुक्ल " : "कृष्ण ") + "एकादशी व्रत");
-            en.add((isShukla ? "Shukla " : "Krishna ") + "Ekadashi Vrat");
-        }
-        if (pakshaTithi == 13) {
-            hi.add("प्रदोष व्रत");
-            en.add("Pradosh Vrat");
-        }
-        if (!isShukla && pakshaTithi == 4 && monthIndex != 7) {
-            hi.add("संकष्टी गणेश चतुर्थी व्रत");
-            en.add("Sankashti Chaturthi Vrat");
-        }
-        if (tithiIndex == 14 && hi.isEmpty()) {
-            hi.add(HINDI_MONTHS_HI[monthNameIndex] + " पूर्णिमा व्रत");
-            en.add(HINDI_MONTHS_EN[monthNameIndex] + " Purnima Vrat");
-        }
-        if (tithiIndex == 29 && hi.isEmpty()) {
-            hi.add(HINDI_MONTHS_HI[monthNameIndex] + " अमावस्या");
-            en.add(HINDI_MONTHS_EN[monthNameIndex] + " Amavasya");
-        }
-
-        return major;
     }
 
     /**
@@ -1060,7 +958,10 @@ final class PanchangEngine {
     }
 
     /**
-     * Computes local Sunrise and Sunset in minutes from midnight for (lat, lon, zone).
+     * Computes local Sunrise and Sunset in minutes from midnight for (lat, lon, zone),
+     * plus {@code sunState} ({@link #SUN_NORMAL}, {@link #SUN_POLAR_DAY}, {@link #SUN_POLAR_NIGHT})
+     * and {@code solarNoonMin}. Polar day/night are detected directly from {@code cosHa} rather
+     * than clamping into fabricated sunrise/sunset times.
      */
     private static int[] computeSunriseSunset(LocalDate date, double lat, double lon, ZoneId zone) {
         int dayOfYear = date.getDayOfYear();
@@ -1074,14 +975,24 @@ final class PanchangEngine {
         double latRad = Math.toRadians(lat);
         double zenith = Math.toRadians(90.833);
         double cosHa = (Math.cos(zenith) / (Math.cos(latRad) * Math.cos(decl))) - Math.tan(latRad) * Math.tan(decl);
-        cosHa = Math.max(-0.99, Math.min(0.99, cosHa));
-        double haDeg = Math.toDegrees(Math.acos(cosHa));
 
         double tzOffsetHours = zone.getRules().getOffset(date.atTime(12, 0).toInstant(java.time.ZoneOffset.UTC)).getTotalSeconds() / 3600.0;
         double solarNoonMin = 720.0 - 4.0 * lon - eqTime + tzOffsetHours * 60.0;
+        int noonRounded = (int) Math.round(solarNoonMin);
+
+        if (cosHa >= 1.0) {
+            // Polar night: Sun remains below horizon all day.
+            return new int[]{noonRounded, noonRounded, SUN_POLAR_NIGHT, noonRounded};
+        }
+        if (cosHa <= -1.0) {
+            // Polar day (Midnight sun): Sun remains above horizon all day.
+            return new int[]{0, 1440, SUN_POLAR_DAY, noonRounded};
+        }
+
+        double haDeg = Math.toDegrees(Math.acos(cosHa));
         int sunrise = (int) Math.round(solarNoonMin - 4.0 * haDeg);
         int sunset = (int) Math.round(solarNoonMin + 4.0 * haDeg);
-        return new int[]{sunrise, sunset};
+        return new int[]{sunrise, sunset, SUN_NORMAL, noonRounded};
     }
 
     /**
@@ -1109,6 +1020,13 @@ final class PanchangEngine {
             prevAlt = currAlt;
         }
         return new int[]{riseMin, setMin};
+    }
+
+    private static int tithiAtWallMinute(LocalDate date, int minutes, ZoneId zone) {
+        double jd = wallMinuteJd(date, minutes, zone);
+        double el = norm360(lunarLongitude(jd) - solarLongitude(jd));
+        int idx = (int) Math.floor(el / 12.0);
+        return Math.min(29, Math.max(0, idx));
     }
 
     private static double wallMinuteJd(LocalDate date, int minutes, ZoneId zone) {
