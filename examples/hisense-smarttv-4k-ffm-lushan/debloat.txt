@@ -16,6 +16,16 @@
 # with the Clean Your TV launcher as Home. Kept there: Pluto TV. Off there as well: DLNA and Miracast.
 # com.mediatek.tis and com.mediatek.dtv.tvinput.isdbtuner were already disabled from the factory on that
 # unit; nothing here touches them.
+# Fourth unit: owner-reported Hisense 50A7N; model string "SmartTV 4K", device lushan,
+# Google TV 12 / Android 12, SDK 31, firmware STT2.230929.001.10901.
+# After disabling the stock launcher, a power cycle showed Clean Your TV at boot.
+# Real remote: Netflix 470, YouTube 469, Prime Video 468, Disney+ 418, Tubi 419 and
+# News 557 (EV_KEY 0x22d); Input sent KEY_F14 and Home sent KEY_HOMEPAGE.
+# With HomeKeyService and key_filter true, use app_keys mappings for the four streaming
+# shortcuts and settings_key_keycodes 83 plus settings_key_panel for the Settings gear.
+# Mapping scan:419:ignore and scan:557:ignore swallowed disabled Tubi/News buttons;
+# unmapped presses opened Play Store pages. Held VOL+ stepped once per press.
+# Streaming-app choices vary; review optional entries before applying this shared package list.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/hisense-smarttv-4k-ffm-lushan/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/hisense-smarttv-4k-ffm-lushan/debloat.txt com.google.android.apps.tv.launcherx
@@ -107,4 +117,7 @@ com.google.android.tungsten.setupwraith
 # helper. Measured there: held volume up ramps with no helper and steps once per press with HomeKeyService
 # alone bound. The owner kept the buttons.
 # Third unit (43A7N): YouTube, Netflix, Input, the gear and the other app buttons all worked on the real remote
+# Fourth unit (50A7N) used app_keys scan:470:com.netflix.ninja, scan:469:com.google.android.youtube.tv,
+# scan:468:com.amazon.amazonvideo.livingroom, scan:418:com.disney.disneyplus, scan:419:ignore and
+# scan:557:ignore. The gear's keycode 83 opened the launcher's quick panel; Input and Home worked.
 # with launcherx disabled and no key helper enabled.
