@@ -1,0 +1,83 @@
+# Haier Smart TV S4 50" (model Haier Android TV FF Pro, product HaierATVT31FFM, device daan, CVTE board, MediaTek m7632), Android TV 14, firmware UKNV.260410.001, about 1.8 GB RAM, Russian market.
+# One set, cleaned from stock on 9 Dec 2026 in small batches, with a screenshot after each and the real remote
+# checked by the owner (Home, Input/Source, volume, Back) after the Haier batches, after the Google batches and
+# after the launcher. Close to examples/haier-h75s5ug (same CVTE/Haier software, other board); see README.md here.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/haier-s4-50/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/haier-s4-50/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# ADB: Settings > Device Preferences > About > Build (seven presses), then Developer options > Wireless debugging
+# or Network debugging. Wireless debugging switches itself off at every boot; Network debugging (port 5555,
+# plaintext) stays on across reboots. Switch both off when you are done: tools/adb-closed.py <tv ip> is what
+# reports the port closed.
+#
+# Rebooted three times while the list grew: after the Haier batches, after the Google and ad-services batches, and
+# after the launcher. After each one every package applied so far stayed disabled, Wi-Fi came back on its own and
+# ADB answered again, and Home came back: the stock home the first two times, the CleanYourTV launcher the third.
+#
+# Stock launcher: com.google.android.tvlauncher (.MainActivity). launcher/build-and-install.sh disabled it after the
+# new launcher was confirmed as Home; it is not in this list. No com.cvte.tv.launcher.* on this set.
+# Live TV and the Input button: com.mediatek.wwtv.tvcenter.
+# Already disabled by the firmware out of the box: com.google.android.youtube.tvmusic, com.google.android.marvin.talkback,
+# com.haier.launcher.haiermatrix, com.amazon.amazonvideo.livingroom.
+#
+# KEEP, even though the names look like bloat:
+# - com.cltv.fast: holds a TvInputService (TV inputs), not just FAST channels.
+# - com.mediatek.wwtv.tvcenter, com.mediatek.tvinput, com.mediatek.tv.service: Live TV, HDMI and remote keys.
+# - com.haier.tv.hmagicboard, com.cvte.tv.hkcfac: remote hot keys.
+# - com.mediatek.autopair, com.example.bt_pair_tips, com.android.bluetooth: remote pairing.
+# - com.google.android.tungsten.setupwraith: owns the Wi-Fi network saved during first setup on this set
+#   (dumpsys wifi | grep -o 'cname=[^ ]*'); disabling it deletes the network and takes the TV off Wi-Fi and ADB.
+# - Factory: com.cvte.tv.fac.menu, com.cvte.tv.fac.aging, com.cvte.tv.at, com.at.factory.factorymanager,
+#   com.at.factory.androidtvaidlservice, mediatek.factorymenu.ui. Never open these either.
+#
+# Firmware notes:
+# - com.at.factory.factorymanager comes to the front for under a second at every boot and sets
+#   com.netflix.ninja and com.google.android.katniss back to their default (enabled) state: pm dump shows
+#   "lastDisabledCaller: com.at.factory.factorymanager" for both. customer_factory_mode stays false and
+#   ro.boot.vendor.factorymode is 0, so it is the firmware's own boot behaviour. Those two are commented out below.
+# - com.haierubic.usmartdevice and com.haier.gamingbar are persistent system-uid apps: the firmware still starts
+#   their processes at boot while they are disabled (about 5 MB PSS each); their apps cannot be opened.
+# - No separate firmware-updater package was identified on this set; nothing here touches updates.
+
+# Boot-time app manager: apply in the first batch, as on the Candy and H75S5UG siblings
+com.cvte.haier.tv.appmanager                     # Haier/CVTE app manager started at boot
+
+# Content recognition, retail demo, auto-install
+tv.anoki.acr.anokiacroptin                       # Anoki ACR opt-in (the vendor ACR daemon is firmware and keeps running)
+fusion.android.tv.demo                           # retail demo
+android.autoinstalls.config.haier.hanyang        # Haier partner auto-install stub
+
+# Haier extras (Russian market)
+com.haierubic.usmartdevice                       # Haier smart-device (hOn) service; process still started at boot, see above
+com.haier.gamingbar                              # Gaming Bar overlay and its global key receivers; process still started at boot
+ru.haier.evo                                     # EVO home with AppMetrica, AppsFlyer and Firebase push; its Home accessibility service was not enabled
+com.haier.apps.evoSmart                          # EVO local-apps catalogue; the remote's EVO button does nothing after this
+com.haier.apps                                   # holds KinopoiskActivity: the remote's Kinopoisk button does nothing after this
+com.haier.tvhousekeeper                          # "TV housekeeper" memory cleaner
+
+# Google extras
+com.google.android.feedback                      # Market Feedback Agent
+com.android.tv.feedbackconsent                   # feedback consent prompt
+com.google.android.syncadapters.calendar         # calendar sync, about 120 MB RSS
+com.google.android.videos                        # Google TV app; the stock home's "Shop" tab is the launcher's own and stays
+com.google.android.play.games                    # Play Games
+com.google.android.backdrop                      # Ambient mode screensaver (the screensaver was off on this set)
+com.mstar.android.tv.disclaimercustomization     # first-run legal disclaimer
+
+# Ad services
+com.android.adservices.api                       # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services     # on-device ad personalisation
+com.android.federatedcompute.services            # federated learning for ad personalisation
+
+# Stock-home rows. On the stock home these three also took the Inputs and Wi-Fi icons off its top bar, so they
+# were re-enabled while the stock home was in use; with another launcher as Home they have nothing to show.
+# com.google.android.tvrecommendations           # recommendation and sponsored rows
+# com.mediatek.android.leanbacklauncher.partnercustomizer   # partner rows for the stock home
+# com.google.android.partnersetup                # partner-app attribution
+
+# This set has these off; uncomment the ones you don't use:
+# com.netflix.ninja                              # Netflix; the firmware turns it back on at every boot (see above)
+# com.google.android.katniss                     # Assistant and voice search; also turned back on at every boot
+# com.google.android.tv.assistant                # Assistant LED service (stays off)
