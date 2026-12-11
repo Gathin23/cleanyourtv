@@ -59,7 +59,7 @@ public class PanchangFestivalKaalTest {
         assertFalse("Day after 2026 Makar Sankranti must not have it", hasFestival(LocalDate.of(2026, 1, 15), "Makar Sankranti"));
 
         // Any occurrence of major Kaal/Sankranti festivals in 2025-2026 must not bleed onto adjacent days.
-        String[] singleDayFestivals = {"Diwali", "Holika Dahan", "Maha Shivaratri", "Sri Krishna Janmashtami", "Makar Sankranti"};
+        String[] singleDayFestivals = {"Diwali", "Holika Dahan", "Maha Shivaratri", "Sri Krishna Janmashtami", "Ganesh Chaturthi", "Makar Sankranti"};
         for (String fest : singleDayFestivals) {
             int hits = 0;
             for (LocalDate d = LocalDate.of(2025, 1, 1); !d.isAfter(LocalDate.of(2025, 12, 31)); d = d.plusDays(1)) {

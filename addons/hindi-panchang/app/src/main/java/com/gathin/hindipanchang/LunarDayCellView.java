@@ -41,11 +41,29 @@ final class LunarDayCellView extends View {
     private static final DateTimeFormatter SPOKEN_DATE_FMT =
             DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH);
 
+    private static final float[] CORONA_STOPS = {0.45f, 1.0f};
+    private static final float[] AMAVASYA_CORONA_STOPS = {0.55f, 1.0f};
+    private static final float[] LIT_STOPS = {0f, 0.62f, 1f};
+    private static final int[] DARK_SPHERE_AMAVASYA = {0xFF141622, 0xFF07080E};
+    private static final int[] DARK_SPHERE_NORMAL = {0xFF212636, 0xFF0E121B};
+    private static final int[] LIT_COLS_PURNIMA = {0xB8FFFBEB, 0x92FDE68A, 0x64D97706};
+    private static final int[] LIT_COLS_NORMAL = {0x9EFFFDF7, 0x76E2E8F0, 0x4894A3B8};
+
+    private final int[] coronaColorsScratch = new int[2];
+
     private LocalDate date;
     private PanchangEngine.DayPanchang panchang;
     private boolean isToday;
     private boolean isSelected;
     private int langMode = LocationStore.LANG_BILINGUAL;
+
+    private int cachedW = -1;
+    private int cachedH = -1;
+    private boolean cachedFocused;
+    private boolean cachedPurnima;
+    private boolean cachedAmavasya;
+    private boolean cachedWaxing;
+    private int cachedIllumBucket = -1;
 
     LunarDayCellView(Context context) {
         super(context);
@@ -172,37 +190,64 @@ final class LunarDayCellView extends View {
         boolean hasFest = !panchang.festivalsHi.isEmpty();
         float illum = panchang.moonIlluminationPercent / 100f;
         boolean waxing = panchang.moonPhaseAngle <= 180.0;
+        int illumBucket = panchang.moonIlluminationPercent;
+
+        boolean shadersStale = (w != cachedW || h != cachedH || focused != cachedFocused
+                || isPurnima != cachedPurnima || isAmavasya != cachedAmavasya
+                || waxing != cachedWaxing || illumBucket != cachedIllumBucket);
+        if (shadersStale) {
+            cachedW = w;
+            cachedH = h;
+            cachedFocused = focused;
+            cachedPurnima = isPurnima;
+            cachedAmavasya = isAmavasya;
+            cachedWaxing = waxing;
+            cachedIllumBucket = illumBucket;
+
+            if (focused || isPurnima || illum > 0.25f) {
+                float glowR = r + (focused ? 5.5f : (isPurnima ? 6.0f : (2.0f + illum * 3.5f))) * d;
+                coronaColorsScratch[0] = isPurnima ? 0x44FDE68A
+                        : (focused ? 0x44F59E0B : (((int) (illum * 40) << 24) | 0xE2E8F0));
+                coronaColorsScratch[1] = 0x00000000;
+                coronaPaint.setShader(new RadialGradient(
+                        cx, cy, glowR, coronaColorsScratch, CORONA_STOPS, Shader.TileMode.CLAMP));
+            } else if (isAmavasya) {
+                float glowR = r + 5.5f * d;
+                coronaColorsScratch[0] = 0x44818CF8;
+                coronaColorsScratch[1] = 0x00000000;
+                coronaPaint.setShader(new RadialGradient(
+                        cx, cy, glowR, coronaColorsScratch, AMAVASYA_CORONA_STOPS, Shader.TileMode.CLAMP));
+            } else {
+                coronaPaint.setShader(null);
+            }
+
+            darkSpherePaint.setShader(new RadialGradient(
+                    cx - r * 0.25f, cy - r * 0.25f, r * 1.35f,
+                    isAmavasya ? DARK_SPHERE_AMAVASYA : DARK_SPHERE_NORMAL,
+                    null, Shader.TileMode.CLAMP));
+
+            if (!isAmavasya && illum > 0.02f) {
+                float lightCx = cx + (waxing ? r * 0.35f : -r * 0.35f);
+                float lightCy = cy - r * 0.18f;
+                litSpherePaint.setShader(new RadialGradient(
+                        lightCx, lightCy, r * 1.35f,
+                        isPurnima ? LIT_COLS_PURNIMA : LIT_COLS_NORMAL,
+                        LIT_STOPS, Shader.TileMode.CLAMP));
+            } else {
+                litSpherePaint.setShader(null);
+            }
+        }
 
         // 1. Subdued Atmospheric Lunar Halo / Corona
         if (focused || isPurnima || illum > 0.25f) {
             float glowR = r + (focused ? 5.5f : (isPurnima ? 6.0f : (2.0f + illum * 3.5f))) * d;
-            int coreCol = isPurnima ? 0x44FDE68A : (focused ? 0x44F59E0B : (((int) (illum * 40) << 24) | 0xE2E8F0));
-            coronaPaint.setShader(new RadialGradient(
-                    cx, cy, glowR,
-                    new int[]{coreCol, 0x00000000},
-                    new float[]{0.45f, 1.0f},
-                    Shader.TileMode.CLAMP
-            ));
             canvas.drawCircle(cx, cy, glowR, coronaPaint);
         } else if (isAmavasya) {
-            // Total Eclipse Corona on Amavasya
             float glowR = r + 5.5f * d;
-            coronaPaint.setShader(new RadialGradient(
-                    cx, cy, glowR,
-                    new int[]{0x44818CF8, 0x00000000},
-                    new float[]{0.55f, 1.0f},
-                    Shader.TileMode.CLAMP
-            ));
             canvas.drawCircle(cx, cy, glowR, coronaPaint);
         }
 
         // 2. 3D Earthshine Dark Lunar Sphere
-        darkSpherePaint.setShader(new RadialGradient(
-                cx - r * 0.25f, cy - r * 0.25f, r * 1.35f,
-                isAmavasya ? new int[]{0xFF141622, 0xFF07080E} : new int[]{0xFF212636, 0xFF0E121B},
-                null,
-                Shader.TileMode.CLAMP
-        ));
         canvas.drawCircle(cx, cy, r, darkSpherePaint);
 
         // 3. 3D Pearlescent Illuminated Moon Phase + Lunar Maria Texture
@@ -226,19 +271,6 @@ final class LunarDayCellView extends View {
                 phasePath.lineTo(x, y);
             }
             phasePath.close();
-
-            // 3D Spherical Moonlight Shader (brightest toward sunlit limb, softer toward terminator)
-            float lightCx = cx + (waxing ? r * 0.35f : -r * 0.35f);
-            float lightCy = cy - r * 0.18f;
-            int[] litCols = isPurnima
-                    ? new int[]{0xB8FFFBEB, 0x92FDE68A, 0x64D97706}
-                    : new int[]{0x9EFFFDF7, 0x76E2E8F0, 0x4894A3B8};
-            litSpherePaint.setShader(new RadialGradient(
-                    lightCx, lightCy, r * 1.35f,
-                    litCols,
-                    new float[]{0f, 0.62f, 1f},
-                    Shader.TileMode.CLAMP
-            ));
 
             canvas.save();
             canvas.clipPath(phasePath);

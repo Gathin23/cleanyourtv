@@ -58,18 +58,19 @@ public final class PanchangActivity extends Activity {
         LocationStore.Place suggested = LocationStore.load(this);
         String langLabel = langName(LocationStore.getLang(this));
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("स्वागत है · Setup Location & Language")
-                .setMessage("Sunrise, Sunset, and Muhurat timings depend on your exact city and timezone.\n\n"
-                        + "Suggested by timezone (" + suggested.timezone + "):\n"
-                        + suggested.displayLabel()
-                        + "\nLanguage: " + langLabel)
+                .setTitle("स्वागत है · Setup City & Language")
+                .setMessage("Sunrise, Sunset, and Muhurat timings depend on your exact city.\n\n"
+                        + "Timezone (" + suggested.timezone + ") alone cannot identify your city "
+                        + "(e.g. Asia/Kolkata covers all of India).\n"
+                        + "Approximate fallback: " + suggested.displayLabel() + "\n"
+                        + "Language: " + langLabel)
                 .setPositiveButton("शहर चुनें (Choose City)", (d, w) -> showCityPickerMenu(false))
                 .setNeutralButton("Language: " + langLabel, (d, w) -> {
                     LocationStore.cycleLang(this);
                     panel.reloadSettings();
                     showFirstLaunchCityPrompt();
                 })
-                .setNegativeButton("सुझाव रखें (Use Suggestion)", (d, w) -> LocationStore.save(this, suggested))
+                .setNegativeButton("अनुमानित रखें (Use Approx.)", (d, w) -> LocationStore.save(this, suggested))
                 .show();
     }
 

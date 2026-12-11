@@ -5,8 +5,14 @@ import java.util.List;
 
 /**
  * Evaluates Hindu festival and household Vrat entries for a day using the Purnimanta lunar
- * calendar (North Indian convention), solar ingress flags, and Kaal-window evaluations
- * (Pradosh Kaal and Nishita Kaal).
+ * calendar (North Indian convention), solar ingress flags, and Kaal-window evaluations:
+ * <ul>
+ *   <li><b>Pradosh Kaal</b> (sunset + 24m): Diwali, Holika Dahan.</li>
+ *   <li><b>Nishita Kaal</b> (solar midnight): Mahashivaratri, Sri Krishna Janmashtami.</li>
+ *   <li><b>Madhyahna Kaal</b> (solar midday): Ganesh Chaturthi (Bhadrapada Shukla Chaturthi).</li>
+ *   <li><b>Solar Ingress</b> (sunset/evening reference): Makar Sankranti, Mesha Sankranti.</li>
+ *   <li><b>Udaya Tithi</b> (tithi prevailing at sunrise): remaining lunar festivals and Vrats.</li>
+ * </ul>
  */
 final class FestivalRules {
 
@@ -20,7 +26,7 @@ final class FestivalRules {
     static boolean populate(
             LocalDate date, int monthIndex, int monthNameIndex, boolean isShukla, int pakshaTithi, int tithiIndex,
             boolean makarSankranti, boolean meshaSankranti, boolean isDiwaliPradosh, boolean isHolikaPradosh,
-            boolean isShivaratriNishita, boolean isJanmashtamiNishita,
+            boolean isShivaratriNishita, boolean isJanmashtamiNishita, boolean isGaneshMadhyahna,
             int weekdayIndex, List<String> hi, List<String> en) {
         boolean major = false;
 
@@ -123,7 +129,7 @@ final class FestivalRules {
             en.add("Haritalika Teej");
             major = true;
         }
-        if (monthIndex == 5 && isShukla && pakshaTithi == 4) {
+        if (monthIndex == 5 && isGaneshMadhyahna) {
             hi.add("गणेश चतुर्थी");
             en.add("Ganesh Chaturthi");
             major = true;

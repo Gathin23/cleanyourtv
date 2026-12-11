@@ -727,10 +727,14 @@ final class PanchangEngine {
             isShivaratriNishita = (nishitaTithi == 28 && prevNishitaTithi != 28);
             isJanmashtamiNishita = (nishitaTithi == 22 && prevNishitaTithi != 22);
         }
+        int madhyahnaMin = (sunState == SUN_NORMAL) ? (sunriseMin + dayDurationMin / 2) : solarNoonMin;
+        int madhyahnaTithi = tithiAtWallMinute(date, madhyahnaMin, zone);
+        int prevMadhyahnaTithi = tithiAtWallMinute(date.minusDays(1), madhyahnaMin, zone);
+        boolean isGaneshMadhyahna = (madhyahnaTithi == 3 && prevMadhyahnaTithi != 3);
         boolean isMajor = FestivalRules.populate(
                 date, isAdhikMaas ? -1 : monthIndex, monthIndex, isShukla, pakshaTithiNum, tithiIndex,
                 makarSankranti, meshaSankranti, isDiwaliPradosh, isHolikaPradosh,
-                isShivaratriNishita, isJanmashtamiNishita, weekdayIndex, festivalsHi, festivalsEn
+                isShivaratriNishita, isJanmashtamiNishita, isGaneshMadhyahna, weekdayIndex, festivalsHi, festivalsEn
         );
 
         boolean hasVratBanner = false;
@@ -768,14 +772,21 @@ final class PanchangEngine {
             hasVratBanner = true;
             vratTitleHi = "प्रदोष व्रत (संध्या शिव पूजन)";
             vratTitleEn = "Pradosh Vrat (Evening Shiva Puja)";
-            vratRuleHi = "प्रदोष काल पूजा मुहूर्त: " + formatRange(sunsetMin - 24, sunsetMin + 48) + " · चन्द्रोदय: " + moonriseFormatted;
-            vratRuleEn = "Pradosh Puja Window: " + formatRange(sunsetMin - 24, sunsetMin + 48) + " · Moonrise: " + moonriseFormatted;
+            if (sunState == SUN_NORMAL) {
+                vratRuleHi = "प्रदोष काल पूजा मुहूर्त: " + formatRange(sunsetMin - 24, sunsetMin + 48) + " · चन्द्रोदय: " + moonriseFormatted;
+                vratRuleEn = "Pradosh Puja Window: " + formatRange(sunsetMin - 24, sunsetMin + 48) + " · Moonrise: " + moonriseFormatted;
+            } else {
+                String polarTagHi = (sunState == SUN_POLAR_DAY) ? "उपलब्ध नहीं (ध्रुवीय दिन)" : "उपलब्ध नहीं (ध्रुवीय रात्रि)";
+                String polarTagEn = (sunState == SUN_POLAR_DAY) ? "Unavailable (Polar day — no sunset)" : "Unavailable (Polar night — no sunset)";
+                vratRuleHi = "प्रदोष काल पूजा मुहूर्त: " + polarTagHi + " · चन्द्रोदय: " + moonriseFormatted;
+                vratRuleEn = "Pradosh Puja Window: " + polarTagEn + " · Moonrise: " + moonriseFormatted;
+            }
         } else if (!festivalsHi.isEmpty()) {
             hasVratBanner = true;
             vratTitleHi = "पर्व / विशेष योग: " + festivalsHi.get(0);
             vratTitleEn = "Festival / Special Yoga: " + festivalsEn.get(0);
-            vratRuleHi = "अभिजीत मुहूर्त: " + formatRange(abhijitStart, abhijitEnd) + " · चन्द्रोदय: " + moonriseFormatted;
-            vratRuleEn = "Abhijit Muhurat: " + formatRange(abhijitStart, abhijitEnd) + " · Moonrise: " + moonriseFormatted;
+            vratRuleHi = "अभिजीत मुहूर्त: " + abhijitFormatted + " · चन्द्रोदय: " + moonriseFormatted;
+            vratRuleEn = "Abhijit Muhurat: " + abhijitFormatted + " · Moonrise: " + moonriseFormatted;
         }
 
         int subIdx = Math.abs(date.getDayOfYear()) % SUBHASHITAS.length;

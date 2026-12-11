@@ -112,6 +112,7 @@ public class PanchangHighLatitudeTest {
         // observances (Diwali, Holika Dahan, Mahashivaratri, Janmashtami) must not trigger
         // from placeholder sunset values.
         LocalDate start = LocalDate.of(2026, 12, 1);
+        int pradoshBannerCount = 0;
         for (int i = 0; i < 31; i++) {
             PanchangEngine.DayPanchang p = PanchangEngine.calculate(start.plusDays(i), TROMSO);
             assertEquals(PanchangEngine.SUN_POLAR_NIGHT, p.sunState);
@@ -120,6 +121,12 @@ public class PanchangHighLatitudeTest {
                         f.contains("Diwali") || f.contains("Holika")
                                 || f.contains("Shivaratri") || f.contains("Janmashtami"));
             }
+            if (p.hasVratBanner && p.vratTitleEn.contains("Pradosh Vrat")) {
+                pradoshBannerCount++;
+                assertTrue("Expected unavailable Pradosh window in polar night, got: " + p.vratRuleEn,
+                        p.vratRuleEn.contains("Unavailable (Polar night"));
+            }
         }
+        assertTrue("Expected at least one Pradosh Vrat day in Dec 2026", pradoshBannerCount >= 1);
     }
 }
