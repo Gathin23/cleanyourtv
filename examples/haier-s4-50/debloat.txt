@@ -1,16 +1,19 @@
 # Haier Smart TV S4 50" (model Haier Android TV FF Pro, product HaierATVT31FFM, device daan, CVTE board, MediaTek m7632), Android TV 14, firmware UKNV.260410.001, about 1.8 GB RAM, Russian market.
 # One set, cleaned from stock on 9 Dec 2026 in small batches, with a screenshot after each and the real remote
 # checked by the owner (Home, Input/Source, volume, Back) after the Haier batches, after the Google batches and
-# after the launcher. Close to examples/haier-h75s5ug (same CVTE/Haier software, other board); see README.md here.
+# after the launcher, then lived with until 11 Dec as a TV and a computer monitor.
+# Close to examples/haier-h75s5ug (same CVTE/Haier software, other board); see README.md here.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/haier-s4-50/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/haier-s4-50/debloat.txt com.google.android.tvlauncher
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
 #
-# ADB: Settings > Device Preferences > About > Build (seven presses), then Developer options > Wireless debugging
-# or Network debugging. Wireless debugging switches itself off at every boot; Network debugging (port 5555,
-# plaintext) stays on across reboots. Switch both off when you are done: tools/adb-closed.py <tv ip> is what
-# reports the port closed.
+# ADB: Settings > Device Preferences > About > Build (seven presses), then Developer options > USB debugging or
+# Wireless debugging. There is no separate Network debugging switch: while USB debugging is on, adbd also listens on
+# port 5555 (plaintext; the firmware sets service.adb.tcp.port=5555), across reboots. Wireless debugging switches
+# itself off at every boot. When you are done: "Revoke USB debugging authorizations" (this drops the session), then
+# switch USB debugging off with the remote. tools/adb-closed.py <tv ip> reported 5555 closed, and still closed after
+# a reboot.
 #
 # Rebooted three times while the list grew: after the Haier batches, after the Google and ad-services batches, and
 # after the launcher. After each one every package applied so far stayed disabled, Wi-Fi came back on its own and

@@ -35,8 +35,16 @@ and after the launcher, and the set was rebooted after each of those three steps
   instead.
 - **The "Shop" tab is the stock launcher's own.** Disabling `com.google.android.videos` does not remove it; it
   goes only with `com.google.android.tvlauncher`.
-- **ADB:** Wireless debugging switches itself off at every boot, while Network debugging (port 5555, plaintext)
-  stays on across reboots. Switch both off when you are done and check with `tools/adb-closed.py <tv ip>`.
+- **ADB:** Developer options has USB debugging and Wireless debugging but no Network debugging switch. While USB
+  debugging is on, adbd also listens on port 5555 (plaintext, `service.adb.tcp.port=5555`), across reboots;
+  Wireless debugging switches itself off at every boot. Revoking the authorizations drops the ADB session at once,
+  so switch USB debugging off with the remote afterwards; `tools/adb-closed.py <tv ip>` then reported 5555 closed,
+  also after a reboot.
+- **Standby:** right after it is switched off the set stays reachable on the network (Low Power Standby), and the
+  phone-remote protocol (`com.google.android.tv.remote.service`) can switch it back on. After some hours it drops
+  into a deeper standby where the Wi-Fi chip answers only ARP; a Wake-on-LAN magic packet to its Wi-Fi MAC brings
+  the network back within a second (the screen stays off), after which the remote protocol works again. Over that
+  protocol this firmware honours only `KEYCODE_POWER` for power, not `KEYCODE_WAKEUP` or `KEYCODE_SLEEP`.
 - **`com.google.android.tungsten.setupwraith` owns the saved Wi-Fi network** on this set
   (`dumpsys wifi | grep -o 'cname=[^ ]*'`). It does not claim Home here, but do not disable it.
 
