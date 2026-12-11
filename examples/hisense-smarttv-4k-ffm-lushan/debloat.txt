@@ -116,7 +116,7 @@ com.google.android.tungsten.setupwraith
 # app_keys scan:469/468/418 all four worked on the real remote; Netflix, Input and the mic work without a
 # helper. Measured there: held volume up ramps with no helper and steps once per press with HomeKeyService
 # alone bound. The owner kept the buttons.
-Third unit (43A7N): YouTube, Netflix, Input, the gear and the other app buttons all worked on the real remote
+# Third unit (43A7N): YouTube, Netflix, Input, the gear and the other app buttons all worked on the real remote
 # Fourth unit (50A7N) used app_keys scan:470:com.netflix.ninja, scan:469:com.google.android.youtube.tv,
 # scan:468:com.amazon.amazonvideo.livingroom, scan:418:com.disney.disneyplus, scan:419:ignore and
 # scan:557:ignore. The gear's keycode 83 opened the launcher's quick panel; Input and Home worked.
