@@ -9,7 +9,8 @@ the JointSpace API (the package to check is named); and 2 when this run could no
 answered on either port, so the TV may be off, asleep, at another address or out of reach from here -
 or the command line was not one address:
 a URL; an address carrying a port of its own; one whose colon has nothing after it, or something that
-is not a port number; or an IPv6 written without its brackets. The two ports this asks are the ones
+is not a port number; an IPv6 written without its brackets; or a path after the address (`192.168.1.50/`,
+the tail of a pasted URL). The two ports this asks are the ones
 below, and they go after an address and nothing else.
 
 A port that refuses the connection is the TV answering: nothing listens there, which is what a disabled
@@ -163,8 +164,9 @@ def address_problem(host):
     """Why `host` is not an address this check can probe, or None.
 
     tv.py's TV_HOST takes IP:port, and that port is the ADB one; a JointSpace API is on 1926 (Android
-    TV) or 1925 (older sets), which find_api() tries itself. A URL is the other copy-paste shape. Both
-    are named rather than probed, and so is anything else that leaves the host unusable in the URLs
+    TV) or 1925 (older sets), which find_api() tries itself. A URL is the other copy-paste shape, and
+    a path - `192.168.1.50/` - is the same paste without its scheme. Those are named rather than
+    probed, and so is anything else that leaves the host unusable in the URLs
     below - a colon with nothing after it, a port that is not a number, an IPv6 without its brackets -
     because each of them builds a name that does not resolve, and the run then answered "nothing
     answered on 1926 and 1925, the set may be off": a diagnosis of the TV's network for an argument it
@@ -173,6 +175,20 @@ def address_problem(host):
     if URL_SCHEME.match(host):
         return (f"{host} is a URL, not the TV's address: this check asks the address itself on "
                 f"{PORTS[0][0]} and {PORTS[1][0]}, so pass it alone, without http:// or https://.")
+    # `192.168.1.50/` is the other half of a pasted URL: no scheme for the check above to catch, and
+    # urllib then reads `192.168.1.50` as the host and `/:1926/6/system` as the path, so the request
+    # goes to 443. A refusal there is the TV answering, which makes the run name org.droidtv.xtv with
+    # exit 1 - "a port answered and it is not the API" - over an argument that never asked 1926 or
+    # 1925. tools/tv.py refuses a path for the same reason ("that is a path, not the TV's address"),
+    # and this check takes the address form it documents.
+    if "/" in host:
+        head = host.split("/", 1)[0]
+        address, port = split_address(head)
+        # `tv.local:1926/` carries a port as well as the path, and this check adds its own two, so the
+        # address to pass is the part before that port - the same sentence the port rule gives below.
+        alone = address if port is not None and port.isdigit() else head
+        return (f"{host} has a / in it, so it is a path or the tail of a URL, not the TV's address: "
+                f"pass the TV's address alone: {alone or host}.")
     address, rest = split_address(host)
     if rest is None:
         if ":" in address and not address.startswith("["):

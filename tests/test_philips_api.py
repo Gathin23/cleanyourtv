@@ -318,6 +318,28 @@ class AnAddressThisCannotProbe(unittest.TestCase):
         self.assertIn("[fe80::1]", err)
         self.assertNotIn("off, asleep", err)
 
+    def test_a_path_is_named_instead_of_the_package(self):
+        """`192.168.1.50/`, the tail of a URL pasted as the address, asked 1926 and 1925 nowhere.
+
+        urllib reads the host as `192.168.1.50` and `/:1926/6/system` as the path, so the request
+        went to 443; a refusal there is the TV answering, and the run ended by naming
+        org.droidtv.xtv with exit 1 - the status this file keeps for "a port answered and it is not
+        the API" - over an argument that never asked a JointSpace port. tools/tv.py refuses a path
+        for that reason, and this check takes the address form tv.py documents.
+        """
+        for host, address in (("192.168.1.50/", "192.168.1.50"),
+                              ("192.168.1.50/tv", "192.168.1.50"),
+                              ("192.168.1.50:1926/", "192.168.1.50"),
+                              ("[fe80::1]/", "[fe80::1]")):
+            with self.subTest(host=host):
+                code, out, asked, err = run({}, argv=("philips-api.py", host))
+                self.assertEqual(code, 2)
+                self.assertEqual(asked, [], "a URL built from a path was asked: %s" % asked)
+                self.assertEqual(out, "")
+                self.assertIn(f"pass the TV's address alone: {address}.", err)
+                self.assertNotIn("org.droidtv.xtv", err)
+                self.assertNotIn("off, asleep", err)
+
     def test_the_guard_reads_only_a_port_after_the_address(self):
         for host in ("192.168.1.50", "192.168.1.50.", "tv.local", "[fe80::1]", "tv-1.local"):
             with self.subTest(host=host):
