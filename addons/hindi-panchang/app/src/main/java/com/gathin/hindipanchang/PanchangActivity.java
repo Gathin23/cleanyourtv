@@ -373,43 +373,46 @@ public final class PanchangActivity extends Activity {
         box.addView(lonInput, lp);
         box.addView(tzBtn, lp);
 
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+        AlertDialog dlg = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle("🧭 अन्य स्थान (Custom City + Lat/Lon + TZ)")
                 .setView(box)
-                .setPositiveButton("सहेजें (Save)", (d, w) -> {
-                    double lat;
-                    double lon;
-                    try {
-                        lat = Double.parseDouble(latInput.getText().toString().trim());
-                        lon = Double.parseDouble(lonInput.getText().toString().trim());
-                    } catch (NumberFormatException e) {
-                        Toast.makeText(this, "अमान्य संख्या — कृपया सही अक्षांश/देशांतर लिखें", Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    if (Double.isNaN(lat) || Double.isNaN(lon)
-                            || lat < -90.0 || lat > 90.0 || lon < -180.0 || lon > 180.0) {
-                        Toast.makeText(this, "अक्षांश (-90..90) और देशांतर (-180..180) के भीतर होना चाहिए", Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                    String customName = nameInput.getText().toString().trim();
-                    if (customName.isEmpty()) {
-                        customName = String.format(Locale.US, "%.2f°, %.2f°", lat, lon);
-                    }
-                    String tz = selectedTz[0];
-                    LocationStore.Place custom = new LocationStore.Place(
-                            customName,
-                            String.format(Locale.US, "%.4f, %.4f", lat, lon),
-                            lat,
-                            lon,
-                            tz
-                    );
-                    LocationStore.save(this, custom);
-                    panel.updatePlace(custom);
-                    Toast.makeText(this, "स्थान सेट किया गया: " + custom.displayLabel(), Toast.LENGTH_SHORT).show();
-                    if (returnToSettings) showSettingsMenu();
-                })
+                .setPositiveButton("सहेजें (Save)", null)
                 .setOnCancelListener(d -> showCityPickerMenu(returnToSettings))
-                .show();
+                .create();
+        dlg.show();
+        dlg.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            double lat;
+            double lon;
+            try {
+                lat = Double.parseDouble(latInput.getText().toString().trim());
+                lon = Double.parseDouble(lonInput.getText().toString().trim());
+            } catch (NumberFormatException e) {
+                Toast.makeText(this, "अमान्य संख्या — कृपया सही अक्षांश/देशांतर लिखें", Toast.LENGTH_LONG).show();
+                return;
+            }
+            if (Double.isNaN(lat) || Double.isNaN(lon)
+                    || lat < -90.0 || lat > 90.0 || lon < -180.0 || lon > 180.0) {
+                Toast.makeText(this, "अक्षांश (-90..90) और देशांतर (-180..180) के भीतर होना चाहिए", Toast.LENGTH_LONG).show();
+                return;
+            }
+            String customName = nameInput.getText().toString().trim();
+            if (customName.isEmpty()) {
+                customName = String.format(Locale.US, "%.2f°, %.2f°", lat, lon);
+            }
+            String tz = selectedTz[0];
+            LocationStore.Place custom = new LocationStore.Place(
+                    customName,
+                    String.format(Locale.US, "%.4f, %.4f", lat, lon),
+                    lat,
+                    lon,
+                    tz
+            );
+            LocationStore.save(this, custom);
+            panel.updatePlace(custom);
+            Toast.makeText(this, "स्थान सेट किया गया: " + custom.displayLabel(), Toast.LENGTH_SHORT).show();
+            dlg.dismiss();
+            if (returnToSettings) showSettingsMenu();
+        });
         nameInput.requestFocus();
     }
 

@@ -21,6 +21,9 @@ import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicInteger;
 
 /**
  * Classic Hindi Panchang TV UI:
@@ -59,6 +62,12 @@ final class PanchangPanel extends FrameLayout {
     }
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    private final ExecutorService monthCalcExecutor = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "PanchangMonthCalc");
+        t.setDaemon(true);
+        return t;
+    });
+    private final AtomicInteger renderGeneration = new AtomicInteger(0);
     private final boolean dream;
     private HostCallbacks callbacks;
 
@@ -1048,18 +1057,8 @@ final class PanchangPanel extends FrameLayout {
         int length = firstOfMonth.lengthOfMonth();
         int lead = firstOfMonth.getDayOfWeek().getValue() % 7;
 
-        PanchangEngine.DayPanchang firstDp = PanchangEngine.calculate(firstOfMonth, place);
-        PanchangEngine.DayPanchang midDp = PanchangEngine.calculate(firstOfMonth.withDayOfMonth(15), place);
-        PanchangEngine.DayPanchang lastDp = PanchangEngine.calculate(firstOfMonth.withDayOfMonth(length), place);
-
-        backdropView.setHindiMonth(midDp.monthIndex);
-
         String gregMonth = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH).format(firstOfMonth);
-        boolean enOnly = langMode == LocationStore.LANG_ENGLISH;
-        String mStart = enOnly ? firstDp.monthEn : firstDp.monthHi;
-        String mEnd = enOnly ? lastDp.monthEn : lastDp.monthHi;
-        String hindiSpan = firstDp.monthIndex == lastDp.monthIndex ? mStart : (mStart + " – " + mEnd);
-        calMonthLabel.setText(gregMonth + "   ·   " + hindiSpan);
+        calMonthLabel.setText(gregMonth);
 
         boolean needRow6 = (lead + length) > 35;
         if (weekRow6 != null) weekRow6.setVisibility(needRow6 ? View.VISIBLE : View.GONE);
@@ -1076,11 +1075,6 @@ final class PanchangPanel extends FrameLayout {
             }
             if (firstActiveId == View.NO_ID) firstActiveId = orb.getId();
             lastActiveId = orb.getId();
-
-            LocalDate d = firstOfMonth.plusDays(dayNum - 1);
-            PanchangEngine.DayPanchang dp = PanchangEngine.calculate(d, place);
-            orb.setLanguageMode(langMode);
-            orb.bind(d, dp, d.equals(today), d.equals(selectedDate));
 
             if (!dream) {
                 int col = i % 7;
@@ -1102,7 +1096,44 @@ final class PanchangPanel extends FrameLayout {
             btnRightChevron.setNextFocusLeftId(lastActiveId);
         }
 
-        updateHeaderAndTileBadges();
+        final int gen = renderGeneration.incrementAndGet();
+        final LocationStore.Place placeSnap = this.place;
+        final LocalDate selectedSnap = this.selectedDate;
+        final int langSnap = this.langMode;
+
+        monthCalcExecutor.execute(() -> {
+            PanchangEngine.DayPanchang[] monthDays = new PanchangEngine.DayPanchang[length];
+            for (int dIdx = 0; dIdx < length; dIdx++) {
+                if (gen != renderGeneration.get()) return;
+                monthDays[dIdx] = PanchangEngine.calculate(firstOfMonth.plusDays(dIdx), placeSnap);
+            }
+            if (gen != renderGeneration.get()) return;
+            PanchangEngine.calculate(selectedSnap, placeSnap);
+            handler.post(() -> {
+                if (gen != renderGeneration.get()) return;
+                PanchangEngine.DayPanchang firstDp = monthDays[0];
+                PanchangEngine.DayPanchang midDp = monthDays[Math.min(14, length - 1)];
+                PanchangEngine.DayPanchang lastDp = monthDays[length - 1];
+
+                backdropView.setHindiMonth(midDp.monthIndex);
+
+                boolean enOnly = langSnap == LocationStore.LANG_ENGLISH;
+                String mStart = enOnly ? firstDp.monthEn : firstDp.monthHi;
+                String mEnd = enOnly ? lastDp.monthEn : lastDp.monthHi;
+                String hindiSpan = firstDp.monthIndex == lastDp.monthIndex ? mStart : (mStart + " – " + mEnd);
+                calMonthLabel.setText(gregMonth + "   ·   " + hindiSpan);
+
+                for (int i = 0; i < 42; i++) {
+                    int dayNum = i - lead + 1;
+                    if (dayNum < 1 || dayNum > length) continue;
+                    LocalDate d = firstOfMonth.plusDays(dayNum - 1);
+                    LunarDayCellView orb = moonCells[i];
+                    orb.setLanguageMode(langSnap);
+                    orb.bind(d, monthDays[dayNum - 1], d.equals(today), d.equals(selectedSnap));
+                }
+                updateHeaderAndTileBadges();
+            });
+        });
         if (activeModal != MODAL_NONE) refreshActiveModal();
     }
 
@@ -1381,6 +1412,13 @@ final class PanchangPanel extends FrameLayout {
         }
         rebuildCalendarAndHeader();
         if (activeModal != MODAL_NONE) refreshActiveModal();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        renderGeneration.incrementAndGet();
+        monthCalcExecutor.shutdownNow();
+        super.onDetachedFromWindow();
     }
 
     private int dp(int value) {

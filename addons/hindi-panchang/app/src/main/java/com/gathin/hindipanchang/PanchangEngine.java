@@ -517,8 +517,13 @@ final class PanchangEngine {
         double tithiEndJd = findTithiEndJd(jdSunrise, tithiIndex);
         String tithiEndFormatted = formatEndJd(tithiEndJd, date, zone);
 
-        // Check Kshaya / Vriddhi Tithi against next day's sunrise
-        double jdNextSunrise = jdSunrise + 1.0;
+        // Check Kshaya / Vriddhi Tithi against tomorrow's actual local sunrise (handles 23h/25h DST days)
+        LocalDate nextDate = date.plusDays(1);
+        int[] nextSunTimes = computeSunriseSunset(nextDate, place.latitude, place.longitude, zone);
+        int nextAstroRefMin = (nextSunTimes[2] == SUN_NORMAL)
+                ? nextSunTimes[0]
+                : Math.max(0, Math.min(1439, nextSunTimes[3] - 360));
+        double jdNextSunrise = wallMinuteJd(nextDate, nextAstroRefMin, zone);
         int nextSunriseTithi = (int) Math.floor(norm360(lunarLongitude(jdNextSunrise) - solarLongitude(jdNextSunrise)) / 12.0);
         String tithiSpanNote = "";
         if (nextSunriseTithi == tithiIndex) {
@@ -556,8 +561,8 @@ final class PanchangEngine {
         int vikramSamvat = computeVikramSamvat(date, monthIndex, isShukla);
         int weekdayIndex = date.getDayOfWeek().getValue() % 7;
 
-        // Moonrise & Moonset across the Hindu Ahoratra (Sunrise to next Sunrise)
-        int[] moonTimes = computeMoonriseMoonset(date, sunriseMin, place.latitude, place.longitude, zone);
+        // Moonrise & Moonset across the Hindu Ahoratra (Sunrise / civil fallback to +24h)
+        int[] moonTimes = computeMoonriseMoonset(date, astroRefMin, place.latitude, place.longitude, zone);
         int moonriseMin = moonTimes[0];
         int moonsetMin = moonTimes[1];
         String moonriseFormatted = moonriseMin >= 0
@@ -695,25 +700,33 @@ final class PanchangEngine {
         // Festivals & Sticky Vrat Status
         List<String> festivalsHi = new ArrayList<>();
         List<String> festivalsEn = new ArrayList<>();
+        int sankrantiRefMin = (sunState == SUN_NORMAL)
+                ? sunsetMin
+                : Math.max(0, Math.min(1439, solarNoonMin + 360));
         boolean makarSankranti = date.getMonthValue() == 1
-                && sunEntersSidereal(date, sunsetMin, zone, 270.0);
+                && sunEntersSidereal(date, sankrantiRefMin, zone, 270.0);
         boolean meshaSankranti = date.getMonthValue() == 4
-                && sunEntersSidereal(date, sunsetMin, zone, 0.0);
-        // App convention: Pradosh Kaal is evaluated at the single representative instant
-        // sunset + 24 min (midpoint of the first muhurta after sunset) and compared against
-        // the previous day's Pradosh instant so each festival lands on a single civil date.
-        // Regional traditions requiring a tithi to span the full 72m/144m Pradosh window
-        // can differ when a tithi transitions right around sunset.
-        int pradoshMin = sunsetMin + 24;
-        int nishitaMin = sunsetMin + nightDurationMin / 2;
-        int pradoshTithi = tithiAtWallMinute(date, pradoshMin, zone);
-        int prevPradoshTithi = tithiAtWallMinute(date.minusDays(1), pradoshMin, zone);
-        int nishitaTithi = tithiAtWallMinute(date, nishitaMin, zone);
-        int prevNishitaTithi = tithiAtWallMinute(date.minusDays(1), nishitaMin, zone);
-        boolean isDiwaliPradosh = (pradoshTithi == 29 && prevPradoshTithi != 29);
-        boolean isHolikaPradosh = (pradoshTithi == 14 && prevPradoshTithi != 14);
-        boolean isShivaratriNishita = (nishitaTithi == 28 && prevNishitaTithi != 28);
-        boolean isJanmashtamiNishita = (nishitaTithi == 22 && prevNishitaTithi != 22);
+                && sunEntersSidereal(date, sankrantiRefMin, zone, 0.0);
+        // App convention: Pradosh Kaal is evaluated at sunset + 24 min and Nishita at solar midnight,
+        // compared against the previous day so each festival lands on a single civil date.
+        // In polar day/night (sunState != SUN_NORMAL), no local sunset occurs, so sunset-dependent
+        // Pradosh and Nishita observances are marked unavailable (false) rather than using placeholder times.
+        boolean isDiwaliPradosh = false;
+        boolean isHolikaPradosh = false;
+        boolean isShivaratriNishita = false;
+        boolean isJanmashtamiNishita = false;
+        if (sunState == SUN_NORMAL) {
+            int pradoshMin = sunsetMin + 24;
+            int nishitaMin = sunsetMin + nightDurationMin / 2;
+            int pradoshTithi = tithiAtWallMinute(date, pradoshMin, zone);
+            int prevPradoshTithi = tithiAtWallMinute(date.minusDays(1), pradoshMin, zone);
+            int nishitaTithi = tithiAtWallMinute(date, nishitaMin, zone);
+            int prevNishitaTithi = tithiAtWallMinute(date.minusDays(1), nishitaMin, zone);
+            isDiwaliPradosh = (pradoshTithi == 29 && prevPradoshTithi != 29);
+            isHolikaPradosh = (pradoshTithi == 14 && prevPradoshTithi != 14);
+            isShivaratriNishita = (nishitaTithi == 28 && prevNishitaTithi != 28);
+            isJanmashtamiNishita = (nishitaTithi == 22 && prevNishitaTithi != 22);
+        }
         boolean isMajor = FestivalRules.populate(
                 date, isAdhikMaas ? -1 : monthIndex, monthIndex, isShukla, pakshaTithiNum, tithiIndex,
                 makarSankranti, meshaSankranti, isDiwaliPradosh, isHolikaPradosh,

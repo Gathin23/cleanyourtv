@@ -105,4 +105,21 @@ public class PanchangHighLatitudeTest {
         assertTrue(winter.sunriseMin > 360 && winter.sunriseMin < 480);
         assertTrue(summer.sunriseMin > 280 && summer.sunriseMin < 380);
     }
+
+    @Test
+    public void polarNightSkipsSunsetBasedPradoshAndNishitaFestivals() {
+        // Tromso is in polar night throughout December; sunset-dependent Pradosh/Nishita
+        // observances (Diwali, Holika Dahan, Mahashivaratri, Janmashtami) must not trigger
+        // from placeholder sunset values.
+        LocalDate start = LocalDate.of(2026, 12, 1);
+        for (int i = 0; i < 31; i++) {
+            PanchangEngine.DayPanchang p = PanchangEngine.calculate(start.plusDays(i), TROMSO);
+            assertEquals(PanchangEngine.SUN_POLAR_NIGHT, p.sunState);
+            for (String f : p.festivalsEn) {
+                assertFalse("Should not emit Pradosh/Nishita festival in polar night: " + f,
+                        f.contains("Diwali") || f.contains("Holika")
+                                || f.contains("Shivaratri") || f.contains("Janmashtami"));
+            }
+        }
+    }
 }
