@@ -175,8 +175,13 @@ final class LocationStore {
             String tz = sp.getString("tz", ZoneId.systemDefault().getId());
             return new Place(name, detail, lat, lon, tz);
         }
-        // Smart default based on device timezone
+        // Smart default based on device timezone: match any bundled preset first
         String sysTz = ZoneId.systemDefault().getId();
+        for (Place p : PRESETS) {
+            if (p.timezone.equals(sysTz)) {
+                return p;
+            }
+        }
         if (sysTz.contains("Chicago") || sysTz.contains("Central")) {
             return new Place("Central Time", "USA", 38.0, -90.0, sysTz);
         } else if (sysTz.contains("New_York") || sysTz.contains("Eastern")) {
@@ -185,6 +190,51 @@ final class LocationStore {
             return new Place("Pacific Time", "USA", 37.7749, -122.4194, sysTz);
         }
         return PRESETS[0]; // New Delhi default
+    }
+
+    static List<String> timezoneRegions() {
+        List<String> regions = new ArrayList<>();
+        for (String id : ZoneId.getAvailableZoneIds()) {
+            int slash = id.indexOf('/');
+            if (slash > 0) {
+                String prefix = id.substring(0, slash);
+                if (!prefix.startsWith("Etc") && !prefix.startsWith("SystemV") && !regions.contains(prefix)) {
+                    regions.add(prefix);
+                }
+            }
+        }
+        java.util.Collections.sort(regions);
+        regions.add("UTC");
+        return regions;
+    }
+
+    static List<String> timezonesInRegion(String region) {
+        List<String> out = new ArrayList<>();
+        if ("UTC".equals(region)) {
+            out.add("UTC");
+            return out;
+        }
+        String prefix = region + "/";
+        for (String id : ZoneId.getAvailableZoneIds()) {
+            if (id.startsWith(prefix)) {
+                out.add(id);
+            }
+        }
+        java.util.Collections.sort(out);
+        return out;
+    }
+
+    static List<String> searchTimezones(String query) {
+        String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
+        List<String> out = new ArrayList<>();
+        if (q.isEmpty()) return out;
+        for (String id : ZoneId.getAvailableZoneIds()) {
+            if (id.toLowerCase(Locale.ROOT).contains(q)) {
+                out.add(id);
+            }
+        }
+        java.util.Collections.sort(out);
+        return out;
     }
 
     static void save(Context ctx, Place p) {
@@ -204,6 +254,51 @@ final class LocationStore {
     static int cycleLang(Context ctx) {
         int next = (getLang(ctx) + 1) % 3;
         prefs(ctx).edit().putInt("lang", next).apply();
+        return next;
+    }
+
+    static final int TEXT_LEVEL_DEFAULT = 2; // Middle Level 3 out of 1..5
+    private static final float[] TEXT_SCALES = {0.85f, 0.92f, 1.00f, 1.08f, 1.16f};
+
+    static int getTextSizeLevel(Context ctx) {
+        if (prefs(ctx).contains("text_level5")) {
+            int lvl = prefs(ctx).getInt("text_level5", TEXT_LEVEL_DEFAULT);
+            return Math.max(0, Math.min(TEXT_SCALES.length - 1, lvl));
+        }
+        return TEXT_LEVEL_DEFAULT;
+    }
+
+    static int cycleTextSizeLevel(Context ctx) {
+        int next = (getTextSizeLevel(ctx) + 1) % TEXT_SCALES.length;
+        prefs(ctx).edit().putInt("text_level5", next).apply();
+        return next;
+    }
+
+    static float textScaleForLevel(int level) {
+        int idx = Math.max(0, Math.min(TEXT_SCALES.length - 1, level));
+        return TEXT_SCALES[idx];
+    }
+
+    static final int BACKDROP_SACRED = 0;
+    static final int BACKDROP_PUNCHY = 1;
+
+    static int getBackdropStyle(Context ctx) {
+        return prefs(ctx).getInt("backdrop_style", BACKDROP_SACRED);
+    }
+
+    static int toggleBackdropStyle(Context ctx) {
+        int next = (getBackdropStyle(ctx) == BACKDROP_SACRED) ? BACKDROP_PUNCHY : BACKDROP_SACRED;
+        prefs(ctx).edit().putInt("backdrop_style", next).apply();
+        return next;
+    }
+
+    static boolean isReducedMotion(Context ctx) {
+        return prefs(ctx).getBoolean("reduced_motion", false);
+    }
+
+    static boolean toggleReducedMotion(Context ctx) {
+        boolean next = !isReducedMotion(ctx);
+        prefs(ctx).edit().putBoolean("reduced_motion", next).apply();
         return next;
     }
 

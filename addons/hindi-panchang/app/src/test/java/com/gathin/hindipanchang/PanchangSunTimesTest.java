@@ -37,10 +37,13 @@ public class PanchangSunTimesTest {
     }
 
     @Test
-    public void farNorthSolsticesCalculateWithSunsetAfterSunrise() {
-        for (LocalDate date : new LocalDate[]{LocalDate.of(2026, 6, 21), LocalDate.of(2026, 12, 21)}) {
-            PanchangEngine.DayPanchang d = PanchangEngine.calculate(date, TROMSO);
-            assertTrue(date + " sunset " + d.sunsetMin + " sunrise " + d.sunriseMin, d.sunsetMin > d.sunriseMin);
-        }
+    public void farNorthSolsticesHandlePolarDayAndPolarNight() {
+        PanchangEngine.DayPanchang summer = PanchangEngine.calculate(LocalDate.of(2026, 6, 21), TROMSO);
+        assertEquals(PanchangEngine.SUN_POLAR_DAY, summer.sunState);
+        assertTrue("Polar day sunset >= sunrise", summer.sunsetMin > summer.sunriseMin);
+
+        PanchangEngine.DayPanchang winter = PanchangEngine.calculate(LocalDate.of(2026, 12, 21), TROMSO);
+        assertEquals(PanchangEngine.SUN_POLAR_NIGHT, winter.sunState);
+        assertEquals("Polar night has zero daylight span", winter.sunriseMin, winter.sunsetMin);
     }
 }
