@@ -388,11 +388,31 @@ public class HomeKeyService extends AccessibilityService {
             handler.removeCallbacks(stockHomeBack);
             otherWindowSinceRedirect = true;
         } else if (!isOwnHome(pkg, cls) && !isStockHomePanel(pkg, cls)) {
-            // Any other window (an app, a panel, the quick panel): the person moved on, so no second look.
-            otherWindowSinceRedirect = true;
+            boolean activity = isActivity(pkg, cls);
+            // Another screen (an app, the quick panel, a system screen): the person moved on, so no second look.
+            // A pane of an app is not one. The app being left sends one on its way out (Moonfin: a FrameLayout
+            // 0.8 s after Home), which cancelled the second look in the one case it is there for.
+            if (movedOn(activity, packageSeen(window))) otherWindowSinceRedirect = true;
             // Only another app's screen cancels a pending redirect. Panels closing do not: TV Settings sends a
             // window event for its last pane about 100 ms after the stock home is already up.
-            if (!stockHomePackage.equals(window) && isActivity(pkg, cls)) handler.removeCallbacks(stockHomeBack);
+            if (!stockHomePackage.equals(window) && activity) handler.removeCallbacks(stockHomeBack);
+        }
+    }
+
+    /** After a redirect, does a window of another package mean the person opened something? An activity does. So
+     *  does any window of a package hidden from this launcher by package visibility (a system screen with no
+     *  launcher entry), which answers "not found" for its activities too. A view, pane or dialog of an app that
+     *  can be read does not. */
+    static boolean movedOn(boolean activity, boolean packageSeen) {
+        return activity || !packageSeen;
+    }
+
+    private boolean packageSeen(String pkg) {
+        try {
+            getPackageManager().getApplicationInfo(pkg, 0);
+            return true;
+        } catch (PackageManager.NameNotFoundException hidden) {
+            return false;
         }
     }
 
