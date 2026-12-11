@@ -8,12 +8,8 @@
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/haier-s4-50/debloat.txt com.google.android.tvlauncher
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
 #
-# ADB: Settings > Device Preferences > About > Build (seven presses), then Developer options > USB debugging or
-# Wireless debugging. There is no separate Network debugging switch: while USB debugging is on, adbd also listens on
-# port 5555 (plaintext; the firmware sets service.adb.tcp.port=5555), across reboots. Wireless debugging switches
-# itself off at every boot. When you are done: "Revoke USB debugging authorizations" (this drops the session), then
-# switch USB debugging off with the remote. tools/adb-closed.py <tv ip> reported 5555 closed, and still closed after
-# a reboot.
+# ADB was closed after the run: authorizations revoked and USB debugging switched off with the remote (Wireless
+# debugging switches itself off at every boot); tools/adb-closed.py <tv ip> reported it closed, also after a reboot.
 #
 # Rebooted three times while the list grew: after the Haier batches, after the Google and ad-services batches, and
 # after the launcher. After each one every package applied so far stayed disabled, Wi-Fi came back on its own and

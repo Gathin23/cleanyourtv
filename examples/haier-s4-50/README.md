@@ -35,11 +35,9 @@ and after the launcher, and the set was rebooted after each of those three steps
   instead.
 - **The "Shop" tab is the stock launcher's own.** Disabling `com.google.android.videos` does not remove it; it
   goes only with `com.google.android.tvlauncher`.
-- **ADB:** Developer options has USB debugging and Wireless debugging but no Network debugging switch. While USB
-  debugging is on, adbd also listens on port 5555 (plaintext, `service.adb.tcp.port=5555`), across reboots;
-  Wireless debugging switches itself off at every boot. Revoking the authorizations drops the ADB session at once,
-  so switch USB debugging off with the remote afterwards; `tools/adb-closed.py <tv ip>` then reported 5555 closed,
-  also after a reboot.
+- **Closing ADB:** Developer options has no separate Network debugging switch; switching USB debugging off is what
+  closed network ADB on this set. Revoking the authorizations drops the ADB session at once, so do that last and
+  switch USB debugging off with the remote; `tools/adb-closed.py <tv ip>` then reported it closed, also after a reboot.
 - **Standby:** right after it is switched off the set stays reachable on the network (Low Power Standby), and the
   phone-remote protocol (`com.google.android.tv.remote.service`) can switch it back on. After some hours it drops
   into a deeper standby where the Wi-Fi chip answers only ARP; a Wake-on-LAN magic packet to its Wi-Fi MAC brings
