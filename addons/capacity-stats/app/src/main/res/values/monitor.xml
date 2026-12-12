@@ -1,0 +1,17 @@
+<resources>
+    <string name="monitor_title">MEMORY MONITOR</string>
+    <string name="processor">PROCESSOR / FIRMWARE</string>
+    <string name="processor_cores">%1$d cores · %2$s</string>
+    <string name="app_abi">%1$d-bit app · %2$s</string>
+    <string name="cpu_restricted">CPU utilization is restricted by Android.</string>
+    <string name="ram_summary">RAM used: %1$d / %2$d MiB</string>
+    <string name="ram_note">Available RAM includes reclaimable caches.</string>
+    <string name="top_title">TOP RAM · ANDROID PROCESSES · LAST PSS SAMPLE</string>
+    <string name="pss">PSS MiB</string>
+    <string name="sample_age">AGE</string>
+    <string name="process">PROCESS</string>
+    <string name="monitor_note">Read-only · PSS is not RSS · Refresh: 10 s</string>
+    <string name="monitor_status">%1$d processes · Read %2$s · Refresh: 10 s\nPSS = proportional RAM; AGE = sample age, not live.</string>
+    <string name="permission_needed">Top RAM needs diagnostic access. See Capacity Stats setup.</string>
+    <string name="no_samples">Android has not reported PSS samples yet.</string>
+</resources>

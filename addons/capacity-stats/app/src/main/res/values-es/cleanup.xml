@@ -1,0 +1,19 @@
+<resources>
+    <string name="close_apps">Cerrar apps en segundo plano</string>
+    <string name="exceptions">Excepciones</string>
+    <string name="exceptions_title">Excepciones · marcadas = conservar</string>
+    <string name="app_settings">Ajustes de apps</string>
+    <string name="settings_title">Elige una app · luego Forzar detención en Ajustes</string>
+    <string name="settings_missing">Esta TV no abre la ficha de la app. Abre Ajustes → Apps manualmente.</string>
+    <string name="save">Guardar</string>
+    <string name="review">Revisar</string>
+    <string name="choose_close">Apps de TV con proceso activo · seleccionar</string>
+    <string name="app_protected"> · protegida</string>
+    <string name="app_excepted"> · excepción</string>
+    <string name="app_manual"> · Ajustes</string>
+    <string name="no_candidates">No hay apps de TV activas que coincidan. Los procesos en caché cuentan como activos. Home y los servicios esenciales están protegidos.</string>
+    <string name="cleanup_unsupported">Android 14 y posteriores impiden que esta app cierre otras aplicaciones.</string>
+    <string name="cleanup_playing">Hay audio en reproducción. Detén la reproducción antes de cerrar apps en segundo plano.</string>
+    <string name="cleanup_preview">¿Solicitar el cierre de estas apps en segundo plano? Se puede perder el estado no guardado. Algunos firmwares ignoran las solicitudes. Usa Ajustes de apps → Forzar detención para cerrarlas manualmente. Se conservan los datos y la caché en disco.</string>
+    <string name="cleanup_result">Solicitudes enviadas: %1$d · Errores de permiso: %2$d\nRAM disponible: %3$d → %4$d MiB\nEl cierre no está confirmado. El firmware puede ignorarlo o reiniciar las apps. Si siguen abiertas, usa Ajustes de apps → Forzar detención. El cambio de RAM es una lectura del sistema, no memoria liberada garantizada.</string>
+</resources>
