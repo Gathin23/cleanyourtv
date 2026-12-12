@@ -100,6 +100,18 @@ public class HomeKeyServiceTest {
         assertFalse(HomeKeyService.redirectAgain(false, false, 0));
     }
 
+    @Test public void aPaneOfTheAppBeingLeftKeepsTheSecondLook() {
+        // Moonfin's FrameLayout, 0.8 s after Home: no activity, of a package the launcher can read.
+        assertFalse(HomeKeyService.movedOn(false, true));
+    }
+
+    @Test public void anotherScreenOrAHiddenPackageCancelsIt() {
+        assertTrue(HomeKeyService.movedOn(true, true));
+        // Hidden by package visibility: "not found" says nothing about whether it is an activity.
+        assertTrue(HomeKeyService.movedOn(false, false));
+        assertTrue(HomeKeyService.movedOn(true, false));
+    }
+
     @Test public void voiceSearchResultsInTheStockHomeStay() {
         String stock = "com.google.android.apps.tv.launcherx";
         assertTrue(HomeKeyService.opensStockHome(HomeKeyService.ASSISTANT_PACKAGE, stock));
