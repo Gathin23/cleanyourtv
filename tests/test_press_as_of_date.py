@@ -77,8 +77,9 @@ ARTICLE_MONTHS = {name: number for number, name in enumerate(
 # German "31. Oktober", Ukrainian "31 жовтня" (genitive), Turkish "31 Ekim", Portuguese "31 de outubro",
 # Uzbek "31-oktabr" (README.uz.md writes the day and the month joined by a hyphen), French "9 novembre",
 # Spanish "9 de noviembre" (README.es.md, which is not the Portuguese "novembro"), Hebrew "14 בנובמבר"
-# (README.he.md, where the month carries the ב prefix a Hebrew date puts in front of it) and Greek
-# "14 Νοεμβρίου" (README.el.md, the genitive a Greek date uses).
+# (README.he.md, where the month carries the ב prefix a Hebrew date puts in front of it), Greek
+# "14 Νοεμβρίου" (README.el.md, the genitive a Greek date uses) and Hungarian "2026. december 6-i"
+# (README.hu.md, year first and the day after the month).
 MONTHS = (
     ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
      "November", "December"),
@@ -103,6 +104,8 @@ MONTHS = (
      "בנובמבר", "בדצמבר"),
     ("Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου",
      "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"),
+    ("január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember",
+     "október", "november", "december"),
 )
 
 
@@ -156,7 +159,8 @@ def clause_date(clause):
     "rakamlar 31 Ekim 2026 itibarıyla" and "dados de 31 de outubro de 2026" without a rule per language.
     The year is read before the month too when it is not after it: README.uz.md writes
     "(raqamlar 2026-yil 31-oktabr holatiga)", the year first, so looking only after the month read that
-    page as dating nothing at all.
+    page as dating nothing at all. The day is read after the month too when it is not before it:
+    README.hu.md writes "(a számok 2026. december 6-i állapot szerint)", year, month, day.
     """
     if not clause:
         return None
@@ -167,7 +171,8 @@ def clause_date(clause):
         if match:
             found.append((match.start(), match.end(), month))
     for start, end, month in sorted(found):
-        day = re.search(r"(\d{1,2})\D{0,8}$", low[:start])
+        day = (re.search(r"(\d{1,2})\D{0,8}$", low[:start])
+               or re.search(r"^\D{0,8}?(\d{1,2})(?!\d)", low[end:]))
         year = re.search(r"\d{4}", low[end:]) or re.search(r"\d{4}", low[:start])
         if day and year:
             return (int(year.group()), month, int(day.group(1)))
@@ -232,7 +237,8 @@ class TreeTest(unittest.TestCase):
 
     def test_the_pages_that_date_the_numbers_today(self):
         self.assertEqual(
-            {"README.md", "README.de.md", "README.el.md", "README.es.md", "README.fr.md", "README.he.md", "README.nl.md",
+            {"README.md", "README.de.md", "README.el.md", "README.es.md", "README.fr.md", "README.he.md", "README.hu.md",
+             "README.nl.md",
              "README.pt-BR.md", "README.tr.md", "README.uk.md", "README.uz.md"},
             {name for name, _ in dated_pages()},
             "the front pages that close the coverage sentence with a date; a translation that copies the "
@@ -263,6 +269,7 @@ class ReaderTest(unittest.TestCase):
             "README.tr.md": (2026, 12, 6),
             "README.pt-BR.md": (2026, 12, 6),
             "README.uz.md": (2026, 12, 6),
+            "README.hu.md": (2026, 12, 6),
         }
         for name, date in expected.items():
             text = (ROOT / name).read_text(encoding="utf-8")
