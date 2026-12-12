@@ -44,6 +44,8 @@ import java.util.Set;
  *
  * With home_long_press_home set, it takes every Home press, so one held past the long-press timeout opens this launcher
  * instead of Android's ALL_APPS action, which nothing answers once the stock launcher is disabled (Philips TPM191E).
+ * An app_keys hold entry for Home (hold:KEYCODE_HOME:notifications) then runs on a held press, and a tap still opens Home
+ * (or runs Home's own tap entry, when app_keys has one).
  *
  * Enable over adb:
  *   settings put secure enabled_accessibility_services com.gathin.tvhome/.HomeKeyService
@@ -295,11 +297,13 @@ public class HomeKeyService extends AccessibilityService {
                 holdAppScancodes.get(event.getScanCode()))) return true;
         // A keycode app_keys entry with a tap target wins over the Settings keycodes (InputKeyService opens it too, and
         // RemoteKeys answers a press once), but not over a button named in settings_key_scancodes. A hold-only entry
-        // leaves the tap to Settings and still runs its hold.
+        // leaves the tap to Settings and still runs its hold, and with home_long_press_home one on Home leaves the tap to Home.
         boolean settingsKey = isSettingsKey(event);
         String tap = inFront(appKeys, frontAppKeys, event.getKeyCode());
         String hold = holdAppKeys.get(event.getKeyCode());
-        if ((!settingsKey || (tap != null && !isSettingsScancode(event))) && RemoteKeys.handle(this, event, tap, hold)) {
+        boolean homeHold = holdOnlyHome(homeLongPressHome, event.getKeyCode(), tap, hold);
+        if (!homeHold && (!settingsKey || (tap != null && !isSettingsScancode(event)))
+                && RemoteKeys.handle(this, event, tap, hold)) {
             return true;
         }
         // The stock launcher handled the remote's Settings button; with it disabled the button does nothing.
@@ -320,8 +324,15 @@ public class HomeKeyService extends AccessibilityService {
             }
             return true;
         }
-        // home_long_press_home: Android never sees the Home key, so a held press cannot turn into ALL_APPS.
+        // home_long_press_home: Android never sees the Home key, so a held press cannot turn into ALL_APPS. A hold-only
+        // app_keys entry runs on a held press instead (the system's panel, say), and a tap opens Home as before. Which
+        // of the two a press was is RemoteKeys' answer: the event's own down time can be another key's, and an UP sent
+        // before HOLD_MS can arrive after the hold ran.
         if (homeLongPressHome && event.getKeyCode() == KeyEvent.KEYCODE_HOME) {
+            if (homeHold) {
+                RemoteKeys.handle(this, event, null, hold);
+                if (RemoteKeys.held(event)) return true;
+            }
             if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
             return true;
         }
@@ -585,6 +596,15 @@ public class HomeKeyService extends AccessibilityService {
 
     static boolean isShortPress(long downTime, long upTime, long longPressTimeout) {
         return upTime - downTime < longPressTimeout;
+    }
+
+    /**
+     * home_long_press_home with an app_keys hold entry on Home and no tap entry, as "hold:KEYCODE_HOME:notifications":
+     * this helper keeps the tap, so it still opens Home, as a hold-only entry on the Settings key leaves the tap to
+     * Settings. Without the switch, or with a tap entry, the press is RemoteKeys' own.
+     */
+    static boolean holdOnlyHome(boolean homeLongPressHome, int keyCode, String tap, String hold) {
+        return homeLongPressHome && keyCode == KeyEvent.KEYCODE_HOME && tap == null && hold != null;
     }
 
     private void openHome() {
