@@ -19,6 +19,35 @@ unit on the same `RTT2.211214.001.933` build.
 The debloat list disables 21 packages. Prime Video and YouTube Music are commented out because this owner uses
 them.
 
+## A second unit: the Input button needs `handle_view_inputs`
+
+A second MiTV-MSSP2 on the same `RTT2.211214.001.933` build, set up on 2026-11-20 over Wi-Fi with nothing on
+its USB ports. It had these packages from the list disabled: the telemetry and content-row sections as they
+are, plus TV Manager, the print spooler, Play Games and Play Movies. Mi Music, Mi Gallery and the Mi video
+player were kept because this owner uses them, and DocuBay was not installed. The reference launcher was
+then installed with `launcher/build-and-install.sh`, which disabled `com.google.android.tvlauncher`.
+
+On this unit, the remote's Input button did nothing anywhere: on Home, inside apps and in Live TV.
+`dumpsys window policy` routes `KEYCODE_TV_INPUT` to
+`com.xiaomi.android.tvsetup.partnercustomizer/.GlobalKeyReceiver`, and `logcat` showed each press as:
+
+```
+MiTVWindowPolicyInjector: mKeyHandlerManager.handleAction178
+GlobalKey: receive KEYCODE_TV_INPUT start activity
+ActivityTaskManager: START u0 {act=com.android.tv.action.VIEW_INPUTS flg=0x10000000} from uid 1000
+GlobalKey: ActivityNotFound
+```
+
+The receiver starts a `VIEW_INPUTS` intent with no component in it, and nothing answered it once
+`tvlauncher` was disabled. `handle_view_inputs` set to `true` in `config.xml` (or in a theme's
+`config.json`) fixes it, with no key helper: `cmd package query-activities -a
+com.android.tv.action.VIEW_INPUTS` then lists `com.gathin.tvhome/.InputsRequestActivity`. Checked on the real
+remote: the Input button opened the launcher's Inputs menu on Home and inside an app, picking an HDMI port
+switched to it, and holding Volume Up still ramped.
+
+This report does not explain why the Input button worked on the first unit without the switch.
+These are observations from one setup session, not several days of use.
+
 ## The updater re-enables PatchWall and Mi TV+
 
 The Xiaomi updater (`com.xiaomi.mitv.updateservice`) was kept for firmware updates. In the first hour it
