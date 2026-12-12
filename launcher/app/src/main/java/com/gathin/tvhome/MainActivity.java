@@ -52,7 +52,9 @@ import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
+import android.util.Log;
 import android.util.TypedValue;
+import android.view.Display;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -374,6 +376,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private RecyclerView.OnScrollListener pendingFocusScroll;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
+    /**
+     * Notices a window that skips every draw although the screen is on (DrawStall). Static, so the once-a-minute
+     * limit outlives the new Home that cures it.
+     */
+    private static final DrawStall DRAW_STALL = new DrawStall();
+    private final Runnable checkDrawStall = this::recoverFromDrawStall;
+    /** A frame soon after Home comes back, so a stall shows before anyone presses a key (DrawStall). */
+    private final Runnable probeFrame = () -> root.invalidate();
+    /** DrawStall's frame listeners: added in onCreate, removed in onDestroy, as recreate() keeps the window. */
+    private final ViewTreeObserver.OnPreDrawListener stallPreDraw = () -> {
+        // The traversal before this one never drew: check once this one is done (the post runs after it).
+        if (DRAW_STALL.onPreDraw()) {
+            handler.removeCallbacks(checkDrawStall);
+            handler.post(checkDrawStall);
+        }
+        return true;
+    };
+    private final ViewTreeObserver.OnDrawListener stallDraw = DRAW_STALL::onDraw;
     /** Refreshes the network pill when the connection changes: at boot Wi-Fi often connects after Home is shown. */
     private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
         @Override
@@ -518,6 +538,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         coocaaSources = cfg.coocaaSources;
 
         root = findViewById(R.id.root);
+        ViewTreeObserver frames = root.getViewTreeObserver();
+        frames.addOnPreDrawListener(stallPreDraw);
+        frames.addOnDrawListener(stallDraw);
         root.setBackgroundColor(cfg.backgroundColor);
         // root fills the window with an opaque colour (Config keeps background_color opaque), so the window's own
         // black under it is a second full-screen fill on every frame for nothing. The starting window still uses
@@ -1140,6 +1163,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         restartIdleClock();
+        // The first frame back is drawn even by a window that thinks the screen is off; two more after it show
+        // whether this one draws at all (DrawStall).
+        DRAW_STALL.reset();
+        root.removeCallbacks(probeFrame);
+        root.postDelayed(probeFrame, 1_000L);
+        root.postDelayed(probeFrame, 1_500L);
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
         switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
@@ -1349,6 +1378,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         RemoteKeys.release(this);
         cancelHoldOk();
         root.removeCallbacks(showIdleClock);
+        root.removeCallbacks(probeFrame);
+        handler.removeCallbacks(checkDrawStall);
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
         stopAmbientAnimation();
@@ -1384,6 +1415,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         android.app.ActivityManager.RunningAppProcessInfo state = new android.app.ActivityManager.RunningAppProcessInfo();
         android.app.ActivityManager.getMyMemoryState(state);
         if (MemoryTrimPolicy.shouldRelease(state.lastTrimLevel, started)) onTrimMemory(state.lastTrimLevel);
+    }
+
+    /**
+     * Two frames in a row never drew while Home is in front and the screen is on (DrawStall): the window still
+     * thinks the screen is off, and keys reach a Home nobody can see change. Only a new window reads the display
+     * again, and recreate() cannot give one: from Android 12 it relaunches an activity that is not stopped in its
+     * old window. A new Home in a cleared task does (a new window, same process, on a TCL 98QM851G, Android 14).
+     */
+    private void recoverFromDrawStall() {
+        if (!resumed || isFinishing() || !hasWindowFocus()) return;
+        Display display = root.getDisplay();
+        boolean displayOn = display != null && display.getState() == Display.STATE_ON;
+        if (!DRAW_STALL.shouldRebuild(displayOn, SystemClock.elapsedRealtime())) return;
+        Log.w("TvHome", "draw stall: new Home");
+        startActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME).setClass(this, MainActivity.class)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
     }
 
     /**
@@ -1439,7 +1486,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onDestroy() {
         super.onDestroy();
         ViewTreeObserver tree = getWindow().getDecorView().getViewTreeObserver();
-        if (tree.isAlive()) tree.removeOnGlobalFocusChangeListener(glassFocusListener);
+        if (tree.isAlive()) {
+            tree.removeOnGlobalFocusChangeListener(glassFocusListener);
+            tree.removeOnPreDrawListener(stallPreDraw);
+            tree.removeOnDrawListener(stallDraw);
+        }
         RemoteKeys.release(this);
         cancelHoldOk();
         if (gameDay != null) gameDay.shutdown();
