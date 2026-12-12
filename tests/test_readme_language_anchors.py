@@ -19,6 +19,7 @@ Run from the repository root: python3 -m unittest discover -s tests -v
 import re
 import sys
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 from urllib.parse import unquote
@@ -44,7 +45,8 @@ def slug(heading):
     text = HTML_TAG.sub("", text)
     text = EMPHASIS.sub("", text)
     text = text.strip().lower()
-    text = NOT_IN_SLUG.sub("", text)
+    # GitHub keeps combining marks (Bengali, Thai and other vowel signs); Python's \w does not match them.
+    text = "".join(c if unicodedata.category(c).startswith("M") else NOT_IN_SLUG.sub("", c) for c in text)
     return text.replace(" ", "-")
 
 
@@ -106,6 +108,10 @@ class CheckerTest(unittest.TestCase):
 
     def test_a_link_to_a_heading_the_page_has_is_not_reported(self):
         self.assertEqual([], dead_anchors("# Snel aan de slag\n\nTerug naar [de start](#snel-aan-de-slag).\n"))
+
+    def test_vowel_signs_stay_in_the_slug(self):
+        # GitHub builds #দ্রুত-শুরু for this heading; dropping the vowel signs would give #দরত-শর.
+        self.assertEqual([], dead_anchors("## দ্রুত শুরু\n\n[দ্রুত শুরু](#দ্রুত-শুরু)\n"))
 
     def test_an_english_anchor_over_a_translated_heading_is_reported(self):
         self.assertEqual(["#quick-start"],
