@@ -1,0 +1,61 @@
+# T-Mobile TV Box HY44G (Skyworth HY4403-DT-CZ-SK, device HY44G, board HY44GX4), Android TV 12
+# (SDK 31), build STTC.230104.002.C3.4.4_20250729 release-keys, 1.9 GB RAM, wired Ethernet (eth0).
+# A T-Mobile CZ/SK streaming set-top box, not a TV: it registers no HDMI, AV or DVB hardware input
+# (dumpsys tv_input is empty; the only TvInputService is the unused DVB one), so there is no input
+# driver or tuner to protect.
+#
+# Apply: TV_HOST=<box ip> TVINPUT_ALLOW=1 tools/disable.sh examples/t-mobile-hy44g/debloat.txt
+# Undo:  TV_HOST=<box ip> tools/restore.sh examples/t-mobile-hy44g/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out anything you use.
+#
+# TVINPUT_ALLOW=1 is needed for two shared-UID packages below (com.android.wallpaperbackup and
+# android.autoinstalls.config.dt.cz.sk.hy44g): tools/disable.sh cannot read their permissions for the
+# input-driver check. Both were checked by hand first and this box has no hardware input regardless.
+#
+# Home: install the replacement launcher first with launcher/build-and-install.sh. Once the new Home is
+# confirmed, that script disables com.google.android.tvlauncher; the stock launcher is not in this list.
+# The box's Live TV app and DVB input/provider services are kept (see below).
+#
+# Rebooted several times with the list applied, the owner's own restart included: all 11 packages stayed
+# disabled, the replacement launcher came back as Home, Ethernet and the remote kept working, and YouTube
+# and Magenta TV still played.
+#
+# Kept on purpose, so the box keeps working:
+# - Play Store, Play Services, Google keyboard and TalkBack/TTS.
+# - Chromecast: com.google.android.tungsten.setupwraith holds the casting credentials and
+#   com.google.android.apps.mediashell is the receiver.
+# - com.google.android.tv.remote.service: Google TV phone remote and the voice-remote IME bridge.
+# - com.google.android.backdrop: ambient screensaver.
+# - com.droidlogic.otaupgrade, com.sdt.dt.dms.server: firmware updater and operator device management.
+# - com.sdt.frontpanelledsservice, com.sdt.dt.czsk.rcupair, com.pt.tech4home.aidlapp and
+#   com.droidlogic.ble: front panel, Bluetooth remote pairing/global keys and the remote bridge.
+# - com.sdt.dt.platform.keyboard: on-screen keyboard layouts.
+# - com.google.android.tv.dtvinput, com.google.android.tv.dtvprovider.service and com.sdt.dt.cbs.dtvsetup:
+#   the DVB input/provider and setup, kept even though this box has no tuner hardware.
+#
+# Netflix is not disabled: Skyworth firmware re-enables it at every boot
+# (setNetflixApplicationEnabledOrDisableSetting SHOW_NETFLIX STATE_ENABLED, which also resets the
+# global show_netflix setting to 1), so pm disable-user only holds until the next restart. Hide or
+# remove its Home tile in the launcher instead.
+#
+# --- Google extras not used on this box ---
+com.google.android.partnersetup
+com.google.android.onetimeinitializer
+com.android.statementservice
+com.android.dreams.basic
+com.android.wallpaperbackup
+com.android.managedprovisioning
+com.android.hotspot2.osulogin
+com.google.android.syncadapters.calendar
+com.google.android.tvrecommendations
+
+# --- Skyworth / T-Mobile operator layer ---
+android.autoinstalls.config.dt.cz.sk.hy44g
+com.sdt.customization
+
+# Owner choices, left commented out: uncomment what you do not use.
+# com.google.android.katniss                  # Google Assistant voice search
+# com.canalplus.canalplus                     # Canal+
+# com.disney.disneyplus                       # Disney+
+# com.wbd.stream                              # Max / HBO Max
+# com.google.android.youtube.tvmusic          # YouTube Music
