@@ -45,11 +45,29 @@ firmware: factory-mode steps tried here did not expose ADB either.
 like) over the shell to hunt for a switch. On some boards that sets a factory-mode flag the shell
 cannot undo ([PROMPT.md](../../PROMPT.md)).
 
-What worked on this unit: install the third-party **LM Ultimate** app on the TV, then use its
-built-in **enable stock launcher** action. That step indirectly turned ADB on (port **5555**
-answered afterwards), without a Developer options toggle in Settings. Treat that only as an
-observed route for this modded build — not a general Hisense recipe — and close debugging when
-the work is done (`tools/adb-closed.py <tv ip>` after switching it off and rebooting).
+### LM Ultimate does **not** turn ADB on
+
+An early guess on this unit was that the third-party **LM Ultimate** app
+(`com.wolf.lmu`, checked as **v1.0.1**) opened ADB when its **Enable Stock Launcher** button was
+used. Decompiling that APK shows the opposite:
+
+- The button starts `AdbShell`, which is a **local ADB client**: it connects to
+  `127.0.0.1:5555` over the ADB protocol and opens a `shell:` stream.
+- While connecting it shows *"Please make sure USB Debugging is turned on"*. If the connect
+  fails, it offers **"Open ADB Settings"**
+  (`android.settings.APPLICATION_DEVELOPMENT_SETTINGS`) and the string
+  *"Try re-enabling ADB Debugging in Settings…"*.
+- Manifest permissions are only `INTERNET` and `PACKAGE_USAGE_STATS` — nothing that can write
+  `adb_enabled` or open the debug port by itself.
+- After a successful connect, **Enable Stock Launcher** runs shell commands equivalent to
+  `pm enable <pkg>` for HOME packages previously recorded when **Disable Stock Launcher** ran
+  `pm disable-user --user 0 <pkg>` (command strings are Base64-wrapped in the APK). Disable also
+  grants appwidget bind to `com.wolf.firelauncher` / `com.wolf.gtvlauncher`.
+
+So LM Ultimate **requires ADB (port 5555) to be listening already**; it only uses that shell to
+enable or disable stock Home packages. It does not explain how debugging first became available on
+this modded build. How ADB was opened here is still unknown; close it when the work is done
+(`tools/adb-closed.py <tv ip>` after switching debugging off and rebooting).
 
 ## Do not do these
 
