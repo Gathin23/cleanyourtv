@@ -219,6 +219,13 @@
          global_keys.xml, no vendor input picker). Off by default: a TV with its own input picker would otherwise
          get a chooser on every press. Also "handle_view_inputs": true in a theme's config.json. -->
     <bool name="handle_view_inputs">false</bool>
+    <!-- A direct-boot-aware Home entry (BootHomeActivity) that forwards to MainActivity after unlock, for
+         firmware that starts Home while the user is still locked and would otherwise pick a stock launcher
+         that declares directBootAware (Hisense/VIDAA JuUI). Off by default: when off, BootHomeActivity stays
+         disabled in the manifest so every other TV keeps the same HOME candidates. Also
+         "boot_direct_home": true in a theme's config.json. Do not put directBootAware on MainActivity itself:
+         Config.load reads credential-encrypted SharedPreferences and crashes before unlock. -->
+    <bool name="boot_direct_home">false</bool>
     <!-- Remote buttons that open an app, as "keycode:package" or "KEYCODE_NAME:package" (INPUT_KEY_SERVICE=1 or
          HOME_KEY_SERVICE=1; both read this one list, and a theme's config.json can set it too). On Google TV the
          YouTube button sends 190 (KEYCODE_BUTTON_3) to the stock launcher, so it does nothing once launcherx

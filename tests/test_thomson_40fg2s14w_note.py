@@ -204,29 +204,36 @@ class DirectBootClaimTest(unittest.TestCase):
         self.aware = [name for name, _, aware in self.components if aware]
 
     def test_the_manifest_is_one_home_activity_a_second_component_marks_aware(self):
-        # Both facts the corrected bullet rests on. If either changes, the bullet and the note have
-        # to be read again rather than left describing a launcher that no longer exists.
+        # Facts the corrected bullet rests on. MainActivity answers HOME and is not direct-boot-aware.
+        # BootHomeActivity is an optional second HOME (disabled unless boot_direct_home), and it is aware —
+        # that does not change the PARTIALLY package answer or the CVTE recipe for sets with no FallbackHome.
         self.assertGreaterEqual(len(self.components), 8, "the manifest read as almost nothing")
-        self.assertEqual(len(self.home), 1, "the launcher declares one HOME activity")
-        self.assertTrue(self.aware, "no component declares directBootAware: the answer is not PARTIALLY")
-        self.assertNotIn(self.home[0], self.aware,
-                         "the launcher's HOME activity now declares directBootAware: the CVTE bullet and "
+        self.assertIn(".MainActivity", self.home, "MainActivity must still declare HOME")
+        self.assertNotIn(".MainActivity", self.aware,
+                         "MainActivity now declares directBootAware: the CVTE bullet and "
                          "docs/devices/thomson-40fg2s14w.md have to be updated with it")
+        self.assertTrue(self.aware, "no component declares directBootAware: the answer is not PARTIALLY")
+        if ".BootHomeActivity" in self.home:
+            self.assertIn(".BootHomeActivity", self.aware,
+                          "BootHomeActivity declares HOME but not directBootAware")
 
     def test_the_bullet_names_the_component_that_carries_the_flag(self):
         cvte = cvte_bullet()
-        for name in self.aware:
+        # BootHomeActivity is opt-in and disabled by default; the PARTIALLY claim still rests on the
+        # always-on aware components the bullet already names (HomeKeyService, GuardRevival).
+        always_on = [name for name in self.aware if name != ".BootHomeActivity"]
+        self.assertTrue(always_on, "expected at least one always-on directBootAware component")
+        for name in always_on:
             with self.subTest(component=name):
                 self.assertIn(name.lstrip("."), cvte.replace("`", ""),
                               "the bullet must say which component is direct-boot aware")
 
     def test_the_bullet_names_the_home_activity_that_does_not(self):
         cvte = cvte_bullet().replace("`", "")
-        self.assertIn(self.home[0].lstrip("."), cvte,
+        self.assertIn("MainActivity", cvte,
                       "the bullet must name the Home activity it is talking about")
         self.assertIn("PARTIALLY_DIRECT_BOOT_AWARE", cvte,
                       "the package-level answer has to be in the bullet, or a reader takes it as a yes")
-
 
 class ManifestReaderTest(unittest.TestCase):
     """`manifest_components()` must report a real problem, not pass by reading nothing."""

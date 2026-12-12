@@ -1002,7 +1002,10 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   answers HOME, does not declare it. The second command below therefore prints
   `PARTIALLY_DIRECT_BOOT_AWARE` for this launcher and cannot say whether Home exists before the
   unlock; on a set with no `FallbackHome`, the first command is the one that decides. Check both
-  before disabling the stock launcher:
+  before disabling the stock launcher. Firmware that starts Home while the user is still locked and
+  then picks a stock launcher that is direct-boot-aware (Hisense/VIDAA JuUI) can turn on
+  `boot_direct_home`, which enables the disabled `BootHomeActivity` entry instead of putting
+  `directBootAware` on `MainActivity` itself:
   ```sh
   tools/tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
   tools/tv.py 'dumpsys package <new.launcher.package> | grep -o "[A-Z_]*DIRECT_BOOT_AWARE"'
