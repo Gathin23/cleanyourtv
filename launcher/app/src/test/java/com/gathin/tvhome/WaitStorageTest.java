@@ -37,4 +37,28 @@ public class WaitStorageTest {
         assertTrue("storage timeout must be under 60 s, got " + STORAGE_TIMEOUT_MS + " ms",
                 STORAGE_TIMEOUT_MS < 60_000L);
     }
+
+    @Test
+    public void waitsOnlyOncePerProcess() {
+        assertTrue(StorageWait.shouldWait(true, false));
+        assertFalse("a recreated Home must not wait again", StorageWait.shouldWait(true, true));
+        assertFalse(StorageWait.shouldWait(false, false));
+    }
+
+    @Test
+    public void adoptedStorageBroadcastsAreListenedFor() {
+        java.util.List<String> actions = java.util.Arrays.asList(StorageWait.APPS_ACTIONS);
+        assertTrue(actions.contains("android.intent.action.EXTERNAL_APPLICATIONS_AVAILABLE"));
+        assertTrue(actions.contains("android.intent.action.EXTERNAL_APPLICATIONS_UNAVAILABLE"));
+    }
+
+    @Test
+    public void appsBroadcastEndsWaitOnlyWhileWaiting() {
+        for (String action : StorageWait.APPS_ACTIONS) {
+            assertTrue(StorageWait.endsWait(action, true));
+            assertFalse("late availability is a plain package change", StorageWait.endsWait(action, false));
+        }
+        assertFalse(StorageWait.endsWait("android.intent.action.PACKAGE_ADDED", true));
+        assertFalse(StorageWait.endsWait(null, true));
+    }
 }
