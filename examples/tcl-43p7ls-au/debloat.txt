@@ -1,0 +1,83 @@
+# TCL 43P7LS, Australia (2026, device G10, product G10_4K_GB_NF_32BIT, model "Smart TV", Realtek rtd6748, 1.8 GB RAM)
+# Android 12 (Google TV, SDK 31), firmware STT2.230203.001 (incremental AS50), software V8-R75PT01-LF1V545
+# Same G10 platform and build as examples/tcl-g10-google-tv, examples/tcl-43p7l and examples/tcl-55p8ls.
+# Applied 2026-12-10 in small batches with a screenshot after each, with the Clean Your TV launcher as Home.
+# Lived with for two days (2026-12-10 to 2026-12-12) across multiple reboots on Wi-Fi with an HDMI ARC/eARC
+# speaker: every package below, Home and Wi-Fi held across every reboot; nothing was re-enabled by firmware.
+# Remote buttons, volume_pauses_filter, Power button IR behavior and show_stats notes: README.md.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-43p7ls-au/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-43p7ls-au/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# ADB: Settings > System > Developer options, switch USB debugging (and Network debugging if shown) on,
+# then switch both off, revoke USB debugging authorizations, reboot and confirm with tools/adb-closed.py <tv ip>.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx. Live TV / HDMI app: com.tcl.tv.
+# Keep (never disable): com.tcl.tv, com.tcl.tvinput, com.tcl.suspension (Input panel), com.tcl.dashboard,
+# com.tcl.autopair, com.tcl.systemserver, com.tcl.providers.config, com.tcl.initsetup, com.tcl.globalkeyoverlay,
+# com.tcl.inputmethod.international (keyboard), com.tcl.hearaid, com.tcl.android.webview, all com.realtek.*,
+# com.tvos and com.android.tv.settings. Never launch com.tcl.factory.view (factory package).
+# Kept by choice on this unit: com.tcl.ttvs (firmware updates and AirPlay key), com.google.android.katniss
+# and com.google.android.tv.remote.service (Assistant mic and phone remote), com.tcl.airplay2 +
+# com.realtek.airplay2, com.google.android.apps.mediashell (Chromecast) and Netflix.
+#
+# Order:
+# 1. Install the launcher and confirm it starts (launcher/build-and-install.sh).
+# 2. setupwraith owned the saved Wi-Fi network on this unit (`dumpsys wifi | grep -o 'cname=[^ ]*'`).
+#    Forget and re-join the Wi-Fi network in Settings first so it belongs to com.android.tv.settings,
+#    or disabling setupwraith drops Wi-Fi and ADB.
+# 3. Before disabling dreamx, switch screensaver_components to com.gathin.tvhome/.ClockDream.
+
+# Telemetry and TCL account nags
+tv.samba.ssm.ui                             # Samba TV ACR viewing tracking (shipped enabled here)
+com.tcl.logkit                              # log capture and upload (shipped enabled here)
+com.google.android.feedback
+com.tcl.usercenter                          # TCL account sign-in nags
+com.tcl.useragreement                       # TCL end-user agreement screens, only needed during setup
+
+# TCL content, ads and silent installers
+com.tcl.waterfall.overseas                  # TCL Channel recommendation feed
+com.tcl.channelplus                         # TCL Live FAST channels
+com.tcl.tv.tclhome_passive                  # pushes TCL content to the home screen at boot
+com.tcl.partnercustomizer                   # TCL tweaks and TCL tab on the Google TV home
+com.tcl.interactive                         # TCL TIAS background service
+com.tcl.messagebox                          # TCL push messages and promos
+com.google.android.partnersetup             # partner attribution
+android.autoinstalls.config.google.gtvpai   # silently installs partner apps
+
+# Retail demo, cleaners and preloaded features
+com.tcl.exhibit                             # store retail demo
+com.tcl.esticker                            # store e-sticker
+com.tcl.hotelmenu                           # hotel-mode portal
+com.tcl.guard                               # TGuard memory "cleaner"
+com.tcl.ocean.instructions                  # e-manual
+com.tcl.repairguide
+com.tcl.smartalexa                          # Alexa integration
+com.tcl.t_solo                              # T-Solo Bluetooth "listen alone"
+com.tcl.UpdatePeripheral                    # TCL soundbar updater; re-enable to update one
+com.tcl.miracast                            # Miracast screen mirroring
+com.tcl.magiconnectfree                     # MagiConnect / T-Cast phone mirroring
+com.tcl.ui_mediaCenter                      # USB media player
+com.tcl.gamebar                             # console game-mode overlay
+com.google.android.marvin.talkback          # re-enable if you need the screen reader
+
+# Only after the new launcher is installed, Wi-Fi is re-joined under Settings, and ClockDream is set (see Order).
+# Disabling setupwraith frees Home for the replacement launcher, at the cost of Chromecast phone casting.
+com.google.android.tungsten.setupwraith
+com.google.android.apps.tv.launcherx
+com.google.android.apps.tv.dreamx           # stock Ambient Mode screensaver; set ClockDream first
+
+# Optional: off by choice on this unit (uncomment what you don't use)
+# com.tcl.ttvs                              # kept here: TCL analytics, but also firmware updater & AirPlay key
+# com.google.android.youtube.tv             # YouTube
+# com.google.android.youtube.tvmusic        # YouTube Music
+# com.amazon.amazonvideo.livingroom         # Prime Video
+# com.google.android.videos                 # Google TV / Play Movies
+# com.google.android.play.games             # Play Games
+# com.disney.disneyplus                     # Disney+
+# au.com.stan.and                           # Stan (Australia)
+# au.net.abc.iview                          # ABC iview (Australia)
+# com.sbs.ondemand.tv                       # SBS On Demand (Australia)
+# au.com.ninenow.ctv                        # 9Now (Australia)
+# au.com.tenplay                            # 10 Play (Australia)
+# com.swm.live                              # 7plus (Australia)
