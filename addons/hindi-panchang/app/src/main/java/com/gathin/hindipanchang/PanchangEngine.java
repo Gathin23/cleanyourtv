@@ -422,7 +422,7 @@ final class PanchangEngine {
         int[] sunTimes = computeSunriseSunset(date, place.latitude, place.longitude, zone);
         int sunriseMin = sunTimes[0];
         int sunsetMin = sunTimes[1];
-        int dayDurationMin = Math.max(120, sunsetMin - sunriseMin);
+        int dayDurationMin = sunsetMin - sunriseMin;
 
         ZonedDateTime sunriseZdt = date.atStartOfDay().plusMinutes(sunriseMin).atZone(zone);
         double jdSunrise = toJulianDay(sunriseZdt.toInstant().getEpochSecond());
