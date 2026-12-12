@@ -399,6 +399,16 @@
          HDMI 1 as connected and a device on HDMI 2 nowhere, while its CEC device list stays right. A device without
          CEC then shows no state at all. Off by default. Can also be set with "inputs_cec_state_only" in a theme. -->
     <bool name="inputs_cec_state_only">false</bool>
+    <!-- Switch to an HDMI input when a device on it comes on: its port goes from disconnected or standby to
+         connected while the screen is on, whether Home or another input is in front. Only for TVs whose input
+         service reports port states (dumpsys tv_input); CEC device inputs are left to the TV's own One Touch Play.
+         Off by default. Can also be set with "auto_switch_input" in a theme. -->
+    <bool name="auto_switch_input">false</bool>
+    <!-- For firmware that shows Home at every power-on even when an input was on screen (TCL Google TV): when the
+         TV went to sleep on an input this launcher opened, the Live TV app (live_tv_package) is brought back to the
+         front as the screen comes on, so it resumes that input. Off by default. Can also be set with
+         "resume_input_on_wake" in a theme. -->
+    <bool name="resume_input_on_wake">false</bool>
     <!-- Names under every tile, not only the focused one: unfocused names stay dimmed, the focused one is full white.
          With dock_row the band grows down to hold the dock's names too. -->
     <bool name="always_show_names">false</bool>
