@@ -10,9 +10,9 @@
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
 #
 # A box with no HDMI-in or tuner: leave live_tv_package empty in config.xml.
-# Stock launcher: com.droidlogic.mboxlauncher (build-and-install.sh asks for STOCK_LAUNCHER=com.droidlogic.mboxlauncher,
-# because Home resolves to it and it is not one of the launchers the script knows). It is the only app that
-# claims HOME, and the saved Wi-Fi network belongs to android.uid.system, so disabling it did not drop Wi-Fi.
+# Stock launcher: com.droidlogic.mboxlauncher (build-and-install.sh knows it by name, so a plain run disables
+# it once the new launcher is Home). It is the only app that claims HOME, and the saved Wi-Fi network
+# belongs to android.uid.system, so disabling it did not drop Wi-Fi.
 #
 # Kept on purpose: android.rockchip.update.service (firmware updater), the remote-mouse USB dongle's input services,
 # Play Store and Play Services, com.android.tv.settings, com.cyx.setupwizard, com.hkw.simplelauncher, the LED apps
