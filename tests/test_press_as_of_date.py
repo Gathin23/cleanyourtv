@@ -160,7 +160,9 @@ def clause_date(clause):
     The year is read before the month too when it is not after it: README.uz.md writes
     "(raqamlar 2026-yil 31-oktabr holatiga)", the year first, so looking only after the month read that
     page as dating nothing at all. The day is read after the month too when it is not before it:
-    README.hu.md writes "(a számok 2026. december 6-i állapot szerint)", year, month, day.
+    README.hu.md writes "(a számok 2026. december 6-i állapot szerint)", year, month, day. The day
+    before the month may not be the tail of that year: without the lookbehind, the last two digits of
+    "2026. " read as day 26 and the Hungarian clause parsed to 26 December instead of the 6th.
     """
     if not clause:
         return None
@@ -171,7 +173,7 @@ def clause_date(clause):
         if match:
             found.append((match.start(), match.end(), month))
     for start, end, month in sorted(found):
-        day = (re.search(r"(\d{1,2})\D{0,8}$", low[:start])
+        day = (re.search(r"(?<!\d)(\d{1,2})\D{0,8}$", low[:start])
                or re.search(r"^\D{0,8}?(\d{1,2})(?!\d)", low[end:]))
         year = re.search(r"\d{4}", low[end:]) or re.search(r"\d{4}", low[:start])
         if day and year:
@@ -287,6 +289,7 @@ class ReaderTest(unittest.TestCase):
             ("chiffres au 31 octobre 2026", (2026, 10, 31)),
             ("datos del 31 de octubre de 2026", (2026, 10, 31)),
             ("המספרים נכון ל־31 באוקטובר 2026", (2026, 10, 31)),
+            ("a számok 2026. december 6-i állapot szerint", (2026, 12, 6)),
         ):
             self.assertEqual(date, clause_date(clause), clause)
 
