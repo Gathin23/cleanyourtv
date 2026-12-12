@@ -28,10 +28,28 @@ vod and livetv.
 | Build description | `E5SPROSPH-user 14 UQ1A.240105.004.A1 07.02.70.202610280911 release-keys` |
 | Security patch | `2024-08-05` |
 | ABI | `arm64-v8a` |
-| Notes | Modded ROM on this unit: no Device Assistant / self-launch UI, and no `com.hisense.tv.protector` package |
+| Notes | Modded ROM on this unit: Settings cannot open Developer options / ADB directly; no Device Assistant / self-launch UI; no `com.hisense.tv.protector` package |
 
 `ro.product.model` is only `VIDAA_TV` on this family; the retail name survives in
 `Product.Name` / `ro.product.hisense.model` and in `ro.build.description`.
+
+## ADB access on this modded ROM
+
+Stock Android Settings on this unit are **modded**: there is no usable path to Developer options
+or USB / Wireless debugging from the TV's own menus. Guides that work on other Hisense / VIDAA
+sets — including opening a factory menu and flipping **ToFac** (as on
+[`examples/hisense-e5q-pro/`](../../examples/hisense-e5q-pro/README.md)) — **do not match** this
+firmware: factory-mode steps tried here did not expose ADB either.
+
+**Do not start factory or test packages** (`com.cvte.tv.hkcfac`, `mediatek.factorymenu.ui`, and the
+like) over the shell to hunt for a switch. On some boards that sets a factory-mode flag the shell
+cannot undo ([PROMPT.md](../../PROMPT.md)).
+
+What worked on this unit: install the third-party **LM Ultimate** app on the TV, then use its
+built-in **enable stock launcher** action. That step indirectly turned ADB on (port **5555**
+answered afterwards), without a Developer options toggle in Settings. Treat that only as an
+observed route for this modded build — not a general Hisense recipe — and close debugging when
+the work is done (`tools/adb-closed.py <tv ip>` after switching it off and rebooting).
 
 ## Do not do these
 
