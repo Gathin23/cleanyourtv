@@ -430,6 +430,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // Updates send REMOVED followed by ADDED; keep the tile until the new APK is ready.
             if (Intent.ACTION_PACKAGE_REMOVED.equals(intent.getAction())
                     && intent.getBooleanExtra(Intent.EXTRA_REPLACING, false)) return;
+            Uri data = intent.getData();
+            if (data != null && adapter != null) adapter.invalidatePackage(data.getSchemeSpecificPart());
             // In the background this only marks the tiles stale; onResume rebuilds them once.
             if (!tileRefresh.onPackagesChanged()) return;
             reloadApps(false);
@@ -1279,9 +1281,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return changed != null && !changed.getPackageNames().isEmpty();
     }
 
+    /**
+     * PackageManager's change counter now. The packages it reports as changed since the given count lose
+     * their cached tiles, whether or not their broadcast arrived.
+     */
     private int currentPackageSequence(int since) {
         ChangedPackages changed = getPackageManager().getChangedPackages(since);
-        return changed != null ? changed.getSequenceNumber() : since;
+        if (changed == null) return since;
+        for (String pkg : changed.getPackageNames()) adapter.invalidatePackage(pkg);
+        return changed.getSequenceNumber();
     }
 
     /**
@@ -1298,6 +1306,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // An updated app may bring new artwork; the backdrop is cheap to make again.
         heroArtCache.clear();
         heroArtKey = null;
+        // Before the query, so a change that lands during the rebuild is still reported on the next resume.
+        packageSequence = currentPackageSequence(packageSequence);
         // One LEANBACK query for both the tiles and the card checks.
         final List<ResolveInfo> leanback = getPackageManager().queryIntentActivities(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0);
@@ -1306,7 +1316,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         adapter.reload(cards.isEmpty() ? none : CardFeature.run(() -> Cards.shown(cards), none), leanback);
         lastFocusedKey = returnKey;
         lastFocused = returnSlot;
-        packageSequence = currentPackageSequence(packageSequence);
     }
 
     /**
