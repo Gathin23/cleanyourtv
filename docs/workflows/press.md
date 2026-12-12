@@ -16,8 +16,9 @@
    index line, the card's alt text in every `README*.md` that shows `docs/card.jpg` - today `README.md` ("and N
    more: N articles from N countries"), the Dutch `README.nl.md` ("nog N media: N artikelen uit N landen") and
    the German `README.de.md` ("und N weitere: N Artikel aus N Ländern"), the Ukrainian
-   `README.uk.md` ("та ще N видань: N статей із N країн") and the Turkish `README.tr.md`
-   ("ve N yayın daha: N ülkeden N makale", the country count before the article total) - and `MORE` in
+   `README.uk.md` ("та ще N видань: N статей із N країн"), the Turkish `README.tr.md`
+   ("ve N yayın daha: N ülkeden N makale", the country count before the article total) and the Hungarian
+   `README.hu.md` ("és további N helyen: N cikk N országból") - and `MORE` in
    `tools/readme_featured.py`. Every page shows the same picture, so a translation that copies it states the
    same numbers in its own words: the pages named here are the ones that carry it today, not the rule.
    The end of each page's story section repeats the three numbers once more, in prose ("The coverage:
@@ -27,7 +28,8 @@
    another in the story section is looking at a page that was half updated. Leave the counts out of the
    sentence and the test says the paragraph no longer carries them. That sentence dates the numbers as
    well, in a parenthetical just after the press link ("(numbers as of 31 October 2026)", "(Stand: 31.
-   Oktober 2026)", "(stand 31 oktober 2026)", "(станом на 31 жовтня 2026 року)", "(rakamlar 31 Ekim 2026
+   Oktober 2026)", "(stand 31 oktober 2026)", "(станом на 31 жовтня 2026 року)", "(a számok 2026. december 6-i
+   állapot szerint)", "(rakamlar 31 Ekim 2026
    itibarıyla)", "(dados de 31 de outubro de 2026)", "(chiffres au 9 novembre 2026)", "(datos del 9 de
    noviembre de 2026)", the Hebrew "(המספרים נכון ל־14 בנובמבר 2026)", where the month carries the ב prefix a
    Hebrew date puts in front of it), so the day moves

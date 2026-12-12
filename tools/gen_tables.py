@@ -26,7 +26,7 @@ folders in the same order, alphabetical by "tv" (case ignored), so a brand's mod
 The full table lives in examples/README.md between <!-- tv-table:start ... --> and <!-- tv-table:end -->.
 README.md has no table of its own: its brand grid (the TOP brands with the most lists, linked to the site's
 search, and the rest in a <details>) sits between <!-- tv-brands:start ... --> and <!-- tv-brands:end -->.
-README.nl.md, README.de.md, README.uk.md and README.tr.md carry the same brand block and the same counts in
+README.nl.md, README.de.md, README.uk.md, README.tr.md and README.hu.md carry the same brand block and the same counts in
 their own words ("N tv-modellen · B merken · L talen · ", "N TV-Modelle · B Marken · L Sprachen · ",
 and the Ukrainian and Turkish words in TRANSLATIONS below), and a README that still has tv-table markers
 gets the short table there too. Everything outside the markers is hand-written.
@@ -303,7 +303,8 @@ TRANSLATIONS = {"README.nl.md": ("tv-modellen", "merken", "talen"),
                 "README.de.md": ("TV-Modelle", "Marken", "Sprachen"),
                 "README.uk.md": (("модель телевізорів", "моделі телевізорів", "моделей телевізорів"),
                                  ("бренд", "бренди", "брендів"), ("мова", "мови", "мов")),
-                "README.tr.md": ("TV modeli", "marka", "dil")}
+                "README.tr.md": ("TV modeli", "marka", "dil"),
+                "README.hu.md": ("tévémodell", "márka", "nyelv")}
 
 
 def readme(text, entries, root, path, words=WORDS):
