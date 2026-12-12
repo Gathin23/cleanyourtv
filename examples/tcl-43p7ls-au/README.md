@@ -4,7 +4,7 @@ A **TCL 43P7LS** sold in Australia (2026): device `G10`, product `G10_4K_GB_NF_3
 1.8 GB RAM, Android 12 (Google TV, SDK 31), build `STT2.230203.001` (`AS50`), software `V8-R75PT01-LF1V545`,
 `BT_RC833A_B2` Bluetooth + IR remote, on Wi-Fi with an HDMI ARC/eARC speaker.
 
-`debloat.txt` disables **30 packages** and leaves `com.tcl.ttvs` (firmware updates and AirPlay key) and
+`debloat.txt` disables **29 packages** and leaves `com.tcl.ttvs` (firmware updates and AirPlay key) and
 streaming apps commented out for each owner to choose. Applied in small batches with screenshots between them
 and lived with across multiple reboots and two days of use: all disabled packages, Home and Wi-Fi stayed
 intact, and nothing was re-enabled by firmware. AdGuard Private DNS also worked on this set.

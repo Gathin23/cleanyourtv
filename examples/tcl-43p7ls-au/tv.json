@@ -2,5 +2,5 @@
   "tv": "TCL 43P7LS, Australia (G10, G10_4K_GB_NF_32BIT, Realtek rtd6748)",
   "os": "Google TV 12",
   "brand": "TCL",
-  "notes": "Same G10 build as `tcl-g10-google-tv/`; 30 packages: Samba TV ACR, logkit, TCL Channel/Live/push/partner rows, gtvpai, hotel/demo, TGuard, Alexa, T-Solo, Miracast, MagiConnect, dreamx; `com.tcl.ttvs` kept for firmware updates and AirPlay; AU streaming apps commented out; setupwraith owned saved Wi-Fi (re-join first); BT_RC833A_B2 remote sends Disney+ 4141, Stan 4136 and TCL Channel 4020, and HomeKeyService with settings_key_panel and volume_pauses_filter keeps Quick Settings working inside apps while tap-then-hold ramps volume over HDMI eARC; reboot-checked"
+  "notes": "Same G10 build as `tcl-g10-google-tv/`; 29 packages: Samba TV ACR, logkit, TCL Channel/Live/push/partner rows, gtvpai, hotel/demo, TGuard, Alexa, T-Solo, Miracast, MagiConnect, dreamx; `com.tcl.ttvs` kept for firmware updates and AirPlay; AU streaming apps commented out; setupwraith owned saved Wi-Fi (re-join first); BT_RC833A_B2 remote sends Disney+ 4141, Stan 4136 and TCL Channel 4020, and HomeKeyService with settings_key_panel and volume_pauses_filter keeps Quick Settings working inside apps while tap-then-hold ramps volume over HDMI eARC; reboot-checked"
 }

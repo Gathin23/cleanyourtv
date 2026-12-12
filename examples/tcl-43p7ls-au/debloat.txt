@@ -42,7 +42,6 @@ com.tcl.tv.tclhome_passive                  # pushes TCL content to the home scr
 com.tcl.partnercustomizer                   # TCL tweaks and TCL tab on the Google TV home
 com.tcl.interactive                         # TCL TIAS background service
 com.tcl.messagebox                          # TCL push messages and promos
-com.google.android.partnersetup             # partner attribution
 android.autoinstalls.config.google.gtvpai   # silently installs partner apps
 
 # Retail demo, cleaners and preloaded features
@@ -69,6 +68,7 @@ com.google.android.apps.tv.dreamx           # stock Ambient Mode screensaver; se
 
 # Optional: off by choice on this unit (uncomment what you don't use)
 # com.tcl.ttvs                              # kept here: TCL analytics, but also firmware updater & AirPlay key
+# com.google.android.partnersetup           # partner attribution (off on this unit)
 # com.google.android.youtube.tv             # YouTube
 # com.google.android.youtube.tvmusic        # YouTube Music
 # com.amazon.amazonvideo.livingroom         # Prime Video
