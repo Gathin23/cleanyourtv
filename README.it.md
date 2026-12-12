@@ -221,7 +221,8 @@ TV_HOST=192.168.1.50 launcher/build-and-install.sh
 **Lo script non si limita a installare l'APK: cambia anche la Home predefinita e disattiva il launcher originale, se
 lo riconosce.** Prima prova ad avviare il nuovo launcher e cambia solo se funziona; se il cambio non riesce, tenta di
 tornare com'era. Riconosce da solo soltanto `com.google.android.tvlauncher`, `com.google.android.apps.tv.launcherx`,
-`com.google.android.leanbacklauncher` e `com.mitv.tvhome`; se non lo riconosce, controlla la TV e indica tu
+`com.google.android.leanbacklauncher`, `com.mitv.tvhome` e `com.droidlogic.mboxlauncher` (quello di Amlogic, sui box
+Droidlogic come il Next NEK7 costruito da MECOOL); se non lo riconosce, controlla la TV e indica tu
 `STOCK_LAUNCHER=<nome pacchetto>`, oppure usa `none`.
 
 Per lasciare attivo il launcher originale:
