@@ -8,10 +8,12 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.Color;
+import android.graphics.Outline;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.view.ViewOutlineProvider;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.TextUtils;
@@ -137,7 +139,7 @@ final class AppLibraryDialog {
         panel.setLayoutDirection(rtl ? View.LAYOUT_DIRECTION_RTL : View.LAYOUT_DIRECTION_LTR);
         panel.setOrientation(LinearLayout.VERTICAL);
         panel.setPadding(dp(12), dp(8), dp(12), dp(12));
-        panel.setBackgroundResource(R.drawable.glass_panel);
+        libraryPanelBackground(panel);
         View decor = activity.getWindow().getDecorView();
         android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
         int screenW = Math.max(decor.getWidth(), metrics.widthPixels);
@@ -179,7 +181,7 @@ final class AppLibraryDialog {
         if (container.getLayoutParams() instanceof WindowManager.LayoutParams) {
             WindowManager.LayoutParams params = (WindowManager.LayoutParams) container.getLayoutParams();
             params.flags |= WindowManager.LayoutParams.FLAG_DIM_BEHIND;
-            params.dimAmount = 0.55f;
+            params.dimAmount = 0.12f;
             activity.getWindowManager().updateViewLayout(container, params);
         }
         panel.setAlpha(0f);
@@ -340,7 +342,7 @@ final class AppLibraryDialog {
         title.setSingleLine(true);
         title.setEllipsize(TextUtils.TruncateAt.END);
         TextView count = text(activity.getResources().getQuantityString(
-                R.plurals.library_app_count, totalApps, totalApps), 13, 0xA6FFFFFF);
+                R.plurals.library_app_count, totalApps, totalApps), 13, 0xB3FFFFFF);
         count.setSingleLine(true);
         header.addView(count, new LinearLayout.LayoutParams(-2, -2));
         // The launcher has no global supportsRtl: explicitly mirror this horizontal row.
@@ -485,8 +487,10 @@ final class AppLibraryDialog {
         // TV apps keep the leanback launch intent, so an app already running resumes instead of restarting.
         if (tvPackages.contains(app.activityInfo.packageName)) intent.addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        try { activity.startActivity(intent); }
-        catch (ActivityNotFoundException | SecurityException e) {
+        try {
+            activity.startActivity(intent);
+            LastOpened.record(activity, app.activityInfo.packageName);
+        } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(activity, activity.getString(R.string.cant_open, label(app)), Toast.LENGTH_SHORT).show();
         }
     }
@@ -496,6 +500,7 @@ final class AppLibraryDialog {
         selectedPackage = app.activityInfo.packageName;
         String pkg = selectedPackage;
         View menuPanel = activity.getLayoutInflater().inflate(R.layout.popup_inputs, panel, false);
+        LiquidGlass.apply(menuPanel);
         LinearLayout rows = menuPanel.findViewById(R.id.rows);
         PopupWindow menu = new PopupWindow(menuPanel, dp(220), ViewGroup.LayoutParams.WRAP_CONTENT, true);
         actionPopup = menu;
@@ -549,7 +554,9 @@ final class AppLibraryDialog {
 
     private void addAction(LinearLayout rows, int label, Runnable action) {
         View row = activity.getLayoutInflater().inflate(R.layout.item_input, rows, false);
-        ((TextView) row.findViewById(R.id.title)).setText(label);
+        TextView labelView = row.findViewById(R.id.title);
+        labelView.setText(label);
+        labelView.setTextColor(0xFF1D1D1F);
         row.setFocusableInTouchMode(true);
         row.findViewById(R.id.icon).setVisibility(View.GONE);
         row.findViewById(R.id.dot).setVisibility(View.GONE);
@@ -575,6 +582,21 @@ final class AppLibraryDialog {
         view.setLetterSpacing(0.01f);
         view.setIncludeFontPadding(false);
         return view;
+    }
+
+    /** Black at 50% over the wallpaper; hold menu still uses frost glass. */
+    private void libraryPanelBackground(View panel) {
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(0x80000000);
+        bg.setCornerRadius(28f * density);
+        panel.setBackground(bg);
+        panel.setClipToOutline(true);
+        panel.setOutlineProvider(new ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, Outline outline) {
+                outline.setRoundRect(0, 0, view.getWidth(), view.getHeight(), 28f * density);
+            }
+        });
     }
 
     private int dp(int value) { return Math.round(value * density); }
@@ -604,7 +626,7 @@ final class AppLibraryDialog {
             LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(-1, dp(40));
             nameParams.topMargin = dp(8);
             content.addView(name, nameParams);
-            TextView status = text("", 11, 0xBBFFFFFF);
+            TextView status = text("", 11, 0xB3FFFFFF);
             status.setId(R.id.status);
             status.setGravity(Gravity.CENTER);
             status.setMaxLines(2);
@@ -623,12 +645,14 @@ final class AppLibraryDialog {
             TextView name = holder.itemView.findViewById(R.id.title);
             name.setText(label(app));
             name.setEllipsize(TextUtils.TruncateAt.END);
+            name.setTextColor(Color.WHITE);
             TextView status = holder.itemView.findViewById(R.id.status);
             boolean home = onHome.test(pkg);
             boolean recent = !selectionMode && LibraryApps.recent(installTimes.getOrDefault(pkg, 0L), catalogTime);
             status.setText(home ? R.string.library_on_home : recent ? R.string.library_recent : R.string.library_add_home);
             status.setVisibility(home || !okOpens ? View.VISIBLE : View.INVISIBLE);
-            holder.itemView.setBackground(surface(home ? 0x1475BBA4 : 0x0CFFFFFF, 18));
+            status.setTextColor(0xB3FFFFFF);
+            holder.itemView.setBackground(surface(home ? 0x26FFFFFF : 0x14FFFFFF, 18));
             View check = holder.itemView.findViewById(R.id.dot);
             check.getLayoutParams().width = dp(home ? 18 : 8);
             check.getLayoutParams().height = dp(home ? 18 : 8);
@@ -646,7 +670,10 @@ final class AppLibraryDialog {
                 float s = focused && animations && !reducedMotion ? 1.06f : 1f;
                 if (animations && !reducedMotion) v.animate().scaleX(s).scaleY(s).setDuration(140).start();
                 else { v.setScaleX(s); v.setScaleY(s); }
-                v.setBackground(surface(focused ? 0x33FFFFFF : home ? 0x1875BBA4 : 0x14FFFFFF, 16));
+                v.setBackground(surface(focused ? 0xF2FFFFFF : home ? 0x26FFFFFF : 0x14FFFFFF, 16));
+                int label = focused ? Color.BLACK : Color.WHITE;
+                name.setTextColor(label);
+                status.setTextColor(focused ? 0xFF3C3C43 : 0xB3FFFFFF);
                 if (focused) {
                     selectedPackage = pkg;
                     instructions.setText(hint(onHome.test(pkg)));

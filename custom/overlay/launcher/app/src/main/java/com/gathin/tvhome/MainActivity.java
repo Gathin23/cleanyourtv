@@ -185,6 +185,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private int ambientColor = -1;
     private ValueAnimator ambientAnimator;
     private boolean heroShown;
+    /** horizontal translation so the shelf title lines up with the focused tile's left edge. */
+    private float heroAlignX;
     private boolean animations;
     private boolean advancedEffects;
     private TextView greeting;
@@ -260,6 +262,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean dockRow;
     /** config single_row: every app in the dock's row, scrolling sideways, no grid below. */
     private boolean singleRow;
+    private int homeRecentSlots;
     /** The highlight springs past its target (config.xml, focus_overshoot); false goes straight there. */
     private boolean focusOvershoot;
     /** Festive skin from the theme (see Festival); applied while it is active today. */
@@ -466,6 +469,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         reducedMotion = cfg.reducedMotion;
         dockRow = cfg.dockRow;
         singleRow = cfg.singleRow;
+        homeRecentSlots = cfg.homeRecentSlots;
         focusOvershoot = cfg.focusOvershoot;
         festival = cfg.festival;
         festive = festival.active(LocalDate.now());
@@ -619,9 +623,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     // Same gutter at either end, so a tile that scrolls in keeps the home row's padding.
                     int gutter = (int) (8 * density);
                     int dx;
-                    if (left < getPaddingLeft() + gutter) dx = left - getPaddingLeft();
+                    if (left < getPaddingLeft() + gutter) dx = left - (getPaddingLeft() + gutter);
                     else if (right > getWidth() - getPaddingRight() - gutter) {
-                        dx = right - (getWidth() - getPaddingRight());
+                        dx = right - (getWidth() - getPaddingRight() - gutter);
                         if (dx > 0 && !parent.canScrollHorizontally(1)) dx = 0;
                     }
                     else dx = 0;
@@ -706,9 +710,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // A single row never shows the names under its tiles (the title above the row names the app), so the
             // 7dp gap and 22dp label item_app.xml keeps for them would only lift the row: sit it that much lower.
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
-            // A sideways row scrolls apps off the right. Extra side padding keeps the focused tile and its
-            // zoom inside the screen, instead of slicing them on the bezel.
-            int side = singleRow ? (int) (48 * density) : grid.getPaddingLeft();
+            // single_row: match stock inset (56dp shell + 12dp grid ≈ hero margin), not the wide 48dp band.
+            int side = singleRow ? (int) (12 * density) : grid.getPaddingLeft();
             if (grid.getPaddingTop() != want || grid.getPaddingLeft() != side) {
                 grid.setPadding(side, want, side, grid.getPaddingBottom());
                 // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
@@ -732,6 +735,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             // Cold start or column count > 4: the first focus can run before the grid has its final width or
             // padding, leaving the glass at the XML design size until a key is pressed.
             grid.post(this::refitGlass);
+            if (singleRow && inner > 0 && adapter != null) adapter.refreshSingleRowCellWidths();
+            if (heroShown && MainActivity.this.dockRow) grid.post(this::alignHeroToRowStart);
         });
 
         // Keep the glass glued to its tile while the grid scrolls.
@@ -1095,7 +1100,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
-        switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
+        if (homeRecentSlots > 0) {
+            reloadApps(false);
+        } else switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
             case REBUILD:
                 tilesReady = false;
                 reloadApps(true);
@@ -1889,6 +1896,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     // ---- top shelf -------------------------------------------------------------------------------
 
+    private void alignHeroX(float cardLeftInRoot) {
+        heroAlignX = cardLeftInRoot - hero.getLeft();
+        hero.setTranslationX(heroAlignX);
+    }
+
+    /** Big dock title stays over the first column; only the string changes when focus moves. */
+    private void alignHeroToRowStart() {
+        RecyclerView.ViewHolder vh = grid.findViewHolderForAdapterPosition(0);
+        View card = vh == null ? null : vh.itemView.findViewById(R.id.card);
+        if (card != null && card.getWidth() > 0) {
+            tileRect.set(0, 0, card.getWidth(), card.getHeight());
+            root.offsetDescendantRectToMyCoords(card, tileRect);
+            alignHeroX(tileRect.left);
+            return;
+        }
+        alignHeroX((56f + 12f) * density);
+    }
+
     private void showHero(int position, float dockTopInRoot) {
         String label = adapter.labelAt(position);
         int color = adapter.ambientColorAt(position);
@@ -1903,7 +1928,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ambient.animate().cancel();
             fillHero(position, label);
             hero.setY(y);
-            hero.setTranslationX(0f);
+            alignHeroToRowStart();
             hero.setAlpha(1f);
             if (ambientGlow) {
                 setAmbient(color);
@@ -1919,7 +1944,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ambient.animate().cancel();
             fillHero(position, label);
             hero.setY(y);
-            hero.setTranslationX(0f);
+            alignHeroToRowStart();
             hero.animate().alpha(1f).setDuration(260).start();
             if (ambientGlow) {
                 setAmbient(color);
@@ -1928,11 +1953,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             heroShown = true;
         } else if (changed) {
             if (advancedEffects) hero.animate().cancel();
-            hero.animate().alpha(0f).translationX(-12 * density).setDuration(120).withEndAction(() -> {
+            float slideFrom = heroAlignX - 12 * density;
+            float slideTo = heroAlignX + 12 * density;
+            hero.animate().alpha(0f).translationX(slideFrom).setDuration(120).withEndAction(() -> {
                 fillHero(position, label);
                 hero.setY(y);
-                hero.setTranslationX(12 * density);
-                hero.animate().alpha(1f).translationX(0f).setDuration(200).start();
+                hero.setTranslationX(slideTo);
+                hero.animate().alpha(1f).translationX(heroAlignX).setDuration(200).start();
             }).start();
             if (ambientGlow && advancedEffects) {
                 transitionAmbient(color);
@@ -3529,6 +3556,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private PopupWindow glassPopup(View panel, int width) {
+        LiquidGlass.apply(panel);
         final PopupWindow popup = new PopupWindow(panel, width, ViewGroup.LayoutParams.WRAP_CONTENT, true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));   // needed for Back to dismiss
         popup.setOutsideTouchable(true);
@@ -3564,9 +3592,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private View addInputRow(LinearLayout rows, PopupWindow popup, int iconRes, String title, int state, Runnable action) {
         View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
-        ((ImageView) row.findViewById(R.id.icon)).setImageResource(iconRes);
-        ((TextView) row.findViewById(R.id.title)).setText(title);
+        ImageView icon = row.findViewById(R.id.icon);
+        icon.setImageResource(iconRes);
+        icon.setImageTintList(android.content.res.ColorStateList.valueOf(0xFF1D1D1F));
+        TextView label = row.findViewById(R.id.title);
+        label.setText(title);
+        label.setTextColor(0xFF1D1D1F);
         TextView status = row.findViewById(R.id.status);
+        status.setTextColor(0x993C3C43);
         View dot = row.findViewById(R.id.dot);
         // This TV reports "standby" for every port whether or not something is plugged in, so only
         // definite states are shown.

@@ -45,6 +45,11 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
     private final boolean singleRow;
     /** dock_band_all: in a single row, the band runs behind every app instead of the dock apps only. */
     private final boolean bandAll;
+    /** With bandAll, the pill size is fixed from the first home frame so scrolling right cannot swell it. */
+    private final boolean lockBandSize;
+    private int lockParentW;
+    private float lockL, lockT, lockR, lockB, lockRad;
+    private boolean lockReady;
 
     /**
      * @param translucent the cinematic shelf's band: the artwork and the glow show through it.
@@ -61,6 +66,7 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
         this.dockSize = dockSize;
         this.singleRow = singleRow;
         this.bandAll = singleRow && bandAll;
+        this.lockBandSize = this.bandAll;
         this.density = density;
         this.namesRoom = names ? 22 * density : 0;
         this.lightGlass = lightGlass;
@@ -138,6 +144,11 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             }
         }
         if (!any) return;
+        // A scrolling row only shows some tiles: keep the pill the same width as on the home screen.
+        if (singleRow && bandAll) {
+            rect.left = parent.getPaddingLeft();
+            rect.right = parent.getWidth() - parent.getPaddingRight();
+        }
         float pad = 14 * density;
         // The band can only draw inside the grid, and the first and last dock tiles sit 12dp in from its
         // edges: a full 14dp at the sides sliced the rounded ends flat (#454). Keep the sides, with the
@@ -167,6 +178,24 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
             rect.right = Math.min(rect.right, parent.getWidth() - density);
         }
         rect.bottom += namesRoom;
+        if (lockBandSize) {
+            if (parent.getWidth() != lockParentW) {
+                lockParentW = parent.getWidth();
+                lockReady = false;
+            }
+            if (!lockReady) {
+                lockL = rect.left;
+                lockT = rect.top;
+                lockR = rect.right;
+                lockB = rect.bottom;
+                lockRad = radius;
+                lockReady = true;
+            }
+            if (lockReady) {
+                rect.set(lockL, lockT, lockR, lockB);
+                radius = lockRad;
+            }
+        }
         if (lightGlass && (rect.top != shaderTop || rect.bottom != shaderBottom)) {
             // Frosted like a Mac window: light gray at the top, a little darker below, wallpaper still showing.
             band.setShader(new LinearGradient(0, rect.top, 0, rect.bottom, 0x66F5F5F7, 0x3AD1D1D6,

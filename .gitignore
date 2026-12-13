@@ -16,13 +16,15 @@ traces/
 bench-results/
 .DS_Store
 
+# Living-room stick (custom/): original clips and build output stay local. The theme and overlay do not.
+custom/sources/
+custom/build/
+custom/fork/
+# Optional extra theme MP4s (encode locally; push with custom/scripts/push-theme.sh)
+custom/theme/live-[4-9]*.mp4
+
 # Generated install bundles and JVM crash reports stay out of contributions.
 *.apk
 *.aab
 launcher/hs_err_pid*.log
 launcher/replay_pid*.log
-
-# Living-room stick (custom/): original clips and build output stay local. The theme and overlay do not.
-custom/sources/
-custom/build/
-custom/fork/

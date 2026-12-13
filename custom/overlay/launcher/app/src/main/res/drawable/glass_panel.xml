@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Translucent frost. The wallpaper stays behind it; LiquidGlass adds a light blur on Android 12+. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#B8F5F5F7" android:endColor="#8CD1D1D6" />
+    <corners android:radius="28dp" />
+</shape>

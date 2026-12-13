@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Same light gray as the home dock, a little stronger so a large panel stays one color on every wallpaper. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="270" android:startColor="#F2F5F5F7" android:endColor="#E6E4E4E8" />
+    <stroke android:width="1.5dp" android:color="#F2FFFFFF" />
+    <corners android:radius="28dp" />
+</shape>
