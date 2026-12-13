@@ -122,3 +122,13 @@ Private DNS to an ad-blocking resolver works on this TV (it does not block YouTu
 
 Turn off Wireless and USB debugging and **Revoke USB debugging authorisations** in Developer options, restart the
 TV, then check the port is closed ("Connection refused" means it worked): `tools/adb-closed.py <tv ip>`.
+
+## TCL QM7L Pro on AU27
+
+The US QM7L Pro reports `G17_4K_US` and `UTT2.250416.001 AU27`, the same product and build as the US QM8L above. Its [debloat list](debloat-qm7l-pro.txt) keeps the Google TV launcher and setup wizard enabled. The saved Wi-Fi network belongs to the setup wizard.
+
+Android reported success when setting CleanYourTV as Home, but pressing Home still opened Google TV. Install CleanYourTV with `STOCK_LAUNCHER=none HOME_KEY_SERVICE=1` and push the [`qm7l-pro`](qm7l-pro/) config with `tools/theme.sh`. It redirects from Google TV Home to CleanYourTV with key filtering off. Google TV Home can flash briefly while that redirect runs. Use the paired wireless ADB backend for both commands.
+
+In the initial session, Home returned to CleanYourTV from HDMI 1. The launcher listed all four HDMI inputs and displayed the configured names on the connected ports.
+
+Wi-Fi reconnected after a reboot, all 16 packages stayed disabled, and Home redirected to CleanYourTV after boot. The owner confirmed the setup worked in use and observed the brief Google TV Home flash described above.

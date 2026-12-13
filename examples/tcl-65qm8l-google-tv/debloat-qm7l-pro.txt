@@ -1,0 +1,28 @@
+# TCL QM7L Pro (US), Google TV 14, UTT2.250416.001 AU27, G17_4K_US.
+# Apply: TV_HOST=<tv ip:debug port> tools/disable.sh examples/tcl-65qm8l-google-tv/debloat-qm7l-pro.txt
+# Undo: TV_HOST=<tv ip:debug port> tools/restore.sh examples/tcl-65qm8l-google-tv/debloat-qm7l-pro.txt
+# Use the paired ADB backend. See README.md for the Home redirect and validation notes.
+# The Google launcher and setup wizard stay enabled. The wizard owns the saved Wi-Fi network.
+# Leave Channel Plus enabled if you use its free streaming channels.
+
+# TCL content, promos, and retail demo
+com.tcl.channelplus                    # TCL Live FAST channels
+com.tcl.tv.tclhome_passive             # pushes TCL content to the home screen at boot
+com.tcl.messagebox                     # TCL push messages and promos
+com.tcl.dashboard                      # TCL message/notification promo hub (MessageExtService + DismissService)
+com.mirakulo.astrotv.service           # preloaded "AstroTV" content service
+com.tcl.exhibit                        # retail demo
+com.tcl.esticker                       # retail e-sticker overlay
+com.tcl.hotelmenu                      # hotel mode menu
+
+# Logging and account prompts
+com.tcl.logkit                         # log capture and upload
+com.tcl.usercenter                     # TCL account sign-in nags
+
+# Manual, repair guide, partner installers, and feedback
+com.tcl.ocean.instructions             # e-manual
+com.tcl.repairguide                    # repair guide
+com.tcl.smartlink.core                 # TCL CustomInstallService (silent partner-app installer)
+android.autoinstalls.config.google.gtvpai   # silently installs partner apps
+com.google.android.feedback            # Google feedback uploader
+com.android.tv.feedbackconsent         # feedback consent prompt
