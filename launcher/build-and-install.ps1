@@ -85,9 +85,9 @@ if ($env:SKIP_BUILD -ne '1') {
         Say "Building APK"
     }
     if ($LauncherApplicationId) {
-        .\gradlew.bat assembleRelease --console=plain "-PlauncherApplicationId=$appId"
+        .\gradlew.bat assembleRelease -q --console=plain "-PlauncherApplicationId=$appId"
     } else {
-        .\gradlew.bat assembleRelease --console=plain
+        .\gradlew.bat assembleRelease -q --console=plain
     }
     if ($LASTEXITCODE -ne 0) { throw 'Gradle build failed' }
 } elseif (-not (Test-Path 'app\build\outputs\apk\release\app-release.apk')) {

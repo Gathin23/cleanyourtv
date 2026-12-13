@@ -100,9 +100,9 @@ else
   say "Building APK"
 fi
 if [ -n "$LAUNCHER_APPLICATION_ID" ]; then
-  ./gradlew assembleRelease --console=plain -PlauncherApplicationId="$APP_ID"
+  ./gradlew assembleRelease -q --console=plain -PlauncherApplicationId="$APP_ID"
 else
-  ./gradlew assembleRelease --console=plain
+  ./gradlew assembleRelease -q --console=plain
 fi
 elif [ ! -f app/build/outputs/apk/release/app-release.apk ]; then
   echo "ERROR: SKIP_BUILD=1 but there is no app/build/outputs/apk/release/app-release.apk; build it first (tools/docker-build.sh)." >&2
