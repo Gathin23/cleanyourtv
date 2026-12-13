@@ -287,6 +287,24 @@ class HandoverTest(unittest.TestCase):
         kept = code.index("-and $keepStockHome) {")
         self.assertLess(kept, code.index("$restored = Undo-Handover"))
         self.assertLess(kept, code.index("if ($HomeKeyService) { Enable-Service 'HomeKeyService' }"))
+        # $startCmd must use $keepStockHome, not $StockLauncher -eq 'none', so an upgrade (where the
+        # script sets $StockLauncher = 'none' itself but $keepStockHome is $false) sends MAIN+HOME (#4858).
+        start_line = next(line for line in ps1.splitlines() if "$startCmd" in line and "am start" in line)
+        self.assertIn("$keepStockHome", start_line)
+        self.assertNotIn("$StockLauncher -eq 'none'", start_line)
+
+    def test_upgrade_uses_main_home_start_not_component_only(self):
+        # When the launcher already owns Home the script sets STOCK_LAUNCHER=none itself, but
+        # KEEP_STOCK_HOME stays 0 (stock_home_redirect is not in effect). The start command must
+        # use MAIN+HOME, not just -n, so Android reuses the existing Home task instead of creating
+        # a second standard-type task beside it (#4858).
+        result, state = self.handover(home=NEW_HOME)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Home already belongs to this launcher", result.stdout)
+        start_cmds = [c for c in state["commands"] if "am start" in c]
+        self.assertEqual(1, len(start_cmds))
+        self.assertIn("android.intent.category.HOME", start_cmds[0],
+                      "upgrade must use MAIN+HOME start, not component-only, to avoid a stray task")
 
     def test_second_launcher_tie_is_not_rolled_back(self):
         # A second launcher (e.g. Projectivy) keeps claiming HOME, so after a successful handover

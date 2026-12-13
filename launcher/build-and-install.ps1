@@ -156,9 +156,13 @@ if ($LASTEXITCODE -ne 0 -or "$out" -notmatch 'Success') { throw 'pm install fail
 # Home moves to it only in the batch below, after this start check passed, so a launcher that does not
 # start is never left as Home (#3187). Android 9 only accepts a component for set-home-activity.
 # in the batch a failed start only prints an Error line and the stock launcher would be disabled anyway.
-# With -StockLauncher none the stock launcher stays Home (stock_home_redirect): a MAIN+HOME start would make this
-# launcher the home process until a restart, and Android then blocks the stock launcher's button launches (#1274).
-$startCmd = if ($StockLauncher -eq 'none') { "am start -W -n $appId/${appClassPrefix}MainActivity" }
+# With -StockLauncher none passed in, the stock launcher stays Home (stock_home_redirect): a MAIN+HOME
+# start would make this launcher the home process until a restart, and Android then blocks the stock
+# launcher's button launches (#1274). $keepStockHome is $true only in that case. When the script
+# detected none itself because the launcher already owned Home, $keepStockHome is $false and a
+# MAIN+HOME start is correct — using $StockLauncher -eq 'none' here caused an update to leave a stray
+# standard-type task alongside the Home task (#4858).
+$startCmd = if ($keepStockHome) { "am start -W -n $appId/${appClassPrefix}MainActivity" }
             else { "am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $appId/${appClassPrefix}MainActivity" }
 $start = (& $py -I ..\tools\tv.py $startCmd) -join "`n"
 Write-Host $start
