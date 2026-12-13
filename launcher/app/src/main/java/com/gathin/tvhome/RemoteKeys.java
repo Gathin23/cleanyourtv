@@ -240,6 +240,7 @@ final class RemoteKeys {
         private static final class Press {
             long downAt = -1, upAt = -1;
             boolean fired;
+            boolean sawDown;  // true from down() until up() clears it; avoids a time-equality miss (#4920)
             Runnable hold;
             /** The helpers that saw this DOWN while its hold is pending, each with the way it opens a target. */
             final Map<Object, Consumer<String>> owners = new LinkedHashMap<>();
@@ -264,6 +265,7 @@ final class RemoteKeys {
             if (press.hold != null) timer.cancel(press.hold);   // its UP never came
             press.downAt = eventTime;
             press.fired = false;
+            press.sawDown = true;
             press.hold = null;
             press.owners.clear();
             if (holdApp == null) return;
@@ -292,7 +294,8 @@ final class RemoteKeys {
                 Consumer<String> open) {
             Press press = buttons.computeIfAbsent(button, b -> new Press());
             if (press.upAt == eventTime) return;
-            boolean sawDown = press.downAt > press.upAt;
+            boolean sawDown = press.sawDown;
+            press.sawDown = false;
             press.upAt = eventTime;
             if (press.hold != null) {
                 timer.cancel(press.hold);
