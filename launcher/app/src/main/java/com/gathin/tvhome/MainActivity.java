@@ -2328,8 +2328,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void startStats() {
         if (statsThread != null) return;
         stats.setVisibility(View.VISIBLE);
-        cpuTotalPrev = -1;
-        idlePrev = -1;
+        // Keep cpuTotalPrev/cpuIdlePrev/idlePrev from the previous run so the first poll after a
+        // resume shows a CPU figure immediately. The delta spans the pause, which is what the user
+        // expects. Resetting to -1 here forced a "need another sample" on every resume, leaving CPU
+        // blank for a full STATS_MS (10 s) poll interval (#4933).
         procStatDead = false;
         statsThread = new HandlerThread("stats");
         statsThread.start();
