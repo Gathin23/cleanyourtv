@@ -21,6 +21,7 @@ $OutputEncoding = New-Object System.Text.UTF8Encoding $false
 if (-not $TvHost) { throw 'pass -TvHost <tv ip> or set $env:TV_HOST' }
 $env:TV_HOST = $TvHost
 Set-Location $PSScriptRoot
+function Say([string]$msg) { Write-Host "[$([datetime]::Now.ToString('HH:mm:ss'))] $msg" }
 
 $py = '..\tools\venv\Scripts\python.exe'
 # No venv yet: say how to make one, as build-and-install.sh does, instead of building first and then failing
@@ -30,6 +31,7 @@ if (-not (Test-Path $py)) { throw 'run: py -3 -m venv tools\venv; tools\venv\Scr
 # and b64push has pushed it (#576). Ask the TV first; the number comes from app\build.gradle (#3187).
 $minSdk = Select-String -Path 'app\build.gradle' -Pattern '^\s*minSdk\s+(\d{1,3})\s*$' -ErrorAction SilentlyContinue |
     Select-Object -First 1 | ForEach-Object { [int]$_.Matches[0].Groups[1].Value }
+Say "Checking TV (SDK, home launcher)"
 $ErrorActionPreference = 'Continue'
 $tvSdk = "$(@(& $py -I ..\tools\tv.py 'getprop ro.build.version.sdk' 2>$null) -join '')" -replace '[^0-9]', ''
 $ErrorActionPreference = 'Stop'
@@ -50,7 +52,13 @@ if ($env:SKIP_BUILD -ne '1') {
         "sdk.dir=$($sdk -replace '\\', '\\')" | Out-File -Encoding ascii local.properties
     }
 
-    .\gradlew.bat assembleRelease -q --console=plain
+    $gradleDist = "$env:USERPROFILE\.gradle\wrapper\dists\gradle-8.9-bin"
+    if (-not (Test-Path $gradleDist) -or -not @(Get-ChildItem $gradleDist -ErrorAction SilentlyContinue)) {
+        Say "First build: downloading Gradle 8.9 (~136 MB) and dependencies; this can take several minutes."
+    } else {
+        Say "Building APK"
+    }
+    .\gradlew.bat assembleRelease --console=plain
     if ($LASTEXITCODE -ne 0) { throw 'Gradle build failed' }
 } elseif (-not (Test-Path 'app\build\outputs\apk\release\app-release.apk')) {
     throw 'SKIP_BUILD=1 but there is no app\build\outputs\apk\release\app-release.apk; build it first (tools\docker-build.ps1)'
@@ -99,8 +107,10 @@ Write-Host "Stock launcher: $StockLauncher"
 $disableStock = if ($StockLauncher -eq 'none') { 'echo stock launcher left alone' } else { "pm disable-user --user 0 $StockLauncher" }
 
 $apk = 'app\build\outputs\apk\release\app-release.apk'
+Say "Pushing APK to TV"
 & $py -I ..\tools\b64push.py $apk /data/local/tmp/tvhome.apk
 if ($LASTEXITCODE -ne 0) { throw 'APK upload failed' }
+Say "Installing APK"
 $out = & $py -I ..\tools\tv.py 'pm install -r /data/local/tmp/tvhome.apk; rm -f /data/local/tmp/tvhome.apk'
 Write-Host $out
 if ("$out" -match 'INSTALL_FAILED_OLDER_SDK') {
@@ -121,6 +131,7 @@ if ($LASTEXITCODE -ne 0 -or "$out" -notmatch 'Success') { throw 'pm install fail
 # launcher the home process until a restart, and Android then blocks the stock launcher's button launches (#1274).
 $startCmd = if ($StockLauncher -eq 'none') { 'am start -W -n com.gathin.tvhome/.MainActivity' }
             else { 'am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n com.gathin.tvhome/.MainActivity' }
+Say "Starting launcher"
 $start = (& $py -I ..\tools\tv.py $startCmd) -join "`n"
 Write-Host $start
 if ($LASTEXITCODE -ne 0 -or $start -notmatch 'Status: ok' -or $start -match '(?m)^Error') { throw "the new launcher did not start (see above); $StockLauncher was left enabled" }
@@ -137,6 +148,7 @@ if ($LASTEXITCODE -ne 0) { Write-Warning "tv.py --batch failed (exit code $LASTE
 # launcher is a HOME candidate whenever it is installed, so the chooser check below cannot tell a
 # switch that took from one that did not on its own (#4068). It prints "Success" when the preference
 # took; anything else means it did not.
+Say "Setting Home"
 $setHomeOut = (& $py -I ..\tools\tv.py 'cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity' 2>$null) -join "`n"
 $setHomeOk = ($LASTEXITCODE -eq 0 -and $setHomeOut -match 'Success')
 
