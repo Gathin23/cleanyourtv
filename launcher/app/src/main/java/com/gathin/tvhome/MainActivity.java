@@ -2287,8 +2287,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void startStats() {
         if (statsThread != null) return;
         stats.setVisibility(View.VISIBLE);
-        cpuTotalPrev = -1;
-        idlePrev = -1;
+        // Keep cpuTotalPrev/cpuIdlePrev/idlePrev/wallPrev from the previous run so the first
+        // poll after a resume shows a CPU figure immediately. The delta spans the pause, which is
+        // what the user expects. Resetting to -1 here forced a "need another sample" on every
+        // resume, leaving CPU blank for a full 10 s poll (#4933).
         procStatDead = false;
         statsThread = new HandlerThread("stats");
         statsThread.start();
@@ -2386,11 +2388,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             cpuTotalPrev = total;
             cpuIdlePrev = idleAll;
             if (dt <= 0) return -1;
-            int busy = (int) Math.round((dt - di) * 100.0 / dt);
-            return Math.max(0, Math.min(100, busy));
+            return cpuBusyPercent(dt, di);
         } catch (NumberFormatException e) {
             return CPU_UNREADABLE;
         }
+    }
+
+    /** Busy percent from a /proc/stat delta — extracted for JVM testing (#4933). */
+    static int cpuBusyPercent(long dt, long di) {
+        int busy = (int) Math.round((dt - di) * 100.0 / dt);
+        return Math.max(0, Math.min(100, busy));
     }
 
     /** Busy percent from cpuidle time (microseconds) across the cores. -1 until the second sample. */
