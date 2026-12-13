@@ -200,6 +200,11 @@
          2K NSTV, Google TV 14). Also "settings_key_clear_task" in a theme's config.json. -->
     <bool name="settings_key_clear_task">false</bool>
 
+    <!-- Alternative Restart target for firmware with a broken system power dialog (#4932).
+         Leave empty for the existing power menu. On the affected SHIELD Android 11 firmware,
+         use com.android.tv.settings/.about.AboutActivity to open Restart in TV Settings. -->
+    <string name="restart_settings_component" translatable="false"></string>
+
     <!-- A force stop of the launcher (Settings, a cleaner app, am force-stop) takes HomeKeyService and InputKeyService
          off the enabled list. true: Home puts the helpers that were running back when it starts; one turned off in
          Settings stays off. Needs WRITE_SECURE_SETTINGS, which build-and-install grants with RESTORE_KEY_SERVICES=1
