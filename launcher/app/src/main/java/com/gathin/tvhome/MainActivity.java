@@ -3822,14 +3822,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
         // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
         String restartTarget = getString(R.string.restart_settings_component).trim();
-        if (!restartTarget.isEmpty()) {
-            ComponentName component = ComponentName.unflattenFromString(restartTarget);
-            if (component != null) {
-                addSettingsMenuRow(rows, popup, R.string.power_menu,
-                        () -> open(new Intent().setComponent(component)));
-            }
-        } else if (HomeKeyService.canOpenPowerMenu()) {
-            addSettingsMenuRow(rows, popup, R.string.power_menu, HomeKeyService::openPowerMenu);
+        ComponentName component = ComponentName.unflattenFromString(restartTarget);
+        if (component != null || (restartTarget.isEmpty() && HomeKeyService.canOpenPowerMenu())) {
+            addSettingsMenuRow(rows, popup, R.string.power_menu, () -> {
+                if (component != null) open(new Intent().setComponent(component));
+                else HomeKeyService.openPowerMenu();
+            });
         }
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
