@@ -1,0 +1,53 @@
+# XGIMI MoGo Pro projector (device xgimiapollo), Android TV 9 (SDK 28),
+# firmware PI.2.9.122 release-keys, Chengdu XGimi Technology Co.,Ltd.
+# This is the original MoGo Pro on Android TV 9, not the MoGo 2 on Android TV 11
+# (examples/xgimi-mogo-2/); both share the xgimiapollo device codename.
+# Launcher compatibility confirmed by @p5sc9bwppv-afk on 2026-10-28 (#3813):
+# - Network ADB connection worked; launcher built on Apple Silicon Mac (JDK 17).
+# - Standard com.gathin.tvhome application ID installed and became Home
+#   (no HOME allowlist workaround needed, unlike the redmi-mitv-mftp0 family).
+# - Navigation, Home button and theme settings via tools/manage.py confirmed working.
+# - Disabling the stock launcher: pm disable-user --user 0 com.google.android.tvlauncher,
+#   then cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity succeeded.
+# - Reboot persistence, standby/wake and hardware-feature regression were not tested in this
+#   report; treat this as a short-test list (see also examples/xgimi-mogo-2/).
+#
+# Apply:   TV_HOST=<projector ip> tools/disable.sh examples/xgimi-mogo-pro/debloat.txt
+# Undo:    TV_HOST=<projector ip> tools/restore.sh examples/xgimi-mogo-pro/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.tvlauncher (not in this list; the launcher script
+# disables it and restore.sh brings it back).
+#
+# Notes:
+# - ADB: Developer options -> Network debugging. Close it the same way when done and
+#   confirm with tools/adb-closed.py <projector ip>.
+# - Package list based on examples/xgimi-mogo-2/ (same xgimiapollo hardware family);
+#   verify each package is present on your unit before applying.
+# - The XGIMI hardware and input services should be left enabled (autofocus, keystone,
+#   HDMI input player, Bluetooth remote); see examples/xgimi-mogo-2/ and
+#   examples/xgimi-horizon-s-pro/ for the same rule.
+
+# Telemetry, bug reports and feedback
+com.xgimi.datareporter                 # XGIMI usage reporting
+com.xgimi.bugreportsender              # XGIMI bug report uploader
+com.google.android.feedback            # Google feedback
+
+# Factory and test apps
+com.xgimi.burnin                       # burn-in test; has a BOOT_COMPLETED receiver
+com.xgimi.minitvfactory                # XGIMI factory menu and autotest services
+com.xgimi.atvwifiverify                # factory Wi-Fi verification screen
+
+# Preloads
+com.ted.android.tv                     # TED
+com.xgimi.doubanfm                     # XGIMI music app
+
+# Idle background services
+com.google.android.partnersetup        # partner customisation, only used at first setup
+com.google.android.onetimeinitializer  # one-time first-boot initialiser
+com.android.printspooler               # print spooler; nothing prints from a projector
+com.google.android.syncadapters.calendar  # Google Calendar sync; no calendar app on the set
+
+# Off by choice
+com.google.android.apps.mediashell     # Chromecast built-in; re-enable to cast from phones
+com.xgimi.upgrade                      # XGIMI firmware updater; re-enable to receive updates
