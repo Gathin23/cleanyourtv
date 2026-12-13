@@ -40,6 +40,13 @@
 #   See docs/devices/xiaomi-l43m7-ea-antl0.md for the same key on an older launcher.
 # - Screenshots: `screencap` exits 1 with a 0-byte file while PatchWall's home is on screen (it shows a
 #   sideband video layer); it works over the replacement launcher, settings and the screensaver.
+# - Standby (STR): PowerManagerService's STR handler (`stopProcessIfneeded → canBeKilledBySTR`) force-stops
+#   every process whose name has no colon, which includes the launcher's default process, so a press of the
+#   power key uncovers PatchWall's old task. Build with `-PlauncherProcessName=:home` to run the launcher
+#   under a private process whose name contains a colon; the STR handler skips it, so the launcher
+#   survives standby and comes back to the foreground as expected (#1434). Combine with
+#   `-PlauncherApplicationId=com.ts.launcher` on this firmware:
+#     ./gradlew assembleRelease -PlauncherApplicationId=com.ts.launcher -PlauncherProcessName=:home
 # - com.gitvdemo.video is 银河奇异果 (GITV's licensed iQIYI app, label checked with aapt), a streaming
 #   app, not a promo reel. Kept here.
 # - com.mitv.care ("adcare") is disabled by the factory already.

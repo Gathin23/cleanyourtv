@@ -74,13 +74,18 @@
         <provider android:authorities="com.skyworth.tv.sdk.provider" />
     </queries>
 
+    <!-- android:process: by default the applicationId (the system default, a no-op). Set
+         -PlauncherProcessName=:home at build time to run the launcher in a private process whose
+         name contains a colon: Xiaomi MFTP0 (Android 9) PowerManagerService's STR handler skips
+         processes with a colon in canBeKilledBySTR, so the launcher survives standby (#1434). -->
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
         android:banner="@drawable/banner"
         android:theme="@style/Theme.TvHome"
         android:allowBackup="false"
-        android:localeConfig="@xml/locales_config">
+        android:localeConfig="@xml/locales_config"
+        android:process="${launcherProcessName}">
 
         <activity
             android:name=".MainActivity"

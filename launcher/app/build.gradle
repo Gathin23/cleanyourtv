@@ -16,7 +16,14 @@ android {
         versionCode 16
         versionName '3.7'
         // BOOT_LISTING=1 (build-and-install): builds BootListing enabled, for Hisense's Launch Management (#3304).
-        manifestPlaceholders = [bootListing: providers.gradleProperty('bootListing').getOrElse('false')]
+        manifestPlaceholders = [
+            bootListing: providers.gradleProperty('bootListing').getOrElse('false'),
+            // On Xiaomi MFTP0 (Android 9) PowerManagerService's STR handler force-stops every
+            // process whose name has no colon. Running the launcher in a private ":home" process
+            // makes canBeKilledBySTR return false, so it survives standby (#1434).
+            // Default: the applicationId (system default, a no-op); override with :home for MFTP0.
+            launcherProcessName: providers.gradleProperty('launcherProcessName').getOrElse(providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')),
+        ]
     }
 
     buildTypes {
