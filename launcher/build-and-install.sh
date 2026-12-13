@@ -145,10 +145,14 @@ esac
 # fails only prints an "Error:" line, and the stock launcher would be disabled anyway, leaving the TV
 # with no usable Home (#239). "Status: ok" from `am start -W` means the activity really came up;
 # the HOME resolution further down only names a component, it does not prove the activity starts.
-# With STOCK_LAUNCHER=none the stock launcher stays Home (stock_home_redirect): a MAIN+HOME start would
-# make this launcher the home process until a restart, and Android then blocks the stock launcher's
-# remote-button launches (BAL_BLOCK, #1274). The component alone still proves the activity comes up.
-if [ "$STOCK_LAUNCHER" = none ]; then
+# With STOCK_LAUNCHER=none passed in, the stock launcher stays Home (stock_home_redirect): a MAIN+HOME
+# start would make this launcher the home process until a restart, and Android then blocks the stock
+# launcher's remote-button launches (BAL_BLOCK, #1274). The component alone still proves the activity
+# comes up. KEEP_STOCK_HOME is 1 only in that case. When the script detected none itself because the
+# launcher already owned Home, KEEP_STOCK_HOME is 0 and a MAIN+HOME start is correct — using
+# STOCK_LAUNCHER=none here caused an update to leave a stray standard-type task alongside the Home
+# task (#4858).
+if [ "$KEEP_STOCK_HOME" = 1 ]; then
   START_CMD='am start -W -n com.gathin.tvhome/.MainActivity'
 else
   START_CMD='am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n com.gathin.tvhome/.MainActivity'
