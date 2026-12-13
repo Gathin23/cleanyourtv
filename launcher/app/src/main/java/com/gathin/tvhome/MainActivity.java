@@ -3821,7 +3821,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (dockRow) addSettingsMenuRow(rows, popup, R.string.dock_edit, this::startDockEdit);
         addSettingsMenuRow(rows, popup, R.string.reorder, this::toggleReorder);
         // A launcher may not restart the TV itself; the Home key helper can open the system power menu instead.
-        if (HomeKeyService.canOpenPowerMenu()) addSettingsMenuRow(rows, popup, R.string.power_menu, HomeKeyService::openPowerMenu);
+        String restartTarget = getString(R.string.restart_settings_component).trim();
+        if (!restartTarget.isEmpty()) {
+            ComponentName component = ComponentName.unflattenFromString(restartTarget);
+            if (component != null) {
+                addSettingsMenuRow(rows, popup, R.string.power_menu,
+                        () -> open(new Intent().setComponent(component)));
+            }
+        } else if (HomeKeyService.canOpenPowerMenu()) {
+            addSettingsMenuRow(rows, popup, R.string.power_menu, HomeKeyService::openPowerMenu);
+        }
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
         // Hebrew puts Settings at the left of the header: grow the menu inward from it.
