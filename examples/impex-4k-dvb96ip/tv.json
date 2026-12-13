@@ -1,0 +1,6 @@
+{
+  "tv": "Impex 4K (Changhong AI PONT, product DVB96IP, board central), India",
+  "os": "Google TV 11",
+  "brand": "Impex",
+  "notes": "Homwee store/help, Google feedback, partner setup, auto-installs config, Play Games, YouTube Music, Play Movies; setupwraith has Home priority over launcherx on this firmware so it goes with the list; Wi-Fi owned by android.uid.system (not setupwraith, safe to disable); USB debugging alone opens port 5555; reported by @linolalu1 (#3794)"
+}
