@@ -49,6 +49,8 @@ state = load()
 
 
 def run(command):
+    new = state.get("new_home", NEW)
+    new_pkg = new.split("/")[0]
     if "pm install" in command:
         state["home"] = state.get("home_after_install", state["home"])
         return "Success\n"
@@ -58,10 +60,10 @@ def run(command):
         return "secure-settings-revoked\n"
     if "am start" in command:
         if state["start_fails"]:
-            return ("Starting: Intent { cmp=com.gathin.tvhome/.MainActivity }\n"
+            return ("Starting: Intent { cmp=" + new + " }\n"
                     "Error: Activity not started, unable to resolve Intent\n")
-        return ("Starting: Intent { cmp=com.gathin.tvhome/.MainActivity }\n"
-                "Status: ok\nActivity: com.gathin.tvhome/.MainActivity\n")
+        return ("Starting: Intent { cmp=" + new + " }\n"
+                "Status: ok\nActivity: " + new + "\n")
     if "pm disable-user" in command:
         if state["disable_fails"]:
             return "Error: java.lang.SecurityException\n"
@@ -82,13 +84,13 @@ def run(command):
             return "Success\n"
         if state["set_home_fails"]:
             return "Error: java.lang.SecurityException\n"
-        state["home"] = NEW
+        state["home"] = new
         return "Success\n"
     if "query-activities" in command:
         # The HOME claimants. A second launcher stays a claimant next to ours; a plain handover
         # leaves only whatever owns Home.
         if state["second_home"]:
-            return NEW + "\n" + "com.spocky.projengone/.MainActivity\n"
+            return new + "\n" + "com.spocky.projengone/.MainActivity\n"
         # An unknown third-party launcher owns Home: the unknown-launcher refusal names it (#3471).
         if state["foreign_home"]:
             return FOREIGN + "\n"
@@ -98,7 +100,7 @@ def run(command):
             raise LinkLost()
         # A second registered HOME app ties with ours and no default is set, so resolve-activity
         # answers with Android's chooser even though set-home-activity succeeded (#4068).
-        if state["second_home"] and state["home"] == NEW:
+        if state["second_home"] and state["home"] == new:
             return "android\n"
         # An unknown third-party launcher owns Home: initial detection cannot match a known stock
         # launcher and must refuse with the candidates listed (#3471).
@@ -184,7 +186,8 @@ class HandoverTest(unittest.TestCase):
         state.update(overrides)
         self.state_path.write_text(json.dumps(state))
         env = {k: v for k, v in os.environ.items()
-               if k not in ("STOCK_LAUNCHER", "INPUT_KEY_SERVICE", "HOME_KEY_SERVICE", "RESTORE_KEY_SERVICES")}
+               if k not in ("STOCK_LAUNCHER", "INPUT_KEY_SERVICE", "HOME_KEY_SERVICE",
+                             "RESTORE_KEY_SERVICES", "LAUNCHER_PKG")}
         env.update(TV_HOST="192.168.1.50", FAKE_TV_STATE=str(self.state_path),
                    HOME=str(self.home), JAVA_HOME=str(self.base / "java"),
                    ANDROID_HOME=str(self.base / "android-sdk"))
@@ -323,6 +326,26 @@ class HandoverTest(unittest.TestCase):
         # Nothing was disabled or started: the refusal happens during detection.
         self.assertFalse(any("pm disable-user" in c for c in state["commands"]))
         self.assertFalse(state["stock_disabled"])
+
+    def test_custom_launcher_pkg_uses_app_id_in_commands(self):
+        # On Xiaomi China firmware, the launcher must be built with -PlauncherApplicationId=com.ts.launcher.
+        # LAUNCHER_PKG=com.ts.launcher tells the script which packageId was used. All ADB commands
+        # (am force-stop, am start, set-home-activity, pm grant, etc.) must reference com.ts.launcher,
+        # not the default com.gathin.tvhome (#3703).
+        custom_pkg = "com.ts.launcher"
+        custom_home = custom_pkg + "/com.gathin.tvhome.MainActivity"
+        result, state = self.handover(
+            new_home=custom_home,
+            env_extra={"LAUNCHER_PKG": custom_pkg},
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("Installed.", result.stdout)
+        self.assertEqual(state["home"], custom_home)
+        # Every command that references the launcher package must use custom_pkg, not the default.
+        pkg_cmds = [c for c in state["commands"] if custom_pkg in c or "com.gathin.tvhome" in c
+                    if not any(svc in c for svc in ("HomeKeyService", "InputKeyService"))]
+        for cmd in pkg_cmds:
+            self.assertIn(custom_pkg, cmd, f"command uses wrong package: {cmd!r}")
 
 
 if __name__ == "__main__":
