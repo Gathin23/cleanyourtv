@@ -371,6 +371,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean appLibrarySelection;
     private boolean libraryOkOpens;
     private boolean libraryFocusPending;
+    private boolean inputsMenuPending;
     private RecyclerView.OnScrollListener pendingFocusScroll;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -1038,6 +1039,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (anchor.isLaidOut()) {
             // Android 9 delivers a new intent to a paused activity with a brief resume and pause around it, and
             // onPause() closes popups, so open the menu once that has run (HiSmartTV A4, Android TV 9).
+            // If the window does not have focus yet (e.g. the brief pause/resume cycle is still in progress),
+            // defer to onWindowFocusChanged so the popup is not silently dropped (#1053).
+            if (!hasWindowFocus()) {
+                inputsMenuPending = true;
+                return true;
+            }
             anchor.post(() -> {
                 if (isFinishing() || anchor.getVisibility() != View.VISIBLE) return;
                 anchor.requestFocus();
@@ -1364,6 +1371,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (lamp != null) lamp.stop();
         cancelPendingFocusScroll();
         // Nothing of ours stays on screen over another app; an undecided prompt simply returns next time.
+        inputsMenuPending = false;
         if (cardPrompt != null) cardPrompt.dismiss();
         if (appLibrary != null) appLibrary.close();
         if (openPopup != null) openPopup.dismiss();
@@ -1414,6 +1422,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (hasFocus) {
             startPendingSettingsReorder();
             if (libraryFocusPending && appLibrary == null) focusLibrary();
+            if (inputsMenuPending) {
+                inputsMenuPending = false;
+                View anchor = topMenu ? findViewById(R.id.btnSettings) : btnInputs;
+                if (anchor.getVisibility() == View.VISIBLE && !isFinishing()) {
+                    anchor.requestFocus();
+                    showInputs();
+                }
+            }
             showCardPrompt();
         } else {
             cancelHoldOk();   // a dialog or another window took the remote while OK was held
