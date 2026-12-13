@@ -1,6 +1,6 @@
 # TCL QM7L Pro (US), Google TV 14, UTT2.250416.001 AU27, G17_4K_US.
-# Apply: TV_HOST=<tv ip:debug port> tools/disable.sh examples/tcl-65qm8l-google-tv/debloat-qm7l-pro.txt
-# Undo: TV_HOST=<tv ip:debug port> tools/restore.sh examples/tcl-65qm8l-google-tv/debloat-qm7l-pro.txt
+# Apply: TV_HOST=<tv ip:debug port> tools/disable.sh examples/tcl-qm7l-pro-google-tv/debloat.txt
+# Undo: TV_HOST=<tv ip:debug port> tools/restore.sh examples/tcl-qm7l-pro-google-tv/debloat.txt com.google.android.apps.tv.launcherx
 # Use the paired ADB backend. See README.md for the Home redirect and validation notes.
 # The Google launcher and setup wizard stay enabled. The wizard owns the saved Wi-Fi network.
 # Leave Channel Plus enabled if you use its free streaming channels.
