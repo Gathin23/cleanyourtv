@@ -826,18 +826,14 @@ final class Config {
      * accessible mounted storage, or explicitly invalid JSON, still clears the copy for theme resets.
      */
     private static JSONObject readOverlay(File copy, String text, boolean pending) {
-        String cached = null;
-        if (pending) {
-            try { cached = ThemeRead.read(copy); }
-            catch (IOException ignored) { }
-            return parse(cached);
-        }
+        if (pending) return read(copy);
         JSONObject json = parse(text);
         if (json == null) {
             copy.delete();   // confirmed removal or invalid JSON retains the reset policy
             return null;
         }
         String out = json.toString();
+        String cached = null;
         try { cached = ThemeRead.read(copy); }
         catch (IOException ignored) { }
         if (!out.equals(cached)) writeAtomically(copy, out.getBytes(StandardCharsets.UTF_8), null, null);
@@ -905,6 +901,15 @@ final class Config {
                 tmp.delete();
             }
         }
+    }
+
+    private static JSONObject read(File file) {
+        if (file == null || !file.isFile()) return null;
+        if (file.length() > 64 * 1024) {
+            return null;
+        }
+        try { return parse(ThemeRead.read(file)); }
+        catch (IOException e) { return null; }
     }
 
     private static JSONObject parse(String text) {
