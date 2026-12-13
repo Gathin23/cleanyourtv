@@ -499,7 +499,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         getWindow().setBackgroundDrawable(null);
         wallpaperPlayer = new WallpaperPlayer(this, root, cfg);
         // The picture shows first; the video takes its place once its own first frame is on screen.
-        if (cfg.wallpaperVideo != null) wallpaperVideo = new WallpaperVideo(this, root, cfg, wallpaperPlayer);
+        if (cfg.wallpaperVideoEnabled) wallpaperVideo = new WallpaperVideo(this, root, cfg, wallpaperPlayer);
         sky = findViewById(R.id.sky);
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);

@@ -32,6 +32,7 @@ public class ClockActivity extends Activity {
             clockRoot = ((android.view.ViewGroup) clockRoot).getChildAt(0);
         }
         scene = new ClockScene(clockRoot);
+        scene.setVideoStartDelayMs(800L);
         scene.useHomeWallpaper(this);
     }
 

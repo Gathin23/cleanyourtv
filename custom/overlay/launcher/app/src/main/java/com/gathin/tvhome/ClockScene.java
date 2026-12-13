@@ -36,7 +36,8 @@ final class ClockScene {
 
     private static final long MOVE_MS = 60_000L;
     /** Home just released its decoder in onPause; wait before the clock's player starts. */
-    private static final long VIDEO_START_DELAY_MS = 800L;
+    private static final long VIDEO_START_DELAY_FROM_HOME_MS = 800L;
+    private long videoStartDelayMs;
     /** The glow's colour change: 16 steps over 8 s. Animated per frame it redrew the full-screen gradient ~480 times. */
     private static final int GLOW_STEPS = 16;
     private static final long GLOW_STEP_MS = 500L;
@@ -89,6 +90,11 @@ final class ClockScene {
         }
     };
 
+    /** {@link ClockActivity} waits for Home's decoder; {@link ClockDream} can start at once. */
+    void setVideoStartDelayMs(long delayMs) {
+        videoStartDelayMs = Math.max(0L, delayMs);
+    }
+
     /** root is the inflated dream_clock layout. */
     ClockScene(View root) {
         content = root.findViewById(R.id.dreamContent);
@@ -115,7 +121,7 @@ final class ClockScene {
         if (videoWallpaper) ensureVideoWallpaper();
         if (clockVideo != null) {
             handler.removeCallbacks(startClockVideo);
-            handler.postDelayed(startClockVideo, VIDEO_START_DELAY_MS);
+            handler.postDelayed(startClockVideo, videoStartDelayMs);
         } else if (wallpaperFile != null && !wallpaperShown) {
             loadWallpaper();
         }
@@ -152,7 +158,7 @@ final class ClockScene {
         if (glowOff) ambient.setBackground(null);
         if (!cfg.clockWallpaper) return;
 
-        if (cfg.wallpaperVideo != null) {
+        if (cfg.wallpaperVideoEnabled) {
             videoWallpaper = true;
             videoContext = ctx.getApplicationContext();
             videoConfig = cfg;
@@ -160,6 +166,7 @@ final class ClockScene {
             glowOff = true;
             ambient.setBackground(null);
             ambient.setVisibility(View.GONE);
+            ambient.setImageDrawable(null);
             return;
         }
 

@@ -29,6 +29,7 @@ public class ClockDream extends DreamService {
             root = ((ViewGroup) root).getChildAt(0);
         }
         scene = new ClockScene(root);
+        scene.setVideoStartDelayMs(0L);
         scene.useHomeWallpaper(this);
     }
 

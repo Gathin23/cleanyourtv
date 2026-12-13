@@ -196,7 +196,9 @@ final class Config {
     final boolean wallpaperEnabled;
     /** Full-screen picture behind the launcher, or null for the plain colour. */
     final File wallpaper;
-    /** A theme's looping muted wallpaper.mp4 behind Home (theme wallpaper_video); null when off or absent. */
+    /** Theme {@code wallpaper_video}: when true, Home and the clock screensaver use MP4, not a still JPG. */
+    final boolean wallpaperVideoEnabled;
+    /** First playlist file (or theme dir anchor); null when {@link #wallpaperVideoEnabled} is false. */
     final File wallpaperVideo;
     /** Rotating theme images, or the single wallpaper when no collection is configured. */
     final List<File> wallpapers;
@@ -286,7 +288,7 @@ final class Config {
                    String inputUriScheme, int columns, int rowsBelowDock, boolean animations, boolean advancedEffects,
                    boolean shamsiDate, String greetingName, boolean moduleCards, boolean reducedMotion, boolean bootToLiveTv, boolean openOnStartChoice, boolean dockTitle, boolean dockRow, boolean topMenu, boolean launcherSettingsButton, boolean reorderButton, boolean showNetworkPill, boolean showInputsPill, boolean iconOnlyButtons, boolean iconOnlyInputs, boolean libraryButton, boolean showLibraryPill, int wifiLabelWidth, boolean alwaysShowNames, boolean wallpaperTrueColor, boolean focusOvershoot, String vpnApp,
                    boolean showHomeSettingsShortcut, boolean showStats, String gameDay, boolean appLibrary, boolean appLibrarySelection, boolean libraryOkOpens, boolean uniformTiles, int backgroundColor, int skyIntensity,
-                   int[] settingsKeycodes, boolean settingsKeyPanel, boolean restoreKeyServices, boolean wallpaperEnabled, File wallpaper, List<File> wallpapers, File wallpaperVideo,
+                   int[] settingsKeycodes, boolean settingsKeyPanel, boolean restoreKeyServices, boolean wallpaperEnabled, File wallpaper, List<File> wallpapers, boolean wallpaperVideoEnabled, File wallpaperVideo,
                    int wallpaperRotationMinutes, int wallpaperDim, boolean wallpaperMotion, int dockOpacity, String wallpaperOrder, boolean overlayApplied,
                    Festival festival, int[] inputKeycodes, List<String> appKeys, String stockHomeRedirect,
                    List<RaceWeekend.Race> raceCalendar, boolean cinematicHome, boolean ambientGlow, boolean appGlow, boolean fadeRows, int homeIdleClockMinutes, int homeRecentSlots,
@@ -365,6 +367,7 @@ final class Config {
         this.restoreKeyServices = restoreKeyServices;
         this.wallpaperEnabled = wallpaperEnabled;
         this.wallpaper = wallpaper;
+        this.wallpaperVideoEnabled = wallpaperVideoEnabled;
         this.wallpaperVideo = wallpaperVideo;
         this.wallpapers = Collections.unmodifiableList(wallpapers);
         this.wallpaperRotationMinutes = wallpaperRotationMinutes;
@@ -704,8 +707,8 @@ final class Config {
             wallpaper = chosen.isEmpty() ? null : chosen.get(0);
             wallpaperEnabled = !chosen.isEmpty();
         }
-        // The video plays only when the theme asks for it and the file came along; the picture stays as
-        // Home's first frame and the fallback, so a TV without a decoder for it loses nothing.
+        // The video plays when the theme asks for it. Keep a non-null anchor under the theme dir when video is
+        // on so ClockScene and WallpaperVideo can open the playlist even if wallpaper.mp4 alone is missing.
         File wallpaperVideo = null;
         if (videoWallpaper && dir != null) {
             List<String> videoNames = json != null ? stringList(json, "wallpaper_videos", Collections.emptyList())
@@ -718,8 +721,13 @@ final class Config {
                 }
             }
             if (wallpaperVideo == null) {
+                File mp4 = new File(dir, WALLPAPER_VIDEO_NAME);
+                if (mp4.isFile() && mp4.length() > 0) wallpaperVideo = mp4;
+            }
+            if (wallpaperVideo == null && !videoNames.isEmpty()) {
+                wallpaperVideo = new File(dir, videoNames.get(0));
+            } else if (wallpaperVideo == null) {
                 wallpaperVideo = new File(dir, WALLPAPER_VIDEO_NAME);
-                if (!(wallpaperVideo.isFile() && wallpaperVideo.length() > 0)) wallpaperVideo = null;
             }
         }
         // A festive skin comes only from a theme; config.xml has no festival. seasonal_skin names one the same way
@@ -734,7 +742,7 @@ final class Config {
                 iconOnlyButtons, iconOnlyInputs, libraryButton, showLibraryPill, wifiLabelWidth, alwaysShowNames, wallpaperTrueColor, focusOvershoot,
                 vpn, homeSettings, showStats, gameDay, library, librarySelection, libraryOkOpens, uniformTiles, background,
                 Math.max(0, Math.min(100, skyIntensity)), settingsKeycodes, settingsKeyPanel, restoreKeyServices, wallpaperEnabled, wallpaper,
-                wallpapers, wallpaperVideo, rotationMinutes, wallpaperDim, wallpaperMotion, dockOpacity, wallpaperOrder, applied, festival, inputKeycodes, appKeys, stockHomeRedirect,
+                wallpapers, videoWallpaper, wallpaperVideo, rotationMinutes, wallpaperDim, wallpaperMotion, dockOpacity, wallpaperOrder, applied, festival, inputKeycodes, appKeys, stockHomeRedirect,
                 json == null ? Collections.emptyList() : raceCalendar(json), cinematic, ambientGlow, appGlow, fadeRows,
                 Math.max(0, idleClockMinutes), Math.max(0, homeRecentSlots), keyFilter, dockGlass, glowStyle, wallpaperCaptions, handleViewInputs, tileMenu, dockEvenPadding,
                 dockBand, cinematicDots, cinematicWhiteFocus, wifiStatusColor, cinematicScrim, cinematicArt, wallpaperMoods, gamepadPassthrough,
