@@ -197,6 +197,10 @@ def find(name, root=ROOT):
 # The Keys-table cell of a colour a theme names: `background_color` and `accent_color`. Its two readers are
 # parsers of their own rather than Config.string(), which is why a value can be a String and still be dropped.
 COLOUR_CELL = "#RRGGBB"
+# android.graphics.Color.parseColor() lowercases a name, then looks it up in this fixed map.
+ANDROID_COLOUR_NAMES = ("black", "darkgray", "gray", "lightgray", "white", "red", "green", "blue", "yellow",
+                        "cyan", "magenta", "aqua", "fuchsia", "darkgrey", "grey", "lightgrey", "lime", "maroon",
+                        "navy", "olive", "purple", "silver", "teal")
 
 
 def declared_kind(item):
@@ -669,8 +673,8 @@ def colour_value(key, text):
     Festival.parseColor() is `if (!t.matches("#[0-9A-Fa-f]{6}")) return 0;`: accent_color reads six hex digits
     and nothing else, and 0 means the skin's own accent (diya gold, pumpkin for halloween).
 
-    A value with no '#' is handed back for Color.parseColor()'s own table of names (black, red, ...), which
-    set does not carry: accent_color refuses it because Festival.parseColor() reads no name at all.
+    A value with no '#' has to be in Color.parseColor()'s own table of names (black, red, ...);
+    accent_color refuses every name because Festival.parseColor() reads none at all.
     """
     value = text.strip()
     digits = value[1:] if value.startswith("#") else None
@@ -683,7 +687,14 @@ def colour_value(key, text):
         return value
     # background_color, the other half of the cell: Config.color() and Color.parseColor().
     if digits is None:
-        return value
+        if value.lower() in ANDROID_COLOUR_NAMES:
+            return value
+        if not value:
+            sys.exit("background_color takes #RRGGBB or an Android colour name, so an empty string cannot be "
+                     "read by Color.parseColor() and would stop Config.load(). Nothing was written or pushed.")
+        sys.exit(f"background_color takes #RRGGBB or an Android colour name, so {text!r} is not one "
+                 f"Color.parseColor() reads. Config.color() would keep the colour the theme already had. "
+                 f"Nothing was written or pushed.")
     if not re.fullmatch(r"[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8}", digits):
         sys.exit(f"background_color takes {COLOUR_CELL}, so {text!r} is not one the launcher keeps: "
                  f"Color.parseColor() cannot read it and Config.color() keeps the colour the theme already had, "
