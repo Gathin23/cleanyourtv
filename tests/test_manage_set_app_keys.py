@@ -127,6 +127,9 @@ class AppKeysRefusalTest(unittest.TestCase):
         self.refused('["190:action:DISPLAY_SETTINGS"]', "action: takes an intent action")
         self.refused('["190:com.netflix.ninja/"]', "names no activity after the slash")
 
+    def test_an_activity_with_a_second_slash_is_refused(self):
+        self.refused('["190:com.example/.Main/Other"]', "names an activity with another slash")
+
     def test_an_entry_that_is_not_a_string_is_refused(self):
         # stringList() keeps the Strings and drops the rest, so a number is an entry that never reaches the TV.
         self.refused("[190]", "190 is not a string")

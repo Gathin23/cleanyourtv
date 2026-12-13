@@ -365,6 +365,8 @@ def app_key_target_problem(entry, target):
     package, slash, activity = target.partition("/")
     if slash and not activity.strip():
         return f"{entry!r}: {target!r} names no activity after the slash"
+    if slash and "/" in activity:
+        return f"{entry!r}: {target!r} names an activity with another slash"
     if PACKAGE_NAME.fullmatch(package.strip()):
         return None
     words = ", ".join(APP_KEY_WORDS)
