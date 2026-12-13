@@ -488,6 +488,13 @@
          "focus_overshoot" in a theme's config.json. -->
     <bool name="focus_overshoot">true</bool>
 
+    <!-- On MediaTek m5621 sets (and possibly others with debug.sf.latch_unsignaled=1), a one-frame
+         focus change is sometimes held back by the compositor and not shown until the next frame.
+         When on, the launcher draws extra frames after every focus move so the held-back frame is
+         replaced by a later one. Off by default: extra frames increase GPU load slightly on every
+         set. Turn on with "focus_frame_pump": true in a theme's config.json (#2879). -->
+    <bool name="focus_frame_pump">false</bool>
+
     <!-- One line under the clock: CPU, free memory and free storage. Off by default; a theme can set
          "show_stats": true. Nothing is read, and the clock does not move, while this is false. -->
     <bool name="show_stats">false</bool>
