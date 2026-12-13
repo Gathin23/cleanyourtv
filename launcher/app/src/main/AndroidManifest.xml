@@ -108,6 +108,13 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
+            <!-- PatchWall and other OEM launchers send ALL_APPS to open the full app list; with the
+                 stock launcher disabled, nothing handles it. Opening the launcher is the right answer
+                 since it is the app list on this TV (#3508). -->
+            <intent-filter>
+                <action android:name="android.intent.action.ALL_APPS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
         </activity>
 
         <activity
