@@ -21,3 +21,8 @@ bench-results/
 *.aab
 launcher/hs_err_pid*.log
 launcher/replay_pid*.log
+
+# Living-room stick (custom/): original clips and build output stay local. The theme and overlay do not.
+custom/sources/
+custom/build/
+custom/fork/
