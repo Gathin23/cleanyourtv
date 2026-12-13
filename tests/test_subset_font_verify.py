@@ -154,24 +154,89 @@ class ControlTest(unittest.TestCase):
             INF,
         )
 
-    def test_every_element_of_a_transform_is_compared(self):
-        """Only the first two of six were compared before; scale and translation hid in the rest."""
+    def test_every_element_of_a_transform_is_compared_exactly(self):
+        """Only the first two of six were compared at all, and the rest were compared as coordinates.
+
+        A quarter of a unit of scale is not a coordinate rounding error: 0.25 on a 400-unit glyph moves
+        it 100 units. So a transform is compared exactly, and this is the case that shows why - a 0.25
+        step passed when the coefficients were measured against TOLERANCE.
+        """
         base = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
         for index in range(6):
             changed = list(base)
-            changed[index] += 3.0
+            changed[index] += 0.25
             with self.subTest(element=index):
-                delta = subset_font.outline_delta(
-                    recordings((COMPONENT, ("A", base))),
-                    recordings((COMPONENT, ("A", tuple(changed)))),
+                self.assertEqual(
+                    subset_font.outline_delta(
+                        recordings((COMPONENT, ("A", base))),
+                        recordings((COMPONENT, ("A", tuple(changed)))),
+                    ),
+                    INF,
                 )
-                self.assertGreater(delta, subset_font.TOLERANCE)
 
     def test_the_check_calls_the_comparator(self):
         """A guard on the caller: the truncating loop must not come back."""
         source = (ROOT / "tools" / "subset_font.py").read_text(encoding="utf-8")
         self.assertIn("outline_delta(pen_a.value, pen_b.value)", source)
         self.assertNotIn("for p, q in zip(points_a, points_b)", source)
+
+
+
+
+class WeightSelectionTest(unittest.TestCase):
+    """Every declared weight gets verified, not just the two extremes.
+
+    `res/font/outfit*.xml` asks for 200, 300, 400 and 500. Checking only 200 and 500 left 300 and 400
+    unexamined, so an outline or advance that moved *only* at one of the skipped weights returned OK.
+    """
+
+    def setUp(self):
+        import tempfile
+        self.dir = tempfile.mkdtemp()
+        self._saved = subset_font.FONT_DIR
+        subset_font.FONT_DIR = self.dir
+
+    def tearDown(self):
+        subset_font.FONT_DIR = self._saved
+        import shutil
+        shutil.rmtree(self.dir, ignore_errors=True)
+
+    def write_family(self, weights, name="outfit_light"):
+        from pathlib import Path as P
+        body = "".join(
+            f'  <font android:fontStyle="normal" android:fontWeight="{w}" android:font="@font/outfit" />\n'
+            for w in weights
+        )
+        (P(self.dir) / f"{name}.xml").write_text(
+            '<font-family xmlns:android="http://schemas.android.com/apk/res/android">\n' + body + "</font-family>\n",
+            encoding="utf-8",
+        )
+
+    def test_every_declared_weight_is_kept(self):
+        self.write_family([200, 300, 400, 500])
+        self.assertEqual(subset_font.declared_weight_set(), {200, 300, 400, 500})
+
+    def test_the_range_is_still_the_extremes(self):
+        self.write_family([200, 300, 400, 500])
+        self.assertEqual(subset_font.declared_weights(), (200, 500))
+
+    def test_several_families_are_unioned(self):
+        self.write_family([200, 300], name="outfit_light")
+        self.write_family([400, 500], name="outfit_medium")
+        self.assertEqual(subset_font.declared_weight_set(), {200, 300, 400, 500})
+
+    def test_a_newly_declared_weight_is_verified_too(self):
+        self.write_family([200, 350, 500])
+        self.assertEqual(sorted(subset_font.declared_weight_set() | {subset_font.DEFAULT_WEIGHT}),
+                         [100, 200, 350, 500])
+
+    def test_no_family_is_refused_rather_than_guessed(self):
+        with self.assertRaises(SystemExit):
+            subset_font.declared_weight_set()
+
+    def test_the_check_verifies_the_whole_set(self):
+        source = (ROOT / "tools" / "subset_font.py").read_text(encoding="utf-8")
+        self.assertIn("weights = sorted(declared_weight_set() | {int(DEFAULT_WEIGHT)})", source)
 
 
 if __name__ == "__main__":

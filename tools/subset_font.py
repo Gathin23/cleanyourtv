@@ -65,6 +65,8 @@ DEFAULT_WEIGHT = 100
 # the instancer. Outfit's em is 1000 units, so half a unit is half a pixel at 1000 px.
 TOLERANCE = 0.5
 NUMBERS = (int, float)
+# Recording operations whose arguments are a glyph name and a transform matrix, not coordinates.
+COMPONENT_OPS = ("addComponent", "addVarComponent")
 
 
 def outline_delta(recordings_a, recordings_b) -> float:
@@ -86,6 +88,14 @@ def outline_delta(recordings_a, recordings_b) -> float:
     for (op_a, args_a), (op_b, args_b) in zip(recordings_a, recordings_b):
         if op_a != op_b or len(args_a) != len(args_b):
             return float("inf")
+        if op_a in COMPONENT_OPS:
+            # A component's transform is a matrix of dimensionless coefficients, not coordinates: applying
+            # TOLERANCE to them would let a 0.25 scale through, and 0.25 of a 400-unit glyph is 100 units
+            # on screen. They are compared exactly, which is conservative - a decomposed geometric
+            # comparison would be the precise alternative, and more than this check needs.
+            if args_a != args_b:
+                return float("inf")
+            continue
         for p, q in zip(args_a, args_b):
             if isinstance(p, tuple) and isinstance(q, tuple):
                 if len(p) != len(q):
@@ -101,14 +111,25 @@ def outline_delta(recordings_a, recordings_b) -> float:
     return worst
 
 
-def declared_weights() -> tuple[int, int]:
-    """The weight range res/font/outfit*.xml actually asks for, so the axis can be clipped to it."""
+def declared_weight_set() -> set[int]:
+    """Every weight res/font/outfit*.xml names, one by one.
+
+    Verification uses the whole set, not just its extremes: a family that asks for 200, 300, 400 and 500
+    has four instances on screen, and an outline that moved only at 300 or only at 400 is a change nobody
+    would see if the check stopped at 200 and 500.
+    """
     weights = set()
     for path in glob.glob(os.path.join(FONT_DIR, "outfit*.xml")):
         with open(path, encoding="utf-8") as handle:
             weights |= {int(w) for w in re.findall(r'android:fontWeight="(\d+)"', handle.read())}
     if not weights:
         raise SystemExit("no android:fontWeight in res/font/outfit*.xml - refusing to guess a range")
+    return weights
+
+
+def declared_weights() -> tuple[int, int]:
+    """The weight range res/font/outfit*.xml actually asks for, so the axis can be clipped to it."""
+    weights = declared_weight_set()
     return min(weights), max(weights)
 
 
@@ -178,7 +199,7 @@ def check(verify_outlines: bool) -> int:
         failed = True
 
     if verify_outlines and not failed:
-        weights = sorted({int(DEFAULT_WEIGHT), int(minimum), int(maximum)} | {low, high})
+        weights = sorted(declared_weight_set() | {int(DEFAULT_WEIGHT)})
         print(f"outlines, every codepoint, at weights {', '.join(str(w) for w in weights)}:")
         for weight in weights:
             a = instantiateVariableFont(TTFont(SOURCE), {"wght": weight}, inplace=False)
