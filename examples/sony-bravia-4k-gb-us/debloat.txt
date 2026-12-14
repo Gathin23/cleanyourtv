@@ -1,6 +1,8 @@
 # Sony BRAVIA 4K GB (BRAVIA_ATV2_UC, MediaTek mt5891), US/Canada firmware
 # Android TV 9, build PTT1.190515.001.S54 672201, security patch 2022-01-05
 # Same platform and build as examples/sony-xbr-x900e; this list confirms it on a second model.
+# Second unit: XBR-49X800D (49" X800D, Canada), same build, applied with everything below plus the
+# commented lines in the last two groups (marked X800D).
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sony-bravia-4k-gb-us/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sony-bravia-4k-gb-us/debloat.txt
@@ -23,6 +25,16 @@
 #   tvlauncher itself and stay until it is replaced.
 # - Tested the same day it was applied: Home, the Input menu, HDMI inputs and the new launcher all
 #   work. Not yet lived with for several days, and not yet tested across a reboot.
+# - XBR-49X800D: rebooted three times with the list applied; every package stayed disabled, Home came
+#   back on com.gathin.tvhome without a Live TV takeover at power-on, and Wi-Fi reconnected on its own.
+#   HDMI picture and sound, the Input button, Netflix/YouTube/Google Play/Action Menu keys and holding
+#   VOL+ confirmed on the real remote. With the full set off, about 1 GB of the 2 GB RAM stays free at
+#   Home (820 MB before).
+# - com.sony.dtv.discovery and com.sony.dtv.b2b.vendorprotocol are persistent system apps: they still
+#   start at boot while disabled, but on the X800D vendorprotocol held no sockets and both stayed idle.
+# - On the X800D tools/disable.sh held com.sony.dtv.smarthomesettings back as a possible TV-input app.
+#   `pm query-services` showed no TvInputService in it; it was disabled after the owner agreed, and HDMI
+#   picture and sound from both the Inputs pill and the Input button worked after a reboot.
 
 # ACR viewing tracker
 tv.samba.ssm                                   # Samba TV fingerprints what's on screen
@@ -64,9 +76,19 @@ screnmirroring.com                             # Screen mirroring (Miracast)
 com.sony.dtv.networkapp.wifidirect
 com.google.android.tv.remote.service           # Android TV phone-app remote
 
-# Kept by this owner; safe to disable if you don't use them (all disabled on the X900E list)
+# Kept by this owner; safe to disable if you don't use them (all disabled on the X900E list, and
+# on the X800D unit). Before backdrop: Settings > Device Preferences > Screen saver to another one
+# (the launcher's Clock), so the TV is not left pointing at a disabled screensaver.
 # com.google.android.backdrop                  # ambient screensaver
 # com.sony.huey.dlna.module                    # DLNA renderer
 # com.sony.huey.dlna.renderersettings
 # com.sonyericsson.dlna
 # com.sony.dtv.b2b.vendorprotocol              # Node.js SDDP broadcaster for Control4-style home automation
+
+# Disabled on the X800D by owner's choice; uncomment the ones you don't use
+# com.google.android.katniss                   # Google Assistant / voice search
+# com.google.android.speech.pumpkin            # offline voice-command parser for the Assistant
+# com.sony.dtv.dialservice                     # DIAL: phone apps "cast" YouTube/Netflix to the TV
+# com.sony.dtv.smarthomesettings               # "Works with Alexa" setup (see the note above)
+# com.amazon.amazonvideo.livingroom            # Prime Video
+# com.google.android.partnersetup              # Google partner setup/attribution
