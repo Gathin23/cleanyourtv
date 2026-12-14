@@ -1459,6 +1459,22 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   HDMI inputs. Set `power_on_home` (`config.xml` or a theme) with `HOME_KEY_SERVICE=1`: until the first
   key press after boot or screen-on, `HomeKeyService` sends that Live TV window back to Home. Ask the
   person first; someone who watches broadcast TV may want the opposite, `boot_to_live_tv`.
+- **Cold boot shows a full-screen Chinese "信号搜索中" (searching for signal) before Home**, then the
+  new launcher (or JuUI) comes up: seen on a Hisense 55E5S-PRO (`VIDAA_TV`, MT9655, Android 14
+  `UQ1A.240105.004.A1`). That image is **not** Live TV's channel scan. The vendor boot animation
+  `/system/bin/bootad` draws `bootanim_assets_phy.png` when `persist.sys.start_source` is not a
+  Home-type source. Disabling `com.jamdeo.tv.livetv` does nothing for it. Read
+  `getprop persist.sys.start_source` and `persist.sys.last_source`; on that board `2304` skipped the
+  phy screen (ids are board-specific — confirm with a cold boot). Details:
+  [Hisense 55E5S-PRO notes](devices/hisense-55e5s-pro.md).
+- **`persist.vt.use_home_pkg` is set to the new launcher, but every cold boot still opens
+  `com.jamdeo.tv.vod` (聚好看) first** (same Hisense / VIDAA family). The prop is honored in
+  unlock-time HOME resolution only. The early `systemReady` Home start runs while user 0 is still
+  locked, so only a **direct-boot-aware** HOME activity is a candidate; vod's application is, and
+  this repo's `MainActivity` is not. Setting the prop to another package and rebooting still started
+  vod first on a 55E5S-PRO. Keep vod enabled as a fallback, and use a direct-boot-aware Home entry
+  that does not read credential-encrypted storage (marking `MainActivity` itself
+  `directBootAware` crashed that set in a loop). [Notes](devices/hisense-55e5s-pro.md).
 - **A third-party screensaver never shows**, seen on a TCL 65C745 (`G05_4K_GB`, Google TV 11, `AR2101`):
   the TV starts dreaming after the timeout and wakes up in the same millisecond, so nothing appears.
   `logcat` shows `DreamController: Unable to bind dream service` right after
