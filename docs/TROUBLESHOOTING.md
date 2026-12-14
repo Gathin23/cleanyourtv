@@ -2743,6 +2743,38 @@ tools/tv.py 'settings put global private_dns_mode opportunistic'
 or keep Private DNS and accept that the router's domain rules no longer cover the TV. Write down which one
 you chose, so the next "this one service is slow on the TV" does not start from scratch.
 
+## The Wi-Fi still reads connected after a long standby, and nothing gets through until it is switched off and on
+
+Woken after a night, the set reports its saved network, an address and a strong signal, its supplicant state
+`COMPLETED`, and no packet moves: a TCP connect to the router's own port 80 gets no answer, so every app fails
+with "can't connect" and every lookup stalls. Switching Wi-Fi off and on in the TV's Settings brought it back
+in about six seconds, every time, until the next long standby. Seen on a TCL G10 (Google TV 12,
+`STT2.230203.001`, Realtek RTD6748, Wi-Fi on the `88x2eu` driver), on the first wake after a long standby on ten
+mornings in a row (#4945); a probe every five seconds had the link up and answering all through the standby and
+failing in the same second the screen came on.
+
+That timing is what separates it from the DNS gap in the next section: here the router itself does not answer,
+so waiting and restarting the app change nothing. Ping the gateway by address before going after lookups:
+
+```sh
+tools/tv.py 'ip route'                            # default via <router ip> dev wlan0
+tools/tv.py 'ping -c1 -W2 <router ip> | tail -2'
+```
+
+A gateway that answers while a name does not is the next section, not this one. The toggle is by hand: no app in
+this repo can send it, because `WifiManager.setWifiEnabled` is a no-op from targetSdk 29 and the launcher runs no
+service that could. TCL's network standby keeps the link instead, at the cost of more power drawn in standby: it
+held on the first morning it was tried, online two seconds after the wake with no toggle, and more mornings were
+still being counted when it was reported.
+
+```sh
+tools/tv.py 'settings put system tcl_sys_network_standby_enabled 1'
+```
+
+Nothing short of the toggle brought the link back in that run — it was still dead three minutes after the wake,
+with the address and the signal strength unchanged all along — so neither of those readings can be used to spot
+the fault.
+
 ## An app says it can't connect right after the TV wakes from standby
 
 With Private DNS in hostname mode, every lookup waits for the resolver's DNS-over-TLS connection, and strict mode
