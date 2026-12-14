@@ -33,6 +33,8 @@ final class SolarArcView extends View {
     private final Paint badgePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint textPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint focusBorderPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Paint iconStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
     private final Path arcPath = new Path();
     private final RectF rect = new RectF();
@@ -89,6 +91,12 @@ final class SolarArcView extends View {
         focusBorderPaint.setColor(0xFFF59E0B);
         focusBorderPaint.setStyle(Paint.Style.STROKE);
         focusBorderPaint.setStrokeWidth(2f * d);
+
+        dotPaint.setStyle(Paint.Style.FILL);
+        iconStrokePaint.setStyle(Paint.Style.STROKE);
+        iconStrokePaint.setStrokeWidth(1.6f * d);
+        iconStrokePaint.setStrokeCap(Paint.Cap.ROUND);
+        iconStrokePaint.setStrokeJoin(Paint.Join.ROUND);
     }
 
     void setOnTimeSimListener(OnTimeSimListener l) {
@@ -172,7 +180,6 @@ final class SolarArcView extends View {
         legX += textPaint.measureText(leg1) + 34 * d;
 
         // Dot 2: Rahu Kaal
-        Paint dotPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         dotPaint.setColor(0xFFEF4444);
         canvas.drawCircle(legX + 5 * d, legY - 4 * d, 5 * d, dotPaint);
         String leg2 = langMode == LocationStore.LANG_ENGLISH ? "Rahu Kaal (Avoid)" : "राहुकाल (वर्जित समय)";
@@ -194,10 +201,17 @@ final class SolarArcView extends View {
 
         // Right-side simulation hint
         textPaint.setTextAlign(Paint.Align.RIGHT);
-        textPaint.setColor(isFocused() ? 0xFFFBBF24 : 0xFF94A3B8);
-        String simHint = isFocused()
-                ? "◀ ▶ समय सिमुलेशन (Scrub Hour) · OK = Live"
-                : (isLiveTime ? "● Live Time" : "● सिमुलेशन समय (Simulated)");
+        textPaint.setColor(isFocused() ? 0xFFFBBF24 : 0xFFCBD5E1);
+        String simHint;
+        if (isFocused()) {
+            simHint = langMode == LocationStore.LANG_ENGLISH
+                    ? "◀ ▶ Scrub Time · OK = Live"
+                    : "◀ ▶ समय सिमुलेशन (Scrub) · OK = Live";
+        } else if (isLiveTime) {
+            simHint = langMode == LocationStore.LANG_HINDI ? "● वर्तमान समय" : "● Live Time";
+        } else {
+            simHint = langMode == LocationStore.LANG_ENGLISH ? "● Simulated Time" : "● सिमुलेशन समय";
+        }
         canvas.drawText(simHint, w - 16 * d, legY, textPaint);
 
         // Horizon geometry
@@ -211,6 +225,23 @@ final class SolarArcView extends View {
 
         int sr = data.sunriseMin;
         int ss = data.sunsetMin;
+        if (data.sunState != PanchangEngine.SUN_NORMAL) {
+            textPaint.setTextAlign(Paint.Align.CENTER);
+            textPaint.setTextSize(14f * d);
+            textPaint.setColor(0xFFFBBF24);
+            String polarMsg;
+            if (data.sunState == PanchangEngine.SUN_POLAR_DAY) {
+                polarMsg = langMode == LocationStore.LANG_ENGLISH
+                        ? "Polar Day — Continuous Daylight (No Sunrise/Sunset · Solar Muhurta Unavailable)"
+                        : "ध्रुवीय दिन — निरंतर सूर्यप्रकाश (सूर्योदय/सूर्यास्त व मुहूर्त अनुपलब्ध)";
+            } else {
+                polarMsg = langMode == LocationStore.LANG_ENGLISH
+                        ? "Polar Night — No Sunrise/Sunset (Solar Muhurta Unavailable)"
+                        : "ध्रुवीय रात्रि — सूर्योदय/सूर्यास्त नहीं (सौर मुहूर्त अनुपलब्ध)";
+            }
+            canvas.drawText(polarMsg, w / 2f, horizonY - 40 * d, textPaint);
+            return;
+        }
         int daySpan = Math.max(1, ss - sr);
 
         // Rahu Kaal Red Window on Horizon
@@ -246,13 +277,17 @@ final class SolarArcView extends View {
         }
         canvas.drawPath(arcPath, arcPaint);
 
-        // Sunrise & Sunset Labels at Ends of Arc
+        // Sunrise & Sunset 12h Labels at Ends of Arc with Drawn Sun-Horizon Icons
+        String srText = PanchangEngine.formatMinutes12h(sr);
+        String ssText = PanchangEngine.formatMinutes12h(ss);
         textPaint.setTextSize(12f * d);
-        textPaint.setColor(0xFFCBD5E1);
+        textPaint.setColor(0xFFE2E8F0);
         textPaint.setTextAlign(Paint.Align.LEFT);
-        canvas.drawText("🌅 " + PanchangEngine.formatMinutes24h(sr), leftX, horizonY + 24 * d, textPaint);
+        drawSunHorizonGlyph(canvas, leftX + 7 * d, horizonY + 20 * d, d, true);
+        canvas.drawText(srText, leftX + 18 * d, horizonY + 24 * d, textPaint);
         textPaint.setTextAlign(Paint.Align.RIGHT);
-        canvas.drawText("🌇 " + PanchangEngine.formatMinutes24h(ss), rightX, horizonY + 24 * d, textPaint);
+        canvas.drawText(ssText, rightX, horizonY + 24 * d, textPaint);
+        drawSunHorizonGlyph(canvas, rightX - textPaint.measureText(ssText) - 9 * d, horizonY + 20 * d, d, false);
 
         // Sun Orb Position along the Arc
         float tSun = (simMinutes - sr) / (float) daySpan;
@@ -270,11 +305,11 @@ final class SolarArcView extends View {
         canvas.drawCircle(sunX, sunY, 17 * d, sunHaloPaint);
         canvas.drawCircle(sunX, sunY, 11 * d, sunOrbPaint);
 
-        // Time badge below horizon
-        String badgeTime = PanchangEngine.formatMinutes24h(simMinutes);
-        float bw = 54 * d;
+        // 12h Time badge below horizon
+        String badgeTime = PanchangEngine.formatMinutes12h(simMinutes);
+        float bw = 70 * d;
         float bh = 20 * d;
-        float bx = Math.max(leftX + 70 * d, Math.min(rightX - 70 * d, sunX));
+        float bx = Math.max(leftX + 110 * d, Math.min(rightX - 110 * d, sunX));
         rect.set(bx - bw / 2f, horizonY + 10 * d, bx + bw / 2f, horizonY + 10 * d + bh);
         badgePaint.setColor(inRahu ? 0xFFEF4444 : 0xFFF59E0B);
         canvas.drawRoundRect(rect, 6 * d, 6 * d, badgePaint);
@@ -284,6 +319,19 @@ final class SolarArcView extends View {
         textPaint.setFakeBoldText(true);
         canvas.drawText(badgeTime, bx, horizonY + 24 * d, textPaint);
         textPaint.setFakeBoldText(false);
+    }
+
+    private void drawSunHorizonGlyph(Canvas canvas, float cx, float cy, float d, boolean rising) {
+        iconStrokePaint.setColor(rising ? 0xFFFBBF24 : 0xFFF97316);
+        // Horizon line
+        canvas.drawLine(cx - 6 * d, cy + 3 * d, cx + 6 * d, cy + 3 * d, iconStrokePaint);
+        // Sun semicircle above horizon
+        rect.set(cx - 3.5f * d, cy - 0.5f * d, cx + 3.5f * d, cy + 6.5f * d);
+        canvas.drawArc(rect, 180f, 180f, false, iconStrokePaint);
+        // Direction tick above sun
+        float ty = rising ? cy - 5.5f * d : cy - 3.0f * d;
+        float by = rising ? cy - 2.5f * d : cy - 5.5f * d;
+        canvas.drawLine(cx, by, cx, ty, iconStrokePaint);
     }
 }
 
