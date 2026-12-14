@@ -2,10 +2,12 @@ package com.gathin.tvhome;
 
 import org.junit.Test;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-/** When a HOME intent rewinds Home to the first tile instead of returning to the app's tile. */
+/** When a HOME intent rewinds Home to the first tile, and which app a recreate still returns to. */
 public class MainActivityTest {
 
     @Test
@@ -36,5 +38,20 @@ public class MainActivityTest {
     @Test
     public void aTaggedPressRewindsEvenIfHomeWasStillResumed() {
         assertTrue(MainActivity.rewindsToFirstTile(false, true, false));
+    }
+
+    @Test
+    public void aRecreateBeforeTheTilesAreBuiltKeepsTheApp() {
+        assertEquals("com.example.tv", MainActivity.focusPackageToRestore(null, "com.example.tv"));
+    }
+
+    @Test
+    public void aNewHomeIntentBeatsTheAppSavedBeforeTheRecreate() {
+        assertEquals("com.example.other", MainActivity.focusPackageToRestore("com.example.other", "com.example.tv"));
+    }
+
+    @Test
+    public void withNoRequestTheRememberedTileStays() {
+        assertNull(MainActivity.focusPackageToRestore(null, null));
     }
 }

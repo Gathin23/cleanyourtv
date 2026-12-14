@@ -473,8 +473,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
-        pendingFocusPackage = getIntent().getStringExtra(HomeKeyService.EXTRA_FOCUS_PACKAGE);
-        if (pendingFocusPackage != null) getIntent().removeExtra(HomeKeyService.EXTRA_FOCUS_PACKAGE);
+        // The extra is consumed here so a later start does not replay it. A recreate before the tiles are built
+        // (a festival or settings change) then has only the saved state to carry the app whose tile to focus.
+        String asked = getIntent().getStringExtra(HomeKeyService.EXTRA_FOCUS_PACKAGE);
+        if (asked != null) getIntent().removeExtra(HomeKeyService.EXTRA_FOCUS_PACKAGE);
+        pendingFocusPackage = focusPackageToRestore(asked,
+                savedInstanceState == null ? null : savedInstanceState.getString(HomeKeyService.EXTRA_FOCUS_PACKAGE));
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
         homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
@@ -1119,6 +1123,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** A HOME intent rewinds unless it is the return to Home from an app; HomeKeyService tags a press on Home. */
     static boolean rewindsToFirstTile(boolean stopped, boolean homeAgain, boolean hasFocusPackage) {
         return homeAgain || (!stopped && !hasFocusPackage);
+    }
+
+    /**
+     * The app whose tile the first rebuild focuses: a HOME intent that has just arrived wins, else the one a
+     * recreate saved. The Intent extra is removed once read, so without saved state a recreate would drop it and
+     * the tiles would fall back to the app last focused before Home.
+     */
+    static String focusPackageToRestore(String fromIntent, String fromSavedState) {
+        return fromIntent != null ? fromIntent : fromSavedState;
+    }
+
+    @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        // Cleared when the tiles took it (restoreFocus) or a Home-again rewind took it, so nothing stale survives.
+        if (pendingFocusPackage != null) {
+            outState.putString(HomeKeyService.EXTRA_FOCUS_PACKAGE, pendingFocusPackage);
+        }
     }
 
     @Override
