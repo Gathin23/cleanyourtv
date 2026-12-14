@@ -403,4 +403,28 @@ public class RemoteKeysTest {
         assertFalse(RemoteKeys.isChannelKey(170));  // KEYCODE_TV
         assertFalse(RemoteKeys.isChannelKey(24));   // KEYCODE_VOLUME_UP
     }
+
+    @Test public void aHoldRightAfterAReleaseRunsOnce() {
+        // When the DOWN of a new press has the same event time as the previous UP, the old
+        // press.downAt > press.upAt guard read "DOWN not seen" and opened the hold a second time
+        // using the stale downAt from the prior press (#4920). The sawDown flag fixes it.
+        Remote remote = new Remote();
+        remote.down("1:190:0", 1000, "hold");
+        remote.holdTimeout();
+        remote.up("1:190:0", 1800, 1000, "tap", "hold");
+        remote.down("1:190:0", 1800, "hold");   // same time as the UP above
+        remote.holdTimeout();
+        remote.up("1:190:0", 2600, 1800, "tap", "hold");
+        assertEquals(Arrays.asList("hold", "hold"), remote.opened);
+    }
+
+    @Test public void aTapRightAfterAReleaseRunsOnce() {
+        // Same edge case for a tap: DOWN at the same time as the previous UP should open once.
+        Remote remote = new Remote();
+        remote.down("1:190:0", 1000, "hold");
+        remote.up("1:190:0", 1100, 1000, "tap", "hold");
+        remote.down("1:190:0", 1100, "hold");   // same time as the UP above
+        remote.up("1:190:0", 1200, 1100, "tap", "hold");
+        assertEquals(Arrays.asList("tap", "tap"), remote.opened);
+    }
 }
