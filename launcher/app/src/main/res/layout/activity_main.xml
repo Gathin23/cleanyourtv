@@ -194,11 +194,13 @@
 
             <LinearLayout
                 android:id="@+id/leftBlock"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_alignParentStart="true"
                 android:layout_toStartOf="@+id/topButtons"
                 android:layout_marginEnd="16dp"
+                android:clipChildren="false"
+                android:clipToPadding="false"
                 android:orientation="vertical">
 
                 <!-- The header texts use gravity left, not start: the launcher lays out left to right
@@ -207,7 +209,8 @@
                 <TextView
                     android:id="@+id/greeting"
                     android:gravity="left"
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
+                    android:maxWidth="440dp"
                     android:layout_height="wrap_content"
                     android:singleLine="true"
                     android:ellipsize="end"
@@ -219,8 +222,10 @@
                     android:textAllCaps="true" />
 
                 <LinearLayout
-                    android:layout_width="match_parent"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
                     android:orientation="horizontal"
                     android:baselineAligned="true">
 
@@ -263,8 +268,7 @@
                         android:background="#33FFFFFF" />
 
                     <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_weight="1"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="bottom"
                         android:layout_marginBottom="9dp"
@@ -274,7 +278,8 @@
                         <TextView
                             android:id="@+id/shamsiDate"
                             android:gravity="left"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
+                            android:maxWidth="240dp"
                             android:layout_height="wrap_content"
                             android:singleLine="true"
                             android:ellipsize="end"
@@ -288,7 +293,8 @@
                         <TextClock
                             android:id="@+id/date"
                             android:gravity="left"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
+                            android:maxWidth="240dp"
                             android:layout_height="wrap_content"
                             android:singleLine="@bool/date_single_line"
                             android:maxLines="2"
@@ -306,7 +312,8 @@
                         <TextView
                             android:id="@+id/lunarDate"
                             android:gravity="left"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
+                            android:maxWidth="240dp"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="4dp"
                             android:singleLine="true"
@@ -318,6 +325,20 @@
                             android:textAllCaps="true"
                             android:visibility="gone" />
                     </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/btnWeather"
+                        style="@style/TopButton"
+                        android:layout_gravity="bottom"
+                        android:layout_marginStart="20dp"
+                        android:layout_marginBottom="6dp"
+                        android:maxWidth="185dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:text="@string/weather_loading_short"
+                        android:drawableStart="@drawable/ic_weather_partly_cloudy"
+                        android:nextFocusDown="@+id/grid"
+                        android:visibility="gone" />
                 </LinearLayout>
 
             </LinearLayout>

@@ -288,6 +288,11 @@ final class Config {
     final boolean singleRow;
     /** With single_row, the band runs behind every app in the row, not only the dock apps (config.xml, dock_band_all). */
     final boolean dockBandAll;
+    /** Live weather pill beside the clock (config.xml / theme weather_enabled, weather_city, weather_lat, weather_lon). */
+    final boolean weatherEnabled;
+    final String weatherCity;
+    final String weatherLat;
+    final String weatherLon;
 
     private Config(List<String> dockApps, boolean fillDock, List<String> hiddenApps, List<String> libraryApps, List<String> libraryExcludedApps, String liveTvPackage,
                    String liveTvAction, String liveTvInputId, Map<String, String> launchActions, Map<String, String> appLabels,
@@ -304,7 +309,8 @@ final class Config {
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
                    Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean volumePausesFilter, boolean homeIgnoreChannelKeys, boolean powerOnHome, boolean waitStorage, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
                    int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap,
-                   boolean settingsKeyClearTask, boolean settingsButtonPanel) {
+                   boolean settingsKeyClearTask, boolean settingsButtonPanel,
+                   boolean weatherEnabled, String weatherCity, String weatherLat, String weatherLon) {
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -426,6 +432,10 @@ final class Config {
         this.glowStyle = glowStyle(glowStyle);
         this.wallpaperCaptions = wallpaperCaptions;
         this.glassStyle = glassStyle(glassStyle);
+        this.weatherEnabled = weatherEnabled;
+        this.weatherCity = weatherCity;
+        this.weatherLat = weatherLat;
+        this.weatherLon = weatherLon;
     }
 
     /** A known glow_style, or radial (the default) for anything else. */
@@ -569,6 +579,10 @@ final class Config {
         String glassStyle = res.getString(R.string.glass_style);
         boolean singleRow = res.getBoolean(R.bool.single_row);
         boolean dockBandAll = res.getBoolean(R.bool.dock_band_all);
+        boolean weatherEnabled = res.getBoolean(R.bool.weather_enabled);
+        String weatherCity = res.getString(R.string.weather_city).trim();
+        String weatherLat = res.getString(R.string.weather_lat).trim();
+        String weatherLon = res.getString(R.string.weather_lon).trim();
         boolean applied = false;
 
         File dir = dir(ctx);
@@ -689,6 +703,10 @@ final class Config {
             dockBandAll = bool(json, "dock_band_all", dockBandAll);
             glowStyle = string(json, "glow_style", glowStyle);
             glassStyle = string(json, "glass_style", glassStyle);
+            weatherEnabled = bool(json, "weather_enabled", weatherEnabled);
+            weatherCity = string(json, "weather_city", weatherCity);
+            weatherLat = string(json, "weather_lat", weatherLat);
+            weatherLon = string(json, "weather_lon", weatherLon);
         }
         // A top-bar app is moved there, not copied: it leaves the grid.
         for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
@@ -753,7 +771,7 @@ final class Config {
                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
-                settingsKeyClearTask, settingsButtonPanel);
+                settingsKeyClearTask, settingsButtonPanel, weatherEnabled, weatherCity, weatherLat, weatherLon);
     }
 
     /**

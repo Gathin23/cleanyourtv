@@ -183,6 +183,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean advancedEffects;
     private TextView greeting;
     private View clockBlock;
+    private TextView btnWeather;
+    private boolean weatherEnabled;
+    private Config loadedConfig;
+    private final java.util.concurrent.ExecutorService weatherIo = java.util.concurrent.Executors.newSingleThreadExecutor();
+    private int weatherRequestId;
+    private boolean weatherLoadedThisSession;
+    private final Runnable weatherTick = () -> refreshWeather(false);
     private View btnInputs;
     /** config show_inputs_pill: false keeps the Inputs pill hidden even when the TV has inputs. */
     private boolean showInputsPill = true;
@@ -378,7 +385,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private final ConnectivityManager.NetworkCallback networkCallback = new ConnectivityManager.NetworkCallback() {
         @Override
         public void onAvailable(@NonNull Network network) {
-            handler.post(MainActivity.this::updateWifiLabel);
+            handler.post(() -> {
+                updateWifiLabel();
+                if (resumed && weatherEnabled && !weatherLoadedThisSession) refreshWeather(false);
+            });
         }
 
         @Override
@@ -415,7 +425,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private final ConnectivityManager.NetworkCallback vpnCallback = new ConnectivityManager.NetworkCallback() {
         @Override
         public void onAvailable(@NonNull Network network) {
-            handler.post(MainActivity.this::updateWifiLabel);
+            handler.post(() -> {
+                updateWifiLabel();
+                if (resumed && weatherEnabled && !weatherLoadedThisSession) refreshWeather(false);
+            });
         }
 
         @Override
@@ -473,6 +486,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         density = getResources().getDisplayMetrics().density;
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
+        loadedConfig = cfg;
+        weatherEnabled = cfg.weatherEnabled;
         homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
         clockFormat = cfg.clockFormat;
         ClockFormat.apply(getWindow().getDecorView(), clockFormat);
@@ -586,6 +601,18 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             clockRow.addOnLayoutChangeListener(centerGreeting);
         }
         btnWifi = findViewById(R.id.btnWifi);
+        btnWeather = findViewById(R.id.btnWeather);
+        if (btnWeather != null) {
+            btnWeather.setVisibility(weatherEnabled ? View.VISIBLE : View.GONE);
+            if (weatherEnabled) {
+                btnWeather.setOnClickListener(v -> open(new Intent(this, WeatherActivity.class)));
+                btnWeather.setOnLongClickListener(v -> {
+                    refreshWeather(true);
+                    android.widget.Toast.makeText(this, R.string.weather_refreshing, android.widget.Toast.LENGTH_SHORT).show();
+                    return true;
+                });
+            }
+        }
         shamsiDate = findViewById(R.id.shamsiDate);
         stats = findViewById(R.id.stats);
         raceCalendar = cfg.raceCalendar;
@@ -935,12 +962,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
             }
+            if (btnWeather != null && v == btnWeather) {
+                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return true;
+                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                    View next = btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton();
+                    v.playSoundEffect(SoundEffectConstants.NAVIGATION_RIGHT);
+                    next.requestFocus();
+                    return true;
+                }
+                return false;
+            }
             int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && v.getId() == leftButton) {
+                if (!rtlMenuBar && btnWeather != null && btnWeather.getVisibility() == View.VISIBLE) {
+                    v.playSoundEffect(SoundEffectConstants.NAVIGATION_LEFT);
+                    btnWeather.requestFocus();
+                }
+                return true;
+            }
             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
         };
+        if (btnWeather != null && weatherEnabled) btnWeather.setOnKeyListener(pillKeys);
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
@@ -950,6 +994,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         for (View button : topAppButtons) button.setOnKeyListener(pillKeys);
         if (advancedEffects) {
             List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
+            if (btnWeather != null && weatherEnabled) pills.add(btnWeather);
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
@@ -1173,6 +1218,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             pillsShown = true;
         }
         if (showStats) startStats();
+        if (weatherEnabled) startWeather();
         if (gameDay != null) gameDay.start();
         sky.update();
         wallpaperPlayer.start();
@@ -1359,6 +1405,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         handler.removeCallbacks(openWhenOnline);
         startPending = null;   // leaving Home before the network came back: the boot's app stays closed
         stopStats();
+        stopWeather();
         if (gameDay != null) gameDay.stop();
         handler.removeCallbacks(turnTick);
         if (lamp != null) lamp.stop();
@@ -1451,6 +1498,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             waitingForStorage = false;
         }
         wallpaperPlayer.close();
+        weatherIo.shutdownNow();
         ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);   // as registered
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
         if (tim != null) tim.unregisterCallback(inputCallback);
@@ -2318,6 +2366,72 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         else glass.setAlpha(0f);
     }
 
+    private void startWeather() {
+        if (btnWeather == null) return;
+        WeatherClient.Location loc = WeatherClient.effectiveLocation(this, loadedConfig);
+        WeatherClient.Options opt = WeatherClient.readOptions(this);
+        WeatherClient.Report cached = WeatherClient.readCached(
+                this, loc.latitude, loc.longitude, System.currentTimeMillis());
+        if (cached != null) {
+            applyWeatherBadge(cached, loc, opt);
+            weatherLoadedThisSession = true;
+            long ageMs = System.currentTimeMillis() - cached.fetchedAtMs;
+            if (ageMs < WeatherClient.REFRESH_MS) {
+                handler.removeCallbacks(weatherTick);
+                handler.postDelayed(weatherTick, WeatherClient.REFRESH_MS - ageMs);
+                return;
+            }
+        } else {
+            weatherLoadedThisSession = false;
+            btnWeather.setText(R.string.weather_loading_short);
+            btnWeather.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_weather_partly_cloudy, 0, 0, 0);
+        }
+        refreshWeather(false);
+    }
+
+    private void stopWeather() {
+        weatherRequestId++;
+        handler.removeCallbacks(weatherTick);
+    }
+
+    private void refreshWeather(boolean force) {
+        if (!resumed || !weatherEnabled || btnWeather == null) return;
+        handler.removeCallbacks(weatherTick);
+        final int req = ++weatherRequestId;
+        final WeatherClient.Location loc = WeatherClient.effectiveLocation(this, loadedConfig);
+        final WeatherClient.Options opt = WeatherClient.readOptions(this);
+        if (force) {
+            btnWeather.setText(R.string.weather_loading_short);
+        }
+        weatherIo.execute(() -> {
+            WeatherClient.Report fetched;
+            try {
+                fetched = WeatherClient.fetch(loc.latitude, loc.longitude, WeatherClient.MAX_DAYS);
+                WeatherClient.saveCached(MainActivity.this, loc.latitude, loc.longitude, fetched);
+            } catch (Exception e) {
+                fetched = null;
+            }
+            final WeatherClient.Report result = fetched;
+            handler.post(() -> {
+                if (isDestroyed() || !resumed || req != weatherRequestId) return;
+                if (result != null) {
+                    weatherLoadedThisSession = true;
+                    applyWeatherBadge(result, loc, opt);
+                    handler.postDelayed(weatherTick, WeatherClient.REFRESH_MS);
+                } else {
+                    handler.postDelayed(weatherTick, WeatherClient.RETRY_MS);
+                }
+            });
+        });
+    }
+
+    private void applyWeatherBadge(WeatherClient.Report r, WeatherClient.Location loc, WeatherClient.Options opt) {
+        if (btnWeather == null) return;
+        btnWeather.setText(WeatherClient.shortPillText(this, r, opt.fahrenheit));
+        btnWeather.setCompoundDrawablesRelativeWithIntrinsicBounds(WeatherClient.iconRes(r.code, r.day), 0, 0, 0);
+        btnWeather.setContentDescription(loc.city + ", " + btnWeather.getText());
+    }
+
     // ---- optional system stats (config.xml show_stats) --------------------------------------------
 
     /** Background reader. Started only while Home is resumed and show_stats is on. */
@@ -2601,6 +2715,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             lp.gravity = Gravity.CENTER_VERTICAL;
             lp.bottomMargin = 0;
             column.setLayoutParams(lp);
+        }
+        if (btnWeather != null) {
+            LinearLayout.LayoutParams wlp = (LinearLayout.LayoutParams) btnWeather.getLayoutParams();
+            wlp.gravity = Gravity.CENTER_VERTICAL;
+            wlp.bottomMargin = 0;
+            btnWeather.setLayoutParams(wlp);
         }
         LinearLayout buttons = findViewById(R.id.topButtons);
         RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) buttons.getLayoutParams();

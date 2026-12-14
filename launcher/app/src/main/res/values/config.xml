@@ -574,4 +574,10 @@
     <!-- Tiles drawn from the app's icon and name instead of its banner (for banners that crop badly). -->
     <string-array name="icon_tiles" translatable="false">
     </string-array>
+
+    <!-- Live weather badge beside the clock (Open-Meteo, opt-in via theme or config.xml). -->
+    <bool name="weather_enabled">false</bool>
+    <string name="weather_city" translatable="false"></string>
+    <string name="weather_lat" translatable="false"></string>
+    <string name="weather_lon" translatable="false"></string>
 </resources>

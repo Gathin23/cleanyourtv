@@ -15,6 +15,7 @@ import android.os.Looper;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import java.io.File;
 import java.time.LocalDateTime;
@@ -126,6 +127,19 @@ final class ClockScene {
         // clock_glow false: plain black behind the clock (OLED); the clock itself still moves every minute.
         glowOff = !cfg.clockGlow;
         if (glowOff) ambient.setBackground(null);
+        TextView dreamWeather = content.findViewById(R.id.dreamWeather);
+        if (dreamWeather != null && cfg.weatherEnabled) {
+            WeatherClient.Location loc = WeatherClient.effectiveLocation(ctx, cfg);
+            WeatherClient.Report cached = WeatherClient.readCached(
+                    ctx, loc.latitude, loc.longitude, System.currentTimeMillis());
+            if (cached != null) {
+                WeatherClient.Options opt = WeatherClient.readOptions(ctx);
+                dreamWeather.setText(WeatherClient.shortPillText(ctx, cached, opt.fahrenheit) + " · " + loc.city);
+                dreamWeather.setCompoundDrawablesRelativeWithIntrinsicBounds(
+                        WeatherClient.iconRes(cached.code, cached.day), 0, 0, 0);
+                dreamWeather.setVisibility(View.VISIBLE);
+            }
+        }
         if (!cfg.clockWallpaper) return;
         // What Home plays, and Config puts the single wallpaper in it when a theme has no collection.
         // Reading cfg.wallpaper first held the screensaver on wallpaper.jpg while Home rotated.

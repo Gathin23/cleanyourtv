@@ -61,5 +61,20 @@
             android:fontFamily="@string/font_regular"
             android:letterSpacing="0.14"
             android:textAllCaps="true" />
+
+        <TextView
+            android:id="@+id/dreamWeather"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="10dp"
+            android:drawablePadding="8dp"
+            android:drawableTint="#99FFFFFF"
+            android:fontFamily="@string/font_regular"
+            android:gravity="center_vertical"
+            android:singleLine="true"
+            android:textColor="#99FFFFFF"
+            android:textSize="17sp"
+            android:visibility="gone" />
     </LinearLayout>
 </FrameLayout>
