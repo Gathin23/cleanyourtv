@@ -2324,6 +2324,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private HandlerThread statsThread;
     /** The current run's handler; a run whose handler is no longer this one stops (volatile: read off-thread). */
     private volatile Handler statsBg;
+    private final CpuDisplay cpuDisplay = new CpuDisplay();
+
+    static final class CpuDisplay {
+        private int last = -1;
+
+        int update(int sample) {
+            if (sample >= 0) last = sample;
+            return last;
+        }
+    }
 
     private void startStats() {
         if (statsThread != null) return;
@@ -2368,12 +2378,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private String readStatsLine() {
-        int cpu = cpuPercent();
-        // cpu < 0 on the first call after a resume (needs two samples to compute a delta).
+        int cpu = cpuDisplay.update(cpuPercent());
+        // The first call after a resume needs another sample to compute a delta, so keep the last completed figure.
+        // On the first run there is no previous figure and cpu stays below zero.
         // The 200 ms wait that used to force a second sample here landed in the system draw-burst,
-        // producing a falsely high figure (77–99 %) on an idle device (#4545). The line already
-        // omits CPU when cpu < 0, so the first tick shows memory and storage only; CPU appears
-        // correctly from the second poll after a full STATS_MS window.
+        // producing a falsely high figure (77–99 %) on an idle device (#4545). The first run leaves
+        // CPU out until a full STATS_MS window passes; a later resume shows the previous figure until then.
         //
         // Android 8 and later hide /proc/stat from apps on many TVs: then the line leaves CPU out rather than
         // showing a dash that never fills in.

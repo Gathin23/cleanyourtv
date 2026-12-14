@@ -17,6 +17,15 @@ public class CpuStatTest {
             "cpu  100 10 50 9000 20 5 5 0";   // ~6 % busy: (100+10+50+5+5) / (100+10+50+9000+20+5+5) = 170/9190
 
     @Test
+    public void firstResumeSampleKeepsTheLastCpuFigure() {
+        MainActivity.CpuDisplay display = new MainActivity.CpuDisplay();
+        assertEquals(-1, display.update(-1));
+        assertEquals(6, display.update(6));
+        assertEquals(6, display.update(-1));
+        assertEquals(8, display.update(8));
+    }
+
+    @Test
     public void firstSampleReturnsMinus1_notABusyFigure() {
         // Before the fix a 200 ms sleep was inserted here so the first line always showed CPU.
         // That 200 ms fell in the system draw-burst and produced a falsely high figure.
