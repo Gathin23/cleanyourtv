@@ -167,8 +167,10 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
   Richiede `HomeKeyService` collegato (`HOME_KEY_SERVICE=1`); `InputKeyService` lo segue allora.
 - Al posto di un'app, una voce di `app_keys` può nominare un'azione: `back`, `home`, `recents`, `mute`, `sleep`
   (standby, Android 9 e successivi), `screensaver`, `settings`, `wifi`, `library` (Home con la libreria app aperta, per
-  il tasto App di un telecomando; richiede `app_library`) oppure `ignore` (il tasto non fa nulla), così un tasto colorato
-  libero può mettere la TV in muto o, tenuto premuto, in standby. `action:<intent action>` avvia quell'azione di
+  il tasto App di un telecomando; richiede `app_library`), `ignore` (il tasto non fa nulla) o `notifications`
+  (il pannello delle notifiche di sistema: la dashboard di Google TV con le tessere per l'uscita audio e il Wi-Fi),
+  così un tasto colorato libero può mettere la TV in muto o, tenuto premuto, in standby.
+  `action:<intent action>` avvia quell'azione di
   intent, per una schermata del produttore che si chiude da sola se non la si apre così, come il pannello
   immagine di TCL (`action:android.settings.DISPLAY_SETTINGS`).
 - `HOME_KEY_SERVICE=1` sistema anche le chiavette il cui tasto Home invia ALL_APPS, e apre le Impostazioni dal tasto
