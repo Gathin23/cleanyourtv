@@ -110,6 +110,27 @@
             </intent-filter>
         </activity>
 
+        <!-- Home at the start of boot, before the user is unlocked: only a direct-boot-aware HOME activity can be
+             picked then, and MainActivity is not (it reads CE SharedPreferences). Disabled here and switched on by
+             MainActivity only while boot_direct_home is true, so other TVs never gain an extra HOME candidate. -->
+        <activity
+            android:name=".BootHomeActivity"
+            android:exported="true"
+            android:enabled="false"
+            android:directBootAware="true"
+            android:launchMode="singleTask"
+            android:stateNotNeeded="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|uiMode"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <activity
             android:name=".LauncherSettingsActivity"
             android:exported="false"
