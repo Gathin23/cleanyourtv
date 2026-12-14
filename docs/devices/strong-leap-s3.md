@@ -209,7 +209,21 @@ whole code is a `BOOT_COMPLETED` receiver that tries to install APKs it finds in
 `PackageInstaller`, plus an `UpgradeService`. The dex has no network classes or URLs even though the
 manifest declares `INTERNET`, `MASTER_CLEAR` and `WRITE_SECURE_SETTINGS`. `/oem` holds no APK here, so it
 only logs `Failed to open APK '/oem/oem.prop'` once a boot. It looks safe to disable (about 6 MB PSS);
-it was left enabled.
+it was left enabled. Build `C3.0.14` removes it (see below).
+
+## After two firmware updates
+
+Two firmware updates landed on the unit under the list: `C3.0.13_20260929`, then `C3.0.14_20261105`
+(security patch `2026-09-05`, from `2026-08-05` on `C3.0.12`). Checked after the second one:
+
+- Nothing came back. Every listed package still installed stayed disabled, and so did the three kept off by
+  choice; CleanYourTV kept the Home role, and `HomeKeyService` stayed enabled and bound.
+- `C3.0.14` drops two vendor apps from `/system/priv-app`: `com.oem.qa` (BoxFactoryTest), which is on the
+  list, and `com.oemservice` (xcpe), which was left enabled. Neither is installed any more, not even
+  uninstalled for the user, so on this build the list has one package less to act on; `tools/check.py`
+  reports it as "not installed any more", not as drift. It stays in the list for units still on an older build.
+- Launcher 3.7, with the gear and YouTube buttons in `config.json`, works on `C3.0.14` with the real
+  remote.
 
 ## Limits
 
@@ -220,5 +234,5 @@ it was left enabled.
   run on two of the packages (`com.oem.qa`, `com.sdt.producttest`) and worked; `restore.sh` and the full
   list were not run through them.
 - Nothing here says another `YDA` box has the same firmware: check `ro.build.display.id` first.
-- What is still open: what comes back after the next firmware update - the list has been lived with, but no
-  update has landed under it yet.
+- Two firmware updates have landed under the list (above). Each one may add or remove vendor apps: compare
+  `pm list packages` after an update.
