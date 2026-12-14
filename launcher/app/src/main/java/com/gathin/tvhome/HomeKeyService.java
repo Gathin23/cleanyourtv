@@ -379,6 +379,9 @@ public class HomeKeyService extends AccessibilityService {
         long now = SystemClock.elapsedRealtime();
         String window = pkg.toString();
         if (stockHome.contains(cls.toString())) {
+            // The key path already opened Home for this press. The stock windows it brings up are the same press
+            // landing, and opening Home again reloads the tiles and drops the focus they just set.
+            if (homePressEcho(homePressAt, now)) return;
             // Google TV shows voice search results in launcherx's HomeActivity, reached through the Assistant and
             // launcherx's own LauncherDeepLink; sending that back here lost the results. Such a window stays.
             boolean onPurpose = deepLinked(now, stockDeepLinkUntil);
