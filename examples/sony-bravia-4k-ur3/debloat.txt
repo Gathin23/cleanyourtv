@@ -102,6 +102,18 @@
 # launcher/build-and-install.sh with no key helper, and the TV came back to it after a restart. Every
 # button on the real remote worked afterwards.
 # Status: KE48A9BU one evening so far (2026-12-09).
+# Ninth unit: KD-55XH9505 (XH95 2020, EU), firmware BRAVIA_UR3_EU-user 10 QTG3.200305.006.S63 661521, an older
+# build than the units above (S97 662301), 2.3 GB RAM. Applied on 2026-11-27 in six batches with a screenshot and
+# a crash check after each, and three more packages on 2026-11-29. All 18 active lines below are off there, plus
+# usercontext, the Sony bug-report uploader, hotel mode, RS-232 support, videoframeserver, Chromecast, AirPlay,
+# HomeKit, Discover feeds, partner auto-installs, the seeds.* smart-speaker link and the Apple TV app from the
+# blocks below, and six of its own in the commented block at the end. com.vewd.core.service was kept. Disabling
+# katniss and Chromecast logged one "Scheduling restart of crashed service" each at that moment and nothing after;
+# AirPlay and HomeKit are persistent, so their processes are still running while disabled. Every package stayed
+# disabled across two restarts. A launcher built from launcher/ took Home through launcher/build-and-install.ps1,
+# the TV came back to it after a restart, and Home, Input, gear, the app buttons and held volume worked on the real
+# remote. Notes on its remote keys, picture-in-picture, standby and video are in this folder's README.md.
+# Status: KD-55XH9505 in daily use since 2026-11-27.
 #
 # Not yet lived with for weeks; if something breaks, re-enable with `pm enable <package>`
 # and please report it.
@@ -192,3 +204,13 @@ com.google.android.videos
 # com.sony.dtv.notificationcenter              # Sony's Notifications screen
 # com.sony.dtv.interactivetvutil               # action and log collectors; persistent
 # com.sony.dtv.homekit                         # HomeKit; persistent. AirPlay's app stayed up without a crash loop
+
+# KD-55XH9505 (EU) only, disabled and restart-checked there. Uncomment to use them.
+# com.sony.dtv.systemupdate                    # firmware update checks; better left on (the set stays on its S63 build
+# com.sony.dtv.oadservice                      # with these off). com.sony.dtv.update was kept
+# com.sony.dtv.smarthelp                       # on-screen Help
+# com.sony.dtv.recapp                          # recorded-title list: REC LIST then has no app to open and the TV app
+#                                              # shows "Feature not available" (README.md says how to silence it)
+# com.vewd.core.integration.dia                # "Internet Browser" tile; com.vewd.core.service stays on
+# com.youview.poa                              # Freeview Play; also takes the remote's Guide and TV keys (README.md).
+#                                              # Keep it on a UK set: docs/devices/sony-youview-uk-catchup.md
