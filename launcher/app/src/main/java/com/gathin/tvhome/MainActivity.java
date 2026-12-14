@@ -128,6 +128,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean backOpensClock;
     private final Runnable showIdleClock = () -> startActivity(new Intent(this, ClockActivity.class));
     private String liveTvAction;
+    private String liveTvComponent;
     private String liveTvInputId;
     /** The app library is on (config.xml, app_library): only then can the tile menu take an app off Home. */
     private boolean appLibraryEnabled;
@@ -506,6 +507,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         openOnStartWaitMs = cfg.openOnStartNetworkWait * 1000L;
         openOnStartOnWake = OpenOnStart.onWake(cfg.openOnStartChoice, cfg.openOnStartOnWake);
         liveTvAction = cfg.liveTvAction;
+        liveTvComponent = cfg.liveTvComponent;
         liveTvInputId = cfg.liveTvInputId;
         appLibraryEnabled = cfg.appLibrary;
         tileMenuEnabled = cfg.tileMenu;
@@ -3366,9 +3368,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private Intent liveTvIntent() {
         if (liveTvPkg.isEmpty()) return null;
         Intent i = getPackageManager().getLeanbackLaunchIntentForPackage(liveTvPkg);
-        if (i != null || liveTvAction.isEmpty()) return i;
-        Intent byAction = new Intent(liveTvAction).setPackage(liveTvPkg);
-        return getPackageManager().resolveActivity(byAction, 0) != null ? byAction : null;
+        if (i != null) return i;
+        if (!liveTvAction.isEmpty()) {
+            Intent byAction = new Intent(liveTvAction).setPackage(liveTvPkg);
+            if (getPackageManager().resolveActivity(byAction, 0) != null) return byAction;
+        }
+        if (!liveTvComponent.isEmpty()) {
+            ComponentName cn = ComponentName.unflattenFromString(liveTvComponent);
+            if (cn != null && liveTvPkg.equals(cn.getPackageName())) {
+                Intent byComponent = new Intent(Intent.ACTION_MAIN).setComponent(cn);
+                if (getPackageManager().resolveActivity(byComponent, 0) != null) return byComponent;
+            }
+        }
+        return null;
     }
 
     /** The TV's own source-selection panel, for TVs that have no TvInputManager (TCL Android TV 9): a

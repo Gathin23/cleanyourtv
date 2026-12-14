@@ -197,6 +197,9 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final List<String> favourites;
     /** Grid apps fill the dock slots dock_apps leaves free (config.xml, fill_dock). */
     private final boolean fillDock;
+    /** live_tv_component: explicit activity to reach when live_tv_package has no leanback or action entry (#3287). */
+    private final String liveTvPkg;
+    private final String liveTvComponent;
     /** Dock apps found at the last reload, and the empty slots after them. */
     private int docked, emptySlots;
     /** Never shown as tiles (res/values/config.xml, hidden_apps). */
@@ -231,6 +234,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.dockSize = dockSize;
         this.favourites = cfg.dockApps;
         this.fillDock = cfg.fillDock;
+        this.liveTvPkg = cfg.liveTvPackage;
+        this.liveTvComponent = cfg.liveTvComponent;
         this.hidden = new HashSet<>(cfg.hiddenApps);
         this.libraryPreload = new HashSet<>(cfg.libraryApps);
         this.animations = cfg.animations;
@@ -280,6 +285,17 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER), 0)) {
                 if (ri.activityInfo != null && added.contains(ri.activityInfo.packageName)
                         && seen.add(ri.activityInfo.packageName)) found.add(ri);
+            }
+        }
+        // live_tv_component: when live_tv_package is in dock_apps but has no leanback or LAUNCHER entry,
+        // synthesise a tile from the explicit component so it can sit in the dock (#3287).
+        if (!liveTvComponent.isEmpty() && !tvPackages.contains(liveTvPkg)
+                && favourites.contains(liveTvPkg)) {
+            ComponentName cn = ComponentName.unflattenFromString(liveTvComponent);
+            if (cn != null && liveTvPkg.equals(cn.getPackageName())) {
+                ResolveInfo ri = pm.resolveActivity(
+                        new Intent(Intent.ACTION_MAIN).setComponent(cn), 0);
+                if (ri != null) found.add(ri);
             }
         }
         Map<String, Cards.Card> cardByPkg = new HashMap<>();
