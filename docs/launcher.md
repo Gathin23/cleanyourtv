@@ -66,7 +66,9 @@ Click **Settings** for the TV's own settings. Hold OK on it for its menu:
 - **Reorder apps**: OK picks an app up, the arrows move it, Back places it, and Back again finishes.
   With `tile_menu` (on by default since 3.3), holding OK on a tile offers **Move**, which picks that app up straight away.
 - **Restart…** while `HomeKeyService` runs, which opens the system power menu (a launcher may not
-  restart the TV itself).
+  restart the TV itself). On firmware where that dialog is broken, set `restart_settings_component`
+  in `config.xml` before building to open the TV's own restart settings instead. The affected SHIELD
+  Android 11 firmware reports `com.android.tv.settings/.about.AboutActivity` as its working target.
 
 **The tile menu.** With `tile_menu` (on by default since 3.3), holding OK on a tile - or pressing the
 remote's Menu key - opens a small menu: **Add to dock** on a tile outside the dock, **Replace with
