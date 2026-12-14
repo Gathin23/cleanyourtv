@@ -18,6 +18,7 @@
   <a href="README.es.md"><img src="https://img.shields.io/badge/README-Espa%C3%B1ol-cfffcf?style=flat&labelColor=15181e" alt="Español"></a>
   <a href="README.el.md"><img src="https://img.shields.io/badge/README-%CE%95%CE%BB%CE%BB%CE%B7%CE%BD%CE%B9%CE%BA%CE%AC-cfffcf?style=flat&labelColor=15181e" alt="Ελληνικά"></a>
   <a href="README.th.md"><img src="https://img.shields.io/badge/README-%E0%B8%A0%E0%B8%B2%E0%B8%A9%E0%B8%B2%E0%B9%84%E0%B8%97%E0%B8%A2-cfffcf?style=flat&labelColor=15181e" alt="ภาษาไทย"></a>
+  <a href="README.bn.md"><img src="https://img.shields.io/badge/README-%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE-cfffcf?style=flat&labelColor=15181e" alt="বাংলা"></a>
 </p>
 
 <p align="center">
