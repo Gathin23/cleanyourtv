@@ -1076,11 +1076,30 @@ def pm_succeeded(out):
 
 # ---------------------------------------------------------------- commands
 
+# A list line is one entry per row, so a description longer than this is cut: the Keys table's cells run
+# to hundreds of characters, and `list` is a directory, not the guide. It is cut at a word and marked with
+# "..." rather than sliced at the character, because a slice leaves a reader looking at a word that ends
+# mid-way ("(true by default); fals", "in the Inputs menu, ahe") with nothing saying the text goes on, and
+# that reads as a typo in the table rather than as this command's abbreviation. ASCII dots, not "…": the
+# same output is read on a Windows console whose code page may not carry the character.
+SUMMARY_MAX = 90
+
+
+def summary(text):
+    """The description, cut at a word boundary at SUMMARY_MAX characters and marked as cut."""
+    if len(text) <= SUMMARY_MAX:
+        return text
+    head = text[:SUMMARY_MAX].rsplit(" ", 1)[0].rstrip(" ,;:.-")
+    # One unbroken word longer than the limit has no boundary to cut at; the mark is then the only
+    # signal that the text continues.
+    return f"{head or text[:SUMMARY_MAX].rstrip()} ..."
+
+
 def show_line(item, installed=None):
     mark = ""
     if installed is not None and item["kind"] == "add-on":
         mark = "  [on the TV]" if item["package"] in installed else ""
-    return f"  {item['id']:<24} {item['what'][:90]}{mark}"
+    return f"  {item['id']:<24} {summary(item['what'])}{mark}"
 
 
 def cmd_list(what):
