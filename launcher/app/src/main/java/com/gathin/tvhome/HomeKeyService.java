@@ -391,8 +391,9 @@ public class HomeKeyService extends AccessibilityService {
                 otherWindowSinceRedirect = true;
             } else {
                 // The app before the stock home keeps its tile through the redirect. The stock home reports itself
-                // again while it settles; those repeats do not replace it.
-                if (!stockHomeRepeat(previousPackage, stockHomePackage)) {
+                // again while it settles; those repeats do not replace it, and neither does this launcher's own
+                // window when it is the echo of the Home key that just redirected.
+                if (keepsFocusBeforeStockHome(previousPackage, stockHomePackage, homePressAt, now)) {
                     focusBeforeStockHome = previousPackage;
                 }
                 // Not at once: the Assistant can bring the stock home up a few ms before the app it was asked to
@@ -586,6 +587,10 @@ public class HomeKeyService extends AccessibilityService {
 
     /** Lets the system see the key, so a long press still does what the firmware gives it. */
     private static final long HOME_KEY_DELAY_MS = 250;
+    /** Stock-home windows this soon after a Home key belong to that press's redirect, not to a new arrival. */
+    static final long HOME_ECHO_MS = 1_500L;
+    /** When the Home key last scheduled a redirect, 0 before the first one. */
+    private long homePressAt;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     /** stock_home_redirect on the Home key: when the stock home is already on screen (it came up at boot, before
@@ -598,6 +603,7 @@ public class HomeKeyService extends AccessibilityService {
                 && isShortPress(event.getDownTime(), event.getEventTime(), ViewConfiguration.getLongPressTimeout())) {
             // The app the person was in, before the stock home takes the screen for these 250 ms.
             focusBeforeStockHome = frontPackage;
+            homePressAt = SystemClock.elapsedRealtime();
             handler.postDelayed(this::redirectFromStockHome, HOME_KEY_DELAY_MS);
         }
     }
@@ -618,6 +624,17 @@ public class HomeKeyService extends AccessibilityService {
     /** The stock home reporting itself again while it settles, not a new arrival: the app before it is unchanged. */
     static boolean stockHomeRepeat(String previous, String stockHomePackage) {
         return stockHomePackage.equals(previous);
+    }
+
+    /** A stock-home window this soon after a Home key is that press's own redirect landing, not something else. */
+    static boolean homePressEcho(long homePressAt, long now) {
+        return homePressAt != 0 && now - homePressAt < HOME_ECHO_MS;
+    }
+
+    /** The app the redirect returns to. Not the stock home settling, and not this launcher echoing its own open:
+     *  openHome treats this launcher's package as Home in front, which rewinds the tile the press restored. */
+    static boolean keepsFocusBeforeStockHome(String previous, String stockHome, long homePressAt, long now) {
+        return !stockHomeRepeat(previous, stockHome) && !homePressEcho(homePressAt, now);
     }
 
     /** Set when the Home key was pressed with this launcher already in front: MainActivity rewinds to the first tile. */

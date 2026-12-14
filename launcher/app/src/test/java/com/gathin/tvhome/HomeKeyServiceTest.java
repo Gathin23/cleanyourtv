@@ -67,6 +67,27 @@ public class HomeKeyServiceTest {
         assertFalse(HomeKeyService.stockHomeRepeat("com.gathin.tvhome", "com.google.android.tvlauncher"));
     }
 
+    // But only once the press's own redirect is done: until then that window is an echo, not Home on Home.
+    @Test public void theLauncherWindowDuringThePressEchoKeepsTheApp() {
+        assertFalse(HomeKeyService.keepsFocusBeforeStockHome(
+                "com.gathin.tvhome", "com.google.android.tvlauncher", 1_000, 1_300));
+    }
+
+    @Test public void theLauncherWindowAfterTheEchoIsTheRevival() {
+        assertTrue(HomeKeyService.keepsFocusBeforeStockHome(
+                "com.gathin.tvhome", "com.google.android.tvlauncher", 1_000, 1_000 + HomeKeyService.HOME_ECHO_MS));
+    }
+
+    @Test public void duringTheEchoNothingReplacesTheAppTheKeySaw() {
+        assertFalse(HomeKeyService.keepsFocusBeforeStockHome("com.netflix.ninja", "com.google.android.tvlauncher", 1_000, 1_300));
+    }
+
+    @Test public void withoutARecentPressTheWindowDecides() {
+        assertTrue(HomeKeyService.keepsFocusBeforeStockHome("com.netflix.ninja", "com.google.android.tvlauncher", 0, 1_300));
+        assertFalse(HomeKeyService.keepsFocusBeforeStockHome(
+                "com.google.android.tvlauncher", "com.google.android.tvlauncher", 0, 1_300));
+    }
+
     @Test public void noBootCountMeansNoProbe() {
         assertFalse(HomeKeyService.firstBindAfterBoot(-1, -1, SOON));
     }
