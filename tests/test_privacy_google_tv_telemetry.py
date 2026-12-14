@@ -178,8 +178,14 @@ class CatalogueTest(unittest.TestCase):
         partner = sum(1 for names in folders.values() if PARTNER in names)
         self.assertIn("about one in five lists", privacy.CATALOGUE[CONSENT][1])
         self.assertTrue(0.15 <= both / total <= 0.25, f"{both} of {total} lists")
-        self.assertIn("about a third of the lists", privacy.CATALOGUE[PARTNER][1])
-        self.assertTrue(0.28 <= partner / total <= 0.4, f"{partner} of {total} lists")
+        # 219 of the 548 lists disable it - two in five (0.3996), not a third as the note said when
+        # the tree was smaller, so the note and this band move together, as the TCL one below does.
+        # The ceiling used to be 0.40 with the tree at 0.3996: a list PR that added one folder naming
+        # the package put it at 220 of 549 (0.4007) and reddened the suite for a list that is fine
+        # (#4950). The band sits 0.06 either side of the words, as that TCL band does, so an
+        # ordinary list no longer decides the check.
+        self.assertIn("about two in five of the lists", privacy.CATALOGUE[PARTNER][1])
+        self.assertTrue(0.34 <= partner / total <= 0.46, f"{partner} of {total} lists")
 
     def test_the_tcl_share_in_the_logkit_note_matches_the_tcl_lists(self):
         # The third share in the catalogue, and the one nothing measured: the note said "most TCL

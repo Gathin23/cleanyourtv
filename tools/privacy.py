@@ -137,7 +137,7 @@ CATALOGUE = {
     "com.google.android.partnersetup": (
         "telemetry",
         "Google Partner Setup: RLZ partner-attribution pings, with a ping receiver that also runs "
-        "at boot; disabled in about a third of the lists in examples/",
+        "at boot; disabled in about two in five of the lists in examples/",
     ),
 }
 
