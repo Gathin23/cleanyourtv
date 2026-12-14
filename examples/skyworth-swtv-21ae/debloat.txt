@@ -15,6 +15,15 @@
 # - Port 5555 opened with USB debugging alone; no wireless-debugging pairing (unlike the Philips set).
 # - Live TV screenshots come back blank (protected video layer); check dumpsys topResumedActivity instead.
 # - Tested on the day of the debloat, not yet lived with for days.
+#
+# Second unit: sold under the Croma brand in India (Croma is the retailer; getprop still says skyworth,
+# SWTV-21AE, sunnyvale), same Android TV 14 and firmware UKNV.260824.001. Lived with for six days, rebooted
+# after applying: everything stayed disabled, the launcher stayed Home, Wi-Fi came back on its own.
+# - com.cltv.fast came back enabled at every boot on this unit: the firmware turns it on again. Leave it.
+# - Port 5555 did NOT survive a reboot here: network ADB closed at each restart and USB debugging had to be
+#   switched on again. tools/adb-closed.py <tv ip> reported 5555 closed after the final reboot.
+# - This household kept official YouTube and the ambient screensaver, and turned off Assistant and
+#   Chromecast instead (the two commented lines under "Not used"). Uncomment what you don't use.
 
 # Skyworth content, ads and preloads
 com.smartdevice.leanbacklauncher.customizer  # partner config that injects rows into the home screen
@@ -30,6 +39,9 @@ com.google.android.youtube.tv                # official YouTube; SmartTube is us
 com.cltv.fast                                # iWedia free channels with ads; starts at boot
 com.google.android.backdrop                  # ambient screensaver; screensaver_components still names it, so
                                              # point it at com.gathin.tvhome/.ClockDream (README, Clock screensaver)
+# This set has these off on the Croma unit; uncomment the ones you don't use:
+# com.google.android.katniss                 # Google Assistant / voice search
+# com.google.android.apps.mediashell         # Chromecast built-in
 
 # Stock home. Disable only after the new launcher is installed and set as home.
 com.google.android.tvrecommendations         # recommendation rows for the stock launcher
