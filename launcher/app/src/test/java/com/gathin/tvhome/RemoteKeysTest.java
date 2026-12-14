@@ -155,7 +155,7 @@ public class RemoteKeysTest {
         assertEquals("mute", keys.get(190));
         assertEquals("screensaver", keys.get(195));
         assertEquals("sleep", parseHold("hold:190:sleep").get(190));
-        for (String word : new String[] {"back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore"}) {
+        for (String word : new String[] {"back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore", "notifications"}) {
             assertTrue(word, RemoteKeys.isAction(word));
         }
         assertFalse(RemoteKeys.isAction("com.netflix.ninja"));
@@ -167,6 +167,8 @@ public class RemoteKeysTest {
         assertEquals(AccessibilityService.GLOBAL_ACTION_BACK, RemoteKeys.globalAction("back", 26));
         assertEquals(AccessibilityService.GLOBAL_ACTION_HOME, RemoteKeys.globalAction("home", 26));
         assertEquals(AccessibilityService.GLOBAL_ACTION_RECENTS, RemoteKeys.globalAction("recents", 26));
+        // The system opens its own notification panel (the Google TV dashboard): an app may not start that activity.
+        assertEquals(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS, RemoteKeys.globalAction("notifications", 26));
         assertEquals(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN, RemoteKeys.globalAction("sleep", 28));
         // No lock-screen action before Android 9: the key is consumed and nothing happens.
         assertEquals(0, RemoteKeys.globalAction("sleep", 27));
@@ -257,6 +259,60 @@ public class RemoteKeysTest {
         remote.presses.up("1:190:0", 1200, 1000, true, "tap", "hold", remote.opened::add);
         remote.holdTimeout();
         assertTrue(remote.opened.isEmpty());
+    }
+
+    @Test public void aTapIsNotHeld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.up("1:3:0", 1217, 1000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+    }
+
+    @Test public void aPressIsHeldOnceItsHoldRanWhateverItsReleaseReports() {
+        // Home held, its hold runs, then a D-pad key goes down at 1550: Home's UP can report that down time.
+        Remote chorded = new Remote();
+        chorded.down("1:3:0", 1000, "hold");
+        assertFalse(chorded.presses.held("1:3:0"));
+        chorded.holdTimeout();
+        assertTrue(chorded.presses.held("1:3:0"));
+        chorded.up("1:3:0", 1600, 1550, null, "hold");
+        assertTrue(chorded.presses.held("1:3:0"));
+        // Released after 490 ms, but the timer ran before that UP was delivered.
+        Remote late = new Remote();
+        late.down("1:3:0", 1000, "hold");
+        late.holdTimeout();
+        late.up("1:3:0", 1490, 1000, null, "hold");
+        assertTrue(late.presses.held("1:3:0"));
+        assertEquals(Arrays.asList("hold"), late.opened);
+    }
+
+    @Test public void aReleaseAtTheDeadlineAheadOfTheTimerIsHeld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.up("1:3:0", 1000 + RemoteKeys.HOLD_MS, 1000, null, "hold");
+        assertTrue(remote.presses.held("1:3:0"));
+        assertEquals(Arrays.asList("hold"), remote.opened);
+    }
+
+    @Test public void theNextPressStartsUnheld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.holdTimeout();
+        remote.up("1:3:0", 1800, 1000, null, "hold");
+        remote.down("1:3:0", 2000, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+        remote.up("1:3:0", 2100, 2000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+    }
+
+    @Test public void aReleaseWithoutItsDownIsHeldByTheEventsDownTime() {
+        Remote remote = new Remote();
+        assertFalse(remote.presses.held("1:3:0"));
+        remote.up("1:3:0", 1700, 1000, null, "hold");
+        assertTrue(remote.presses.held("1:3:0"));
+        // The earlier held press must not make this tap read as held.
+        remote.up("1:3:0", 2100, 2000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
     }
 
     @Test public void aHelperUnboundBeforeTheHoldCancelsIt() {

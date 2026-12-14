@@ -34,7 +34,7 @@ import java.util.regex.Pattern;
  * so both may call handle() for one event, and it answers each press once.
  * A target of "input:<input id>" switches to that TV input (an HDMI port) instead of opening an app, a target
  * of "inputs" opens the input switcher, for a remote whose source button sends a key Android does not map,
- * one of the action words (back, home, recents, mute, sleep, screensaver, settings, wifi, library) does that action, and
+ * one of the action words (back, home, recents, mute, sleep, screensaver, settings, wifi, library, notifications) does that action, and
  * "package/.Activity" opens that activity rather than the app's launcher entry (an add-on's quick bar, say), and
  * "action:<intent action>" starts that action (TCL's picture panel: action:android.settings.DISPLAY_SETTINGS).
  */
@@ -205,7 +205,7 @@ final class RemoteKeys {
                 @Override public void cancel(Runnable hold) { handler.removeCallbacks(hold); }
             });
         }
-        String button = event.getDeviceId() + ":" + event.getKeyCode() + ":" + event.getScanCode();
+        String button = button(event);
         if (event.getAction() == KeyEvent.ACTION_DOWN) {
             presses.down(button, event.getEventTime(), event.getRepeatCount(), holdApp, ctx,
                     target -> launch(ctx, target));
@@ -214,6 +214,18 @@ final class RemoteKeys {
                     target -> launch(ctx, target));
         }
         return true;
+    }
+
+    /**
+     * True when the press this event belongs to has run its hold entry, asked after handle() saw the event. For a
+     * caller that keeps the tap for itself (HomeKeyService, Home with home_long_press_home): the held press is done.
+     */
+    static boolean held(KeyEvent event) {
+        return presses != null && presses.held(button(event));
+    }
+
+    private static String button(KeyEvent event) {
+        return event.getDeviceId() + ":" + event.getKeyCode() + ":" + event.getScanCode();
     }
 
     /**
@@ -288,6 +300,12 @@ final class RemoteKeys {
             }
         }
 
+        /** True when this button's current or last press ran its hold entry, from the timer or on its release. */
+        boolean held(String button) {
+            Press press = buttons.get(button);
+            return press != null && press.fired;
+        }
+
         void up(String button, long eventTime, long downTime, boolean canceled, String app, String holdApp,
                 Consumer<String> open) {
             Press press = buttons.computeIfAbsent(button, b -> new Press());
@@ -301,7 +319,9 @@ final class RemoteKeys {
             }
             if (canceled || (sawDown && press.fired)) return;
             // Without its DOWN (the service started while the button was held), the event's own down time will do.
-            open.accept(target(app, holdApp, eventTime - (sawDown ? press.downAt : downTime)));
+            long heldMs = eventTime - (sawDown ? press.downAt : downTime);
+            press.fired = holdApp != null && heldMs >= HOLD_MS;   // for held(): this release runs the hold entry, or not
+            open.accept(target(app, holdApp, heldMs));
         }
     }
 
@@ -346,6 +366,9 @@ final class RemoteKeys {
             case "back": return AccessibilityService.GLOBAL_ACTION_BACK;
             case "home": return AccessibilityService.GLOBAL_ACTION_HOME;
             case "recents": return AccessibilityService.GLOBAL_ACTION_RECENTS;
+            // The system opens its own panel (the Google TV dashboard, with the audio output and Wi-Fi tiles). Its
+            // activity needs STATUS_BAR_SERVICE, so "action:...TOGGLE_NOTIFICATION_HANDLER_PANEL" is refused.
+            case "notifications": return AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS;
             case "sleep": return sdk >= 28 ? AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN : 0;
             default: return 0;
         }
@@ -358,7 +381,7 @@ final class RemoteKeys {
     static boolean isAction(String target) {
         switch (target) {
             case "back": case "home": case "recents": case "mute": case "sleep":
-            case "screensaver": case "settings": case "wifi": case "library": case "ignore":
+            case "screensaver": case "settings": case "wifi": case "library": case "ignore": case "notifications":
                 return true;
             default:
                 return false;
