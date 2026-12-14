@@ -741,7 +741,7 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
 - **The install stops at `Home currently resolves to '<package>', which is not a stock launcher this
   script knows`**, seen on an Allwinner-based "Z1 4K" (Android 11,
   [#3471](https://github.com/Gathin23/cleanyourtv/issues/3471)). `launcher/build-and-install.sh` asks
-  the TV which app owns Home and turns off only one of the four it recognises (README, "How the
+  the TV which app owns Home and turns off only a stock launcher it knows by name (README, "How the
   scripts protect Home"), because the answer can also be Android's chooser, a setup wizard, or
   another launcher, and none of those should be disabled by accident. Two answers turn up in
   practice: a vendor setup stub that still owns Home, `com.softwinner.provision` on that box, and
