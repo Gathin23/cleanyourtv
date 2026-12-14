@@ -45,6 +45,15 @@ package they are in, and `pm list features | grep -i acr` shows whether the firm
 feature on. The audit names the ACR packages known from [`examples/`](../examples/), and disabling
 them is the fix: a client that is off sends nothing.
 
+Being off is not the same as being empty: what the client collected before you disabled it stays in
+its own app data, and disabling a package does not delete that. `pm clear <package>` is the command
+that deletes a package's data - the [Haier M638 note](devices/haier-m638-mooka-ud-yunos44.md) ran it on
+four telemetry packages to clear their accumulated data, and they stayed installed and enabled - so
+clearing a client's data is a second step after turning the client off. Where the client is a
+component of a package the TV itself uses (`com.tcl.ttvs` above), what that deletes is the package's
+own state, not a tracker's. A firmware update can also turn the package back on, which is what
+[firmware updates](firmware-updates.md) and `tools/check.py` are for.
+
 A DNS block is a second layer, for a client you decide to keep or one that comes back with an
 update. Android TV has no hosts file you can edit without root, so the block goes on the network: a
 Pi-hole or AdGuard Home that the router hands out as DNS, or a Private DNS resolver that takes your
