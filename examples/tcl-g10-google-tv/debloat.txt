@@ -42,6 +42,20 @@
 # APP_AUTO_START for the launcher's key services. Keep com.tcl.ttvs and com.tcl.tv. That unit also disabled
 # partnercustomizer, gamebar, Assistant and its French streaming apps (commented at the end of this list).
 #
+# Also used on a TCL 50C69B (EU, product G10_4K_GB, software V8-R75PT01-LF1V461, same build STT2.230203.001,
+# incremental AS50), on Wi-Fi, from 2026-11-02 to 2026-12-14 with the reference launcher as Home. Its firmware calls
+# itself C655 and reports a 55" panel (ro.boot.product, ro.odm.tcl.panel_size), so match the product and the build,
+# not those two. After a reboot everything stayed disabled, the launcher was still Home and the TV was back on the
+# network. Disabled: every active line except com.tcl.ui_mediaCenter (kept for USB media) and gtvpai (left on);
+# tv.plus and smartlink.core are not installed. From the optional lines: Samba TV ACR, logkit, guard, messagebox,
+# usercenter, t_solo, smartalexa, hearaid, magiconnectfree, waterfall.overseas, katniss, play.games, videos,
+# youtube.tvmusic and com.tcl.miracast; plus launcherx, setupwraith and the Chromecast receiver
+# (com.google.android.apps.mediashell), so casting was not tested. Kept: ttvs (firmware updates), AirPlay,
+# tv.remote.service and the streaming apps. setupwraith owned the setup Wi-Fi: forgotten and re-joined first.
+# Two packages came back on with no firmware update, each after an update of its own: com.tcl.messagebox
+# (2026-12-07, lastDisabledCaller com.tcl.ttvs) and com.tcl.waterfall.overseas (2026-12-09, com.android.vending).
+# tools/check.py finds them.
+#
 # Also used on a TCL 55Q651G (US Q6, 2024; product G10_4K_US_NF, software V8-R75PT01-LF1V534, same
 # build STT2.230203.001). As on the 43P69K, Samba TV ACR and logkit shipped enabled; both were
 # disabled, along with the optional 55Q651G lines below. Kept by choice: ttvs (firmware updates),
