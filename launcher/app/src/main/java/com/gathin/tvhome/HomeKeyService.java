@@ -392,7 +392,7 @@ public class HomeKeyService extends AccessibilityService {
             } else {
                 // The app before the stock home keeps its tile through the redirect. The stock home reports itself
                 // again while it settles; those repeats do not replace it.
-                if (!stockHomeRepeat(previousPackage, stockHomePackage, getPackageName())) {
+                if (!stockHomeRepeat(previousPackage, stockHomePackage)) {
                     focusBeforeStockHome = previousPackage;
                 }
                 // Not at once: the Assistant can bring the stock home up a few ms before the app it was asked to
@@ -616,8 +616,8 @@ public class HomeKeyService extends AccessibilityService {
     }
 
     /** The stock home reporting itself again while it settles, not a new arrival: the app before it is unchanged. */
-    static boolean stockHomeRepeat(String previous, String stockHomePackage, String ownPackage) {
-        return stockHomePackage.equals(previous) || ownPackage.equals(previous);
+    static boolean stockHomeRepeat(String previous, String stockHomePackage) {
+        return stockHomePackage.equals(previous);
     }
 
     /** Set when the Home key was pressed with this launcher already in front: MainActivity rewinds to the first tile. */

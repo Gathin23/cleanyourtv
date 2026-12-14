@@ -57,6 +57,16 @@ public class HomeKeyServiceTest {
         assertFalse(HomeKeyService.firstBindAfterBoot(12, 11, HomeKeyService.BOOT_WINDOW_MS));
     }
 
+    // A stock home window reported again while it settles must keep the app the redirect is about to focus.
+    @Test public void theStockHomeRepeatingKeepsTheAppBeforeIt() {
+        assertTrue(HomeKeyService.stockHomeRepeat("com.google.android.tvlauncher", "com.google.android.tvlauncher"));
+    }
+
+    // The launcher itself in front means the stock home is arriving over Home, so the target becomes a rewind.
+    @Test public void theLauncherInFrontIsNotTheStockHomeRepeating() {
+        assertFalse(HomeKeyService.stockHomeRepeat("com.gathin.tvhome", "com.google.android.tvlauncher"));
+    }
+
     @Test public void noBootCountMeansNoProbe() {
         assertFalse(HomeKeyService.firstBindAfterBoot(-1, -1, SOON));
     }

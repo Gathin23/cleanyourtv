@@ -1106,7 +1106,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         String focusPackage = intent.getStringExtra(HomeKeyService.EXTRA_FOCUS_PACKAGE);
         boolean hasFocusPackage = focusPackage != null && !focusPackage.isEmpty();
         boolean rewind = rewindsToFirstTile(stopped, homeAgain, hasFocusPackage);
-        pendingFocusPackage = rewind ? null : focusPackage;
+        pendingFocusPackage = keepsPendingFocus(rewind, resumed) ? focusPackage : null;
         intent.removeExtra(HomeKeyService.EXTRA_FOCUS_PACKAGE);
         if (!rewind) {
             tileRefresh.onHomeAgain();
@@ -1123,6 +1123,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** A HOME intent rewinds unless it is the return to Home from an app; HomeKeyService tags a press on Home. */
     static boolean rewindsToFirstTile(boolean stopped, boolean homeAgain, boolean hasFocusPackage) {
         return homeAgain || (!stopped && !hasFocusPackage);
+    }
+
+    /**
+     * A HOME intent's app waits for the rebuild that follows this resume. A duplicate intent that lands while
+     * Home is already resumed has no such rebuild, so it would focus that app on some later return to Home.
+     */
+    static boolean keepsPendingFocus(boolean rewind, boolean resumed) {
+        return !rewind && !resumed;
     }
 
     /**
@@ -1307,6 +1315,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             startPendingSettingsReorder();
             showCardPrompt();
         }
+        // A request belongs to this rebuild only. Cleared here for the rebuilds that put focus on the library
+        // instead of restoring a tile, so it cannot be replayed by a later one.
+        pendingFocusPackage = null;
     }
 
     /** True when PackageManager reports apps changed since the last rebuild (one binder call). */

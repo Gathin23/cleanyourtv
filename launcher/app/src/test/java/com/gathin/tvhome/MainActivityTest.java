@@ -54,4 +54,19 @@ public class MainActivityTest {
     public void withNoRequestTheRememberedTileStays() {
         assertNull(MainActivity.focusPackageToRestore(null, null));
     }
+
+    @Test
+    public void aHomeIntentBeforeTheResumeKeepsItsAppForTheRebuild() {
+        assertTrue(MainActivity.keepsPendingFocus(false, false));
+    }
+
+    @Test
+    public void aDuplicateHomeIntentWhileHomeIsResumedKeepsNothing() {
+        assertFalse(MainActivity.keepsPendingFocus(false, true));
+    }
+
+    @Test
+    public void aRewindKeepsNothing() {
+        assertFalse(MainActivity.keepsPendingFocus(true, false));
+    }
 }
