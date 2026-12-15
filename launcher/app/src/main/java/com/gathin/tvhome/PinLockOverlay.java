@@ -469,7 +469,7 @@ final class PinLockOverlay {
         return Math.round(value * density);
     }
 
-    private static final class PinSession {
+    static final class PinSession {
         private Mode mode;
         private String targetPkg;
         private String expectedPin;
@@ -538,11 +538,19 @@ final class PinLockOverlay {
                 String subtitle,
                 Runnable onUnlock,
                 Runnable onCancel) {
+            String newTargetPkg = targetPkg == null ? "" : targetPkg;
+            boolean contextChanged = this.mode != mode || !this.targetPkg.equals(newTargetPkg);
             this.mode = mode;
-            this.targetPkg = targetPkg == null ? "" : targetPkg;
+            this.targetPkg = newTargetPkg;
             this.expectedPin = expectedPin;
             this.onUnlock = onUnlock;
             this.onCancel = onCancel;
+            if (contextChanged) {
+                entered.setLength(0);
+                finished = false;
+                if (errorView != null) errorView.setVisibility(View.INVISIBLE);
+                refreshDots(false);
+            }
             if (titleView != null) titleView.setText(title);
             if (subtitleView != null) subtitleView.setText(subtitle);
         }
@@ -646,6 +654,14 @@ final class PinLockOverlay {
             if (finished) return;
             finished = true;
             if (onCancel != null) onCancel.run();
+        }
+
+        int enteredLength() {
+            return entered.length();
+        }
+
+        boolean isFinished() {
+            return finished;
         }
 
         private void refreshDots(boolean error) {

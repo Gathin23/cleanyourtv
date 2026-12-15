@@ -33,6 +33,14 @@ public class ProPrefsTest {
     }
 
     @Test
+    public void nullContextBoolGettersHonorDefaultValues() {
+        assertFalse(ProPrefs.isPinLockEnabled(null));
+        assertFalse(ProPrefs.isAutoLaunchEnabled(null));
+        assertTrue(ProPrefs.isSingleAppEnabled(null));
+        assertTrue(ProPrefs.isBoostPillEnabled(null));
+    }
+
+    @Test
     public void effectiveIntValidatesRangeAndFallsBackToClampedThemeValue() {
         assertEquals(960, ProPrefs.effectiveInt(ProPrefs.UNSET_INT, 960, 0, 1439));
         assertEquals(1200, ProPrefs.effectiveInt(-5, 1200, 0, 1439));

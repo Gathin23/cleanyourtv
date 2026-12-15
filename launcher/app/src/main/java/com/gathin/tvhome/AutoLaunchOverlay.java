@@ -170,10 +170,7 @@ final class AutoLaunchOverlay {
 
     boolean cancelByUser() {
         if (!isShowing()) return false;
-        if (mainHandler != null) mainHandler.removeCallbacks(tickRunnable);
-        state.cancelByUser();
-        onLaunchNow = null;
-        removeOverlayView();
+        hide();
         return true;
     }
 

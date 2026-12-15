@@ -96,16 +96,8 @@ final class ProPrefs {
      * {@link RemoteKeys#parseAppKeys(Iterable)}. Entries with blank or invalid keys/targets are skipped.
      */
     static String serializeHotkeys(Map<String, String> hotkeys) {
-        if (hotkeys == null || hotkeys.isEmpty()) return "";
-        StringBuilder sb = new StringBuilder();
-        for (Map.Entry<String, String> entry : hotkeys.entrySet()) {
-            String key = cleanLineToken(entry.getKey());
-            String target = cleanLineToken(entry.getValue());
-            if (!isValidHotkeyKey(key) || target.isEmpty()) continue;
-            if (sb.length() > 0) sb.append('\n');
-            sb.append(key).append(':').append(target);
-        }
-        return sb.toString();
+        List<String> entries = hotkeyEntries(hotkeys);
+        return entries.isEmpty() ? "" : String.join("\n", entries);
     }
 
     /**
@@ -522,7 +514,7 @@ final class ProPrefs {
 
     private static boolean readBool(
             Context ctx, boolean hasConfig, boolean configVal, String key, int resId) {
-        if (ctx == null) return hasConfig && configVal;
+        if (ctx == null) return configVal;
         SharedPreferences de = dePrefs(ctx);
         boolean fallback = hasConfig ? configVal
                 : (de != null && de.contains(THEME_PREFIX + key)

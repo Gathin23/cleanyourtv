@@ -110,4 +110,79 @@ public class PinLockOverlayTest {
         assertTrue(PinLockOverlay.isPowerKeyCode(KeyEvent.KEYCODE_POWER));
         assertFalse(PinLockOverlay.isPowerKeyCode(KeyEvent.KEYCODE_HOME));
     }
+
+    @Test
+    public void pinSessionUpdateResetsDigitsAndFinishedOnModeOrTargetChangeOnly() {
+        int[] appUnlocked = {0};
+        int[] windowUnlocked = {0};
+        int[] dismissed = {0};
+        PinLockOverlay.PinSession session = new PinLockOverlay.PinSession(
+                PinLockOverlay.Mode.APP_LOCK,
+                "com.google.android.youtube.tv",
+                "1234",
+                () -> appUnlocked[0]++,
+                null,
+                () -> dismissed[0]++);
+
+        // Enter 2 partial digits in APP_LOCK, then finish/cancel it before 16:00 WINDOW_LOCK takes over.
+        session.onKeyButtonClicked(0, 0); // '1'
+        session.onKeyButtonClicked(0, 1); // '2'
+        assertEquals(2, session.enteredLength());
+        session.notifyCancelOnly();
+        assertTrue(session.isFinished());
+
+        // Switching to WINDOW_LOCK must clear partial digits and finished state (with null views safe).
+        session.update(
+                PinLockOverlay.Mode.WINDOW_LOCK,
+                "",
+                "2301",
+                "Locked",
+                "16:00 - 17:00",
+                () -> windowUnlocked[0]++,
+                null);
+        assertEquals(0, session.enteredLength());
+        assertFalse(session.isFinished());
+
+        // Enter partial "23" during WINDOW_LOCK, then refresh same WINDOW_LOCK on minute tick: must keep "23".
+        session.onKeyButtonClicked(0, 1); // '2'
+        session.onKeyButtonClicked(0, 2); // '3'
+        assertEquals(2, session.enteredLength());
+        session.update(
+                PinLockOverlay.Mode.WINDOW_LOCK,
+                "",
+                "2301",
+                "Locked",
+                "16:01 - 17:00",
+                () -> windowUnlocked[0]++,
+                null);
+        assertEquals(2, session.enteredLength());
+
+        // Completing "01" unlocks WINDOW_LOCK (not APP_LOCK).
+        session.onKeyButtonClicked(3, 1); // '0'
+        session.onKeyButtonClicked(0, 0); // '1'
+        assertEquals(1, windowUnlocked[0]);
+        assertEquals(0, appUnlocked[0]);
+        assertEquals(1, dismissed[0]);
+
+        // Switching target package within APP_LOCK must also clear partial digits and finished state.
+        PinLockOverlay.PinSession appSession = new PinLockOverlay.PinSession(
+                PinLockOverlay.Mode.APP_LOCK,
+                "com.app.one",
+                "1234",
+                () -> appUnlocked[0]++,
+                null,
+                () -> dismissed[0]++);
+        appSession.onKeyButtonClicked(1, 0); // '4'
+        assertEquals(1, appSession.enteredLength());
+        appSession.update(
+                PinLockOverlay.Mode.APP_LOCK,
+                "com.app.two",
+                "2301",
+                "Locked",
+                "App Two",
+                () -> windowUnlocked[0]++,
+                null);
+        assertEquals(0, appSession.enteredLength());
+        assertFalse(appSession.isFinished());
+    }
 }
