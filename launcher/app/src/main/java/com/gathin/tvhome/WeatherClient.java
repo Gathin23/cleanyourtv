@@ -421,10 +421,24 @@ final class WeatherClient {
         return (int) Math.round(kmh / 1.609344);
     }
 
+    static String compactTempText(double celsius, boolean fahrenheit) {
+        return degrees(celsius, fahrenheit) + (fahrenheit ? "°F" : "°C");
+    }
+
+    static String formatQuickHeaderSummary(Integer tempDeg, boolean fahrenheit, String skyLabel, String city) {
+        String sky = skyLabel == null ? "" : skyLabel.trim();
+        String place = city == null ? "" : city.trim();
+        if (tempDeg != null) {
+            String temp = tempDeg + (fahrenheit ? "°F" : "°C");
+            String detail = !sky.isEmpty() ? sky : place;
+            return detail.isEmpty() ? temp : temp + " · " + detail;
+        }
+        return !sky.isEmpty() ? sky : place;
+    }
+
     static String shortPillText(Context ctx, Report r, boolean fahrenheit) {
-        int deg = degrees(r.tempC, fahrenheit);
-        String unit = fahrenheit ? "°F" : "°C";
-        return deg + unit + " · " + ctx.getString(skyRes(r.code, r.day));
+        return formatQuickHeaderSummary(degrees(r.tempC, fahrenheit), fahrenheit,
+                ctx.getString(skyRes(r.code, r.day)), "");
     }
 
     static int iconRes(int code, boolean day) {

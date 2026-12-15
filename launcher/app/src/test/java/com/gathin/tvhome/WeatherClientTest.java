@@ -59,4 +59,17 @@ public class WeatherClientTest {
         assertEquals(R.string.weather_sky_sunny, WeatherClient.skyRes(0, true));
         assertEquals(R.string.weather_sky_clear, WeatherClient.skyRes(0, false));
     }
+
+    @Test
+    public void compactTempAndQuickHeaderSummaryFormatCleanly() {
+        assertEquals("29°C", WeatherClient.compactTempText(29.4, false));
+        assertEquals("86°F", WeatherClient.compactTempText(30.0, true));
+        assertEquals("29°C · Ít mây",
+                WeatherClient.formatQuickHeaderSummary(29, false, "Ít mây", "TP. Hồ Chí Minh"));
+        assertEquals("29°C · TP. Hồ Chí Minh",
+                WeatherClient.formatQuickHeaderSummary(29, false, "", "TP. Hồ Chí Minh"));
+        assertEquals("TP. Hồ Chí Minh",
+                WeatherClient.formatQuickHeaderSummary(null, false, "", "TP. Hồ Chí Minh"));
+        assertEquals("", WeatherClient.formatQuickHeaderSummary(null, false, null, null));
+    }
 }

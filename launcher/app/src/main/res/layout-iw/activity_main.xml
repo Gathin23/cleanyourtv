@@ -243,7 +243,7 @@
                         android:textColor="#A6FFFFFF"
                         android:textSize="14sp"
                         android:fontFamily="@string/font_regular"
-                        android:letterSpacing="0.14"
+                        android:letterSpacing="0.05"
                         android:textAllCaps="true" />
 
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
@@ -252,13 +252,13 @@
                             android:gravity="right"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:singleLine="true"
                             android:ellipsize="end"
                             android:textColor="#80FFFFFF"
                             android:textSize="14sp"
                             android:fontFamily="@string/font_regular"
-                            android:letterSpacing="0.14"
+                            android:letterSpacing="0.05"
                             android:textAllCaps="true"
                             android:visibility="gone" />
                 </LinearLayout>
@@ -347,11 +347,11 @@
                 android:textDirection="rtl"
                 android:layout_marginEnd="6dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
+                android:layout_marginTop="6dp"
                 android:singleLine="true"
                 android:ellipsize="end"
                 android:textColor="#D9FFFFFF"
-                android:textSize="14sp"
+                android:textSize="13sp"
                 android:fontFamily="@string/font_medium"
                 android:letterSpacing="0.04"
                 android:focusable="false"
@@ -418,10 +418,22 @@
                 <TextView
                     android:id="@+id/btnBoost"
                     style="@style/TopButton"
+                    android:maxWidth="130dp"
                     android:singleLine="true"
                     android:ellipsize="end"
                     android:text="@string/ram_boost_label"
                     android:drawableStart="@drawable/ic_ram_boost"
+                    android:nextFocusDown="@+id/grid"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/btnWeather"
+                    style="@style/TopButton"
+                    android:maxWidth="170dp"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:text="@string/weather_loading_short"
+                    android:drawableStart="@drawable/ic_weather_partly_cloudy"
                     android:nextFocusDown="@+id/grid"
                     android:visibility="gone" />
             </LinearLayout>

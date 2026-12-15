@@ -980,26 +980,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
             }
-            if (btnWeather != null && v == btnWeather) {
-                if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return true;
-                if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    View next = firstVisibleTopBarButton();
-                    v.playSoundEffect(SoundEffectConstants.NAVIGATION_RIGHT);
-                    next.requestFocus();
-                    return true;
-                }
-                return false;
-            }
             int firstButton = firstVisibleTopBarButton().getId();
             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && v.getId() == leftButton) {
-                if (!rtlMenuBar && btnWeather != null && btnWeather.getVisibility() == View.VISIBLE) {
-                    v.playSoundEffect(SoundEffectConstants.NAVIGATION_LEFT);
-                    btnWeather.requestFocus();
-                }
-                return true;
-            }
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && v.getId() == leftButton) return true;
             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
         };
         if (btnWeather != null && weatherEnabled) btnWeather.setOnKeyListener(pillKeys);
@@ -2768,12 +2752,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             lp.bottomMargin = 0;
             column.setLayoutParams(lp);
         }
-        if (btnWeather != null) {
-            LinearLayout.LayoutParams wlp = (LinearLayout.LayoutParams) btnWeather.getLayoutParams();
-            wlp.gravity = Gravity.CENTER_VERTICAL;
-            wlp.bottomMargin = 0;
-            btnWeather.setLayoutParams(wlp);
-        }
         LinearLayout buttons = findViewById(R.id.topButtons);
         RelativeLayout.LayoutParams lp = (RelativeLayout.LayoutParams) buttons.getLayoutParams();
         lp.addRule(RelativeLayout.ALIGN_TOP, R.id.leftBlock);
@@ -2801,6 +2779,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private View firstVisibleTopBarButton() {
+        if (btnWeather != null && btnWeather.getVisibility() == View.VISIBLE) return btnWeather;
         if (btnBoost != null && btnBoost.getVisibility() == View.VISIBLE) return btnBoost;
         return btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton();
     }

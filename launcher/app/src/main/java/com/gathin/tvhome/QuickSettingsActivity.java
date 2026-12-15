@@ -39,6 +39,7 @@ public final class QuickSettingsActivity extends Activity {
             panel.setLayoutParams(position);
         }
         findViewById(R.id.scrim).setOnClickListener(v -> finish());
+        bindQuickHeader();
         LinearLayout rows = findViewById(R.id.rows);
         addRow(rows, R.drawable.ic_settings, R.string.tv_settings, 0, SystemSettings.intent(this, Settings.ACTION_SETTINGS));
         addRow(rows, R.drawable.ic_picture, R.string.quick_picture, 0, SystemSettings.displayIntent(this));
@@ -51,6 +52,49 @@ public final class QuickSettingsActivity extends Activity {
         addRow(rows, R.drawable.ic_home_settings, R.string.launcher_settings, 0,
                 new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
         rows.getChildAt(0).requestFocus();
+    }
+
+    private void bindQuickHeader() {
+        View header = findViewById(R.id.quickHeader);
+        ImageView weatherIcon = findViewById(R.id.quickWeatherIcon);
+        TextView weatherText = findViewById(R.id.quickWeatherText);
+        if (header == null || weatherIcon == null || weatherText == null) return;
+        Config cfg = Config.load(this);
+        ClockFormat.apply(header, cfg.clockFormat);
+        WeatherClient.Location loc = WeatherClient.effectiveLocation(this, cfg);
+        WeatherClient.Options opt = WeatherClient.readOptions(this);
+        WeatherClient.Report cached = WeatherClient.readCached(
+                this, loc.latitude, loc.longitude, System.currentTimeMillis());
+        if (cached != null) {
+            renderQuickWeather(weatherIcon, weatherText, cached, opt, loc.city);
+            return;
+        }
+        weatherIcon.setImageResource(R.drawable.ic_weather_partly_cloudy);
+        weatherText.setText(WeatherClient.formatQuickHeaderSummary(null, opt.fahrenheit, "", loc.city));
+        Thread fetch = new Thread(() -> {
+            try {
+                WeatherClient.Report fresh = WeatherClient.fetch(
+                        loc.latitude, loc.longitude, opt.forecastDays);
+                WeatherClient.saveCached(this, loc.latitude, loc.longitude, fresh);
+                runOnUiThread(() -> {
+                    if (!isFinishing() && !isDestroyed()) {
+                        renderQuickWeather(weatherIcon, weatherText, fresh, opt, loc.city);
+                    }
+                });
+            } catch (Exception ignored) {
+            }
+        }, "quick-weather");
+        fetch.setDaemon(true);
+        fetch.start();
+    }
+
+    private void renderQuickWeather(
+            ImageView icon, TextView text, WeatherClient.Report report,
+            WeatherClient.Options opt, String city) {
+        icon.setImageResource(WeatherClient.iconRes(report.code, report.day));
+        int deg = WeatherClient.degrees(report.tempC, opt.fahrenheit);
+        String sky = getString(WeatherClient.skyRes(report.code, report.day));
+        text.setText(WeatherClient.formatQuickHeaderSummary(deg, opt.fahrenheit, sky, city));
     }
 
     /** Settings pressed again while the panel is up. */
