@@ -124,8 +124,8 @@ Write-Host "Stock launcher: $StockLauncher"
 # Skyworth/Coocaa's persistent key service crashes on app buttons with launcherx disabled once a second user
 # exists (see build-and-install.sh, #2973), so stop before anything is pushed.
 if ($StockLauncher -eq 'com.google.android.apps.tv.launcherx') {
-    # Both probes in one call that prints a marker only after `pm list users` ran: a failed call must stop, not pass.
-    $probe = (& $py -I ..\tools\tv.py 'pm path com.smartdevice.global.service; pm list users && echo launcherx-guard-probed') -join "`n"
+    # Both probes chain with && so the marker prints only if both queries succeeded: a failed call must stop, not pass.
+    $probe = (& $py -I ..\tools\tv.py 'pm list packages --user 0 com.smartdevice.global.service && pm list users && echo launcherx-guard-probed') -join "`n"
     $probeOk = $LASTEXITCODE -eq 0
     $probeLines = @($probe -split '\r?\n')
     if (-not $probeOk -or $probeLines -cnotcontains 'launcherx-guard-probed') {
@@ -133,9 +133,8 @@ if ($StockLauncher -eq 'com.google.android.apps.tv.launcherx') {
         if ($detail) { $detail = "`n$detail`n" } else { $detail = ' ' }
         throw "could not check this TV for a second Android user and com.smartdevice.global.service.$detail" + "Nothing was pushed or disabled. Run again, or use -StockLauncher none to keep launcherx and skip the check."
     }
-    $keyService = $probe
     $users = @($probeLines | Where-Object { $_ -match 'UserInfo\{' }).Count
-    if ($keyService -match '(?m)^package:' -and $users -gt 1) {
+    if ($probeLines -ccontains 'package:com.smartdevice.global.service' -and $users -gt 1) {
         throw "this TV has $users Android users and com.smartdevice.global.service, which crashes on the remote's app buttons once launcherx is disabled, until RescueParty resets settings (#2973). Nothing was pushed or disabled. Keep launcherx and run again with -StockLauncher none (stock_home_redirect), or remove a profile nobody uses with 'pm remove-user <id>' first; docs/TROUBLESHOOTING.md has both."
     }
 }

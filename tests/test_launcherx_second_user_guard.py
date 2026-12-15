@@ -37,22 +37,23 @@ with open(STATE_PATH) as f:
 
 
 def run(command):
-    if command.startswith("pm path") and ";" in command:
-        parts = [c.strip() for c in command.split(";")]
-        out = run(parts[0])
-        rest = parts[1].split("&&")
-        out += run(rest[0].strip())
-        if state.get("probe") == "no_marker":
-            return out
-        return out + run(rest[1].strip())
+    if "&&" in command:
+        out = ""
+        for part in command.split("&&"):
+            if state.get("probe") == "pkg_fail" and "pm list packages" in part:
+                return out + "java.lang.RuntimeException: android.os.RemoteException\n"
+            out += run(part.strip())
+            if state.get("probe") == "no_marker" and "pm list users" in part:
+                return out
+        return out
+    if command.startswith("pm list packages"):
+        package = command.split()[-1]
+        return "".join("package:%s\n" % p for p in state["installed"] if package in p)
     if command.startswith("echo "):
         return command[5:] + "\n"
     if "pm list users" in command:
         return "Users:\n" + "".join("\tUserInfo{%d:%s:c13} running\n" % (i, name)
                                     for i, name in enumerate(state["users"]))
-    if "pm path" in command:
-        package = command.split()[-1]
-        return "package:/system_ext/app/x/x.apk\n" if package in state["installed"] else ""
     if "pm install" in command:
         return "Success\n"
     if "pm revoke" in command and "WRITE_SECURE_SETTINGS" in command:
@@ -166,6 +167,19 @@ class SecondUserGuardTest(unittest.TestCase):
                 self.assertFalse(state["stock_disabled"])
                 self.assertFalse(any("pm install" in c for c in state["commands"]))
 
+    def test_a_failed_package_query_stops_even_when_the_user_list_works(self):
+        result, state = self.install(["Owner", "new_user"], [KEY_SERVICE], probe="pkg_fail")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("could not check", result.stderr)
+        self.assertFalse(state["pushed"])
+        self.assertFalse(state["stock_disabled"])
+        self.assertFalse(any("pm install" in c for c in state["commands"]))
+
+    def test_a_similar_package_name_is_not_the_key_service(self):
+        result, state = self.install(["Owner", "new_user"], [KEY_SERVICE + "2"])
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertTrue(state["stock_disabled"])
+
     def test_a_failed_probe_does_not_block_stock_home_redirect(self):
         result, state = self.install(["Owner", "new_user"], [KEY_SERVICE], probe="exit", STOCK_LAUNCHER="none")
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -176,7 +190,7 @@ class SecondUserGuardPs1Test(unittest.TestCase):
         ps1 = (ROOT / "launcher" / "build-and-install.ps1").read_text(encoding="utf-8")
         code = "\n".join(line for line in ps1.splitlines() if not line.lstrip().startswith("#"))
         self.assertIn("pm list users", code)
-        self.assertIn(f"pm path {KEY_SERVICE}", code)
+        self.assertIn(f"pm list packages --user 0 {KEY_SERVICE} && pm list users", code)
         self.assertRegex(code, r"-StockLauncher none")
         guard = code.index("pm list users")
         self.assertLess(guard, code.index("b64push.py"), "the users are read before the APK is pushed")
@@ -201,8 +215,11 @@ class SecondUserGuardPs1RunTest(unittest.TestCase):
                 "mode = sys.argv[-2]\n"
                 "if mode == 'exit':\n"
                 "    sys.stderr.write('connection dropped\\n'); sys.exit(1)\n"
-                "sys.stdout.write('package:/x.apk\\nUsers:\\n\\tUserInfo{0:Owner:c13} running\\n\\tUserInfo{10:b:c13} running\\n')\n"
-                "if mode == 'ok':\n"
+                "pkg = 'package:com.smartdevice.global.service' + ('2' if mode == 'similar' else '')\n"
+                "if mode == 'pkg_fail':\n"
+                "    sys.stdout.write('java.lang.RuntimeException: RemoteException\\nUsers:\\n\\tUserInfo{0:Owner:c13} running\\n\\tUserInfo{10:b:c13} running\\n'); sys.exit(0)\n"
+                "sys.stdout.write(pkg + '\\nUsers:\\n\\tUserInfo{0:Owner:c13} running\\n\\tUserInfo{10:b:c13} running\\n')\n"
+                "if mode in ('ok', 'similar'):\n"
                 "    sys.stdout.write('launcherx-guard-probed\\n')\n")
             script = (f"$ErrorActionPreference = 'Stop'; $py = '{sys.executable}'; $StockLauncher = '{LAUNCHERX}'\n"
                       + guard.replace("& $py -I ..\\tools\\tv.py", f"& $py -I '{fake}' {mode}")
@@ -211,7 +228,7 @@ class SecondUserGuardPs1RunTest(unittest.TestCase):
                                   timeout=120)
 
     def test_a_failed_probe_throws_before_the_push(self):
-        for mode in ("exit", "no_marker"):
+        for mode in ("exit", "no_marker", "pkg_fail"):
             with self.subTest(mode=mode):
                 result = self.run_guard(mode)
                 self.assertNotEqual(result.returncode, 0)
@@ -222,6 +239,11 @@ class SecondUserGuardPs1RunTest(unittest.TestCase):
         result = self.run_guard("ok")
         self.assertNotEqual(result.returncode, 0)
         self.assertIn("2 Android users", result.stderr)
+
+    def test_a_similar_package_name_is_not_the_key_service(self):
+        result = self.run_guard("similar")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("passed", result.stdout)
 
 
 class SecondUserPromptTest(unittest.TestCase):

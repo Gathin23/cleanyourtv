@@ -155,8 +155,8 @@ echo "Stock launcher: $STOCK_LAUNCHER"
 # queries launcherx's content provider on every app button. With launcherx disabled that throws until
 # RescueParty resets settings (#2973, docs/TROUBLESHOOTING.md), so stop before anything is pushed.
 if [ "$STOCK_LAUNCHER" = com.google.android.apps.tv.launcherx ]; then
-  # Both probes in one call that prints a marker only after `pm list users` ran: a failed call must stop, not pass.
-  PROBE=$("$PY" -I ../tools/tv.py 'pm path com.smartdevice.global.service; pm list users && echo launcherx-guard-probed') || PROBE=""
+  # Both probes chain with && so the marker prints only if both queries succeeded: a failed call must stop, not pass.
+  PROBE=$("$PY" -I ../tools/tv.py 'pm list packages --user 0 com.smartdevice.global.service && pm list users && echo launcherx-guard-probed') || PROBE=""
   PROBE=$(printf '%s\n' "$PROBE" | tr -d '\r')
   if ! printf '%s\n' "$PROBE" | grep -qx 'launcherx-guard-probed'; then
     echo "ERROR: could not check this TV for a second Android user and com.smartdevice.global.service." >&2
@@ -164,7 +164,7 @@ if [ "$STOCK_LAUNCHER" = com.google.android.apps.tv.launcherx ]; then
     echo "Nothing was pushed or disabled. Run again, or use STOCK_LAUNCHER=none to keep launcherx and skip the check." >&2
     exit 1
   fi
-  KEY_SERVICE=$(printf '%s\n' "$PROBE" | grep '^package:' || true)
+  KEY_SERVICE=$(printf '%s\n' "$PROBE" | grep -x 'package:com.smartdevice.global.service' || true)
   USERS=$(printf '%s\n' "$PROBE" | grep -c 'UserInfo{' || true)
   if [ -n "$KEY_SERVICE" ] && [ "${USERS:-0}" -gt 1 ]; then
     echo "ERROR: this TV has $USERS Android users and com.smartdevice.global.service, which crashes on the remote's" >&2
