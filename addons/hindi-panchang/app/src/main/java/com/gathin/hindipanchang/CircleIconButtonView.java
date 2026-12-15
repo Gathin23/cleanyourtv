@@ -8,12 +8,12 @@ import android.graphics.RectF;
 import android.view.View;
 
 /**
- * Minimalist Circular Icon-Only Button (No Hindi/English text) with muted,
- * warm temple-grade color grading across all screens:
- * - TYPE_CLOSE (0): Circular button with a crisp vector '✕' (warm maroon / muted coral)
- * - TYPE_REFRESH (1): Circular button with a crisp vector '↻' (deep sage-bronze / antique gold)
+ * Minimalist Circular Icon-Only Button with warm temple-grade color grading:
+ * - TYPE_CLOSE (0): Circular button with vector '✕'
+ * - TYPE_REFRESH (1): Circular button with vector '↻'
  * - TYPE_CHEVRON_LEFT (2): Circular month navigation '<' chevron
  * - TYPE_CHEVRON_RIGHT (3): Circular month navigation '>' chevron
+ * - TYPE_SETTINGS (4): Circular gear icon button
  */
 final class CircleIconButtonView extends View {
 
@@ -21,6 +21,7 @@ final class CircleIconButtonView extends View {
     static final int TYPE_REFRESH = 1;
     static final int TYPE_CHEVRON_LEFT = 2;
     static final int TYPE_CHEVRON_RIGHT = 3;
+    static final int TYPE_SETTINGS = 4;
 
     private final int type;
     private final Paint glowPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -53,15 +54,56 @@ final class CircleIconButtonView extends View {
         iconPaint.setStrokeJoin(Paint.Join.ROUND);
 
         arrowPaint.setStyle(Paint.Style.FILL);
+        setLanguageMode(LocationStore.getLang(context));
+    }
+
+    void setLanguageMode(int langMode) {
+        setContentDescription(labelForType(type, langMode));
+    }
+
+    private static String labelForType(int type, int langMode) {
+        boolean hi = langMode == LocationStore.LANG_HINDI;
+        boolean en = langMode == LocationStore.LANG_ENGLISH;
+        switch (type) {
+            case TYPE_CLOSE:
+                return hi ? "बंद करें" : (en ? "Close" : "बंद करें · Close");
+            case TYPE_REFRESH:
+                return hi ? "अगला सुविचार" : (en ? "Next Thought" : "अगला सुविचार · Next Thought");
+            case TYPE_CHEVRON_LEFT:
+                return hi ? "पिछला माह" : (en ? "Previous Month" : "पिछला माह · Previous Month");
+            case TYPE_CHEVRON_RIGHT:
+                return hi ? "अगला माह" : (en ? "Next Month" : "अगला माह · Next Month");
+            case TYPE_SETTINGS:
+                return hi ? "सेटिंग्स" : (en ? "Settings" : "सेटिंग्स · Settings");
+            default:
+                return "";
+        }
+    }
+
+    static boolean isReducedMotion(Context c) {
+        if (LocationStore.isReducedMotion(c)) return true;
+        try {
+            return android.provider.Settings.Global.getFloat(
+                    c.getContentResolver(), android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     @Override
     protected void onFocusChanged(boolean gainFocus, int direction, android.graphics.Rect previouslyFocusedRect) {
         super.onFocusChanged(gainFocus, direction, previouslyFocusedRect);
-        animate().scaleX(gainFocus ? 1.07f : 1.0f)
-                .scaleY(gainFocus ? 1.07f : 1.0f)
-                .setDuration(130)
-                .start();
+        float target = gainFocus ? 1.04f : 1.0f;
+        animate().cancel();
+        if (isReducedMotion(getContext())) {
+            setScaleX(target);
+            setScaleY(target);
+        } else {
+            animate().scaleX(target)
+                    .scaleY(target)
+                    .setDuration(130)
+                    .start();
+        }
         invalidate();
     }
 
@@ -82,9 +124,9 @@ final class CircleIconButtonView extends View {
             if (focused) {
                 glowPaint.setColor(0x28B85A52);
                 canvas.drawCircle(cx, cy, r + 2.5f * d, glowPaint);
-                fillPaint.setColor(0xCC3B1A18); // Deep warm maroon glass (never neon red)
-                ringPaint.setColor(0xFFD47A72); // Muted terracotta-coral ring
-                iconPaint.setColor(0xFFF2D5D2); // Soft warm rose-ivory '✕'
+                fillPaint.setColor(0xCC3B1A18);
+                ringPaint.setColor(0xFFD47A72);
+                iconPaint.setColor(0xFFF2D5D2);
             } else {
                 fillPaint.setColor(0x551A1110);
                 ringPaint.setColor(0x669E5852);
@@ -101,9 +143,9 @@ final class CircleIconButtonView extends View {
             if (focused) {
                 glowPaint.setColor(0x288FA868);
                 canvas.drawCircle(cx, cy, r + 2.5f * d, glowPaint);
-                fillPaint.setColor(0xCC1E2E20); // Deep muted forest/olive glass (never neon green)
-                ringPaint.setColor(0xFFC8B268); // Antique warm gold ring
-                iconPaint.setColor(0xFFE8D8A0); // Warm parchment gold '↻'
+                fillPaint.setColor(0xCC1E2E20);
+                ringPaint.setColor(0xFFC8B268);
+                iconPaint.setColor(0xFFE8D8A0);
                 arrowPaint.setColor(0xFFE8D8A0);
             } else {
                 fillPaint.setColor(0x55141A14);
@@ -129,21 +171,73 @@ final class CircleIconButtonView extends View {
             arrowPath.close();
             canvas.drawPath(arrowPath, arrowPaint);
 
+        } else if (type == TYPE_SETTINGS) {
+            if (focused) {
+                glowPaint.setColor(0x28C89E52);
+                canvas.drawCircle(cx, cy, r + 2.5f * d, glowPaint);
+                fillPaint.setColor(0xCC2A1E12);
+                ringPaint.setColor(0xFFFBBF24);
+                iconPaint.setColor(0xFFFFFBEB);
+            } else {
+                fillPaint.setColor(0x9918120E);
+                ringPaint.setColor(0x99C8A870);
+                iconPaint.setColor(0xFFF5E6C8);
+            }
+            ringPaint.setStrokeWidth((focused ? 2.4f : 1.4f) * d);
+            canvas.drawCircle(cx, cy, r, fillPaint);
+            canvas.drawCircle(cx, cy, r, ringPaint);
+            ringPaint.setStrokeWidth(1.4f * d);
+
+            float toothOuter = r * 0.56f;
+            float toothInner = r * 0.39f;
+            int teeth = 6;
+            double tilt = Math.toRadians(22.0);
+            arrowPath.reset();
+            for (int t = 0; t < teeth; t++) {
+                double base = tilt + t * (2.0 * Math.PI / teeth);
+                double a1 = base - 0.19;
+                double a2 = base + 0.19;
+                double a3 = base + (Math.PI / teeth) - 0.18;
+                double a4 = base + (Math.PI / teeth) + 0.18;
+                float x1 = cx + (float) Math.cos(a1) * toothOuter;
+                float y1 = cy + (float) Math.sin(a1) * toothOuter;
+                float x2 = cx + (float) Math.cos(a2) * toothOuter;
+                float y2 = cy + (float) Math.sin(a2) * toothOuter;
+                float x3 = cx + (float) Math.cos(a3) * toothInner;
+                float y3 = cy + (float) Math.sin(a3) * toothInner;
+                float x4 = cx + (float) Math.cos(a4) * toothInner;
+                float y4 = cy + (float) Math.sin(a4) * toothInner;
+                if (t == 0) arrowPath.moveTo(x1, y1);
+                else arrowPath.lineTo(x1, y1);
+                arrowPath.lineTo(x2, y2);
+                arrowPath.lineTo(x3, y3);
+                arrowPath.lineTo(x4, y4);
+            }
+            arrowPath.close();
+            arrowPaint.setColor(focused ? 0xFFFFFBEB : 0xFFF5E6C8);
+            canvas.drawPath(arrowPath, arrowPaint);
+            canvas.drawCircle(cx, cy, r * 0.20f, fillPaint);
+            iconPaint.setStrokeWidth(1.3f * d);
+            canvas.drawCircle(cx, cy, r * 0.20f, iconPaint);
+            iconPaint.setStrokeWidth(2.1f * d);
+
         } else {
             // TYPE_CHEVRON_LEFT or TYPE_CHEVRON_RIGHT
             if (focused) {
                 glowPaint.setColor(0x28C89E52);
                 canvas.drawCircle(cx, cy, r + 2.5f * d, glowPaint);
-                fillPaint.setColor(0xCC2A1E12); // Deep warm bronze glass (no bright yellow rectangle)
-                ringPaint.setColor(0xFFD8AF64); // Warm antique gold ring
-                iconPaint.setColor(0xFFF5DFB0); // Warm cream-gold chevron
+                fillPaint.setColor(0xCC2A1E12);
+                ringPaint.setColor(0xFFFBBF24);
+                iconPaint.setColor(0xFFFFFBEB);
             } else {
-                fillPaint.setColor(0x4014100C);
-                ringPaint.setColor(0x448A7250);
-                iconPaint.setColor(0xFFB89E78);
+                fillPaint.setColor(0x9918120E);
+                ringPaint.setColor(0x99C8A870);
+                iconPaint.setColor(0xFFF5E6C8);
             }
+            ringPaint.setStrokeWidth((focused ? 2.4f : 1.4f) * d);
             canvas.drawCircle(cx, cy, r, fillPaint);
             canvas.drawCircle(cx, cy, r, ringPaint);
+            ringPaint.setStrokeWidth(1.4f * d);
 
             float cw = r * 0.24f;
             float ch = r * 0.38f;

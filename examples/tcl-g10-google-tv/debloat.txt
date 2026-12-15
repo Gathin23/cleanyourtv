@@ -202,6 +202,21 @@
 # here). Held volume then stepped once per press, as on the 55Q6CS; the owner kept the buttons. APP_AUTO_START
 # for com.gathin.tvhome held across the reboot. TclAppBoot also refuses a third-party key remapper's
 # accessibility service at boot (TV Quick Actions: APP_AUTO_START ignore, enabled but never bound).
+#
+# Also used on a TCL C655, Italy (ro.boot.product C655, product G10_4K_GB, client type TCL-EU-RTD75P-S1,
+# Android 14 / SDK 34, build UTT2.250416.001 AU02), with the reference launcher as Home. Used from 2026-12-08
+# to 2026-12-12. After a reboot everything stayed disabled, the launcher was still Home and Wi-Fi came back on
+# its own. Disabled: every active line except com.tcl.ui_mediaCenter (kept for USB media; tv.plus is not
+# installed). From the optional lines: Samba TV ACR, logkit and ttvs (all three shipped enabled; ttvs off by
+# the owner's choice, so firmware updates were not checked), guard, messagebox, usercenter, t_solo,
+# smartalexa, hearaid, magiconnectfree, waterfall.overseas, both AirPlay lines, the Netflix lines, Disney+,
+# Rakuten TV, katniss, tv.remote.service, play.games, videos and youtube.tvmusic; plus com.tcl.miracast, the
+# Chromecast receiver (com.google.android.apps.mediashell) and Italian streaming preloads. Casting was
+# therefore not tested. launcherx and setupwraith were both disabled with no boot loop (see the AU12 note
+# above before trying that on another build). setupwraith owned a hidden saved network: forgotten first. With
+# INPUT_KEY_SERVICE=1, Input (178), gear (83), YouTube (190, not 4065 as on the first AU02 unit) and Prime
+# Video (4099) all worked from the real remote through app_keys; held volume then steps once per press.
+# AdGuard Private DNS worked there.
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-g10-google-tv/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-g10-google-tv/debloat.txt com.google.android.apps.tv.launcherx
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.

@@ -7,8 +7,8 @@
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
 #
 # A streaming box: no tuner and no HDMI-in, so leave live_tv_package empty in config.xml. Stock launcher:
-# com.droidlogic.mboxlauncher (this firmware's Home; not one of the launchers launcher/build-and-install.sh
-# recognises, so pass STOCK_LAUNCHER=com.droidlogic.mboxlauncher). Tested with the repo launcher as Home.
+# com.droidlogic.mboxlauncher (this firmware's Home; one of the stock launchers launcher/build-and-install.sh
+# knows by name, so a plain run disables it once the new launcher is Home). Tested with the repo launcher as Home.
 #
 # ADB: network debugging on port 5555 from Developer options. ro.adb.secure=0 on this userdebug firmware, so
 # there is no on-screen "Allow" prompt and any device on the LAN gets a shell: switch debugging off when done.

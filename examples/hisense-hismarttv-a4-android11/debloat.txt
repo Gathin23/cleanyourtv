@@ -55,6 +55,24 @@
 # Replacing config.json and restarting Home also reset this unit's on-TV
 # wallpaper and layout choices; these had to be selected again on the TV.
 #
+# Fourth A4 unit (checked 2026-12-10): Android TV 11, RTT2.221108.001,
+# incremental 00.00.02.08, security patch 2023-12-05. Same product code xiaoyushan.
+# Projectivy 4.74 got the HOME role while Google Home was enabled, but Home
+# still opened Google Home. After the stock launcher was disabled, Home opened
+# Projectivy with its accessibility service off. On this unit, the owner
+# reported that SmartTube Beta scrolling had become unusable on two earlier
+# attempts with Projectivy's accessibility override and felt normal with this
+# setup (SmartTube Beta 32.93 at the final check; no frame timings).
+# The VIEW_INPUTS popup no longer resolved. All seven hardware inputs were
+# still registered when the launcher was changed; HDMI switching was not tested.
+# The owner opted out of voice control and also disabled Device Assistant.
+# Its boot receiver disappeared. These optional choices were made on this unit:
+# com.google.android.katniss      # Google Assistant and voice search
+# com.hisense.tv.protector        # Device Assistant cleaner
+# Verified after one restart: Projectivy was foreground, Wi-Fi reconnected and
+# Android validated it, and the entire disabled-package set matched the
+# pre-restart check. This is a one-session observation on the fourth unit.
+#
 # Do NOT disable: com.hisense.tv.smartsense, com.vt.tv.smartsense.ui (the smartsense family sent the
 # Hisense FFM set to Android Recovery), com.mediatek.* (wwtv.tvcenter is Live TV and HDMI; autopair,
 # hotkey.dispatcher, tv.agent), com.hisense.tv.hitvinput (HDMI/AV/tuner inputs), com.hisense.kpad and

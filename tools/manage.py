@@ -197,6 +197,10 @@ def find(name, root=ROOT):
 # The Keys-table cell of a colour a theme names: `background_color` and `accent_color`. Its two readers are
 # parsers of their own rather than Config.string(), which is why a value can be a String and still be dropped.
 COLOUR_CELL = "#RRGGBB"
+# android.graphics.Color.parseColor() lowercases a name, then looks it up in this fixed map.
+ANDROID_COLOUR_NAMES = ("black", "darkgray", "gray", "lightgray", "white", "red", "green", "blue", "yellow",
+                        "cyan", "magenta", "aqua", "fuchsia", "darkgrey", "grey", "lightgrey", "lime", "maroon",
+                        "navy", "olive", "purple", "silver", "teal")
 
 
 def declared_kind(item):
@@ -295,7 +299,7 @@ APP_KEYS = "list of strings"
 # both hand over the whole list, and the entry that wins is the one the owner wrote last.
 APP_KEY_NUMBER = re.compile(r"[0-9]{1,6}")
 APP_KEY_NAME = re.compile(r"KEYCODE_[A-Z0-9_]+")
-APP_KEY_WORDS = ("back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore")
+APP_KEY_WORDS = ("back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore", "notifications")
 PACKAGE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 
 
@@ -365,6 +369,8 @@ def app_key_target_problem(entry, target):
     package, slash, activity = target.partition("/")
     if slash and not activity.strip():
         return f"{entry!r}: {target!r} names no activity after the slash"
+    if slash and "/" in activity:
+        return f"{entry!r}: {target!r} names an activity with another slash"
     if PACKAGE_NAME.fullmatch(package.strip()):
         return None
     words = ", ".join(APP_KEY_WORDS)
@@ -669,8 +675,8 @@ def colour_value(key, text):
     Festival.parseColor() is `if (!t.matches("#[0-9A-Fa-f]{6}")) return 0;`: accent_color reads six hex digits
     and nothing else, and 0 means the skin's own accent (diya gold, pumpkin for halloween).
 
-    A value with no '#' is handed back for Color.parseColor()'s own table of names (black, red, ...), which
-    set does not carry: accent_color refuses it because Festival.parseColor() reads no name at all.
+    A value with no '#' has to be in Color.parseColor()'s own table of names (black, red, ...);
+    accent_color refuses every name because Festival.parseColor() reads none at all.
     """
     value = text.strip()
     digits = value[1:] if value.startswith("#") else None
@@ -683,7 +689,14 @@ def colour_value(key, text):
         return value
     # background_color, the other half of the cell: Config.color() and Color.parseColor().
     if digits is None:
-        return value
+        if value.lower() in ANDROID_COLOUR_NAMES:
+            return value
+        if not value:
+            sys.exit("background_color takes #RRGGBB or an Android colour name, so an empty string cannot be "
+                     "read by Color.parseColor() and would stop Config.load(). Nothing was written or pushed.")
+        sys.exit(f"background_color takes #RRGGBB or an Android colour name, so {text!r} is not one "
+                 f"Color.parseColor() reads. Config.color() would keep the colour the theme already had. "
+                 f"Nothing was written or pushed.")
     if not re.fullmatch(r"[0-9A-Fa-f]{6}|[0-9A-Fa-f]{8}", digits):
         sys.exit(f"background_color takes {COLOUR_CELL}, so {text!r} is not one the launcher keeps: "
                  f"Color.parseColor() cannot read it and Config.color() keeps the colour the theme already had, "
@@ -1076,11 +1089,30 @@ def pm_succeeded(out):
 
 # ---------------------------------------------------------------- commands
 
+# A list line is one entry per row, so a description longer than this is cut: the Keys table's cells run
+# to hundreds of characters, and `list` is a directory, not the guide. It is cut at a word and marked with
+# "..." rather than sliced at the character, because a slice leaves a reader looking at a word that ends
+# mid-way ("(true by default); fals", "in the Inputs menu, ahe") with nothing saying the text goes on, and
+# that reads as a typo in the table rather than as this command's abbreviation. ASCII dots, not "…": the
+# same output is read on a Windows console whose code page may not carry the character.
+SUMMARY_MAX = 90
+
+
+def summary(text):
+    """The description, cut at a word boundary at SUMMARY_MAX characters and marked as cut."""
+    if len(text) <= SUMMARY_MAX:
+        return text
+    head = text[:SUMMARY_MAX].rsplit(" ", 1)[0].rstrip(" ,;:.-")
+    # One unbroken word longer than the limit has no boundary to cut at; the mark is then the only
+    # signal that the text continues.
+    return f"{head or text[:SUMMARY_MAX].rstrip()} ..."
+
+
 def show_line(item, installed=None):
     mark = ""
     if installed is not None and item["kind"] == "add-on":
         mark = "  [on the TV]" if item["package"] in installed else ""
-    return f"  {item['id']:<24} {item['what'][:90]}{mark}"
+    return f"  {item['id']:<24} {summary(item['what'])}{mark}"
 
 
 def cmd_list(what):

@@ -47,6 +47,16 @@ manca. `dumpsys package r | grep -i -E 'samba|acr'` elenca i componenti che lo p
 contenga, e `pm list features | grep -i acr` mostra se il firmware attiva la funzione. L'audit nomina i pacchetti ACR
 noti da [`examples/`](../../examples/), e disattivarli è la soluzione: un client spento non invia nulla.
 
+Spento non vuol dire vuoto: quello che il client ha raccolto prima di disattivarlo resta nei suoi dati
+applicazione, e disattivare un pacchetto non li cancella. `pm clear <pacchetto>` è il comando che
+cancella i dati di un pacchetto — la [nota sul Haier M638](../devices/haier-m638-mooka-ud-yunos44.md) lo
+ha eseguito su quattro pacchetti di telemetria per svuotarne i dati accumulati, e sono rimasti
+installati e attivi — quindi svuotare i dati di un client è un secondo passo dopo averlo spento. Dove
+il client è un componente di un pacchetto che la TV usa (`com.tcl.ttvs`, sopra), quello che si cancella
+è lo stato del pacchetto stesso, non di un tracker. Un aggiornamento del firmware può anche riaccendere
+il pacchetto, ed è a questo che servono [gli aggiornamenti del firmware](firmware-updates.md) e
+`tools/check.py`.
+
 Un blocco DNS è un secondo livello, per un client che decidi di tenere o che torna con un aggiornamento. Android TV
 non ha un file hosts che puoi modificare senza root, quindi il blocco sta sulla rete: un Pi-hole o un AdGuard Home
 che il router distribuisce come DNS, oppure un resolver Private DNS che accetta le tue regole (un profilo AdGuard DNS

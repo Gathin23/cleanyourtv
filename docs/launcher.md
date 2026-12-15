@@ -157,7 +157,8 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
   `HomeKeyService` bound (`HOME_KEY_SERVICE=1`); `InputKeyService` follows it then.
 - In place of an app, an `app_keys` entry can name an action: `back`, `home`, `recents`, `mute`, `sleep`
   (standby, Android 9 and later), `screensaver`, `settings`, `wifi`, `library` (Home with the App library
-  open, for a remote's Apps button; needs `app_library`) or `ignore` (the button does nothing), so a spare
+  open, for a remote's Apps button; needs `app_library`), `ignore` (the button does nothing) or `notifications`
+  (the system's notification panel: the Google TV dashboard with its audio output and Wi-Fi tiles), so a spare
   colour button can mute the TV or, held, put it in standby. `action:<intent action>` starts that intent
   action, for a vendor screen that closes itself unless opened by it, such as TCL's picture panel
   (`action:android.settings.DISPLAY_SETTINGS`).

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Lire en : <a href="README.md">English</a> · <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uz.md">Oʻzbekcha</a> · Français · <a href="README.es.md">Español</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.th.md">ภาษาไทย</a>
+  Lire en : <a href="README.md">English</a> · <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uz.md">Oʻzbekcha</a> · Français · <a href="README.es.md">Español</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.th.md">ภาษาไทย</a> · <a href="README.bn.md">বাংলা</a> · <a href="README.hu.md">Magyar</a> · <a href="README.fa.md" lang="fa" dir="rtl">فارسی</a>
 </p>
 
 <p align="center">
@@ -546,7 +546,7 @@ tv-vibehack jusqu'au 19 ; les anciens liens fonctionnent toujours.
 
 Deux semaines plus tard, c'était le dépôt n° 1 des tendances sur GitHub pour la semaine du 19 au 25 octobre, avec
 plus de 46 000 étoiles et 5 700 forks, ainsi que 1,4 million de vues et 260 000 clones en 14 jours. Au 20 novembre, il compte 59 000 étoiles et 7 800 forks. Les listes
-couvrent désormais 548 modèles de téléviseurs de 149 marques. La couverture médiatique : 621 articles de 59 pays et
+couvrent désormais 549 modèles de téléviseurs de 149 marques. La couverture médiatique : 621 articles de 59 pays et
 944 vidéos sur YouTube et Bilibili, tous recensés dans [docs/PRESS.md](docs/PRESS.md)
 (chiffres au 6 décembre 2026).
 
@@ -560,7 +560,7 @@ demandons. Vous contribuez par l'intermédiaire d'un agent de code ? [AGENTS.md]
 |---|---|
 | **La liste de nettoyage de votre téléviseur** | La plus utile : la prochaine personne qui a ce modèle saute l'étape de découverte. |
 | **Launcher et prompt** | Les améliorations du launcher et une formulation plus précise du prompt sont aussi les bienvenues. |
-| **Vous avez construit quelque chose par-dessus ?** | Un launcher, un portage, un thème : ajoutez-le à [SHOWCASE.md](SHOWCASE.md), qui rassemble déjà 304 projets, classés en écrans d'accueil, forks, add-ons, outils et autres plateformes, avec un index par marque de téléviseur. |
+| **Vous avez construit quelque chose par-dessus ?** | Un launcher, un portage, un thème : ajoutez-le à [SHOWCASE.md](SHOWCASE.md), qui rassemble déjà 309 projets, classés en écrans d'accueil, forks, add-ons, outils et autres plateformes, avec un index par marque de téléviseur. |
 
 Les personnes dont le travail figure dans ce dépôt :
 

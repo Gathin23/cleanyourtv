@@ -24,7 +24,7 @@ Servono JDK 17 e Android SDK platform 34. Su macOS: `brew install openjdk@17 and
 `sdkmanager "platforms;android-34" "build-tools;34.0.0"`. Su Linux lo script di installazione trova
 `~/Android/Sdk` e il `java` nel tuo PATH.
 
-La compilazione legge una sola proprietà di progetto, `launcherApplicationId`
+La compilazione legge due proprietà di progetto. La prima è `launcherApplicationId`
 ([`launcher/app/build.gradle`](../../launcher/app/build.gradle)), e risponde `com.gathin.tvhome` quando non le
 viene passata. Esiste perché alcuni firmware accettano come Home solo un nome di pacchetto che hanno in
 elenco, quindi quegli apparecchi si compilano con un altro id: `com.ts.launcher` su uno Xiaomi del mercato
@@ -41,6 +41,12 @@ due nomi differiscono. Compilare fuori dallo script funziona ancora:
 `launcher/app/build/outputs/apk/release/app-release.apk`. Le [note sui dispositivi](../devices/) e la
 [Risoluzione dei problemi](../TROUBLESHOOTING.md) (entrambe in inglese) dicono quale id vuole ciascuno di
 quegli apparecchi.
+
+La seconda è `bootListing`, `false` se non viene passata. `BOOT_LISTING=1 launcher/build-and-install.sh` (`-BootListing`
+nella versione PowerShell) compila il launcher con attivo il suo ricevitore `BOOT_COMPLETED`, che non fa nulla, così la
+Gestione avvio di Hisense elenca il launcher e lì si può attivare. Gli apparecchi Hisense `songshan` con Android 11 ne
+hanno bisogno perché gli aiuti per il telecomando si colleghino dopo un riavvio; vedi la
+[Risoluzione dei problemi](../TROUBLESHOOTING.md) (in inglese).
 
 ## Configurazione
 

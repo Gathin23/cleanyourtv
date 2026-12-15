@@ -35,8 +35,8 @@
    needs its strings in every locale. The other direction counts too: a string you rename or delete in
    `launcher/app/src/main/res/values/strings.xml` has to be renamed or deleted in every locale along with
    it, because a name the default no longer has is read by nothing -
-   `tests/test_string_format_arguments.py` names it once per folder, so renaming one key reds all thirty
-   locales rather than one.
+   `tests/test_string_format_arguments.py` names it once per folder, so renaming one key reds every
+   locale folder whose file still carries the old name - one failure per folder, not one in total.
 6. Moving hard-coded text into resources is welcome; do not bundle unrelated build changes with it.
 7. Check the size gate before you push. A language's strings ship in the release APK, and that APK has to
    stay under 655,360 B (640 KB): `launcher/app/build/outputs/apk/release/app-release.apk`, measured with
