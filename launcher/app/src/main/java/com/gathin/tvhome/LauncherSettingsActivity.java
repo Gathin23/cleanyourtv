@@ -255,8 +255,11 @@ public final class LauncherSettingsActivity extends Activity {
                 v -> togglePinLock());
         pinLockWindowRow = bindProRow(R.id.pinLockWindowRow, R.string.pro_pin_window_title,
                 v -> withProtectedAccess(this::showPinWindowPicker));
-        pinChangeRow = bindProRow(R.id.pinChangeRow, R.string.pro_pin_change_title,
-                v -> verifyCurrentPin(R.string.pro_pin_enter_current, this::promptNewPinFlow, null));
+        pinChangeRow = bindProRow(R.id.pinChangeRow, R.string.pro_pin_change_title, v -> {
+            String currentPin = ProPrefs.pinLockCode(this, config);
+            verifyCurrentPin(R.string.pro_pin_enter_current,
+                    () -> promptNewPinFlow(currentPin), null);
+        });
         lockedAppsRow = bindProRow(R.id.lockedAppsRow, R.string.pro_locked_apps_title,
                 v -> withProtectedAccess(this::showLockedAppsPicker));
 
@@ -351,17 +354,17 @@ public final class LauncherSettingsActivity extends Activity {
         }
     }
 
-    private void promptNewPinFlow() {
+    private void promptNewPinFlow(String verifiedCurrentPin) {
         dismissActivePinDialog();
         activePinDialog = PinLockOverlay.showNewPinPrompt(
                 this,
                 getString(R.string.pro_pin_enter_new_title),
                 getString(R.string.pro_pin_enter_new_subtitle),
-                this::promptConfirmNewPin,
+                newPin -> promptConfirmNewPin(verifiedCurrentPin, newPin),
                 () -> activePinDialog = null);
     }
 
-    private void promptConfirmNewPin(String newPin) {
+    private void promptConfirmNewPin(String verifiedCurrentPin, String newPin) {
         dismissActivePinDialog();
         activePinDialog = PinLockOverlay.showDialogPrompt(
                 this,
@@ -371,11 +374,27 @@ public final class LauncherSettingsActivity extends Activity {
                 newPin,
                 () -> {
                     activePinDialog = null;
-                    ProPrefs.setPinLockCode(this, newPin);
-                    Toast.makeText(this, R.string.pro_pin_changed, Toast.LENGTH_SHORT).show();
-                    applyProChange();
+                    applyValidatedPinChange(
+                            ProPrefs.pinLockCode(this, config), verifiedCurrentPin, newPin, newPin);
                 },
                 () -> activePinDialog = null);
+    }
+
+    private void applyValidatedPinChange(
+            String expectedCurrentPin, String enteredCurrentPin, String newPin, String confirmPin) {
+        switch (ProSettingsHelper.validatePinChange(
+                expectedCurrentPin, enteredCurrentPin, newPin, confirmPin)) {
+            case NONE:
+                ProPrefs.setPinLockCode(this, newPin);
+                Toast.makeText(this, R.string.pro_pin_changed, Toast.LENGTH_SHORT).show();
+                applyProChange();
+                break;
+            case INVALID_CURRENT:
+            case INVALID_NEW:
+            case MISMATCH:
+                Toast.makeText(this, R.string.pin_lock_wrong, Toast.LENGTH_SHORT).show();
+                break;
+        }
     }
 
     private void dismissActivePinDialog() {

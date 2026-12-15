@@ -1,9 +1,7 @@
 package com.gathin.tvhome;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
@@ -15,36 +13,6 @@ import java.util.List;
 import java.util.Map;
 
 public class LauncherSettingsHelperTest {
-
-    @Test
-    public void parseTimeOfDayMinutesHandlesValidAndInvalidInputs() {
-        assertEquals(0, ProSettingsHelper.parseTimeOfDayMinutes("00:00"));
-        assertEquals(510, ProSettingsHelper.parseTimeOfDayMinutes("8:30"));
-        assertEquals(1200, ProSettingsHelper.parseTimeOfDayMinutes(" 20:00 "));
-        assertEquals(1439, ProSettingsHelper.parseTimeOfDayMinutes("23:59"));
-
-        assertEquals(-1, ProSettingsHelper.parseTimeOfDayMinutes(null));
-        assertEquals(-1, ProSettingsHelper.parseTimeOfDayMinutes(""));
-        assertEquals(-1, ProSettingsHelper.parseTimeOfDayMinutes("24:00"));
-        assertEquals(-1, ProSettingsHelper.parseTimeOfDayMinutes("12:60"));
-        assertEquals(-1, ProSettingsHelper.parseTimeOfDayMinutes("12:5"));
-        assertEquals(-1, ProSettingsHelper.parseTimeOfDayMinutes("1200"));
-        assertEquals(-1, ProSettingsHelper.parseTimeOfDayMinutes("-1:00"));
-        assertEquals(-1, ProSettingsHelper.parseTimeOfDayMinutes("ab:cd"));
-    }
-
-    @Test
-    public void parseTimeWindowRejectsMalformedAndDegenerateRanges() {
-        assertArrayEquals(new int[]{960, 1020}, ProSettingsHelper.parseTimeWindow("16:00 - 17:00"));
-        assertArrayEquals(new int[]{1200, 1260}, ProSettingsHelper.parseTimeWindow("20:00–21:00"));
-        assertArrayEquals(new int[]{1350, 360}, ProSettingsHelper.parseTimeWindow("22:30-06:00"));
-
-        assertNull(ProSettingsHelper.parseTimeWindow(null));
-        assertNull(ProSettingsHelper.parseTimeWindow(""));
-        assertNull(ProSettingsHelper.parseTimeWindow("16:00"));
-        assertNull(ProSettingsHelper.parseTimeWindow("16:00 - 16:00"));
-        assertNull(ProSettingsHelper.parseTimeWindow("25:00 - 26:00"));
-    }
 
     @Test
     public void formatAndStepTimeWrapHoursAndMinutesCleanly() {

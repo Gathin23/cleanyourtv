@@ -68,40 +68,6 @@ final class ProSettingsHelper {
         return formatTimeOfDay(startMin) + " - " + formatTimeOfDay(endMin);
     }
 
-    /** Parses {@code H:MM} or {@code HH:MM} into minutes since midnight, or {@code -1} if invalid. */
-    static int parseTimeOfDayMinutes(String text) {
-        if (text == null) return -1;
-        String trimmed = text.trim();
-        int colon = trimmed.indexOf(':');
-        if (colon <= 0 || colon >= trimmed.length() - 1) return -1;
-        String hourStr = trimmed.substring(0, colon);
-        String minStr = trimmed.substring(colon + 1);
-        if (hourStr.length() > 2 || minStr.length() != 2) return -1;
-        int hour = parseAsciiDigits(hourStr);
-        int minute = parseAsciiDigits(minStr);
-        if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return -1;
-        return hour * 60 + minute;
-    }
-
-    /** Parses {@code HH:MM - HH:MM} (or hyphen/en-dash variants), rejecting equal start/end times. */
-    static int[] parseTimeWindow(String text) {
-        if (text == null) return null;
-        String trimmed = text.trim();
-        int sep = -1;
-        for (int i = 0; i < trimmed.length(); i++) {
-            char c = trimmed.charAt(i);
-            if (c == '-' || c == '–' || c == '—') {
-                sep = i;
-                break;
-            }
-        }
-        if (sep <= 0 || sep >= trimmed.length() - 1) return null;
-        int start = parseTimeOfDayMinutes(trimmed.substring(0, sep));
-        int end = parseTimeOfDayMinutes(trimmed.substring(sep + 1));
-        if (start < 0 || end < 0 || start == end) return null;
-        return new int[]{start, end};
-    }
-
     static int stepHour(int minuteOfDay, int deltaHours) {
         int clamped = clampMinuteOfDay(minuteOfDay);
         int hour = Math.floorMod((clamped / 60) + deltaHours, 24);
@@ -192,16 +158,5 @@ final class ProSettingsHelper {
             return fallback;
         }
         return "";
-    }
-
-    private static int parseAsciiDigits(String text) {
-        if (text.isEmpty()) return -1;
-        int value = 0;
-        for (int i = 0; i < text.length(); i++) {
-            char c = text.charAt(i);
-            if (c < '0' || c > '9') return -1;
-            value = value * 10 + (c - '0');
-        }
-        return value;
     }
 }
