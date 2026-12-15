@@ -2,6 +2,7 @@ package com.gathin.tvhome;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -23,6 +24,7 @@ import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.Toast;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
@@ -114,9 +116,19 @@ public class HomeKeyService extends AccessibilityService {
             )));
 
     private PinLockOverlay pinOverlay;
+    private AutoLaunchOverlay autoLaunchOverlay;
     private BroadcastReceiver proReceiver;
     private String unlockedAppSessionPkg = "";
+    private String currentForegroundPkg = "";
     private boolean keyFilterEnabled = true;
+
+    enum AutoLaunchDecision {
+        DEFER_PIN_LOCK,
+        NOT_DUE,
+        SKIP_ALREADY_ACTIVE,
+        LAUNCH_IMMEDIATELY,
+        SHOW_COUNTDOWN
+    }
 
     @Override
     protected void onServiceConnected() {
@@ -125,6 +137,7 @@ public class HomeKeyService extends AccessibilityService {
         settingsScancodes = getResources().getIntArray(R.array.settings_key_scancodes);
         keyFilterEnabled = getResources().getBoolean(R.bool.key_filter);
         pinOverlay = new PinLockOverlay(this);
+        autoLaunchOverlay = new AutoLaunchOverlay(this);
         registerProReceiver();
         applyWindowWatch();
         ProAlarmReceiver.scheduleAll(this);
@@ -176,6 +189,7 @@ public class HomeKeyService extends AccessibilityService {
         stopWaitingForUnlock();
         unregisterProReceiver();
         if (pinOverlay != null) pinOverlay.hide();
+        if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
         if (screenOnReceiver != null) unregisterReceiver(screenOnReceiver);
         if (standbyExit != null) {
             try {
@@ -293,6 +307,7 @@ public class HomeKeyService extends AccessibilityService {
                 String action = intent != null ? intent.getAction() : null;
                 if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                     unlockedAppSessionPkg = "";
+                    if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
                     if (pinOverlay != null && !pinOverlay.isWindowLockShowing()) {
                         pinOverlay.hide();
                     }
@@ -340,6 +355,17 @@ public class HomeKeyService extends AccessibilityService {
 
     void evaluateProSchedules() {
         if (pinOverlay == null) return;
+        long nowMs = System.currentTimeMillis();
+        if (SleepTimer.isExpired(ProPrefs.sleepUntilMs(this), nowMs)) {
+            ProPrefs.setSleepUntilMs(this, 0L);
+            if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+            }
+            ProAlarmReceiver.scheduleAll(this);
+            return;
+        }
+
         boolean enabled = ProPrefs.isPinLockEnabled(this);
         String pin = ProPrefs.pinLockCode(this);
         int startMin = ProPrefs.pinLockStartMin(this);
@@ -349,6 +375,7 @@ public class HomeKeyService extends AccessibilityService {
         int nowMin = now.getHour() * 60 + now.getMinute();
         if (PinLockSchedule.shouldLock(enabled, pin, now.toLocalDate(), nowMin, startMin, endMin, unlockedKey)) {
             unlockedAppSessionPkg = "";
+            if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
             String windowKey = PinLockSchedule.windowKey(now.toLocalDate(), nowMin, startMin, endMin);
             String subtitle = getString(R.string.pin_lock_window_subtitle,
                     PinLockOverlay.formatWindowRange(startMin, endMin));
@@ -356,10 +383,118 @@ public class HomeKeyService extends AccessibilityService {
                 ProPrefs.markUnlockedForWindow(this, windowKey);
                 ProAlarmReceiver.scheduleAll(this);
                 pinOverlay.hide();
+                handler.post(this::evaluateProSchedules);
             });
         } else if (pinOverlay.isWindowLockShowing()) {
             pinOverlay.hide();
         }
+
+        evaluateAutoLaunchSchedule(now, nowMin);
+    }
+
+    private void evaluateAutoLaunchSchedule(LocalDateTime now, int nowMin) {
+        boolean autoEnabled = ProPrefs.isAutoLaunchEnabled(this);
+        String targetPkg = ProPrefs.autoLaunchPackage(this);
+        int targetMin = ProPrefs.autoLaunchTimeMin(this);
+        String todayKey = now.toLocalDate().toString();
+        String doneDate = ProPrefs.autoLaunchDoneDate(this);
+
+        AutoLaunchDecision decision = evaluateAutoLaunch(
+                pinOverlay != null && pinOverlay.isShowing(),
+                autoEnabled,
+                targetPkg,
+                nowMin,
+                targetMin,
+                todayKey,
+                doneDate,
+                currentForegroundPkg,
+                getPackageName());
+
+        switch (decision) {
+            case DEFER_PIN_LOCK:
+                if (autoLaunchOverlay != null && autoLaunchOverlay.isShowing()) {
+                    autoLaunchOverlay.hide();
+                }
+                break;
+            case NOT_DUE:
+                if (autoLaunchOverlay != null && autoLaunchOverlay.isShowing()
+                        && (!autoEnabled || targetPkg.isEmpty() || todayKey.equals(doneDate))) {
+                    autoLaunchOverlay.hide();
+                }
+                break;
+            case SKIP_ALREADY_ACTIVE:
+                if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
+                ProPrefs.markAutoLaunchDone(this, todayKey);
+                break;
+            case LAUNCH_IMMEDIATELY:
+                if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
+                ProPrefs.markAutoLaunchDone(this, todayKey);
+                launchAutoLaunchTarget(targetPkg);
+                break;
+            case SHOW_COUNTDOWN:
+                if (autoLaunchOverlay != null && !autoLaunchOverlay.isShowingFor(targetPkg, todayKey)) {
+                    autoLaunchOverlay.show(targetPkg, targetMin, todayKey, () -> {
+                        ProPrefs.markAutoLaunchDone(this, todayKey);
+                        launchAutoLaunchTarget(targetPkg);
+                    });
+                }
+                break;
+        }
+    }
+
+    private void launchAutoLaunchTarget(String targetPkg) {
+        Intent intent = OpenOnStart.intent(getPackageManager(), targetPkg);
+        if (intent == null) return;
+        String previousPkg = currentForegroundPkg;
+        try {
+            startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (ActivityNotFoundException | SecurityException ignored) {
+            return;
+        }
+        if (ProPrefs.isSingleAppEnabled(this)) {
+            ActivityManager am = getSystemService(ActivityManager.class);
+            if (am != null) {
+                for (String killPkg : SingleAppPolicy.targetsToKillOnOpen(
+                        previousPkg, targetPkg, getPackageName())) {
+                    try {
+                        am.killBackgroundProcesses(killPkg);
+                    } catch (RuntimeException ignored) {
+                    }
+                }
+            }
+        }
+    }
+
+    static AutoLaunchDecision evaluateAutoLaunch(
+            boolean pinOverlayShowing,
+            boolean enabled,
+            String targetPkg,
+            int nowMin,
+            int targetMin,
+            String todayKey,
+            String doneDateKey,
+            String foregroundPkg,
+            String launcherPkg) {
+        if (pinOverlayShowing) return AutoLaunchDecision.DEFER_PIN_LOCK;
+        if (!AutoLaunchSchedule.isDueNow(enabled, targetPkg, nowMin, targetMin, todayKey, doneDateKey)) {
+            return AutoLaunchDecision.NOT_DUE;
+        }
+        switch (AutoLaunchSchedule.decide(foregroundPkg, launcherPkg, targetPkg)) {
+            case SKIP_ALREADY_ACTIVE:
+                return AutoLaunchDecision.SKIP_ALREADY_ACTIVE;
+            case LAUNCH_IMMEDIATELY:
+                return AutoLaunchDecision.LAUNCH_IMMEDIATELY;
+            case SHOW_COUNTDOWN:
+            default:
+                return AutoLaunchDecision.SHOW_COUNTDOWN;
+        }
+    }
+
+    static String nextForegroundPackage(String currentPkg, String windowPkg, boolean isActivity) {
+        if (isActivity && windowPkg != null && !windowPkg.isEmpty()) {
+            return windowPkg;
+        }
+        return currentPkg == null ? "" : currentPkg;
     }
 
     private void applyWindowWatch() {
@@ -369,12 +504,13 @@ public class HomeKeyService extends AccessibilityService {
         boolean pinEnabled = ProPrefs.isPinLockEnabled(this);
         boolean singleApp = ProPrefs.isSingleAppEnabled(this);
         boolean hasLockedApps = !ProPrefs.lockedApps(this).isEmpty();
+        boolean autoLaunchEnabled = ProPrefs.isAutoLaunchEnabled(this);
         if (shouldWatchWindowChanges(!stockHome.isEmpty(), !powerOnLiveTv.isEmpty(), watchFront,
-                pinEnabled, singleApp, hasLockedApps)) {
+                pinEnabled, singleApp, hasLockedApps, autoLaunchEnabled)) {
             info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
         }
         // setServiceInfo() rewrites flags and drops the XML's flagRequestFilterKeyEvents, so re-assert it.
-        if (keyFilterEnabled || pinEnabled || hasLockedApps) {
+        if (keyFilterEnabled || pinEnabled || hasLockedApps || autoLaunchEnabled) {
             info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
         }
         setServiceInfo(info);
@@ -387,8 +523,20 @@ public class HomeKeyService extends AccessibilityService {
             boolean pinLockEnabled,
             boolean singleAppEnabled,
             boolean hasLockedApps) {
+        return shouldWatchWindowChanges(
+                hasStockHome, hasPowerOnLiveTv, watchFront, pinLockEnabled, singleAppEnabled, hasLockedApps, false);
+    }
+
+    static boolean shouldWatchWindowChanges(
+            boolean hasStockHome,
+            boolean hasPowerOnLiveTv,
+            boolean watchFront,
+            boolean pinLockEnabled,
+            boolean singleAppEnabled,
+            boolean hasLockedApps,
+            boolean autoLaunchEnabled) {
         return hasStockHome || hasPowerOnLiveTv || watchFront
-                || pinLockEnabled || singleAppEnabled || hasLockedApps;
+                || pinLockEnabled || singleAppEnabled || hasLockedApps || autoLaunchEnabled;
     }
 
     static boolean isProtectedSettingsPackage(String pkg) {
@@ -444,6 +592,16 @@ public class HomeKeyService extends AccessibilityService {
         if (pinOverlay != null && pinOverlay.isShowing()) {
             return pinOverlay.onKeyEvent(event);
         }
+        if (autoLaunchOverlay != null && autoLaunchOverlay.isShowing()
+                && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
+                String dateKey = autoLaunchOverlay.activeDateKey();
+                if (dateKey.isEmpty()) dateKey = LocalDate.now().toString();
+                autoLaunchOverlay.cancelByUser();
+                ProPrefs.markAutoLaunchDone(this, dateKey);
+            }
+            return true;
+        }
         // power_on_home: the first key after power-on hands the TV to the user (power and wake keys don't count).
         if (powerOnUntil != 0 && event.getAction() == KeyEvent.ACTION_DOWN
                 && event.getKeyCode() != KeyEvent.KEYCODE_POWER && event.getKeyCode() != KeyEvent.KEYCODE_WAKEUP) {
@@ -498,6 +656,7 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     public boolean onUnbind(Intent intent) {
         if (pinOverlay != null) pinOverlay.hide();
+        if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
         RemoteKeys.release(this);
         if (repairRecord && !steppingOut) ServiceRepair.disconnected(this, getClass());
         return super.onUnbind(intent);
@@ -533,6 +692,7 @@ public class HomeKeyService extends AccessibilityService {
         if (pkg != null) {
             String windowPkg = pkg.toString();
             boolean windowIsActivity = cls != null && isActivity(pkg, cls);
+            currentForegroundPkg = nextForegroundPackage(currentForegroundPkg, windowPkg, windowIsActivity);
             if (shouldClearSessionUnlock(unlockedAppSessionPkg, windowPkg, windowIsActivity)) {
                 unlockedAppSessionPkg = "";
             }
@@ -547,6 +707,7 @@ public class HomeKeyService extends AccessibilityService {
             if (pinOverlay != null && shouldPromptAppLock(
                     pinOverlay.isWindowLockShowing(), getPackageName(), unlockedAppSessionPkg,
                     windowPkg, windowIsActivity, lockedApps, protectSettings)) {
+                if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
                 String title = getString(R.string.pin_lock_app_title);
                 String subtitle = isProtectedSettingsPackage(windowPkg)
                         ? getString(R.string.pin_lock_settings_subtitle)
@@ -559,12 +720,17 @@ public class HomeKeyService extends AccessibilityService {
                         () -> {
                             unlockedAppSessionPkg = windowPkg;
                             pinOverlay.hide();
+                            handler.post(this::evaluateProSchedules);
                         },
                         () -> {
                             pinOverlay.hide();
                             performGlobalAction(GLOBAL_ACTION_HOME);
+                            handler.post(this::evaluateProSchedules);
                         });
                 return;
+            }
+            if (autoLaunchOverlay != null && autoLaunchOverlay.isShowing() && windowIsActivity) {
+                evaluateProSchedules();
             }
         }
         // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.

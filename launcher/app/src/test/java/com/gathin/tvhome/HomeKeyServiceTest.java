@@ -129,7 +129,73 @@ public class HomeKeyServiceTest {
         assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, true, false, false, false));
         assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, true, false, false));
         assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, true, false));
-        assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, false, true));
+        assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, false, false, true));
+        assertFalse(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, false, false, false));
+    }
+
+    @Test public void foregroundPackageTracksActivitiesAndIgnoresNonActivities() {
+        assertEquals("", HomeKeyService.nextForegroundPackage("", null, true));
+        assertEquals("com.google.android.youtube.tv",
+                HomeKeyService.nextForegroundPackage("", "com.google.android.youtube.tv", true));
+        assertEquals("com.google.android.youtube.tv",
+                HomeKeyService.nextForegroundPackage("com.google.android.youtube.tv", "com.android.systemui", false));
+        assertEquals("vn.mytvnet.b2cott",
+                HomeKeyService.nextForegroundPackage("com.google.android.youtube.tv", "vn.mytvnet.b2cott", true));
+    }
+
+    @Test public void evaluateAutoLaunchDefersDuringPinLockAndDecidesByForeground() {
+        String own = "com.gathin.tvhome";
+        String mytv = "vn.mytvnet.b2cott";
+        String yt = "com.google.android.youtube.tv";
+        String today = "2026-12-15";
+
+        assertEquals(HomeKeyService.AutoLaunchDecision.DEFER_PIN_LOCK,
+                HomeKeyService.evaluateAutoLaunch(true, true, mytv, 1200, 1200, today, "", yt, own));
+        assertEquals(HomeKeyService.AutoLaunchDecision.NOT_DUE,
+                HomeKeyService.evaluateAutoLaunch(false, true, mytv, 1199, 1200, today, "", yt, own));
+        assertEquals(HomeKeyService.AutoLaunchDecision.NOT_DUE,
+                HomeKeyService.evaluateAutoLaunch(false, true, mytv, 1201, 1200, today, today, yt, own));
+        assertEquals(HomeKeyService.AutoLaunchDecision.SKIP_ALREADY_ACTIVE,
+                HomeKeyService.evaluateAutoLaunch(false, true, mytv, 1200, 1200, today, "", mytv, own));
+        assertEquals(HomeKeyService.AutoLaunchDecision.LAUNCH_IMMEDIATELY,
+                HomeKeyService.evaluateAutoLaunch(false, true, mytv, 1200, 1200, today, "", own, own));
+        assertEquals(HomeKeyService.AutoLaunchDecision.LAUNCH_IMMEDIATELY,
+                HomeKeyService.evaluateAutoLaunch(false, true, mytv, 1200, 1200, today, "", "", own));
+        assertEquals(HomeKeyService.AutoLaunchDecision.SHOW_COUNTDOWN,
+                HomeKeyService.evaluateAutoLaunch(false, true, mytv, 1201, 1200, today, "", yt, own));
+    }
+
+    @Test public void autoLaunchOverlayCountdownTicksDownAndSupportsCancel() {
+        AutoLaunchOverlay.CountdownState state = new AutoLaunchOverlay.CountdownState();
+        assertFalse(state.isShowing());
+        assertFalse(state.cancelByUser());
+        assertFalse(state.tick());
+
+        state.start("vn.mytvnet.b2cott", "2026-12-15");
+        assertTrue(state.isShowing());
+        assertTrue(state.isShowingFor("vn.mytvnet.b2cott", "2026-12-15"));
+        assertFalse(state.isShowingFor("com.other", "2026-12-15"));
+        assertEquals(5, state.remainingSeconds());
+
+        assertFalse(state.tick());
+        assertEquals(4, state.remainingSeconds());
+        assertFalse(state.tick());
+        assertEquals(3, state.remainingSeconds());
+        assertFalse(state.tick());
+        assertEquals(2, state.remainingSeconds());
+        assertFalse(state.tick());
+        assertEquals(1, state.remainingSeconds());
+        assertTrue(state.tick());
+        assertFalse(state.isShowing());
+        assertEquals(0, state.remainingSeconds());
+
+        state.start("vn.mytvnet.b2cott", "2026-12-15");
+        assertFalse(state.tick());
+        assertEquals(4, state.remainingSeconds());
+        assertTrue(state.cancelByUser());
+        assertFalse(state.isShowing());
+        assertEquals(0, state.remainingSeconds());
+        assertFalse(state.cancelByUser());
     }
 
     @Test public void protectedSettingsIncludesTvSystemAndVendorSettingsOnly() {

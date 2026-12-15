@@ -45,6 +45,7 @@ public final class QuickSettingsActivity extends Activity {
         addRow(rows, R.drawable.ic_wifi, R.string.quick_network, 0, SystemSettings.intent(this, Settings.ACTION_WIFI_SETTINGS));
         addRow(rows, R.drawable.ic_apps, R.string.quick_apps, R.string.quick_apps_hint,
                 SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
+        addSleepTimerRow(rows);
         // Through Home, so it rebuilds with the new choices when Launcher settings closes.
         addRow(rows, R.drawable.ic_home_settings, R.string.launcher_settings, 0,
                 new Intent(this, MainActivity.class).setAction(MainActivity.ACTION_LAUNCHER_SETTINGS));
@@ -84,5 +85,37 @@ public final class QuickSettingsActivity extends Activity {
             finish();
         });
         rows.addView(row);
+    }
+
+    private void addSleepTimerRow(LinearLayout rows) {
+        View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
+        ((ImageView) row.findViewById(R.id.icon)).setImageResource(R.drawable.ic_weather_moon);
+        ((TextView) row.findViewById(R.id.title)).setText(R.string.quick_sleep_timer);
+        View dot = row.findViewById(R.id.dot);
+        TextView hint = row.findViewById(R.id.status);
+        int initialRemaining = SleepTimer.remainingMinutes(
+                ProPrefs.sleepUntilMs(this), System.currentTimeMillis());
+        updateSleepTimerRow(dot, hint, initialRemaining);
+        row.setOnClickListener(v -> {
+            long nowMs = System.currentTimeMillis();
+            int currentRemaining = SleepTimer.remainingMinutes(ProPrefs.sleepUntilMs(this), nowMs);
+            int nextMin = SleepTimer.nextPreset(currentRemaining);
+            ProPrefs.setSleepUntilMs(this, SleepTimer.deadlineForMinutes(nextMin, nowMs));
+            ProAlarmReceiver.scheduleAll(this);
+            sendBroadcast(new Intent(HomeKeyService.ACTION_RELOAD_PRO).setPackage(getPackageName()));
+            updateSleepTimerRow(dot, hint, nextMin);
+        });
+        rows.addView(row);
+    }
+
+    private void updateSleepTimerRow(View dot, TextView hint, int remainingMin) {
+        hint.setVisibility(View.VISIBLE);
+        if (remainingMin > 0) {
+            dot.setVisibility(View.VISIBLE);
+            hint.setText(getString(R.string.sleep_timer_remaining, remainingMin));
+        } else {
+            dot.setVisibility(View.GONE);
+            hint.setText(R.string.off);
+        }
     }
 }

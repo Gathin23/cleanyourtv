@@ -230,4 +230,9 @@
     <string name="pin_lock_wrong">Incorrect PIN, try again</string>
     <string name="pin_key_clear">Del</string>
     <string name="pin_key_ok">OK</string>
+
+    <!-- Auto-Launch & Sleep Timer -->
+    <string name="auto_launch_countdown">%1$s — Opening %2$s in %3$ds · Press Back to cancel</string>
+    <string name="quick_sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_remaining">%1$d min left</string>
 </resources>

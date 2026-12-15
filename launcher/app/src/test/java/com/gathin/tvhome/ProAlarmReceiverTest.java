@@ -29,4 +29,35 @@ public class ProAlarmReceiverTest {
         assertEquals(-1L, ProAlarmReceiver.computeNextScheduleMs(true, 960, 960, before, VN_ZONE));
         assertEquals(-1L, ProAlarmReceiver.computeNextScheduleMs(true, 960, 1020, null, VN_ZONE));
     }
+
+    @Test
+    public void computeNextScheduleMsPicksEarliestOfPinAutoLaunchAndSleepTimer() {
+        LocalDateTime now = LocalDateTime.of(2026, 12, 15, 19, 30);
+        long nowMs = now.atZone(VN_ZONE).toInstant().toEpochMilli();
+        long autoLaunch20hMs = LocalDateTime.of(2026, 12, 15, 20, 0)
+                .atZone(VN_ZONE).toInstant().toEpochMilli();
+        long pin21hMs = LocalDateTime.of(2026, 12, 15, 21, 0)
+                .atZone(VN_ZONE).toInstant().toEpochMilli();
+        long sleep15mMs = nowMs + 15 * 60_000L;
+
+        // Auto-launch disabled or blank package is ignored
+        assertEquals(-1L, ProAlarmReceiver.computeNextScheduleMs(
+                false, 1260, 1320, false, 1200, "vn.mytvnet.b2cott", 0L, now, VN_ZONE));
+        assertEquals(-1L, ProAlarmReceiver.computeNextScheduleMs(
+                false, 1260, 1320, true, 1200, "   ", 0L, now, VN_ZONE));
+
+        // Auto-launch enabled beats later PIN window
+        assertEquals(autoLaunch20hMs, ProAlarmReceiver.computeNextScheduleMs(
+                true, 1260, 1320, true, 1200, "vn.mytvnet.b2cott", 0L, now, VN_ZONE));
+
+        // Active sleep timer earlier than 20:00 wins; expired sleep timer is ignored
+        assertEquals(sleep15mMs, ProAlarmReceiver.computeNextScheduleMs(
+                true, 1260, 1320, true, 1200, "vn.mytvnet.b2cott", sleep15mMs, now, VN_ZONE));
+        assertEquals(autoLaunch20hMs, ProAlarmReceiver.computeNextScheduleMs(
+                true, 1260, 1320, true, 1200, "vn.mytvnet.b2cott", nowMs, now, VN_ZONE));
+
+        // Earlier PIN transition beats later auto-launch
+        assertEquals(pin21hMs, ProAlarmReceiver.computeNextScheduleMs(
+                true, 1260, 1320, true, 22 * 60, "vn.mytvnet.b2cott", 0L, now, VN_ZONE));
+    }
 }

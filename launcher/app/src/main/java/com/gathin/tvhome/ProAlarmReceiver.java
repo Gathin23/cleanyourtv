@@ -62,12 +62,33 @@ public final class ProAlarmReceiver extends BroadcastReceiver {
     /** Computes the next upcoming Pro schedule transition in epoch ms, or {@code -1L} when none. */
     static long computeNextScheduleMs(
             boolean pinEnabled, int pinStartMin, int pinEndMin, LocalDateTime now, ZoneId zone) {
+        return computeNextScheduleMs(pinEnabled, pinStartMin, pinEndMin, false, 0, "", 0L, now, zone);
+    }
+
+    /**
+     * Computes the earliest upcoming transition across PIN schedule, daily auto-launch, and active
+     * sleep-timer deadline in epoch ms, or {@code -1L} when none is armed.
+     */
+    static long computeNextScheduleMs(
+            boolean pinEnabled,
+            int pinStartMin,
+            int pinEndMin,
+            boolean autoLaunchEnabled,
+            int autoLaunchTimeMin,
+            String autoLaunchPkg,
+            long sleepUntilMs,
+            LocalDateTime now,
+            ZoneId zone) {
         if (now == null || zone == null) return -1L;
         long nowMs = now.atZone(zone).toInstant().toEpochMilli();
         long pinNext = pinEnabled
                 ? PinLockSchedule.nextTransitionEpochMs(now, pinStartMin, pinEndMin, zone)
                 : -1L;
-        return earliestFutureMs(nowMs, pinNext);
+        long autoNext = (autoLaunchEnabled && autoLaunchPkg != null && !autoLaunchPkg.trim().isEmpty())
+                ? AutoLaunchSchedule.nextTriggerEpochMs(now, autoLaunchTimeMin, zone)
+                : -1L;
+        long sleepNext = sleepUntilMs > nowMs ? sleepUntilMs : -1L;
+        return earliestFutureMs(nowMs, pinNext, autoNext, sleepNext);
     }
 
     /** Arms or cancels the next exact-when-permitted wakeup alarm for Pro schedules. */
@@ -87,6 +108,10 @@ public final class ProAlarmReceiver extends BroadcastReceiver {
                 ProPrefs.isPinLockEnabled(app),
                 ProPrefs.pinLockStartMin(app),
                 ProPrefs.pinLockEndMin(app),
+                ProPrefs.isAutoLaunchEnabled(app),
+                ProPrefs.autoLaunchTimeMin(app),
+                ProPrefs.autoLaunchPackage(app),
+                ProPrefs.sleepUntilMs(app),
                 LocalDateTime.now(),
                 ZoneId.systemDefault());
 
