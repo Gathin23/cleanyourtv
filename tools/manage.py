@@ -302,6 +302,35 @@ APP_KEY_NAME = re.compile(r"KEYCODE_[A-Z0-9_]+")
 APP_KEY_WORDS = ("back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore", "notifications")
 PACKAGE_NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+")
 
+# Four string keys carry the package name of an installed app: live_tv_package (the Live TV app the button opens),
+# vpn_app (the app the network pill opens), game_day (the add-on whose provider publishes the games) and
+# stock_home_redirect (the stock launcher sent back Home when the firmware revives it). Config.string() trims each
+# with Java's trim(), and the launcher then hands the name to PackageManager:
+#
+#     MainActivity.liveTvIntent()          getLeanbackLaunchIntentForPackage(liveTvPkg)       // null for a bad name
+#     MainActivity.vpnAppIntent()          getLeanbackLaunchIntentForPackage(vpnApp)          // then the launch one
+#     GameDay.create()                     pm.getApplicationInfo(pkg.trim(), ...)             // NameNotFoundException
+#     HomeKeyService                       new Intent(Intent.ACTION_MAIN)...setPackage(config.stockHomeRedirect)
+#
+# None of them has a word for a value that is not a package name - a display name like "NordVPN" or "Google TV" - so
+# the lookup finds no app and the feature simply does nothing while set reports the key as written. The empty
+# string is the documented off for all four and is kept, as package_pair_problem() keeps refusing a left half that
+# is not a package name.
+PACKAGE_NAME_KEYS = ("live_tv_package", "vpn_app", "game_day", "stock_home_redirect")
+# What java.lang.String.trim() removes - the characters up to U+0020, as Config.string() trims these values.
+JAVA_SPACE = "".join(map(chr, range(33)))
+
+
+def package_name_problem(value):
+    """Why the launcher would find no app for this value, or None."""
+    text = value.strip(JAVA_SPACE)
+    if not text:
+        return None
+    if not PACKAGE_NAME.fullmatch(text):
+        return (f"{value!r} is not a package name, so the launcher looks up a package no app has - a package "
+                f"name has a dot and only letters, digits and underscores, like com.nordvpn.android")
+    return None
+
 
 def app_key_problem(entry):
     """The first thing the launcher would skip this app_keys entry for, or None."""
@@ -1228,6 +1257,12 @@ def cmd_set(key, value, theme_folder):
     if problem:
         sys.exit(problem)
     parsed = value_as(key, item, value)   # before the file is written or anything is pushed
+    if key in PACKAGE_NAME_KEYS:
+        # These four string keys name an installed package; the launcher hands the name to PackageManager, which
+        # finds no app for anything that is not a package name, and then does nothing without a word.
+        problem = package_name_problem(parsed)
+        if problem:
+            sys.exit(f"{key} takes the package name of an app, and {problem}. Nothing was written or pushed.")
     if key == "wallpaper_moods":
         # The one refusal value_as() cannot make: whether a group's names are the pictures this theme ships is a
         # question about the folder, which is this command's argument rather than the key's row.
