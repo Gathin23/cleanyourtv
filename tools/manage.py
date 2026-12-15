@@ -725,6 +725,30 @@ def festival_until_problem(value):
     return None
 
 
+# LauncherLocale.parse() reads the locale key with its own pattern and answers null for anything else:
+#
+#     private static final Pattern TAG = Pattern.compile("[a-z]{2,3}(-[A-Za-z0-9]{1,8})*");
+#     if (tag == null || !TAG.matcher(tag.trim()).matches()) return null;
+#
+# and wrap() leaves the TV's own language on null. So `VI` (a capitalised language), `vi_VN` (an underscore) or
+# `English` is a locale set reports as written that changes nothing on the TV. The subtags stay free - "pt-BR",
+# "sr-Latn" and "ar-EG-u-nu-latn" all match the pattern - and the empty string is the documented default, which
+# follows the TV.
+LOCALE_TAG = re.compile(r"[a-z]{2,3}(-[A-Za-z0-9]{1,8})*")
+
+
+def locale_problem(value):
+    """Why LauncherLocale.parse() would leave the TV's language instead of this tag, or None."""
+    # Config.string() and parse() trim with Java's trim(), which stops at U+0020.
+    text = value.strip("".join(map(chr, range(33))))
+    if not text:
+        return None
+    if not LOCALE_TAG.fullmatch(text):
+        return (f"{value!r} is not a language tag parse() reads: a lowercase two- or three-letter language, "
+                f"then optional subtags of 1 to 8 letters or digits, such as vi, pt-BR or ar-EG-u-nu-latn")
+    return None
+
+
 def value_as(key, item, text):
     """The argument read the way the key's type needs, or a refusal naming what the key takes."""
     kind = declared_kind(item)
@@ -765,6 +789,12 @@ def value_as(key, item, text):
             problem = panel_extra_problem(value)
             if problem:
                 sys.exit(f"{key} takes {item.get('type')}, and {problem}. Nothing was written or pushed.")
+        if key == "locale":
+            problem = locale_problem(value)
+            if problem:
+                sys.exit(f"{key} takes a language tag, and {problem}. LauncherLocale.parse() answers null such "
+                         f"a tag, so the launcher would keep the TV's own language. Nothing was written or "
+                         f"pushed.")
         return value
     try:
         parsed = json.loads(text)
