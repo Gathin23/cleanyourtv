@@ -22,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.Locale;
+import java.util.function.Consumer;
 
 /**
  * Unbypassable dark-glass PIN lockscreen overlay rendered via {@code TYPE_ACCESSIBILITY_OVERLAY}
@@ -245,7 +246,7 @@ final class PinLockOverlay {
 
     /**
      * Shows the identical dark-glass keypad inside a fullscreen {@link Dialog} for
-     * {@link MainActivity} (Launcher Settings PIN gate and unbound-service fallback).
+     * {@link MainActivity} and {@link LauncherSettingsActivity} PIN verification.
      */
     static Dialog showDialogPrompt(
             Activity activity,
@@ -255,8 +256,34 @@ final class PinLockOverlay {
             String expectedPin,
             Runnable onUnlock,
             Runnable onCancel) {
+        return showDialogInternal(activity, mode, title, subtitle, expectedPin, onUnlock, null, onCancel);
+    }
+
+    /**
+     * Prompts for a new 4-digit PIN using the same D-pad keypad and returns it to {@code onPinEntered}.
+     */
+    static Dialog showNewPinPrompt(
+            Activity activity,
+            String title,
+            String subtitle,
+            Consumer<String> onPinEntered,
+            Runnable onCancel) {
+        return showDialogInternal(
+                activity, Mode.APP_LOCK, title, subtitle, null, null, onPinEntered, onCancel);
+    }
+
+    private static Dialog showDialogInternal(
+            Activity activity,
+            Mode mode,
+            String title,
+            String subtitle,
+            String expectedPin,
+            Runnable onUnlock,
+            Consumer<String> onPinEntered,
+            Runnable onCancel) {
         Dialog dialog = new Dialog(activity, android.R.style.Theme_Black_NoTitleBar_Fullscreen);
-        PinSession session = new PinSession(mode, "", expectedPin, onUnlock, onCancel, dialog::dismiss);
+        PinSession session = new PinSession(
+                mode, "", expectedPin, onUnlock, onPinEntered, onCancel, dialog::dismiss);
         View view = buildKeypadView(activity, session, title, subtitle);
         dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
         dialog.setContentView(view);
@@ -447,6 +474,7 @@ final class PinLockOverlay {
         private String targetPkg;
         private String expectedPin;
         private Runnable onUnlock;
+        private final Consumer<String> onPinEntered;
         private Runnable onCancel;
         private final Runnable dismissAction;
         private final StringBuilder entered = new StringBuilder(PIN_LENGTH);
@@ -466,10 +494,22 @@ final class PinLockOverlay {
                 Runnable onUnlock,
                 Runnable onCancel,
                 Runnable dismissAction) {
+            this(mode, targetPkg, expectedPin, onUnlock, null, onCancel, dismissAction);
+        }
+
+        PinSession(
+                Mode mode,
+                String targetPkg,
+                String expectedPin,
+                Runnable onUnlock,
+                Consumer<String> onPinEntered,
+                Runnable onCancel,
+                Runnable dismissAction) {
             this.mode = mode;
             this.targetPkg = targetPkg == null ? "" : targetPkg;
             this.expectedPin = expectedPin;
             this.onUnlock = onUnlock;
+            this.onPinEntered = onPinEntered;
             this.onCancel = onCancel;
             this.dismissAction = dismissAction;
         }
@@ -573,7 +613,16 @@ final class PinLockOverlay {
 
         private void submit() {
             if (finished) return;
-            if (entered.length() == PIN_LENGTH && PinLockSchedule.verifyPin(expectedPin, entered.toString())) {
+            String candidate = entered.toString();
+            if (onPinEntered != null) {
+                if (PinLockSchedule.isValidPin(candidate)) {
+                    finished = true;
+                    if (dismissAction != null) dismissAction.run();
+                    onPinEntered.accept(candidate);
+                    return;
+                }
+            } else if (entered.length() == PIN_LENGTH
+                    && PinLockSchedule.verifyPin(expectedPin, candidate)) {
                 finished = true;
                 Runnable unlock = onUnlock;
                 if (dismissAction != null) dismissAction.run();

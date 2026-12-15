@@ -137,6 +137,98 @@
             android:visibility="gone" />
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="@string/pro_settings_section"
+            android:textColor="#FFFFFFFF"
+            android:textSize="20sp" />
+
+        <include
+            android:id="@+id/pinLockToggleRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/pinLockWindowRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/pinChangeRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/lockedAppsRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/autoLaunchToggleRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="18dp" />
+
+        <include
+            android:id="@+id/autoLaunchTimeRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/autoLaunchAppRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/singleAppModeRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="18dp" />
+
+        <include
+            android:id="@+id/boostPillRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/boostNowRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/weatherCityRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="18dp" />
+
+        <include
+            android:id="@+id/remoteHotkeysRow"
+            layout="@layout/item_pro_setting_row"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="10dp" />
+
+        <TextView
             android:id="@+id/followThemeChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="18dp"

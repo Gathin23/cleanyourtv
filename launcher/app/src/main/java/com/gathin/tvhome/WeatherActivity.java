@@ -7,13 +7,10 @@ import android.graphics.drawable.GradientDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
-import android.text.InputType;
 import android.text.format.DateFormat;
 import android.view.LayoutInflater;
 import android.view.View;
-import android.view.inputmethod.EditorInfo;
 import android.widget.ArrayAdapter;
-import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -22,7 +19,6 @@ import android.widget.Toast;
 import java.time.format.TextStyle;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -51,7 +47,7 @@ public final class WeatherActivity extends Activity {
     private boolean resumed;
     private boolean shown;
     private int requestId;
-    private int searchId;
+    private WeatherPicker weatherPicker;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -60,6 +56,7 @@ public final class WeatherActivity extends Activity {
         config = Config.load(this);
         location = WeatherClient.effectiveLocation(this, config);
         options = WeatherClient.readOptions(this);
+        weatherPicker = new WeatherPicker(this, this::applyNewLocation);
 
         root = findViewById(R.id.weatherRoot);
         content = findViewById(R.id.weatherContent);
@@ -83,6 +80,7 @@ public final class WeatherActivity extends Activity {
     protected void onResume() {
         super.onResume();
         resumed = true;
+        if (weatherPicker != null) weatherPicker.setActive(true);
         refresh(false);
     }
 
@@ -91,13 +89,14 @@ public final class WeatherActivity extends Activity {
         super.onPause();
         resumed = false;
         requestId++;
-        searchId++;
+        if (weatherPicker != null) weatherPicker.setActive(false);
         main.removeCallbacks(tick);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (weatherPicker != null) weatherPicker.destroy();
         io.shutdownNow();
     }
 
@@ -206,103 +205,9 @@ public final class WeatherActivity extends Activity {
     }
 
     private void showCityMenu() {
-        List<String> labels = new ArrayList<>();
-        labels.add(getString(R.string.weather_search_other_city));
-        for (WeatherClient.Place p : WeatherClient.PRESET_CITIES) {
-            labels.add(p.name);
+        if (weatherPicker != null) {
+            weatherPicker.show(location);
         }
-        if (location.custom) {
-            labels.add(getString(R.string.weather_use_theme_city));
-        }
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(R.string.weather_pick_title)
-                .setItems(labels.toArray(new CharSequence[0]), (d, which) -> {
-                    if (which == 0) {
-                        pickCityBySearch();
-                    } else if (location.custom && which == labels.size() - 1) {
-                        WeatherClient.clearCustomLocation(this);
-                        applyNewLocation();
-                    } else {
-                        WeatherClient.saveCustomLocation(this, WeatherClient.PRESET_CITIES[which - 1]);
-                        applyNewLocation();
-                    }
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
-    }
-
-    private void pickCityBySearch() {
-        searchId++;
-        EditText input = new EditText(this);
-        input.setSingleLine(true);
-        input.setHint(R.string.weather_pick_hint);
-        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
-        input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
-        int pad = Math.round(24 * getResources().getDisplayMetrics().density);
-        LinearLayout box = new LinearLayout(this);
-        box.setPadding(pad, pad / 2, pad, 0);
-        box.addView(input, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(R.string.weather_pick_title)
-                .setView(box)
-                .setPositiveButton(R.string.weather_pick_search, (d, w) -> searchCity(input.getText().toString()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
-        input.setOnEditorActionListener((v, action, event) -> {
-            if (action != EditorInfo.IME_ACTION_SEARCH) return false;
-            dialog.dismiss();
-            searchCity(input.getText().toString());
-            return true;
-        });
-        dialog.show();
-        input.requestFocus();
-    }
-
-    private void searchCity(String typed) {
-        if (!resumed) return;
-        final int search = ++searchId;
-        if (typed.trim().isEmpty()) {
-            pickCityBySearch();
-            return;
-        }
-        Locale locale = getResources().getConfiguration().getLocales().get(0);
-        io.execute(() -> {
-            List<WeatherClient.Place> found;
-            try {
-                found = WeatherClient.search(typed, locale);
-            } catch (Exception e) {
-                found = null;
-            }
-            final List<WeatherClient.Place> places = found;
-            main.post(() -> {
-                if (isDestroyed() || !resumed || search != searchId) return;
-                if (places == null) {
-                    Toast.makeText(this, R.string.weather_offline_short, Toast.LENGTH_LONG).show();
-                } else if (places.isEmpty()) {
-                    Toast.makeText(this, getString(R.string.weather_pick_none, typed.trim()), Toast.LENGTH_LONG).show();
-                    pickCityBySearch();
-                } else {
-                    choosePlace(places);
-                }
-            });
-        });
-    }
-
-    private void choosePlace(List<WeatherClient.Place> places) {
-        CharSequence[] rows = new CharSequence[places.size()];
-        for (int i = 0; i < rows.length; i++) {
-            WeatherClient.Place p = places.get(i);
-            rows[i] = p.detail.isEmpty() ? p.name : p.name + " · " + p.detail;
-        }
-        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle(R.string.weather_pick_title)
-                .setItems(rows, (d, which) -> {
-                    WeatherClient.saveCustomLocation(this, places.get(which));
-                    applyNewLocation();
-                })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
     }
 
     private void applyNewLocation() {

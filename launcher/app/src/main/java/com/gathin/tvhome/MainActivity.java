@@ -3612,8 +3612,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private boolean requiresSettingsPin() {
-        return ProPrefs.isPinLockEnabled(this, loadedConfig)
-                || !ProPrefs.lockedApps(this).isEmpty();
+        return ProSettingsHelper.requiresSettingsPin(
+                ProPrefs.isPinLockEnabled(this, loadedConfig), ProPrefs.lockedApps(this));
     }
 
     private void openLauncherSettings() {
@@ -3623,7 +3623,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     PinLockOverlay.Mode.APP_LOCK,
                     getString(R.string.pin_lock_app_title),
                     getString(R.string.pin_lock_settings_subtitle),
-                    () -> startActivityForResult(target, LAUNCHER_SETTINGS_REQUEST));
+                    () -> {
+                        target.putExtra(LauncherSettingsActivity.EXTRA_PIN_VERIFIED, true);
+                        startActivityForResult(target, LAUNCHER_SETTINGS_REQUEST);
+                    });
             return;
         }
         startActivityForResult(target, LAUNCHER_SETTINGS_REQUEST);
