@@ -461,7 +461,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             View label = v.findViewById(R.id.label);
             label.setPadding(label.getPaddingLeft(), label.getPaddingTop(), label.getPaddingRight(), Math.round(4f * density));
         }
-        return new Holder(v, listener, animations, advancedEffects, reducedMotion, restNameAlpha, focusOvershoot);
+        return new Holder(v, listener, animations, advancedEffects, reducedMotion, restNameAlpha, focusOvershoot, focusScale());
     }
 
     @Override
@@ -698,18 +698,58 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return e.banner != null ? e.banner : e.icon;
     }
 
-    float focusScale() {
-        return !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
+    /** Returns an independent Drawable copy for the right-side Dock 1 showcase logo badge. */
+    Drawable heroLogoDrawableAt(int position, Resources res) {
+        Drawable live = artworkAt(position);
+        if (live == null) return null;
+        return live.getConstantState() != null ? live.getConstantState().newDrawable(res).mutate() : live;
     }
 
-    /** A vivid colour sampled from the app's banner (or icon), cached per entry; a card's accent when it set one. */
+    static float focusScale(boolean animations, boolean advancedEffects, int columns) {
+        if (!animations) return 1f;
+        if (advancedEffects) return columns >= 6 ? 1.16f : 1.18f;
+        return 1.14f;
+    }
+
+    float focusScale() {
+        return focusScale(animations, advancedEffects, dockSize);
+    }
+
+    /** A vivid colour resolved from brand table, light-banner icon fallback, or banner sampling; cached per entry. */
     int ambientColorAt(int position) {
         if (position < 0 || position >= items.size()) return 0xFF444444;
         Entry e = items.get(position);
         if (e.ambient == 0) {
-            e.ambient = uniformTiles && e.banner == null ? dominantColor(e.icon) : vividColor(e.banner != null ? e.banner : e.icon);
+            int brand = BrandColors.brandColorForPackage(e.pkg);
+            if (brand != 0) {
+                e.ambient = brand;
+            } else if (uniformTiles && e.banner == null) {
+                e.ambient = dominantColor(e.icon);
+            } else if (e.banner != null) {
+                int[] px = samplePixels(e.banner, 32);
+                int bannerColor = vividColorFromPixels(px);
+                boolean lightBanner = BrandColors.isMostlyLightOrNeutral(px);
+                int iconColor = lightBanner ? dominantColor(e.icon) : 0;
+                e.ambient = BrandColors.resolveAccent(e.pkg, bannerColor, iconColor, lightBanner);
+            } else {
+                e.ambient = vividColor(e.icon);
+            }
         }
         return e.ambient;
+    }
+
+    /** Draws {@code live} into an {@code n x n} ARGB buffer without altering bounds on the original drawable. */
+    private static int[] samplePixels(Drawable live, int n) {
+        Drawable d = live.getConstantState() != null ? live.getConstantState().newDrawable().mutate() : live;
+        Rect saved = new Rect(d.getBounds());
+        Bitmap bmp = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
+        d.setBounds(0, 0, n, n);
+        d.draw(new Canvas(bmp));
+        d.setBounds(saved);
+        int[] px = new int[n * n];
+        bmp.getPixels(px, 0, n, 0, 0, n, n);
+        bmp.recycle();
+        return px;
     }
 
     /** Share of the tile height the icon takes in uniform_tiles mode (onCreateViewHolder). */
@@ -721,33 +761,24 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      */
     private static int dominantColor(Drawable live) {
         if (live == null) return 0xFF6E6E73;
-        Drawable d = live.getConstantState() != null ? live.getConstantState().newDrawable().mutate() : live;
-        Rect saved = new Rect(d.getBounds());
         int n = 24;
-        Bitmap bmp = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
-        d.setBounds(0, 0, n, n);
-        d.draw(new Canvas(bmp));
-        d.setBounds(saved);
+        int[] px = samplePixels(live, n);
         float[] weight = new float[12];
         float[][] sum = new float[12][3];
         float[] hsv = new float[3];
         float totalWeight = 0;
-        for (int y = 0; y < n; y++) {
-            for (int x = 0; x < n; x++) {
-                int p = bmp.getPixel(x, y);
-                if (Color.alpha(p) < 128) continue;
-                Color.colorToHSV(p, hsv);
-                if (hsv[1] < 0.3f || hsv[2] < 0.25f) continue;   // white, grey and black carry no hue
-                int bin = (int) (hsv[0] / 30f) % 12;
-                float w = hsv[1] * hsv[2];
-                weight[bin] += w;
-                totalWeight += w;
-                sum[bin][0] += Color.red(p) * w;
-                sum[bin][1] += Color.green(p) * w;
-                sum[bin][2] += Color.blue(p) * w;
-            }
+        for (int p : px) {
+            if (Color.alpha(p) < 128) continue;
+            Color.colorToHSV(p, hsv);
+            if (hsv[1] < 0.3f || hsv[2] < 0.25f) continue;   // white, grey and black carry no hue
+            int bin = (int) (hsv[0] / 30f) % 12;
+            float w = hsv[1] * hsv[2];
+            weight[bin] += w;
+            totalWeight += w;
+            sum[bin][0] += Color.red(p) * w;
+            sum[bin][1] += Color.green(p) * w;
+            sum[bin][2] += Color.blue(p) * w;
         }
-        bmp.recycle();
         if (totalWeight < n * n * 0.03f) return 0xFF6E6E73;   // a monochrome icon, like a grey gear
         int best = 0;
         for (int i = 1; i < 12; i++) if (weight[i] > weight[best]) best = i;
@@ -884,18 +915,11 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static int vividColor(Drawable live) {
         if (live == null) return 0xFF444444;
-        // Draw a private copy: changing the bounds of the drawable an ImageView shows would blank the tile.
-        Drawable d = live.getConstantState() != null ? live.getConstantState().newDrawable().mutate() : live;
-        Rect saved = new Rect(d.getBounds());
-        int n = 32;
-        Bitmap bmp = Bitmap.createBitmap(n, n, Bitmap.Config.ARGB_8888);
-        Canvas c = new Canvas(bmp);
-        d.setBounds(0, 0, n, n);
-        d.draw(c);
-        d.setBounds(saved);
-        int[] px = new int[n * n];
-        bmp.getPixels(px, 0, n, 0, 0, n, n);
-        bmp.recycle();
+        return vividColorFromPixels(samplePixels(live, 32));
+    }
+
+    private static int vividColorFromPixels(int[] px) {
+        if (px == null || px.length == 0) return 0xFF444444;
         float[] hsv = new float[3];
         int best = 0xFF444444;
         float bestScore = -1f;
@@ -912,7 +936,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             }
         }
         if (bestScore < 0.25f) {   // nearly monochrome banner (e.g. white): use its average, lifted
-            int avg = Color.rgb((int) (r / (n * n)), (int) (g / (n * n)), (int) (b / (n * n)));
+            int avg = Color.rgb((int) (r / px.length), (int) (g / px.length), (int) (b / px.length));
             Color.colorToHSV(avg, hsv);
             hsv[2] = Math.max(hsv[2], 0.55f);
             return Color.HSVToColor(hsv);
@@ -942,11 +966,12 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         /** Alpha of the name while the tile is not focused (always_show_names). */
         final float restNameAlpha;
         final boolean overshoot;
+        final float focusScale;
         /** A dock tile: it grows in place without advanced_effects' lift, which reads as off-centre in the band (#2135). */
         boolean inDock;
 
         Holder(View v, TileListener listener, boolean animations, boolean advancedEffects,
-               boolean reducedMotion, float restNameAlpha, boolean overshoot) {
+               boolean reducedMotion, float restNameAlpha, boolean overshoot, float focusScale) {
             super(v);
             card = v.findViewById(R.id.card);
             cardBackground = card.getBackground();
@@ -959,6 +984,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             this.reducedMotion = reducedMotion;
             this.restNameAlpha = restNameAlpha;
             this.overshoot = overshoot;
+            this.focusScale = focusScale;
 
             final float density = v.getResources().getDisplayMetrics().density;
             card.setOutlineProvider(new ViewOutlineProvider() {
@@ -982,8 +1008,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 view.animate().cancel();
                 banner.animate().cancel();
                 name.animate().cancel();
-                float scale = !animations ? 1f : advancedEffects ? 1.12f : 1.10f;
-                float s = focused ? scale : 1f;
+                float s = focused ? focusScale : 1f;
                 if (!animations) {
                     view.setScaleX(1f);
                     view.setScaleY(1f);
@@ -1011,17 +1036,17 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     view.animate().scaleX(s).scaleY(s)
                             .translationY(focused && advancedEffects && !inDock ? -4f * density : 0f)
                             .translationZ(focused && advancedEffects ? 8f * density : 0f)
-                            .setDuration(advancedEffects ? (focused ? 220 : 170) : (focused ? 260 : 180))
+                            .setDuration(focused ? 180 : 140)
                             .setInterpolator(focused && !overshoot ? new DecelerateInterpolator(1.5f)
                                     : new OvershootInterpolator(focused ? (advancedEffects ? 0.7f : 1.6f) : 0f))
                             .withLayer().start();
                     if (advancedEffects) {
-                        banner.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
-                                .setDuration(280).start();
+                        banner.animate().scaleX(focused ? 1.04f : 1f).scaleY(focused ? 1.04f : 1f)
+                                .setDuration(focused ? 200 : 150).start();
                     }
                     name.animate().alpha(focused ? 1f : restNameAlpha)
                             .translationY(focused ? density * 4f : -density * 6f)
-                            .setDuration(220).start();
+                            .setDuration(focused ? 180 : 140).start();
                 }
                 int pos = getBindingAdapterPosition();
                 if (focused && listener != null && pos != RecyclerView.NO_POSITION) {

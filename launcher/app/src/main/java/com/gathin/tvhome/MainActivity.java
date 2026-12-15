@@ -61,6 +61,7 @@ import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.animation.AnimationUtils;
+import android.view.animation.DecelerateInterpolator;
 import android.view.animation.LayoutAnimationController;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -165,6 +166,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config.xml cinematic_white_focus: the cinematic shelf keeps the white highlight. */
     private boolean cinematicWhiteFocus;
     private ImageView heroArt;
+    private ImageView heroLogo;
+    private boolean heroLogoEnabled = true;
+    private String heroLogoKey;
+    private static final DecelerateInterpolator HERO_EASE = new DecelerateInterpolator(1.5f);
     /** config.xml cinematic_dots: false leaves the dock position dots out of the cinematic shelf. */
     private boolean heroDotsShown = true;
     /** The artwork's opacity behind the cinematic shelf (config.xml cinematic_art); 0 leaves it out. */
@@ -570,6 +575,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroMeta = findViewById(R.id.heroMeta);
         heroDots = findViewById(R.id.heroDots);
         heroArt = findViewById(R.id.heroArt);
+        heroLogo = findViewById(R.id.heroLogo);
+        heroLogo.forceHasOverlappingRendering(false);
+        heroLogoEnabled = cfg.heroLogo;
         cinematic = cfg.cinematicHome;
         glowStyle = cfg.glowStyle;
         heroDotsShown = cfg.cinematicDots;
@@ -578,7 +586,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (cinematic) setUpCinematicShelf(cfg.cinematicScrim);
         // dock_title false: the name above the dock (and the cinematic lines under it) never shows; the glow
         // still follows the dock.
-        if (!cfg.dockTitle) hero.setVisibility(View.GONE);
+        if (!cfg.dockTitle) {
+            hero.setVisibility(View.GONE);
+            heroLogo.setVisibility(View.GONE);
+        } else if (!heroLogoEnabled) {
+            heroLogo.setVisibility(View.GONE);
+        }
         greeting = findViewById(R.id.greeting);
         clockBlock = findViewById(R.id.leftBlock);
         clockRefresh = new ClockRefresh(clockBlock);
@@ -1300,6 +1313,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ambient.setAlpha(0f);
             heroArt.animate().cancel();
             heroArt.setAlpha(0f);
+            heroLogo.animate().cancel();
+            heroLogo.setAlpha(0f);
+            heroLogoKey = null;
         }
         if (rebuild) reloadTiles();
         if (animate && entrance && animations && !reducedMotion) {
@@ -1350,6 +1366,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // An updated app may bring new artwork; the backdrop is cheap to make again.
         heroArtCache.clear();
         heroArtKey = null;
+        heroLogoKey = null;
+        heroLogo.setImageDrawable(null);
         // One LEANBACK query for both the tiles and the card checks.
         final List<ResolveInfo> leanback = getPackageManager().queryIntentActivities(
                 new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER), 0);
@@ -1407,6 +1425,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         hero.animate().cancel();
         ambient.animate().cancel();
         heroArt.animate().cancel();
+        heroLogo.animate().cancel();
         handler.removeCallbacks(minuteTick);
         handler.removeCallbacks(openWhenOnline);
         startPending = null;   // leaving Home before the network came back: the boot's app stays closed
@@ -1458,6 +1477,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         grid.getRecycledViewPool().clear();
         heroArtCache.clear();
         heroArtKey = null;
+        heroLogoKey = null;
+        heroLogo.setImageDrawable(null);
         wallpaperPlayer.releaseForMemoryPressure();
         tileRefresh.invalidate();
     }
@@ -2045,8 +2066,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         String label = adapter.labelAt(position);
         int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - 14 * density - 26 * density - hero.getHeight();
+        float logoY = Math.max(88f * density, y + (hero.getHeight() - heroLogoHeightPx()) / 2f);
         boolean changed = !label.contentEquals(heroName.getText());
         if (cinematic && heroArtAlpha > 0f) showHeroArt(position);
+        if (heroLogoEnabled) showHeroLogo(position, logoY, changed);
 
         if (!animations || reducedMotion) {
             // Snap the shelf instead of sliding and fading it: each of those frames repaints the
@@ -2115,6 +2138,54 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (!cinematic) return;
         updateHeroMeta(position);
         updateHeroDots(position);
+    }
+
+    private int heroLogoHeightPx() {
+        return heroLogo.getHeight() > 0 ? heroLogo.getHeight() : Math.round(118f * density);
+    }
+
+    private void showHeroLogo(int position, float y, boolean changed) {
+        if (!heroLogoEnabled || heroLogo.getVisibility() != View.VISIBLE) return;
+        if (!animations || reducedMotion) {
+            heroLogo.animate().cancel();
+            bindHeroLogo(position);
+            heroLogo.setY(y);
+            heroLogo.setTranslationX(0f);
+            heroLogo.setScaleX(1f);
+            heroLogo.setScaleY(1f);
+            heroLogo.setAlpha(1f);
+            return;
+        }
+        if (!heroShown) {
+            heroLogo.animate().cancel();
+            bindHeroLogo(position);
+            heroLogo.setY(y);
+            heroLogo.setTranslationX(0f);
+            heroLogo.setScaleX(1f);
+            heroLogo.setScaleY(1f);
+            heroLogo.animate().alpha(1f).setDuration(220).start();
+        } else if (changed) {
+            if (advancedEffects) heroLogo.animate().cancel();
+            heroLogo.animate().alpha(0f).translationX(12f * density).scaleX(0.95f).scaleY(0.95f)
+                    .setDuration(100).withEndAction(() -> {
+                        if (isDestroyed() || !heroShown) return;
+                        bindHeroLogo(position);
+                        heroLogo.setY(y);
+                        heroLogo.setTranslationX(-12f * density);
+                        heroLogo.animate().alpha(1f).translationX(0f).scaleX(1f).scaleY(1f)
+                                .setDuration(180).setInterpolator(HERO_EASE).start();
+                    }).start();
+        } else {
+            heroLogo.setY(y);
+            if (heroLogo.getAlpha() < 1f) heroLogo.animate().alpha(1f).setDuration(220).start();
+        }
+    }
+
+    private void bindHeroLogo(int position) {
+        String key = adapter.keyAt(position);
+        if (key != null && key.equals(heroLogoKey) && heroLogo.getDrawable() != null) return;
+        heroLogoKey = key;
+        heroLogo.setImageDrawable(adapter.heroLogoDrawableAt(position, getResources()));
     }
 
     // ---- cinematic shelf -------------------------------------------------------------------------
@@ -2329,6 +2400,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         hero.setAlpha(0f);
         heroArt.animate().cancel();
         heroArt.setAlpha(0f);
+        heroLogo.animate().cancel();
+        heroLogo.setAlpha(0f);
+        heroLogoKey = null;
         heroShown = false;
         if (!ambientGlow) return;
         if (!animations || reducedMotion) {
@@ -2358,15 +2432,20 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         hero.animate().cancel();
         ambient.animate().cancel();
         heroArt.animate().cancel();
+        heroLogo.animate().cancel();
+        heroLogo.animate().cancel();
         heroShown = false;
+        heroLogoKey = null;
         if (animations && !reducedMotion) {
             hero.animate().alpha(0f).setDuration(160).start();
             if (ambientGlow) ambient.animate().alpha(0f).setDuration(300).start();
             heroArt.animate().alpha(0f).setDuration(300).start();
+            heroLogo.animate().alpha(0f).setDuration(160).start();
         } else {
             hero.setAlpha(0f);
             ambient.setAlpha(0f);
             heroArt.setAlpha(0f);
+            heroLogo.setAlpha(0f);
         }
     }
 

@@ -305,6 +305,8 @@ final class Config {
     /** Single-app heavy media cleanup and top-bar RAM boost pill (config.xml / theme single_app_mode, boost_pill). */
     final boolean singleAppMode;
     final boolean boostPill;
+    /** Showcase app logo on the empty opposite side of the Dock 1 hero shelf (config.xml / theme hero_logo). */
+    final boolean heroLogo;
 
     private Config(List<String> dockApps, boolean fillDock, List<String> hiddenApps, List<String> libraryApps, List<String> libraryExcludedApps, String liveTvPackage,
                    String liveTvAction, String liveTvInputId, Map<String, String> launchActions, Map<String, String> appLabels,
@@ -325,7 +327,7 @@ final class Config {
                    boolean weatherEnabled, String weatherCity, String weatherLat, String weatherLon,
                    boolean pinLockEnabled, String pinLockCode, int pinLockStartMin, int pinLockEndMin,
                    boolean autoLaunchEnabled, int autoLaunchTimeMin, String autoLaunchPackage,
-                   boolean singleAppMode, boolean boostPill) {
+                   boolean singleAppMode, boolean boostPill, boolean heroLogo) {
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -460,6 +462,7 @@ final class Config {
         this.autoLaunchPackage = autoLaunchPackage;
         this.singleAppMode = singleAppMode;
         this.boostPill = boostPill;
+        this.heroLogo = heroLogo;
     }
 
     /** A known glow_style, or radial (the default) for anything else. */
@@ -616,6 +619,7 @@ final class Config {
         String autoLaunchPackage = res.getString(R.string.auto_launch_package).trim();
         boolean singleAppMode = res.getBoolean(R.bool.single_app_mode);
         boolean boostPill = res.getBoolean(R.bool.boost_pill);
+        boolean heroLogo = res.getBoolean(R.bool.hero_logo);
         boolean applied = false;
 
         File dir = dir(ctx);
@@ -749,6 +753,7 @@ final class Config {
             autoLaunchPackage = string(json, "auto_launch_package", autoLaunchPackage);
             singleAppMode = bool(json, "single_app_mode", singleAppMode);
             boostPill = bool(json, "boost_pill", boostPill);
+            heroLogo = bool(json, "hero_logo", heroLogo);
         }
         // A top-bar app is moved there, not copied: it leaves the grid.
         for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
@@ -815,7 +820,7 @@ final class Config {
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
                 settingsKeyClearTask, settingsButtonPanel, weatherEnabled, weatherCity, weatherLat, weatherLon,
                 pinLockEnabled, pinLockCode, clampMinute(pinLockStartMin), clampMinute(pinLockEndMin),
-                autoLaunchEnabled, clampMinute(autoLaunchTimeMin), autoLaunchPackage, singleAppMode, boostPill);
+                autoLaunchEnabled, clampMinute(autoLaunchTimeMin), autoLaunchPackage, singleAppMode, boostPill, heroLogo);
         ProPrefs.syncFromConfig(ctx, cfg);
         return cfg;
     }
