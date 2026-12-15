@@ -186,4 +186,14 @@
     <string name="weather_sky_showers">Mưa rào</string>
     <string name="weather_sky_snow_showers">Mưa tuyết rào</string>
     <string name="weather_sky_thunderstorm">Mưa dông</string>
+
+    <!-- Khóa PIN & Kiểm soát ứng dụng -->
+    <string name="pin_lock_title">Màn hình đang khóa</string>
+    <string name="pin_lock_window_subtitle">Khung giờ %1$s</string>
+    <string name="pin_lock_app_title">Ứng dụng đã khóa</string>
+    <string name="pin_lock_app_subtitle">Nhập mã PIN để mở %1$s</string>
+    <string name="pin_lock_settings_subtitle">Nhập mã PIN để mở Cài đặt</string>
+    <string name="pin_lock_wrong">Sai mã PIN, thử lại</string>
+    <string name="pin_key_clear">Xóa</string>
+    <string name="pin_key_ok">OK</string>
 </resources>

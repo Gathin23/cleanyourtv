@@ -80,6 +80,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.io.File;
 import java.io.IOException;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Calendar;
@@ -331,6 +332,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean tilesReady;
     private boolean settingsRecreationPending;
     private Dialog cardPrompt;
+    private Dialog pinPromptDialog;
+    private boolean pinPromptIsWindowLock;
     /** Set when a decision could not be saved: no more prompts until the next resume, instead of asking in a loop. */
     private boolean promptsPaused;
     /** Between onStop and onStart: Home was fully covered by an app, not just by the translucent quick panel. */
@@ -470,6 +473,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (festive) updateWifiLabel();
             sky.update();
             wallpaperPlayer.update();
+            evaluateFallbackPinLock();
             handler.postDelayed(this, MINUTE_MS);
         }
     };
@@ -487,6 +491,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
         loadedConfig = cfg;
+        ProAlarmReceiver.scheduleAll(this);
         weatherEnabled = cfg.weatherEnabled;
         homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
         clockFormat = cfg.clockFormat;
@@ -886,8 +891,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         boolean buttonPanel = cfg.settingsButtonPanel;
         btnSettings.setOnClickListener(v -> {
-            if (launcherSettingsButton) startActivityForResult(
-                    new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
+            if (launcherSettingsButton) openLauncherSettings();
             // settings_button_panel: the on-screen button opens the same quick panel as settings_key_panel's keys.
             else if (buttonPanel) open(new Intent(this, QuickSettingsActivity.class));
             else open(systemIntent(Settings.ACTION_SETTINGS));
@@ -1123,7 +1127,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private boolean openLauncherSettingsIfAsked(Intent intent) {
         if (intent == null || !ACTION_LAUNCHER_SETTINGS.equals(intent.getAction())) return false;
         setIntent(new Intent(Intent.ACTION_MAIN));
-        startActivityForResult(new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
+        openLauncherSettings();
         return true;
     }
 
@@ -1185,6 +1189,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         restartIdleClock();
+        evaluateFallbackPinLock();
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
         switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
@@ -1412,6 +1417,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         cancelPendingFocusScroll();
         // Nothing of ours stays on screen over another app; an undecided prompt simply returns next time.
         if (cardPrompt != null) cardPrompt.dismiss();
+        if (!pinPromptIsWindowLock) dismissPinPrompt();
         if (appLibrary != null) appLibrary.close();
         if (openPopup != null) openPopup.dismiss();
     }
@@ -1489,6 +1495,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (tree.isAlive()) tree.removeOnGlobalFocusChangeListener(glassFocusListener);
         RemoteKeys.release(this);
         cancelHoldOk();
+        dismissPinPrompt();
         if (gameDay != null) gameDay.shutdown();
         unregisterReceiver(packageReceiver);
         if (openOnStartOnWake) unregisterReceiver(wakeReceiver);
@@ -3524,11 +3531,121 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void open(Intent i) {
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (HomeKeyService.running == null) {
+            if (requiresSettingsPin() && isSettingsIntent(i)) {
+                showPinDialog(
+                        PinLockOverlay.Mode.APP_LOCK,
+                        getString(R.string.pin_lock_app_title),
+                        getString(R.string.pin_lock_settings_subtitle),
+                        () -> startActivitySafely(i));
+                return;
+            }
+            String targetPkg = intentTargetPackage(i);
+            if (targetPkg != null && ProPrefs.lockedApps(this).contains(targetPkg)) {
+                showPinDialog(
+                        PinLockOverlay.Mode.APP_LOCK,
+                        getString(R.string.pin_lock_app_title),
+                        getString(R.string.pin_lock_app_subtitle, PinLockOverlay.resolveAppLabel(this, targetPkg)),
+                        () -> startActivitySafely(i));
+                return;
+            }
+        }
+        startActivitySafely(i);
+    }
+
+    private void startActivitySafely(Intent i) {
         try {
             startActivity(i);
         } catch (ActivityNotFoundException | SecurityException e) {
             Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
         }
+    }
+
+    private boolean requiresSettingsPin() {
+        return ProPrefs.isPinLockEnabled(this, loadedConfig)
+                || !ProPrefs.lockedApps(this).isEmpty();
+    }
+
+    private void openLauncherSettings() {
+        Intent target = new Intent(this, LauncherSettingsActivity.class);
+        if (requiresSettingsPin()) {
+            showPinDialog(
+                    PinLockOverlay.Mode.APP_LOCK,
+                    getString(R.string.pin_lock_app_title),
+                    getString(R.string.pin_lock_settings_subtitle),
+                    () -> startActivityForResult(target, LAUNCHER_SETTINGS_REQUEST));
+            return;
+        }
+        startActivityForResult(target, LAUNCHER_SETTINGS_REQUEST);
+    }
+
+    private void evaluateFallbackPinLock() {
+        HomeKeyService service = HomeKeyService.running;
+        if (service != null) {
+            if (pinPromptIsWindowLock) dismissPinPrompt();
+            service.evaluateProSchedules();
+            return;
+        }
+        boolean enabled = ProPrefs.isPinLockEnabled(this, loadedConfig);
+        String pin = ProPrefs.pinLockCode(this, loadedConfig);
+        int startMin = ProPrefs.pinLockStartMin(this, loadedConfig);
+        int endMin = ProPrefs.pinLockEndMin(this, loadedConfig);
+        String unlockedKey = ProPrefs.unlockedWindowKey(this);
+        LocalDateTime now = LocalDateTime.now();
+        int nowMin = now.getHour() * 60 + now.getMinute();
+        if (PinLockSchedule.shouldLock(enabled, pin, now.toLocalDate(), nowMin, startMin, endMin, unlockedKey)) {
+            if (pinPromptIsWindowLock && pinPromptDialog != null && pinPromptDialog.isShowing()) return;
+            String windowKey = PinLockSchedule.windowKey(now.toLocalDate(), nowMin, startMin, endMin);
+            String subtitle = getString(R.string.pin_lock_window_subtitle,
+                    PinLockOverlay.formatWindowRange(startMin, endMin));
+            showPinDialog(PinLockOverlay.Mode.WINDOW_LOCK, getString(R.string.pin_lock_title), subtitle, () -> {
+                ProPrefs.markUnlockedForWindow(this, windowKey);
+                ProAlarmReceiver.scheduleAll(this);
+            });
+        } else if (pinPromptIsWindowLock) {
+            dismissPinPrompt();
+        }
+    }
+
+    private void showPinDialog(
+            PinLockOverlay.Mode mode, String title, String subtitle, Runnable onUnlock) {
+        dismissPinPrompt();
+        String expectedPin = ProPrefs.pinLockCode(this, loadedConfig);
+        pinPromptIsWindowLock = mode == PinLockOverlay.Mode.WINDOW_LOCK;
+        pinPromptDialog = PinLockOverlay.showDialogPrompt(this, mode, title, subtitle, expectedPin, () -> {
+            pinPromptDialog = null;
+            pinPromptIsWindowLock = false;
+            if (onUnlock != null) onUnlock.run();
+        }, () -> {
+            pinPromptDialog = null;
+            pinPromptIsWindowLock = false;
+        });
+    }
+
+    private void dismissPinPrompt() {
+        if (pinPromptDialog != null) {
+            try {
+                if (pinPromptDialog.isShowing()) pinPromptDialog.dismiss();
+            } catch (RuntimeException ignored) {
+            }
+            pinPromptDialog = null;
+        }
+        pinPromptIsWindowLock = false;
+    }
+
+    private static String intentTargetPackage(Intent i) {
+        if (i == null) return null;
+        if (i.getComponent() != null) return i.getComponent().getPackageName();
+        return i.getPackage();
+    }
+
+    private static boolean isSettingsIntent(Intent i) {
+        if (i == null) return false;
+        ComponentName c = i.getComponent();
+        if (c != null && QuickSettingsActivity.class.getName().equals(c.getClassName())) return true;
+        if (HomeKeyService.isProtectedSettingsPackage(intentTargetPackage(i))) return true;
+        String action = i.getAction();
+        return action != null && action.startsWith("android.settings.");
     }
 
     /** `input_sources` in config.xml or a theme: "HW5=23" maps the framework input whose id ends in /HW5 to a vendor
@@ -3909,7 +4026,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
         if (launcherSettingsButton) {
             addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.launcher_settings), -1,
-                    () -> startActivityForResult(new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
+                    this::openLauncherSettings);
         } else {
             addInputRow(rows, popup, R.drawable.ic_settings, getString(R.string.settings), -1,
                     () -> open(systemIntent(Settings.ACTION_SETTINGS)));
@@ -3926,8 +4043,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
-        if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, () -> startActivityForResult(
-                new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));
+        if (!launcherSettingsButton) addSettingsMenuRow(rows, popup, R.string.launcher_settings, this::openLauncherSettings);
         // Firmware that ships its own settings app next to the AOSP one (Xiaomi China is one): the
         // vendor app holds pages the AOSP settings has no row for, such as Account & Security with
         // the ADB switch. Offered here only while one of them is installed.

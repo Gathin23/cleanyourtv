@@ -23,6 +23,8 @@ import android.view.ViewConfiguration;
 import android.view.accessibility.AccessibilityEvent;
 import android.widget.Toast;
 
+import java.time.LocalDateTime;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
@@ -101,11 +103,32 @@ public class HomeKeyService extends AccessibilityService {
     /** The bound helper, so the opt-in broadcast can arm it without waiting for a new connection. */
     static HomeKeyService running;
 
+    static final String ACTION_RELOAD_PRO = "com.gathin.tvhome.ACTION_RELOAD_PRO";
+    private static final String SYSTEM_UI_PACKAGE = "com.android.systemui";
+    private static final Set<String> PROTECTED_SETTINGS_PACKAGES = Collections.unmodifiableSet(
+            new HashSet<>(Arrays.asList(
+                    "com.android.tv.settings",
+                    "com.android.settings",
+                    "com.xiaomi.mitv.settings",
+                    "com.tcl.settings"
+            )));
+
+    private PinLockOverlay pinOverlay;
+    private BroadcastReceiver proReceiver;
+    private String unlockedAppSessionPkg = "";
+    private boolean keyFilterEnabled = true;
+
     @Override
     protected void onServiceConnected() {
         super.onServiceConnected();
         running = this;
         settingsScancodes = getResources().getIntArray(R.array.settings_key_scancodes);
+        keyFilterEnabled = getResources().getBoolean(R.bool.key_filter);
+        pinOverlay = new PinLockOverlay(this);
+        registerProReceiver();
+        applyWindowWatch();
+        ProAlarmReceiver.scheduleAll(this);
+        evaluateProSchedules();
         // The service is directBootAware: Android 11 skips a service that is not while the user is still
         // locked at boot, writes accessibility_enabled=0 and, on TCL G03 firmware, never binds it after the
         // unlock. Config.load reads credential-protected storage, so wait for the unlock before reading it.
@@ -151,6 +174,8 @@ public class HomeKeyService extends AccessibilityService {
         RemoteKeys.frontPackage = "";
         RemoteKeys.release(this);
         stopWaitingForUnlock();
+        unregisterProReceiver();
+        if (pinOverlay != null) pinOverlay.hide();
         if (screenOnReceiver != null) unregisterReceiver(screenOnReceiver);
         if (standbyExit != null) {
             try {
@@ -247,22 +272,154 @@ public class HomeKeyService extends AccessibilityService {
             screenOnReceiver = null;
             powerOnUntil = 0;
         }
-        // home_key_service.xml subscribes to no events, so the redirects ask for window changes only when one is on.
-        AccessibilityServiceInfo info = getServiceInfo();
-        if (info != null && (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty() || watchFront)) {
-            info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
-            // setServiceInfo() rewrites flags and drops the XML's flagRequestFilterKeyEvents, so a
-            // key_filter build that also uses a window-watching redirect loses key filtering (gear/app
-            // keys stop reaching the helper). Re-assert the filter flag here when key_filter is on.
-            if (config.keyFilter) info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
-            setServiceInfo(info);
-        }
+        // home_key_service.xml subscribes to no events, so the redirects and Pro guards ask for window changes when on.
+        keyFilterEnabled = config.keyFilter;
+        applyWindowWatch();
         if (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty()) probeAtBoot();
         armStandbyExit();
         holdAppKeys = RemoteKeys.parseHoldAppKeys(config.appKeys);
         holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
         // gamepad_passthrough and volume_pauses_filter, off by default.
         if (gamepads == null) gamepads = GamepadPassthrough.start(this, config);
+        ProAlarmReceiver.scheduleAll(this);
+        evaluateProSchedules();
+    }
+
+    private void registerProReceiver() {
+        if (proReceiver != null) return;
+        proReceiver = new BroadcastReceiver() {
+            @Override
+            public void onReceive(Context context, Intent intent) {
+                String action = intent != null ? intent.getAction() : null;
+                if (Intent.ACTION_SCREEN_OFF.equals(action)) {
+                    unlockedAppSessionPkg = "";
+                    if (pinOverlay != null && !pinOverlay.isWindowLockShowing()) {
+                        pinOverlay.hide();
+                    }
+                } else if (Intent.ACTION_SCREEN_ON.equals(action)) {
+                    evaluateProSchedules();
+                    ProAlarmReceiver.scheduleAll(HomeKeyService.this);
+                } else if (Intent.ACTION_TIME_TICK.equals(action)) {
+                    evaluateProSchedules();
+                } else if (ACTION_RELOAD_PRO.equals(action)) {
+                    reloadProConfig();
+                }
+            }
+        };
+        IntentFilter filter = new IntentFilter();
+        filter.addAction(Intent.ACTION_SCREEN_ON);
+        filter.addAction(Intent.ACTION_SCREEN_OFF);
+        filter.addAction(Intent.ACTION_TIME_TICK);
+        filter.addAction(ACTION_RELOAD_PRO);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(proReceiver, filter, Context.RECEIVER_NOT_EXPORTED);
+        } else {
+            registerReceiver(proReceiver, filter);
+        }
+    }
+
+    private void unregisterProReceiver() {
+        if (proReceiver == null) return;
+        try {
+            unregisterReceiver(proReceiver);
+        } catch (RuntimeException ignored) {
+        }
+        proReceiver = null;
+    }
+
+    void reloadProConfig() {
+        unlockedAppSessionPkg = "";
+        if (ProPrefs.isUserUnlocked(this)) {
+            Config config = Config.load(this);
+            keyFilterEnabled = config.keyFilter;
+        }
+        applyWindowWatch();
+        ProAlarmReceiver.scheduleAll(this);
+        evaluateProSchedules();
+    }
+
+    void evaluateProSchedules() {
+        if (pinOverlay == null) return;
+        boolean enabled = ProPrefs.isPinLockEnabled(this);
+        String pin = ProPrefs.pinLockCode(this);
+        int startMin = ProPrefs.pinLockStartMin(this);
+        int endMin = ProPrefs.pinLockEndMin(this);
+        String unlockedKey = ProPrefs.unlockedWindowKey(this);
+        LocalDateTime now = LocalDateTime.now();
+        int nowMin = now.getHour() * 60 + now.getMinute();
+        if (PinLockSchedule.shouldLock(enabled, pin, now.toLocalDate(), nowMin, startMin, endMin, unlockedKey)) {
+            unlockedAppSessionPkg = "";
+            String windowKey = PinLockSchedule.windowKey(now.toLocalDate(), nowMin, startMin, endMin);
+            String subtitle = getString(R.string.pin_lock_window_subtitle,
+                    PinLockOverlay.formatWindowRange(startMin, endMin));
+            pinOverlay.showWindowLock(pin, subtitle, () -> {
+                ProPrefs.markUnlockedForWindow(this, windowKey);
+                ProAlarmReceiver.scheduleAll(this);
+                pinOverlay.hide();
+            });
+        } else if (pinOverlay.isWindowLockShowing()) {
+            pinOverlay.hide();
+        }
+    }
+
+    private void applyWindowWatch() {
+        AccessibilityServiceInfo info = getServiceInfo();
+        if (info == null) return;
+        boolean watchFront = !frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty();
+        boolean pinEnabled = ProPrefs.isPinLockEnabled(this);
+        boolean singleApp = ProPrefs.isSingleAppEnabled(this);
+        boolean hasLockedApps = !ProPrefs.lockedApps(this).isEmpty();
+        if (shouldWatchWindowChanges(!stockHome.isEmpty(), !powerOnLiveTv.isEmpty(), watchFront,
+                pinEnabled, singleApp, hasLockedApps)) {
+            info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
+        }
+        // setServiceInfo() rewrites flags and drops the XML's flagRequestFilterKeyEvents, so re-assert it.
+        if (keyFilterEnabled || pinEnabled || hasLockedApps) {
+            info.flags |= AccessibilityServiceInfo.FLAG_REQUEST_FILTER_KEY_EVENTS;
+        }
+        setServiceInfo(info);
+    }
+
+    static boolean shouldWatchWindowChanges(
+            boolean hasStockHome,
+            boolean hasPowerOnLiveTv,
+            boolean watchFront,
+            boolean pinLockEnabled,
+            boolean singleAppEnabled,
+            boolean hasLockedApps) {
+        return hasStockHome || hasPowerOnLiveTv || watchFront
+                || pinLockEnabled || singleAppEnabled || hasLockedApps;
+    }
+
+    static boolean isProtectedSettingsPackage(String pkg) {
+        return pkg != null && PROTECTED_SETTINGS_PACKAGES.contains(pkg);
+    }
+
+    static boolean shouldClearSessionUnlock(String unlockedPkg, String newPkg, boolean newIsActivity) {
+        if (unlockedPkg == null || unlockedPkg.isEmpty()) return false;
+        if (newPkg == null || newPkg.isEmpty() || unlockedPkg.equals(newPkg)) return false;
+        if (SYSTEM_UI_PACKAGE.equals(newPkg)) return false;
+        return newIsActivity || isProtectedSettingsPackage(newPkg);
+    }
+
+    static boolean shouldPromptAppLock(
+            boolean windowLockActive,
+            String ownPkg,
+            String unlockedPkg,
+            String pkg,
+            boolean isActivity,
+            Set<String> lockedApps,
+            boolean protectSettings) {
+        if (windowLockActive || pkg == null || pkg.isEmpty()) return false;
+        if (ownPkg != null && ownPkg.equals(pkg)) return false;
+        if (pkg.equals(unlockedPkg)) return false;
+        if (protectSettings && isProtectedSettingsPackage(pkg)) return true;
+        return isActivity && lockedApps != null && lockedApps.contains(pkg);
+    }
+
+    private String appDisplayLabel(String pkg) {
+        if (isProtectedSettingsPackage(pkg)) return getString(R.string.settings);
+        return PinLockOverlay.resolveAppLabel(this, pkg);
     }
 
     /** A tap's target: the "front:" entry while the button's own app is already in front, else the usual one. */
@@ -284,6 +441,9 @@ public class HomeKeyService extends AccessibilityService {
 
     @Override
     protected boolean onKeyEvent(KeyEvent event) {
+        if (pinOverlay != null && pinOverlay.isShowing()) {
+            return pinOverlay.onKeyEvent(event);
+        }
         // power_on_home: the first key after power-on hands the TV to the user (power and wake keys don't count).
         if (powerOnUntil != 0 && event.getAction() == KeyEvent.ACTION_DOWN
                 && event.getKeyCode() != KeyEvent.KEYCODE_POWER && event.getKeyCode() != KeyEvent.KEYCODE_WAKEUP) {
@@ -337,6 +497,7 @@ public class HomeKeyService extends AccessibilityService {
     /** Unbound by Android: the user turned the helper off, so Home doesn't put it back (ServiceRepair). */
     @Override
     public boolean onUnbind(Intent intent) {
+        if (pinOverlay != null) pinOverlay.hide();
         RemoteKeys.release(this);
         if (repairRecord && !steppingOut) ServiceRepair.disconnected(this, getClass());
         return super.onUnbind(intent);
@@ -361,8 +522,52 @@ public class HomeKeyService extends AccessibilityService {
             openHome();
             return;
         }
-        // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
+        if (pinOverlay != null && pinOverlay.isWindowLockShowing()) {
+            evaluateProSchedules();
+            if (pinOverlay.isWindowLockShowing()) {
+                pinOverlay.ensureFocused();
+                return;
+            }
+        }
         CharSequence pkg = event.getPackageName(), cls = event.getClassName();
+        if (pkg != null) {
+            String windowPkg = pkg.toString();
+            boolean windowIsActivity = cls != null && isActivity(pkg, cls);
+            if (shouldClearSessionUnlock(unlockedAppSessionPkg, windowPkg, windowIsActivity)) {
+                unlockedAppSessionPkg = "";
+            }
+            if (pinOverlay != null && pinOverlay.isShowing() && !pinOverlay.isWindowLockShowing()
+                    && !pinOverlay.isAppLockShowingFor(windowPkg)
+                    && windowIsActivity && getPackageName().equals(windowPkg)) {
+                pinOverlay.hide();
+            }
+            boolean pinEnabled = ProPrefs.isPinLockEnabled(this);
+            Set<String> lockedApps = ProPrefs.lockedApps(this);
+            boolean protectSettings = pinEnabled || !lockedApps.isEmpty();
+            if (pinOverlay != null && shouldPromptAppLock(
+                    pinOverlay.isWindowLockShowing(), getPackageName(), unlockedAppSessionPkg,
+                    windowPkg, windowIsActivity, lockedApps, protectSettings)) {
+                String title = getString(R.string.pin_lock_app_title);
+                String subtitle = isProtectedSettingsPackage(windowPkg)
+                        ? getString(R.string.pin_lock_settings_subtitle)
+                        : getString(R.string.pin_lock_app_subtitle, appDisplayLabel(windowPkg));
+                pinOverlay.showAppLock(
+                        windowPkg,
+                        ProPrefs.pinLockCode(this),
+                        title,
+                        subtitle,
+                        () -> {
+                            unlockedAppSessionPkg = windowPkg;
+                            pinOverlay.hide();
+                        },
+                        () -> {
+                            pinOverlay.hide();
+                            performGlobalAction(GLOBAL_ACTION_HOME);
+                        });
+                return;
+            }
+        }
+        // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
         if (stockHome.isEmpty() || pkg == null || cls == null) return;
         long now = SystemClock.elapsedRealtime();
         String window = pkg.toString();

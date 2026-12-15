@@ -220,4 +220,14 @@
     <string name="weather_sky_showers">Showers</string>
     <string name="weather_sky_snow_showers">Snow showers</string>
     <string name="weather_sky_thunderstorm">Thunderstorm</string>
+
+    <!-- PIN Lock & Parental Guard -->
+    <string name="pin_lock_title">Screen is locked</string>
+    <string name="pin_lock_window_subtitle">Schedule %1$s</string>
+    <string name="pin_lock_app_title">App locked</string>
+    <string name="pin_lock_app_subtitle">Enter PIN to open %1$s</string>
+    <string name="pin_lock_settings_subtitle">Enter PIN to open Settings</string>
+    <string name="pin_lock_wrong">Incorrect PIN, try again</string>
+    <string name="pin_key_clear">Del</string>
+    <string name="pin_key_ok">OK</string>
 </resources>

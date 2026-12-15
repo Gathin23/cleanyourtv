@@ -1,5 +1,9 @@
 package com.gathin.tvhome;
 
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -116,5 +120,55 @@ public class HomeKeyServiceTest {
     @Test public void theBurstIsShorterThanTheDeepLinkWindow() {
         assertTrue(HomeKeyService.DEEP_LINK_BURST_MS < HomeKeyService.DEEP_LINK_WINDOW_MS);
         assertTrue(HomeKeyService.STOCK_HOME_DELAY_MS < 500);
+    }
+
+    @Test public void windowWatchTurnsOnForAnyRedirectOrProPolicy() {
+        assertFalse(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, false, false));
+        assertTrue(HomeKeyService.shouldWatchWindowChanges(true, false, false, false, false, false));
+        assertTrue(HomeKeyService.shouldWatchWindowChanges(false, true, false, false, false, false));
+        assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, true, false, false, false));
+        assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, true, false, false));
+        assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, true, false));
+        assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, false, true));
+    }
+
+    @Test public void protectedSettingsIncludesTvSystemAndVendorSettingsOnly() {
+        assertTrue(HomeKeyService.isProtectedSettingsPackage("com.android.tv.settings"));
+        assertTrue(HomeKeyService.isProtectedSettingsPackage("com.android.settings"));
+        assertTrue(HomeKeyService.isProtectedSettingsPackage("com.xiaomi.mitv.settings"));
+        assertTrue(HomeKeyService.isProtectedSettingsPackage("com.tcl.settings"));
+        assertFalse(HomeKeyService.isProtectedSettingsPackage("com.gathin.tvhome"));
+        assertFalse(HomeKeyService.isProtectedSettingsPackage("com.google.android.youtube.tv"));
+        assertFalse(HomeKeyService.isProtectedSettingsPackage(""));
+        assertFalse(HomeKeyService.isProtectedSettingsPackage(null));
+    }
+
+    @Test public void sessionUnlockSurvivesSystemUiAndResetsOnOtherActivities() {
+        String yt = "com.google.android.youtube.tv";
+        assertFalse(HomeKeyService.shouldClearSessionUnlock("", "com.gathin.tvhome", true));
+        assertFalse(HomeKeyService.shouldClearSessionUnlock(yt, yt, true));
+        assertFalse(HomeKeyService.shouldClearSessionUnlock(yt, "com.android.systemui", false));
+        assertFalse(HomeKeyService.shouldClearSessionUnlock(yt, "com.android.systemui", true));
+        assertFalse(HomeKeyService.shouldClearSessionUnlock(yt, "com.google.android.gms", false));
+
+        assertTrue(HomeKeyService.shouldClearSessionUnlock(yt, "com.gathin.tvhome", true));
+        assertTrue(HomeKeyService.shouldClearSessionUnlock(yt, "com.netflix.ninja", true));
+        assertTrue(HomeKeyService.shouldClearSessionUnlock(yt, "com.android.tv.settings", false));
+    }
+
+    @Test public void appLockPromptsForLockedAppsAndProtectedSettingsWhenNotSessionUnlocked() {
+        Set<String> locked = new HashSet<>(Arrays.asList("com.google.android.youtube.tv"));
+        String own = "com.gathin.tvhome";
+
+        assertFalse(HomeKeyService.shouldPromptAppLock(true, own, "", "com.google.android.youtube.tv", true, locked, true));
+        assertFalse(HomeKeyService.shouldPromptAppLock(false, own, "", own, true, locked, true));
+        assertFalse(HomeKeyService.shouldPromptAppLock(false, own, "com.google.android.youtube.tv",
+                "com.google.android.youtube.tv", true, locked, true));
+
+        assertTrue(HomeKeyService.shouldPromptAppLock(false, own, "", "com.google.android.youtube.tv", true, locked, false));
+        assertTrue(HomeKeyService.shouldPromptAppLock(false, own, "", "com.android.tv.settings", true, locked, true));
+        assertTrue(HomeKeyService.shouldPromptAppLock(false, own, "", "com.android.settings", false, Collections.emptySet(), true));
+        assertFalse(HomeKeyService.shouldPromptAppLock(false, own, "", "com.android.tv.settings", true, Collections.emptySet(), false));
+        assertFalse(HomeKeyService.shouldPromptAppLock(false, own, "", "com.netflix.ninja", true, locked, true));
     }
 }
