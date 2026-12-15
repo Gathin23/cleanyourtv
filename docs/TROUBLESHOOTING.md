@@ -1711,6 +1711,23 @@ installer writes back only the helpers its switches ask for, so upgrade with the
   arrives as a key Android does not map ([that list's header](../examples/tcl-65c735/debloat.txt)), and
   `"178:inputs"` in [the VU31's config](../examples/sony-bravia-vu31/config.json). `input_key_keycodes`
   holds keycodes, so it cannot answer a press that has none, and `settings_key_scancodes` opens Settings.
+- **The Input key opens the stock input switcher instead of the configured source panel** (a theme
+  with `source_panel_service` set, `INPUT_KEY_SERVICE=1`). The helper sends the press to the panel
+  through `MainActivity.openSourcePanel()`, and since the panel's fallback went in
+  ([#4884](https://github.com/Gathin23/cleanyourtv/pull/4884)) it answers the key with an implicit
+  `com.android.tv.action.VIEW_INPUTS` when no panel is configured or the panel did not start, so the
+  stock switcher (or, with `handle_view_inputs` on, this launcher's Inputs menu) is that fallback and
+  not the setting taking effect. The panel does not start when nothing resolves its component and
+  `startService()` returns `null`, or when starting it throws into the launcher's "Not available on
+  this TV" toast and the fallback runs after it; a firmware update can move the component and a
+  theme copied from another model can name a package the set does not have, so check the component
+  is still on the TV before blaming the theme:
+  ```sh
+  tools/tv.py 'dumpsys package com.tcl.settings | grep -i ShowWindowService'
+  ```
+  and put the component the dump lists in `source_panel_service`. A theme that sets only
+  `source_panel_action` never opens its panel from the Input key: `needsInputsFallback()` answers
+  true for an empty `source_panel_service` before the action is tried.
 - **All vendor buttons die at once** and `logcat` says `GLOBAL_BUTTON ... process is bad`: the
   global-key receiver crashes on the disabled launcherx and Android stops starting it. Map every such
   keycode in the helpers, also for disabled apps. See [the MOSR4 note](devices/xiaomi-mitv-mosr4.md).
