@@ -308,6 +308,10 @@ public class HomeKeyService extends AccessibilityService {
                 if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                     unlockedAppSessionPkg = "";
                     if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
+                    if (ProPrefs.sleepUntilMs(HomeKeyService.this) > 0L) {
+                        ProPrefs.setSleepUntilMs(HomeKeyService.this, 0L);
+                        ProAlarmReceiver.scheduleAll(HomeKeyService.this);
+                    }
                     if (pinOverlay != null && !pinOverlay.isWindowLockShowing()) {
                         pinOverlay.hide();
                     }
@@ -353,17 +357,26 @@ public class HomeKeyService extends AccessibilityService {
         evaluateProSchedules();
     }
 
+    static boolean shouldLockScreenForSleep(long deadlineMs, long nowMs, boolean interactive) {
+        return interactive && SleepTimer.isExpired(deadlineMs, nowMs);
+    }
+
     void evaluateProSchedules() {
         if (pinOverlay == null) return;
         long nowMs = System.currentTimeMillis();
-        if (SleepTimer.isExpired(ProPrefs.sleepUntilMs(this), nowMs)) {
+        long sleepUntilMs = ProPrefs.sleepUntilMs(this);
+        if (SleepTimer.isExpired(sleepUntilMs, nowMs)) {
+            PowerManager power = getSystemService(PowerManager.class);
+            boolean interactive = power == null || power.isInteractive();
             ProPrefs.setSleepUntilMs(this, 0L);
-            if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
-            }
             ProAlarmReceiver.scheduleAll(this);
-            return;
+            if (shouldLockScreenForSleep(sleepUntilMs, nowMs, interactive)) {
+                if (autoLaunchOverlay != null) autoLaunchOverlay.hide();
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN);
+                }
+                return;
+            }
         }
 
         boolean enabled = ProPrefs.isPinLockEnabled(this);

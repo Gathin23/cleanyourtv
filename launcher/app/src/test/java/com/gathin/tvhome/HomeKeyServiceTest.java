@@ -129,8 +129,19 @@ public class HomeKeyServiceTest {
         assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, true, false, false, false));
         assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, true, false, false));
         assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, true, false));
+        assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, false, true));
         assertTrue(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, false, false, true));
         assertFalse(HomeKeyService.shouldWatchWindowChanges(false, false, false, false, false, false, false));
+    }
+
+    @Test public void sleepTimerLocksScreenOnlyWhenExpiredAndInteractive() {
+        long now = 1_700_000_000_000L;
+        assertFalse(HomeKeyService.shouldLockScreenForSleep(0L, now, true));
+        assertFalse(HomeKeyService.shouldLockScreenForSleep(now + 1_000L, now, true));
+        assertFalse(HomeKeyService.shouldLockScreenForSleep(now, now, false));
+        assertFalse(HomeKeyService.shouldLockScreenForSleep(now - 5_000L, now, false));
+        assertTrue(HomeKeyService.shouldLockScreenForSleep(now, now, true));
+        assertTrue(HomeKeyService.shouldLockScreenForSleep(now - 5_000L, now, true));
     }
 
     @Test public void foregroundPackageTracksActivitiesAndIgnoresNonActivities() {

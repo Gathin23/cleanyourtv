@@ -102,7 +102,6 @@ public final class QuickSettingsActivity extends Activity {
             int nextMin = SleepTimer.nextPreset(currentRemaining);
             ProPrefs.setSleepUntilMs(this, SleepTimer.deadlineForMinutes(nextMin, nowMs));
             ProAlarmReceiver.scheduleAll(this);
-            sendBroadcast(new Intent(HomeKeyService.ACTION_RELOAD_PRO).setPackage(getPackageName()));
             updateSleepTimerRow(dot, hint, nextMin);
         });
         rows.addView(row);
