@@ -38,10 +38,11 @@ final class KeyRules {
     }
 
     /** eventTimeMs: the key event's time (KeyEvent.getEventTime), used to measure a hold. */
-    int decide(int keyCode, int action, long eventTimeMs, boolean cardShowing) {
+    int decide(int keyCode, int action, int repeatCount, long eventTimeMs, boolean cardShowing) {
         if (keyCode == 0 || (keyCode != dismissCode && keyCode != snoozeCode && keyCode != fullscreenCode)) return PASS;
         if (action == ACTION_DOWN) {
             if (held == keyCode) return SWALLOW;   // a repeat of the key already held: the clock keeps running
+            if (repeatCount > 0) return PASS;      // a repeat of a key whose first down went to the app
             if (!cardShowing) return PASS;
             held = keyCode;
             heldSince = eventTimeMs;
