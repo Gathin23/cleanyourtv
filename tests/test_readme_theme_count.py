@@ -50,6 +50,13 @@ twenty-eight - reached the pages this check could see and never this one. The pa
 digits now ("28 ta tema"), the shape README.tr.md and README.pt-BR.md use, so the classifier no longer
 sits between the number and the link, and the page is in the pin below.
 
+README.hu.md is the twelfth, and it landed in a language the table had no numbers for: the page says
+"Harmincöt érkezik a [`themes/`](themes/) mappában" (thirty-five ship in themes/), so claims() read no
+claim at all and the pin below named eleven pages while twelve state the count. The Hungarian numerals
+join NUMBER_WORDS, with "két" left out the way "een" and "ein" are - it is the attributive form and a
+common word in prose, while the bare numeral is "kettő" - and the page's own "Harmincöt" is what the
+reader test below reads.
+
 That one table is what README.md's row is read through too. The row had a twelve-word table of its own
 while the sentences were read through one that carries twenty, and the two agreed only while themes/
 held twelve: the thirteenth theme, "thirteen ship in themes/", is what docs/workflows/theme.md step 5
@@ -78,8 +85,9 @@ ROW_START = "| **Themes** |"
 
 # Every feature row that names themes/ and states how many ship there, whatever language it is in:
 # English "eleven ship in", German "Zehn liegen in", Dutch "staan tien thema's", Ukrainian
-# "постачається чотирнадцять". The words come from the four languages whose front pages write the
-# count as a word today (README.tr.md writes digits), two to thirty each; one is left out because
+# "постачається чотирнадцять", Hungarian "Harmincöt érkezik". The words come from the five languages
+# whose front pages write the count as a word today (README.tr.md writes digits), two to thirty-five
+# each; one is left out because
 # "een" and "ein" are also the articles those languages put before a noun, so an English "one" would
 # read a Dutch sentence as a claim of one theme.
 NUMBER_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8,
@@ -112,7 +120,17 @@ NUMBER_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7
                 "двадцять одна": 21, "двадцять дві": 22, "двадцять три": 23, "двадцять чотири": 24,
                 "двадцять п'ять": 25, "двадцять шість": 26, "двадцять сім": 27, "двадцять вісім": 28,
                 "двадцять дев'ять": 29, "тридцять": 30, "тридцять одна": 31,
-                "тридцять дві": 32, "тридцять три": 33, "тридцять чотири": 34, "тридцять п'ять": 35}
+                "тридцять дві": 32, "тридцять три": 33, "тридцять чотири": 34, "тридцять п'ять": 35,
+                # Hungarian, README.hu.md's row as it is written today ("Harmincöt érkezik a
+                # [`themes/`](themes/) mappában"). The attributive "két" is left out the way "een" and
+                # "ein" are: a bare numeral is "kettő", and "két" is also a common word in prose.
+                "kettő": 2, "három": 3, "négy": 4, "öt": 5, "hat": 6, "hét": 7, "nyolc": 8,
+                "kilenc": 9, "tíz": 10, "tizenegy": 11, "tizenkettő": 12, "tizenhárom": 13,
+                "tizennégy": 14, "tizenöt": 15, "tizenhat": 16, "tizenhét": 17, "tizennyolc": 18,
+                "tizenkilenc": 19, "húsz": 20, "huszonegy": 21, "huszonkettő": 22, "huszonhárom": 23,
+                "huszonnégy": 24, "huszonöt": 25, "huszonhat": 26, "huszonhét": 27, "huszonnyolc": 28,
+                "huszonkilenc": 29, "harminc": 30, "harmincegy": 31, "harminckettő": 32,
+                "harminchárom": 33, "harmincnégy": 34, "harmincöt": 35}
 # The row is read through that same table, so a thirteenth theme is "thirteen ship in themes/" and not
 # a row that states nothing. A second table for the row - one that stopped at twelve while this one
 # carried twenty - is what made the thirteenth theme fail as "the Themes row states no count".
@@ -223,11 +241,12 @@ class ReadmeThemeCountTest(unittest.TestCase):
         # classifier attached, which this file reads as no claim at all. README.fr.md is the ninth,
         # stating its count in digits ("28 thèmes"), like README.tr.md and README.pt-BR.md.
         # README.es.md is the tenth, stating its count in digits ("29 temas"), and README.el.md the eleventh
-        # ("33 θέματα").
+        # ("33 θέματα"). README.hu.md is the twelfth, stating the count in Hungarian words ("Harmincöt")
+        # beside a link the page writes with code spans; its numerals joined the table above.
         self.assertEqual(sorted(set(stating)),
-                         ["README.de.md", "README.el.md", "README.es.md", "README.fr.md", "README.he.md", "README.md", "README.nl.md",
+                         ["README.de.md", "README.el.md", "README.es.md", "README.fr.md", "README.he.md", "README.hu.md", "README.md", "README.nl.md",
                           "README.pt-BR.md", "README.tr.md", "README.uk.md", "README.uz.md"],
-                         "the front pages that state the theme count are not the eleven that did: "
+                         "the front pages that state the theme count are not the twelve that did: "
                          f"{sorted(set(stating))}")
 
 
@@ -282,6 +301,13 @@ class CountTest(unittest.TestCase):
             with self.subTest(word=word):
                 line = f"| **Теми** | У [`themes/`](themes/) постачається {word} |"
                 self.assertEqual([({number}, line)], claims(line))
+
+    def test_a_hungarian_sentence_is_read(self):
+        """README.hu.md's row as the page writes it: the count word before the link, in Hungarian."""
+        hungarian = ("| **Témák** | Háttér, háttérkép és elrendezés egy Wi-Fi-n feltöltött `config.json` "
+                     "fájlból, újrafordítás nélkül. Harmincöt érkezik a [`themes/`](themes/) mappában, "
+                     "a beépített `default/` témával együtt |")
+        self.assertEqual([({35}, hungarian)], claims(hungarian))
 
     def test_a_digits_count_is_read_in_any_sentence(self):
         self.assertEqual([({12}, "| **Themes** | 12 liegen in [`themes/`](themes/) |")],
