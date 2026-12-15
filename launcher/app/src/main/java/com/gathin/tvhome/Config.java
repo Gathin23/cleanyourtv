@@ -293,6 +293,18 @@ final class Config {
     final String weatherCity;
     final String weatherLat;
     final String weatherLon;
+    /** Daily PIN lock window and app-protection defaults (config.xml / theme pin_lock_*). */
+    final boolean pinLockEnabled;
+    final String pinLockCode;
+    final int pinLockStartMin;
+    final int pinLockEndMin;
+    /** Daily scheduled app auto-launch defaults (config.xml / theme auto_launch_*). */
+    final boolean autoLaunchEnabled;
+    final int autoLaunchTimeMin;
+    final String autoLaunchPackage;
+    /** Single-app heavy media cleanup and top-bar RAM boost pill (config.xml / theme single_app_mode, boost_pill). */
+    final boolean singleAppMode;
+    final boolean boostPill;
 
     private Config(List<String> dockApps, boolean fillDock, List<String> hiddenApps, List<String> libraryApps, List<String> libraryExcludedApps, String liveTvPackage,
                    String liveTvAction, String liveTvInputId, Map<String, String> launchActions, Map<String, String> appLabels,
@@ -310,7 +322,10 @@ final class Config {
                    Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean volumePausesFilter, boolean homeIgnoreChannelKeys, boolean powerOnHome, boolean waitStorage, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
                    int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap,
                    boolean settingsKeyClearTask, boolean settingsButtonPanel,
-                   boolean weatherEnabled, String weatherCity, String weatherLat, String weatherLon) {
+                   boolean weatherEnabled, String weatherCity, String weatherLat, String weatherLon,
+                   boolean pinLockEnabled, String pinLockCode, int pinLockStartMin, int pinLockEndMin,
+                   boolean autoLaunchEnabled, int autoLaunchTimeMin, String autoLaunchPackage,
+                   boolean singleAppMode, boolean boostPill) {
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -436,6 +451,15 @@ final class Config {
         this.weatherCity = weatherCity;
         this.weatherLat = weatherLat;
         this.weatherLon = weatherLon;
+        this.pinLockEnabled = pinLockEnabled;
+        this.pinLockCode = pinLockCode;
+        this.pinLockStartMin = pinLockStartMin;
+        this.pinLockEndMin = pinLockEndMin;
+        this.autoLaunchEnabled = autoLaunchEnabled;
+        this.autoLaunchTimeMin = autoLaunchTimeMin;
+        this.autoLaunchPackage = autoLaunchPackage;
+        this.singleAppMode = singleAppMode;
+        this.boostPill = boostPill;
     }
 
     /** A known glow_style, or radial (the default) for anything else. */
@@ -583,6 +607,15 @@ final class Config {
         String weatherCity = res.getString(R.string.weather_city).trim();
         String weatherLat = res.getString(R.string.weather_lat).trim();
         String weatherLon = res.getString(R.string.weather_lon).trim();
+        boolean pinLockEnabled = res.getBoolean(R.bool.pin_lock_enabled);
+        String pinLockCode = res.getString(R.string.pin_lock_code).trim();
+        int pinLockStartMin = res.getInteger(R.integer.pin_lock_start_min);
+        int pinLockEndMin = res.getInteger(R.integer.pin_lock_end_min);
+        boolean autoLaunchEnabled = res.getBoolean(R.bool.auto_launch_enabled);
+        int autoLaunchTimeMin = res.getInteger(R.integer.auto_launch_time_min);
+        String autoLaunchPackage = res.getString(R.string.auto_launch_package).trim();
+        boolean singleAppMode = res.getBoolean(R.bool.single_app_mode);
+        boolean boostPill = res.getBoolean(R.bool.boost_pill);
         boolean applied = false;
 
         File dir = dir(ctx);
@@ -707,6 +740,15 @@ final class Config {
             weatherCity = string(json, "weather_city", weatherCity);
             weatherLat = string(json, "weather_lat", weatherLat);
             weatherLon = string(json, "weather_lon", weatherLon);
+            pinLockEnabled = bool(json, "pin_lock_enabled", pinLockEnabled);
+            pinLockCode = string(json, "pin_lock_code", pinLockCode);
+            pinLockStartMin = integer(json, "pin_lock_start_min", pinLockStartMin, 0, 1439);
+            pinLockEndMin = integer(json, "pin_lock_end_min", pinLockEndMin, 0, 1439);
+            autoLaunchEnabled = bool(json, "auto_launch_enabled", autoLaunchEnabled);
+            autoLaunchTimeMin = integer(json, "auto_launch_time_min", autoLaunchTimeMin, 0, 1439);
+            autoLaunchPackage = string(json, "auto_launch_package", autoLaunchPackage);
+            singleAppMode = bool(json, "single_app_mode", singleAppMode);
+            boostPill = bool(json, "boost_pill", boostPill);
         }
         // A top-bar app is moved there, not copied: it leaves the grid.
         for (String pkg : topBarApps) if (!hidden.contains(pkg)) hidden.add(pkg);
@@ -756,7 +798,7 @@ final class Config {
         Festival festival = json == null ? Festival.NONE : Festival.parse(festivalName(json),
                 string(json, "festival_until", ""), string(json, "greeting", ""), string(json, "accent_color", ""));
 
-        return new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
+        Config cfg = new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
                 packageMap(appBanners), panelService, panelAction, panelExtra, coocaaSources, inputAction, inputSources, inputUriScheme, Math.max(1, columns),
                 Math.max(0, rowsBelow), animations, advancedEffects, shamsi, greetingName, moduleCards, reducedMotion, bootToLiveTv,
                 openOnStartChoice, dockTitle, dockRow, topMenu, launcherSettingsButton, reorderButton, showNetworkPill, showInputsPill,
@@ -771,7 +813,15 @@ final class Config {
                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
-                settingsKeyClearTask, settingsButtonPanel, weatherEnabled, weatherCity, weatherLat, weatherLon);
+                settingsKeyClearTask, settingsButtonPanel, weatherEnabled, weatherCity, weatherLat, weatherLon,
+                pinLockEnabled, pinLockCode, clampMinute(pinLockStartMin), clampMinute(pinLockEndMin),
+                autoLaunchEnabled, clampMinute(autoLaunchTimeMin), autoLaunchPackage, singleAppMode, boostPill);
+        ProPrefs.syncFromConfig(ctx, cfg);
+        return cfg;
+    }
+
+    private static int clampMinute(int min) {
+        return Math.max(0, Math.min(1439, min));
     }
 
     /**

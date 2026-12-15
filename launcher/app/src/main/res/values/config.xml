@@ -580,4 +580,19 @@
     <string name="weather_city" translatable="false"></string>
     <string name="weather_lat" translatable="false"></string>
     <string name="weather_lon" translatable="false"></string>
+
+    <!-- Daily PIN lockout window and per-app/settings protection (opt-in via theme or settings). -->
+    <bool name="pin_lock_enabled">false</bool>
+    <string name="pin_lock_code" translatable="false">2301</string>
+    <integer name="pin_lock_start_min">960</integer>
+    <integer name="pin_lock_end_min">1020</integer>
+
+    <!-- Daily scheduled app auto-launch (opt-in via theme or settings). -->
+    <bool name="auto_launch_enabled">false</bool>
+    <integer name="auto_launch_time_min">1200</integer>
+    <string name="auto_launch_package" translatable="false">vn.mytvnet.b2cott</string>
+
+    <!-- Low-RAM single-app media cleanup and top-bar RAM boost pill. -->
+    <bool name="single_app_mode">true</bool>
+    <bool name="boost_pill">true</bool>
 </resources>
