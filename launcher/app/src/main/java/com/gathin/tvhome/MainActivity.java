@@ -976,11 +976,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // another app is in front must still mark the tiles stale, or Home would have to rebuild on every return.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(packageReceiver, packageFilter, Context.RECEIVER_NOT_EXPORTED);
-            // Adopted storage sends no MEDIA_MOUNTED; its apps arrive with a data-less broadcast.
-            registerReceiver(packageReceiver, StorageWait.appsFilter(), Context.RECEIVER_NOT_EXPORTED);
         } else {
             registerReceiver(packageReceiver, packageFilter);
-            registerReceiver(packageReceiver, StorageWait.appsFilter());
+        }
+        // Adopted storage sends no MEDIA_MOUNTED; its apps arrive with a data-less broadcast (wait_storage only).
+        if (StorageWait.appsActions(cfg.waitStorage).length > 0) {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                registerReceiver(packageReceiver, StorageWait.appsFilter(), Context.RECEIVER_NOT_EXPORTED);
+            } else {
+                registerReceiver(packageReceiver, StorageWait.appsFilter());
+            }
         }
         if (openOnStartOnWake) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {

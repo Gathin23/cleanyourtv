@@ -61,4 +61,10 @@ public class WaitStorageTest {
         assertFalse(StorageWait.endsWait("android.intent.action.PACKAGE_ADDED", true));
         assertFalse(StorageWait.endsWait(null, true));
     }
+
+    @Test
+    public void appsActionsRegisteredOnlyWhenEnabled() {
+        assertEquals("wait_storage off: no extra actions", 0, StorageWait.appsActions(false).length);
+        assertArrayEquals(StorageWait.APPS_ACTIONS, StorageWait.appsActions(true));
+    }
 }

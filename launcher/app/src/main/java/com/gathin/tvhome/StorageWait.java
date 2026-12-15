@@ -22,6 +22,11 @@ final class StorageWait {
         return waiting && java.util.Arrays.asList(APPS_ACTIONS).contains(action);
     }
 
+    /** The apps broadcasts to listen for: none unless wait_storage is on, so other TVs register nothing extra. */
+    static String[] appsActions(boolean enabled) {
+        return enabled ? APPS_ACTIONS : new String[0];
+    }
+
     /** No data scheme: these intents carry no package Uri, so a scheme filter would never match them. */
     static IntentFilter appsFilter() {
         IntentFilter filter = new IntentFilter();
