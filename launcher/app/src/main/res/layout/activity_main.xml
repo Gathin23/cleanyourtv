@@ -374,6 +374,16 @@
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/btnBoost"
+                    style="@style/TopButton"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:text="@string/ram_boost_label"
+                    android:drawableStart="@drawable/ic_ram_boost"
+                    android:nextFocusDown="@+id/grid"
+                    android:visibility="gone" />
+
+                <TextView
                     android:id="@+id/btnInputs"
                     style="@style/TopButton"
                     android:text="@string/inputs"

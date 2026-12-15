@@ -235,4 +235,14 @@
     <string name="auto_launch_countdown">%1$s — Opening %2$s in %3$ds · Press Back to cancel</string>
     <string name="quick_sleep_timer">Sleep timer</string>
     <string name="sleep_timer_remaining">%1$d min left</string>
+
+    <!-- Single-App Switcher & RAM Boost -->
+    <string name="ram_boost_label">Boost</string>
+    <string name="ram_boost_pill_format">%1$d MB</string>
+    <string name="ram_boost_content_desc">Boost RAM, %1$d MB free</string>
+    <string name="ram_boost_action_label">Boost RAM &amp; Cache</string>
+    <string name="ram_boost_done">Cleared %1$d apps · %2$d MB free (+%3$d MB)</string>
+    <string name="quick_boost">Boost RAM &amp; Cache</string>
+    <string name="quick_boost_hint">Free memory from background apps</string>
+    <string name="quick_boost_subtitle">%1$d MB free</string>
 </resources>

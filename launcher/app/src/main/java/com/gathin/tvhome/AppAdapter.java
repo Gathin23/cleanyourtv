@@ -52,6 +52,10 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     private static final String AMAZON_STORE = "com.amazon.venezia";
     private static final String AMAZON_STORE_ACTION = "com.amazon.venezia.ade.FIND_LAUNCH";
+    private static final String MYTV_PACKAGE = "vn.mytvnet.b2cott";
+
+    /** Fallback active media tracker when HomeKeyService is not running. */
+    static String lastLaunchedMediaPkg = "";
 
     interface TileListener {
         void onTileFocused(int position, View card);
@@ -560,6 +564,18 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
         try {
             ctx.startActivity(i);
+            if (ProPrefs.isSingleAppEnabled(ctx)) {
+                String prevMedia = HomeKeyService.activeMediaPackage();
+                if (prevMedia.isEmpty()) prevMedia = lastLaunchedMediaPkg;
+                RamBoost.killPreviousMediaDelayed(ctx, prevMedia, e.pkg);
+            }
+            if (SingleAppPolicy.isMediaPackage(e.pkg)) {
+                lastLaunchedMediaPkg = e.pkg;
+            } else if (SingleAppPolicy.isMyTvShortcut(e.pkg)) {
+                lastLaunchedMediaPkg = MYTV_PACKAGE;
+            } else if (!e.pkg.equals(ctx.getPackageName())) {
+                lastLaunchedMediaPkg = "";
+            }
             if (cinematic) LastOpened.record(ctx, e.pkg);
             if (advancedEffects && !reducedMotion && ctx instanceof Activity) {
                 ((Activity) ctx).overridePendingTransition(R.anim.app_open_enter, R.anim.app_open_exit);

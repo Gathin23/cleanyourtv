@@ -2,7 +2,6 @@ package com.gathin.tvhome;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
-import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -29,6 +28,7 @@ import java.time.LocalDateTime;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
@@ -120,7 +120,22 @@ public class HomeKeyService extends AccessibilityService {
     private BroadcastReceiver proReceiver;
     private String unlockedAppSessionPkg = "";
     private String currentForegroundPkg = "";
+    private String lastMediaPkg = "";
     private boolean keyFilterEnabled = true;
+
+    static final class MediaTrackTransition {
+        final String nextLastMediaPkg;
+        final String killMediaPkg;
+
+        MediaTrackTransition(String nextLastMediaPkg, String killMediaPkg) {
+            this.nextLastMediaPkg = nextLastMediaPkg;
+            this.killMediaPkg = killMediaPkg;
+        }
+    }
+
+    static String activeMediaPackage() {
+        return running != null ? running.lastMediaPkg : "";
+    }
 
     enum AutoLaunchDecision {
         DEFER_PIN_LOCK,
@@ -182,6 +197,7 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     public void onDestroy() {
         if (running == this) running = null;
+        lastMediaPkg = "";
         handler.removeCallbacks(recheckRedirect);
         handler.removeCallbacks(stockHomeBack);
         RemoteKeys.frontPackage = "";
@@ -243,12 +259,9 @@ public class HomeKeyService extends AccessibilityService {
         settingsPanel = config.settingsKeyPanel;
         settingsClearTask = config.settingsKeyClearTask;
         consumeVolumeKeys = config.consumeVolumeKeys;
-        appKeys = RemoteKeys.parseAppKeys(config.appKeys);
-        appScancodes = RemoteKeys.parseAppScancodes(config.appKeys);
+        applyHotkeyConfig(config);
         RemoteKeys.applyKeyFilter(this, config.keyFilter);
         homeLongPressHome = config.homeLongPressHome;
-        frontAppKeys = RemoteKeys.parseFrontAppKeys(config.appKeys);
-        frontAppScancodes = RemoteKeys.parseFrontAppScancodes(config.appKeys);
         boolean watchFront = !frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty();
         stockHome.clear();
         stockHomePackage = config.stockHomeRedirect;
@@ -291,8 +304,6 @@ public class HomeKeyService extends AccessibilityService {
         applyWindowWatch();
         if (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty()) probeAtBoot();
         armStandbyExit();
-        holdAppKeys = RemoteKeys.parseHoldAppKeys(config.appKeys);
-        holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
         // gamepad_passthrough and volume_pauses_filter, off by default.
         if (gamepads == null) gamepads = GamepadPassthrough.start(this, config);
         ProAlarmReceiver.scheduleAll(this);
@@ -346,11 +357,27 @@ public class HomeKeyService extends AccessibilityService {
         proReceiver = null;
     }
 
+    private void applyHotkeyConfig(Config config) {
+        List<String> mergedKeys = RemoteKeys.mergeHotkeyEntries(
+                config != null ? config.appKeys : Collections.emptyList(),
+                ProPrefs.remoteHotkeyEntries(this));
+        appKeys = RemoteKeys.parseAppKeys(mergedKeys);
+        appScancodes = RemoteKeys.parseAppScancodes(mergedKeys);
+        frontAppKeys = RemoteKeys.parseFrontAppKeys(mergedKeys);
+        frontAppScancodes = RemoteKeys.parseFrontAppScancodes(mergedKeys);
+        holdAppKeys = RemoteKeys.parseHoldAppKeys(mergedKeys);
+        holdAppScancodes = RemoteKeys.parseHoldAppScancodes(mergedKeys);
+    }
+
     void reloadProConfig() {
         unlockedAppSessionPkg = "";
         if (ProPrefs.isUserUnlocked(this)) {
             Config config = Config.load(this);
             keyFilterEnabled = config.keyFilter;
+            applyHotkeyConfig(config);
+            RemoteKeys.applyKeyFilter(this, config.keyFilter);
+        } else {
+            applyHotkeyConfig(null);
         }
         applyWindowWatch();
         ProAlarmReceiver.scheduleAll(this);
@@ -465,16 +492,8 @@ public class HomeKeyService extends AccessibilityService {
             return;
         }
         if (ProPrefs.isSingleAppEnabled(this)) {
-            ActivityManager am = getSystemService(ActivityManager.class);
-            if (am != null) {
-                for (String killPkg : SingleAppPolicy.targetsToKillOnOpen(
-                        previousPkg, targetPkg, getPackageName())) {
-                    try {
-                        am.killBackgroundProcesses(killPkg);
-                    } catch (RuntimeException ignored) {
-                    }
-                }
-            }
+            String prevMedia = SingleAppPolicy.isMediaPackage(lastMediaPkg) ? lastMediaPkg : previousPkg;
+            RamBoost.killPreviousMediaDelayed(this, prevMedia, targetPkg);
         }
     }
 
@@ -508,6 +527,42 @@ public class HomeKeyService extends AccessibilityService {
             return windowPkg;
         }
         return currentPkg == null ? "" : currentPkg;
+    }
+
+    static MediaTrackTransition nextMediaTrackingState(
+            String lastMediaPkg,
+            String windowPkg,
+            boolean windowIsActivity,
+            boolean isTransientOverlay,
+            String launcherPkg) {
+        String current = lastMediaPkg == null ? "" : lastMediaPkg;
+        if (!windowIsActivity || windowPkg == null || windowPkg.isEmpty()
+                || SYSTEM_UI_PACKAGE.equals(windowPkg) || isTransientOverlay) {
+            return new MediaTrackTransition(current, "");
+        }
+        if (SingleAppPolicy.isMediaPackage(windowPkg)) {
+            if (!current.isEmpty() && !current.equals(windowPkg)) {
+                return new MediaTrackTransition(windowPkg, current);
+            }
+            return new MediaTrackTransition(windowPkg, "");
+        }
+        if (SingleAppPolicy.isMyTvShortcut(windowPkg)) {
+            List<String> targets = SingleAppPolicy.targetsToKillOnOpen(current, windowPkg, launcherPkg);
+            String kill = targets.isEmpty() ? "" : targets.get(0);
+            return new MediaTrackTransition(kill.isEmpty() && !current.isEmpty() ? current : "", kill);
+        }
+        if (!current.isEmpty() && !current.equals(windowPkg)) {
+            List<String> targets = SingleAppPolicy.targetsToKillOnOpen(current, windowPkg, launcherPkg);
+            String kill = targets.isEmpty() ? "" : targets.get(0);
+            return new MediaTrackTransition("", kill);
+        }
+        return new MediaTrackTransition("", "");
+    }
+
+    private boolean isTransientOverlayWindow(CharSequence pkg, CharSequence cls) {
+        if (pkg == null || cls == null || !getPackageName().contentEquals(pkg)) return false;
+        return QuickSettingsActivity.class.getName().contentEquals(cls)
+                || ProbeActivity.class.getName().contentEquals(cls);
     }
 
     private void applyWindowWatch() {
@@ -706,6 +761,16 @@ public class HomeKeyService extends AccessibilityService {
             String windowPkg = pkg.toString();
             boolean windowIsActivity = cls != null && isActivity(pkg, cls);
             currentForegroundPkg = nextForegroundPackage(currentForegroundPkg, windowPkg, windowIsActivity);
+            MediaTrackTransition mediaTransition = nextMediaTrackingState(
+                    lastMediaPkg,
+                    windowPkg,
+                    windowIsActivity,
+                    isTransientOverlayWindow(pkg, cls),
+                    getPackageName());
+            lastMediaPkg = mediaTransition.nextLastMediaPkg;
+            if (!mediaTransition.killMediaPkg.isEmpty() && ProPrefs.isSingleAppEnabled(this)) {
+                RamBoost.killPreviousMediaDelayed(this, mediaTransition.killMediaPkg, windowPkg);
+            }
             if (shouldClearSessionUnlock(unlockedAppSessionPkg, windowPkg, windowIsActivity)) {
                 unlockedAppSessionPkg = "";
             }

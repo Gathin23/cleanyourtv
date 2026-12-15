@@ -186,6 +186,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private View clockBlock;
     private TextView btnWeather;
     private boolean weatherEnabled;
+    private TextView btnBoost;
+    private boolean boostPillEnabled;
     private Config loadedConfig;
     private final java.util.concurrent.ExecutorService weatherIo = java.util.concurrent.Executors.newSingleThreadExecutor();
     private int weatherRequestId;
@@ -468,6 +470,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         public void run() {
             updateGreeting();
             updatePanel();
+            refreshBoostPill();
             // The pill follows the network callbacks and each return to Home; only the festive light follows the
             // signal level, so only it needs this minute's binder calls (about 7 ms on the UI thread).
             if (festive) updateWifiLabel();
@@ -493,10 +496,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         loadedConfig = cfg;
         ProAlarmReceiver.scheduleAll(this);
         weatherEnabled = cfg.weatherEnabled;
-        homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
+        List<String> mergedHotkeys = RemoteKeys.mergeHotkeyEntries(
+                cfg.appKeys, ProPrefs.remoteHotkeyEntries(this));
+        homeAppKeys = RemoteKeys.parseAppKeys(mergedHotkeys);
         clockFormat = cfg.clockFormat;
         ClockFormat.apply(getWindow().getDecorView(), clockFormat);
-        homeHoldAppKeys = RemoteKeys.parseHoldAppKeys(cfg.appKeys);
+        homeHoldAppKeys = RemoteKeys.parseHoldAppKeys(mergedHotkeys);
         appLibrarySelection = cfg.appLibrarySelection;
         libraryOkOpens = cfg.libraryOkOpens;
         // restore_key_services: after a force stop, put back the remote's accessibility helpers that Android took
@@ -606,6 +611,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             clockRow.addOnLayoutChangeListener(centerGreeting);
         }
         btnWifi = findViewById(R.id.btnWifi);
+        btnBoost = findViewById(R.id.btnBoost);
+        boostPillEnabled = ProPrefs.isBoostPillEnabled(this, cfg);
+        if (btnBoost != null) {
+            btnBoost.setVisibility(boostPillEnabled ? View.VISIBLE : View.GONE);
+            if (boostPillEnabled) {
+                btnBoost.setOnClickListener(v -> runBoostFromPill());
+                refreshBoostPill();
+            }
+        }
         btnWeather = findViewById(R.id.btnWeather);
         if (btnWeather != null) {
             btnWeather.setVisibility(weatherEnabled ? View.VISIBLE : View.GONE);
@@ -969,14 +983,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (btnWeather != null && v == btnWeather) {
                 if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return true;
                 if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
-                    View next = btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton();
+                    View next = firstVisibleTopBarButton();
                     v.playSoundEffect(SoundEffectConstants.NAVIGATION_RIGHT);
                     next.requestFocus();
                     return true;
                 }
                 return false;
             }
-            int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
+            int firstButton = firstVisibleTopBarButton().getId();
             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT && v.getId() == leftButton) {
@@ -989,6 +1003,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
         };
         if (btnWeather != null && weatherEnabled) btnWeather.setOnKeyListener(pillKeys);
+        if (btnBoost != null && boostPillEnabled) btnBoost.setOnKeyListener(pillKeys);
         btnInputs.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
@@ -999,6 +1014,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (advancedEffects) {
             List<View> pills = new ArrayList<>(Arrays.asList(btnInputs, btnWifi, btnVpn, btnReorder, btnLibraryTop, btnSettings));
             if (btnWeather != null && weatherEnabled) pills.add(btnWeather);
+            if (btnBoost != null && boostPillEnabled) pills.add(btnBoost);
             pills.addAll(topAppButtons);
             for (View button : pills) {
                 button.setOnFocusChangeListener((view, focused) -> view.animate()
@@ -1224,6 +1240,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         if (showStats) startStats();
         if (weatherEnabled) startWeather();
+        refreshBoostPill();
         if (gameDay != null) gameDay.start();
         sky.update();
         wallpaperPlayer.start();
@@ -1556,8 +1573,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // Vendor keys (TCL Netflix button, 4062) never reach the key services, only the focused window, so their
         // "hold:" entries run here too or nowhere. Only while resumed: onPause releases Home's holds, and a DOWN
         // taken after that would arm one nothing releases.
-        if (resumed && event.getKeyCode() >= 1000 && RemoteKeys.handle(this, event, homeAppKeys.get(event.getKeyCode()),
-                homeHoldAppKeys.get(event.getKeyCode()))) return true;
+        if (resumed && (event.getKeyCode() >= 1000 || RemoteKeys.isColorKey(event.getKeyCode()))
+                && RemoteKeys.handle(this, event, homeAppKeys.get(event.getKeyCode()),
+                homeHoldAppKeys.get(event.getKeyCode()))) {
+            refreshBoostPill();
+            return true;
+        }
         if (handleSettingsKey(event)) return true;
         if (holdOk(event)) return true;
         if (tileMenuEnabled && !reordering && openPopup == null && cardPrompt == null
@@ -2598,13 +2619,37 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** RAM usage as {used, total} in MB (MemInfo.usedOfTotalMb); null when /proc/meminfo cannot be read. */
     private long[] memUsedOfTotalMb() {
-        java.util.List<String> lines = new java.util.ArrayList<>();
-        try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.FileReader("/proc/meminfo"))) {
-            for (String line; (line = r.readLine()) != null;) lines.add(line);
-        } catch (IOException ignored) {
-            return null;
+        return MemInfo.usedOfTotalMb();
+    }
+
+    private void refreshBoostPill() {
+        if (!boostPillEnabled || btnBoost == null) return;
+        updateBoostPillText(MemInfo.availableMb());
+    }
+
+    private void updateBoostPillText(long freeMb) {
+        if (btnBoost == null) return;
+        if (freeMb >= 0) {
+            btnBoost.setText(getString(R.string.ram_boost_pill_format, freeMb));
+            btnBoost.setContentDescription(getString(R.string.ram_boost_content_desc, freeMb));
+        } else {
+            btnBoost.setText(R.string.ram_boost_label);
+            btnBoost.setContentDescription(getString(R.string.ram_boost_label));
         }
-        return MemInfo.usedOfTotalMb(lines);
+    }
+
+    private void runBoostFromPill() {
+        RamBoost.Result result = RamBoost.boostAndToast(this, "");
+        updateBoostPillText(result.afterFreeMb);
+        Handler bg = statsBg;
+        if (showStats && stats != null && bg != null) {
+            bg.post(() -> {
+                String line = readStatsLine();
+                handler.post(() -> {
+                    if (showStats && stats != null && statsBg == bg) stats.setText(line);
+                });
+            });
+        }
     }
 
     private static String readFirstLine(String path) {
@@ -2753,6 +2798,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 + (clock.getHeight() - buttons.getHeight()) / 2f);
         clockRow.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> align.run());
         buttons.addOnLayoutChangeListener((v, l, t, r, b, ol, ot, or, ob) -> align.run());
+    }
+
+    private View firstVisibleTopBarButton() {
+        if (btnBoost != null && btnBoost.getVisibility() == View.VISIBLE) return btnBoost;
+        return btnInputs.getVisibility() == View.VISIBLE ? btnInputs : firstTopButton();
     }
 
     /** The first top-bar button after Inputs that is shown, in bar order (top_bar_apps, the network pill, ...); Settings is always there. */
@@ -3667,6 +3717,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      *  throws SecurityException, which used to take Home down with it (YaOS before the manifest asked
      *  for ACCESS_TV_SOURCE). */
     private void openInput(String inputId) {
+        if (ProPrefs.isSingleAppEnabled(this)) {
+            String prevMedia = HomeKeyService.activeMediaPackage();
+            if (prevMedia.isEmpty()) prevMedia = AppAdapter.lastLaunchedMediaPkg;
+            RamBoost.killPreviousMediaDelayed(this, prevMedia, "input:" + inputId);
+            AppAdapter.lastLaunchedMediaPkg = "";
+        }
         // A CEC device is a child input of its HDMI port; the vendor source number belongs to the port
         // (MiTV-MFFU0). Only that lookup uses the parent: the generic path below still opens the child.
         String sourceId = inputId;

@@ -45,6 +45,7 @@ public final class QuickSettingsActivity extends Activity {
         addRow(rows, R.drawable.ic_wifi, R.string.quick_network, 0, SystemSettings.intent(this, Settings.ACTION_WIFI_SETTINGS));
         addRow(rows, R.drawable.ic_apps, R.string.quick_apps, R.string.quick_apps_hint,
                 SystemSettings.intent(this, Settings.ACTION_MANAGE_APPLICATIONS_SETTINGS));
+        addBoostRow(rows);
         addSleepTimerRow(rows);
         // Through Home, so it rebuilds with the new choices when Launcher settings closes.
         addRow(rows, R.drawable.ic_home_settings, R.string.launcher_settings, 0,
@@ -82,6 +83,22 @@ public final class QuickSettingsActivity extends Activity {
             } catch (ActivityNotFoundException | SecurityException e) {
                 Toast.makeText(this, R.string.not_available, Toast.LENGTH_SHORT).show();
             }
+            finish();
+        });
+        rows.addView(row);
+    }
+
+    private void addBoostRow(LinearLayout rows) {
+        View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
+        ((ImageView) row.findViewById(R.id.icon)).setImageResource(R.drawable.ic_ram_boost);
+        ((TextView) row.findViewById(R.id.title)).setText(R.string.quick_boost);
+        row.findViewById(R.id.dot).setVisibility(View.GONE);
+        TextView hint = row.findViewById(R.id.status);
+        long freeMb = MemInfo.availableMb();
+        if (freeMb >= 0) hint.setText(getString(R.string.quick_boost_subtitle, freeMb));
+        else hint.setText(R.string.quick_boost_hint);
+        row.setOnClickListener(v -> {
+            RamBoost.boostAndToast(this, "");
             finish();
         });
         rows.addView(row);

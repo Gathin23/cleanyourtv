@@ -201,4 +201,14 @@
     <string name="auto_launch_countdown">%1$s — Sắp mở %2$s trong %3$ds · Bấm Back để hủy</string>
     <string name="quick_sleep_timer">Hẹn giờ tắt TV</string>
     <string name="sleep_timer_remaining">Còn %1$d phút</string>
+
+    <!-- Chế độ 1 ứng dụng & Dọn RAM -->
+    <string name="ram_boost_label">Dọn RAM</string>
+    <string name="ram_boost_pill_format">%1$d MB</string>
+    <string name="ram_boost_content_desc">Dọn RAM, trống %1$d MB</string>
+    <string name="ram_boost_action_label">Dọn RAM &amp; Cache</string>
+    <string name="ram_boost_done">Đã dọn %1$d ứng dụng · Trống %2$d MB (+%3$d MB)</string>
+    <string name="quick_boost">Dọn RAM &amp; Cache</string>
+    <string name="quick_boost_hint">Giải phóng bộ nhớ ứng dụng nền</string>
+    <string name="quick_boost_subtitle">Trống %1$d MB</string>
 </resources>

@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.view.KeyEvent;
 import android.view.accessibility.AccessibilityEvent;
 import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 
@@ -50,13 +51,15 @@ public class InputKeyService extends AccessibilityService {
         if (repairRecord) ServiceRepair.connected(this, getClass());
         inputKeycodes = config.inputKeycodes;
         consumeVolumeKeys = config.consumeVolumeKeys;
-        appKeys = RemoteKeys.parseAppKeys(config.appKeys);
-        appScancodes = RemoteKeys.parseAppScancodes(config.appKeys);
+        List<String> mergedKeys = RemoteKeys.mergeHotkeyEntries(
+                config.appKeys, ProPrefs.remoteHotkeyEntries(this));
+        appKeys = RemoteKeys.parseAppKeys(mergedKeys);
+        appScancodes = RemoteKeys.parseAppScancodes(mergedKeys);
         RemoteKeys.applyKeyFilter(this, config.keyFilter);
-        holdAppKeys = RemoteKeys.parseHoldAppKeys(config.appKeys);
-        holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
-        frontAppKeys = RemoteKeys.parseFrontAppKeys(config.appKeys);
-        frontAppScancodes = RemoteKeys.parseFrontAppScancodes(config.appKeys);
+        holdAppKeys = RemoteKeys.parseHoldAppKeys(mergedKeys);
+        holdAppScancodes = RemoteKeys.parseHoldAppScancodes(mergedKeys);
+        frontAppKeys = RemoteKeys.parseFrontAppKeys(mergedKeys);
+        frontAppScancodes = RemoteKeys.parseFrontAppScancodes(mergedKeys);
         // gamepad_passthrough and volume_pauses_filter, off by default.
         if (gamepads == null) gamepads = GamepadPassthrough.start(this, config);
     }

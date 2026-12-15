@@ -248,4 +248,63 @@ public class HomeKeyServiceTest {
         assertFalse(HomeKeyService.shouldPromptAppLock(false, own, "", "com.android.tv.settings", true, Collections.emptySet(), false));
         assertFalse(HomeKeyService.shouldPromptAppLock(false, own, "", "com.netflix.ninja", true, locked, true));
     }
+
+    @Test public void mediaTrackingTransitionsKillCompetingMediaAndRespectOverlaysAndShortcuts() {
+        String own = "com.gathin.tvhome";
+        String mytv = "vn.mytvnet.b2cott";
+        String yt = "com.google.android.youtube.tv";
+        String shortcut = "com.antigem.ch.vtv1";
+
+        // Opening MyTV starts tracking it without killing anything
+        HomeKeyService.MediaTrackTransition t1 =
+                HomeKeyService.nextMediaTrackingState("", mytv, true, false, own);
+        assertEquals(mytv, t1.nextLastMediaPkg);
+        assertEquals("", t1.killMediaPkg);
+
+        // Transient SystemUI, non-activity dialogs, and QuickSettings overlay keep MyTV alive
+        HomeKeyService.MediaTrackTransition tSys =
+                HomeKeyService.nextMediaTrackingState(mytv, "com.android.systemui", true, false, own);
+        assertEquals(mytv, tSys.nextLastMediaPkg);
+        assertEquals("", tSys.killMediaPkg);
+
+        HomeKeyService.MediaTrackTransition tDialog =
+                HomeKeyService.nextMediaTrackingState(mytv, own, false, false, own);
+        assertEquals(mytv, tDialog.nextLastMediaPkg);
+        assertEquals("", tDialog.killMediaPkg);
+
+        HomeKeyService.MediaTrackTransition tQuickSettings =
+                HomeKeyService.nextMediaTrackingState(mytv, own, true, true, own);
+        assertEquals(mytv, tQuickSettings.nextLastMediaPkg);
+        assertEquals("", tQuickSettings.killMediaPkg);
+
+        // MyTV channel shortcut preserves MyTV and kills nothing
+        HomeKeyService.MediaTrackTransition tShortcut =
+                HomeKeyService.nextMediaTrackingState(mytv, shortcut, true, false, own);
+        assertEquals(mytv, tShortcut.nextLastMediaPkg);
+        assertEquals("", tShortcut.killMediaPkg);
+
+        // Switching from MyTV to YouTube kills MyTV and tracks YouTube
+        HomeKeyService.MediaTrackTransition tSwitch =
+                HomeKeyService.nextMediaTrackingState(mytv, yt, true, false, own);
+        assertEquals(yt, tSwitch.nextLastMediaPkg);
+        assertEquals(mytv, tSwitch.killMediaPkg);
+
+        // Switching from YouTube to a MyTV channel shortcut kills YouTube
+        HomeKeyService.MediaTrackTransition tYtToShortcut =
+                HomeKeyService.nextMediaTrackingState(yt, shortcut, true, false, own);
+        assertEquals("", tYtToShortcut.nextLastMediaPkg);
+        assertEquals(yt, tYtToShortcut.killMediaPkg);
+
+        // Returning to Home (MainActivity) kills active media and resets tracking
+        HomeKeyService.MediaTrackTransition tHome =
+                HomeKeyService.nextMediaTrackingState(yt, own, true, false, own);
+        assertEquals("", tHome.nextLastMediaPkg);
+        assertEquals(yt, tHome.killMediaPkg);
+
+        // Switching to a non-media app kills active media and resets tracking
+        HomeKeyService.MediaTrackTransition tOther =
+                HomeKeyService.nextMediaTrackingState(mytv, "com.netflix.ninja", true, false, own);
+        assertEquals("", tOther.nextLastMediaPkg);
+        assertEquals(mytv, tOther.killMediaPkg);
+    }
 }

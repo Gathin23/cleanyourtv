@@ -414,6 +414,16 @@
                     android:text="@string/inputs"
                     android:drawableStart="@drawable/ic_input"
                     android:nextFocusDown="@+id/grid" />
+
+                <TextView
+                    android:id="@+id/btnBoost"
+                    style="@style/TopButton"
+                    android:singleLine="true"
+                    android:ellipsize="end"
+                    android:text="@string/ram_boost_label"
+                    android:drawableStart="@drawable/ic_ram_boost"
+                    android:nextFocusDown="@+id/grid"
+                    android:visibility="gone" />
             </LinearLayout>
         </RelativeLayout>
 

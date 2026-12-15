@@ -1,5 +1,7 @@
 package com.gathin.tvhome;
 import org.junit.Test;
+import java.io.BufferedReader;
+import java.io.StringReader;
 import java.util.Arrays;
 import java.util.Collections;
 import static org.junit.Assert.*;
@@ -36,5 +38,28 @@ public class MemInfoTest {
         assertNull(MemInfo.usedOfTotalMb(Arrays.asList("MemTotal: 1048576 kB", "Buffers: 1024 kB")));
         assertNull(MemInfo.usedOfTotalMb(Arrays.asList("MemFree: 1048576 kB")));
         assertNull(MemInfo.usedOfTotalMb(Arrays.asList("MemTotal: x kB", "MemFree: 1024 kB")));
+    }
+
+    @Test public void parseAvailableMbPrefersMemAvailableAndFallsBackToFreePlusCached() {
+        BufferedReader withAvail = new BufferedReader(new StringReader(
+                "MemTotal:        1048576 kB\n"
+                        + "MemFree:          102400 kB\n"
+                        + "MemAvailable:     524288 kB\n"
+                        + "Cached:           204800 kB\n"));
+        assertEquals(512L, MemInfo.parseAvailableMb(withAvail));
+
+        BufferedReader fallback = new BufferedReader(new StringReader(
+                "MemTotal:        1048576 kB\n"
+                        + "MemFree:          102400 kB\n"
+                        + "Cached:           307200 kB\n"));
+        assertEquals(400L, MemInfo.parseAvailableMb(fallback));
+
+        BufferedReader clamped = new BufferedReader(new StringReader(
+                "MemTotal:         524288 kB\n"
+                        + "MemAvailable:    1048576 kB\n"));
+        assertEquals(512L, MemInfo.parseAvailableMb(clamped));
+
+        assertEquals(-1L, MemInfo.parseAvailableMb(null));
+        assertEquals(-1L, MemInfo.parseAvailableMb(new BufferedReader(new StringReader("MemTotal: 1048576 kB\n"))));
     }
 }

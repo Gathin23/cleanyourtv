@@ -16,6 +16,10 @@ public class RemoteKeysTest {
     private static int keyCode(String name) {
         if (name.equals("KEYCODE_BUTTON_3")) return 190;
         if (name.equals("KEYCODE_BUTTON_8")) return 195;
+        if (name.equals("KEYCODE_PROG_RED")) return 183;
+        if (name.equals("KEYCODE_PROG_GREEN")) return 184;
+        if (name.equals("KEYCODE_PROG_YELLOW")) return 185;
+        if (name.equals("KEYCODE_PROG_BLUE")) return 186;
         return 0;
     }
 
@@ -155,9 +159,10 @@ public class RemoteKeysTest {
         assertEquals("mute", keys.get(190));
         assertEquals("screensaver", keys.get(195));
         assertEquals("sleep", parseHold("hold:190:sleep").get(190));
-        for (String word : new String[] {"back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore"}) {
+        for (String word : new String[] {"back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "boost", "ignore"}) {
             assertTrue(word, RemoteKeys.isAction(word));
         }
+        assertEquals("boost", parse("KEYCODE_PROG_BLUE:boost").get(186));
         assertFalse(RemoteKeys.isAction("com.netflix.ninja"));
         assertFalse(RemoteKeys.isAction("input:com.tcl.tvinput/.passthroughinput.TvPassThroughService/HW1"));
         assertFalse(RemoteKeys.isAction("Mute"));
@@ -346,5 +351,57 @@ public class RemoteKeysTest {
         assertTrue(RemoteKeys.isChannelKey(167));   // KEYCODE_CHANNEL_DOWN
         assertFalse(RemoteKeys.isChannelKey(170));  // KEYCODE_TV
         assertFalse(RemoteKeys.isChannelKey(24));   // KEYCODE_VOLUME_UP
+    }
+
+    @Test public void mergeHotkeyEntriesAppendsUserOverridesLastSoTheyWin() {
+        List<String> configEntries = Arrays.asList(
+                "183:com.netflix.ninja",
+                "190:com.disney.disneyplus",
+                "scan:490:com.wbd.hbomax",
+                "hold:KEYCODE_BUTTON_8:com.example.old",
+                "front:172:guide:com.old.tv"
+        );
+        List<String> userEntries = Arrays.asList(
+                "KEYCODE_PROG_RED:vn.mytvnet.b2cott",
+                "KEYCODE_PROG_BLUE:boost",
+                "scan:490:com.google.android.youtube.tv",
+                "hold:KEYCODE_BUTTON_8:org.xbmc.kodi",
+                "front:172:guide:vn.mytvnet.b2cott"
+        );
+        List<String> merged = RemoteKeys.mergeHotkeyEntries(configEntries, userEntries);
+        Map<Integer, String> taps = RemoteKeys.parseAppKeys(merged, RemoteKeysTest::keyCode);
+        assertEquals("vn.mytvnet.b2cott", taps.get(183));
+        assertEquals("com.disney.disneyplus", taps.get(190));
+        assertEquals("boost", taps.get(186));
+        assertEquals("com.google.android.youtube.tv", RemoteKeys.parseAppScancodes(merged).get(490));
+        assertEquals("org.xbmc.kodi", RemoteKeys.parseHoldAppKeys(merged, RemoteKeysTest::keyCode).get(195));
+        assertEquals("guide:vn.mytvnet.b2cott", RemoteKeys.parseFrontAppKeys(merged, RemoteKeysTest::keyCode).get(172));
+
+        assertTrue(RemoteKeys.mergeHotkeyEntries(null, null).isEmpty());
+    }
+
+    @Test public void launchTargetPackageExtractsAppOrInputTargetsOnly() {
+        assertEquals("com.google.android.youtube.tv",
+                RemoteKeys.launchTargetPackage("com.google.android.youtube.tv"));
+        assertEquals("io.github.maxhayim.brightness",
+                RemoteKeys.launchTargetPackage("io.github.maxhayim.brightness/.QuickActivity"));
+        assertEquals("vn.mytvnet.b2cott",
+                RemoteKeys.launchTargetPackage("guide:vn.mytvnet.b2cott"));
+        assertEquals("input:HW5",
+                RemoteKeys.launchTargetPackage("input:HW5"));
+        assertNull(RemoteKeys.launchTargetPackage("boost"));
+        assertNull(RemoteKeys.launchTargetPackage("mute"));
+        assertNull(RemoteKeys.launchTargetPackage(RemoteKeys.INPUTS));
+        assertNull(RemoteKeys.launchTargetPackage("action:android.settings.DISPLAY_SETTINGS"));
+        assertNull(RemoteKeys.launchTargetPackage(null));
+    }
+
+    @Test public void colorKeysMatchProgRedThroughBlueOnly() {
+        assertTrue(RemoteKeys.isColorKey(183));
+        assertTrue(RemoteKeys.isColorKey(184));
+        assertTrue(RemoteKeys.isColorKey(185));
+        assertTrue(RemoteKeys.isColorKey(186));
+        assertFalse(RemoteKeys.isColorKey(182));
+        assertFalse(RemoteKeys.isColorKey(187));
     }
 }

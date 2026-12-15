@@ -16,6 +16,7 @@ import android.view.KeyEvent;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -51,6 +52,35 @@ final class RemoteKeys {
     private static final Pattern KEYCODE_KEY = Pattern.compile("KEYCODE_[A-Z0-9_]+");
 
     private RemoteKeys() { }
+
+    /**
+     * Merges theme/config {@code app_keys} entries with user hotkey overrides. User overrides are
+     * appended last because {@code parseAppKeys} and its siblings let the last entry win.
+     */
+    static List<String> mergeHotkeyEntries(List<String> configEntries, List<String> userEntries) {
+        int cap = (configEntries != null ? configEntries.size() : 0)
+                + (userEntries != null ? userEntries.size() : 0);
+        if (cap == 0) return Collections.emptyList();
+        List<String> merged = new ArrayList<>(cap);
+        appendNonBlank(merged, configEntries);
+        appendNonBlank(merged, userEntries);
+        return merged.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(merged);
+    }
+
+    private static void appendNonBlank(List<String> out, List<String> entries) {
+        if (entries == null) return;
+        for (String entry : entries) {
+            if (entry != null && !entry.trim().isEmpty()) out.add(entry.trim());
+        }
+    }
+
+    /** True for the remote's Red, Green, Yellow, and Blue programmable color keys. */
+    static boolean isColorKey(int keyCode) {
+        return keyCode == KeyEvent.KEYCODE_PROG_RED
+                || keyCode == KeyEvent.KEYCODE_PROG_GREEN
+                || keyCode == KeyEvent.KEYCODE_PROG_YELLOW
+                || keyCode == KeyEvent.KEYCODE_PROG_BLUE;
+    }
 
     /** keycode -> package, with key names resolved by Android. */
     static Map<Integer, String> parseAppKeys(String[] entries) {
@@ -358,11 +388,30 @@ final class RemoteKeys {
     static boolean isAction(String target) {
         switch (target) {
             case "back": case "home": case "recents": case "mute": case "sleep":
-            case "screensaver": case "settings": case "wifi": case "library": case "ignore":
+            case "screensaver": case "settings": case "wifi": case "library": case "boost": case "ignore":
                 return true;
             default:
                 return false;
         }
+    }
+
+    /**
+     * Extracts the target package (or {@code "input:..."} identifier) from a launch target for
+     * single-app media tracking, or null for actions and non-app targets.
+     */
+    static String launchTargetPackage(String target) {
+        if (target == null) return null;
+        String trimmed = target.trim();
+        if (trimmed.isEmpty() || isAction(trimmed) || INPUTS.equals(trimmed)
+                || trimmed.startsWith("action:")) {
+            return null;
+        }
+        String guide = guidePackage(trimmed);
+        if (guide != null) return guide;
+        if (inputId(trimmed) != null) return trimmed;
+        int slash = trimmed.indexOf('/');
+        if (slash > 0) return trimmed.substring(0, slash);
+        return trimmed;
     }
 
     /** Runs an action word; false for an app or an input. Needs no permission the launcher does not already have. */
@@ -404,6 +453,9 @@ final class RemoteKeys {
             case "library":
                 // Home with the App library open on top; Home does nothing when app_library is off.
                 start(ctx, new Intent(ctx, MainActivity.class).setAction(MainActivity.ACTION_APP_LIBRARY));
+                break;
+            case "boost":
+                RamBoost.boostAndToast(ctx, "");
                 break;
             default:
                 break;   // "ignore", or "sleep" below Android 9: consumed, nothing to do
@@ -453,9 +505,11 @@ final class RemoteKeys {
         String guide = guidePackage(pkg);
         if (guide != null) {
             // The program guide, asked for the way Android TV's Live TV apps take it: the programs directory.
-            start(ctx, new Intent(Intent.ACTION_VIEW)
+            if (start(ctx, new Intent(Intent.ACTION_VIEW)
                     .setDataAndType(TvContract.Programs.CONTENT_URI, "vnd.android.cursor.dir/program")
-                    .setPackage(guide));
+                    .setPackage(guide))) {
+                killPreviousMediaIfSingleApp(ctx, pkg);
+            }
             return;
         }
         String inputId = inputId(pkg);
@@ -468,33 +522,38 @@ final class RemoteKeys {
             // Aimed at the Live TV app first, as the Inputs menu does: an app that also claims the channel URI
             // (the Fluffy file manager on a TCL G03) turned the press into a chooser.
             String liveTv = Config.load(ctx).liveTvPackage;
-            if (liveTv != null && !liveTv.isEmpty()) {
-                try {
-                    ctx.startActivity(new Intent(view).setPackage(liveTv));
-                    return;
-                } catch (ActivityNotFoundException | SecurityException ignored) {
-                }
+            if (liveTv != null && !liveTv.isEmpty() && start(ctx, new Intent(view).setPackage(liveTv))) {
+                killPreviousMediaIfSingleApp(ctx, pkg);
+                return;
             }
-            try {
-                ctx.startActivity(view);
-            } catch (ActivityNotFoundException | SecurityException ignored) {
+            if (start(ctx, view)) {
+                killPreviousMediaIfSingleApp(ctx, pkg);
             }
             return;
         }
         ComponentName activity = isActivity(pkg) ? ComponentName.unflattenFromString(pkg) : null;
         if (activity != null) {
-            try {
-                ctx.startActivity(new Intent().setComponent(activity).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (ActivityNotFoundException | SecurityException ignored) {
+            if (start(ctx, new Intent().setComponent(activity))) {
+                killPreviousMediaIfSingleApp(ctx, pkg);
             }
             return;
         }
         Intent open = ctx.getPackageManager().getLeanbackLaunchIntentForPackage(pkg);
         if (open == null) open = ctx.getPackageManager().getLaunchIntentForPackage(pkg);
         if (open == null) return;
-        try {
-            ctx.startActivity(open.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (ActivityNotFoundException | SecurityException ignored) {
+        if (start(ctx, open)) {
+            killPreviousMediaIfSingleApp(ctx, pkg);
         }
+    }
+
+    private static void killPreviousMediaIfSingleApp(Context ctx, String target) {
+        if (!ProPrefs.isSingleAppEnabled(ctx)) return;
+        String nextPkg = launchTargetPackage(target);
+        if (nextPkg == null) return;
+        String prevMedia = HomeKeyService.activeMediaPackage();
+        if (prevMedia.isEmpty() && SingleAppPolicy.isMediaPackage(frontPackage)) {
+            prevMedia = frontPackage;
+        }
+        RamBoost.killPreviousMediaDelayed(ctx, prevMedia, nextPkg);
     }
 }
