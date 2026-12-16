@@ -231,6 +231,44 @@
 # and on this board any key-filtering service stops held Volume Up/Down from ramping (as the sixth unit found),
 # so remapping it costs the volume ramp. The owner left the key unmapped and kept the ramp.
 #
+# ELEVENTH UNIT (Latin America): Philips 55PUD7906/77 (About > CTN), on Wi-Fi, nothing in the USB ports. The build of the
+# first and sixth units: persist.odm.tpv.fw.revision=TPM215L_R.105.000.097.000, build RTM2.210929.098, incremental
+# 200321, ro.product.name=PH0M_LT_T32, persist.odm.tpv.region=lt, Android 11 (SDK 30), 1.38 GB, low_ram; About says
+# "2020/2021 UHD Android TV". USB debugging alone opens 5555 (the RSA prompt appears); Wireless debugging was off.
+# Status: 2026-12-16 -- lived with for three days after the changes (three reboots on 13 Dec); no regressions, the
+# owner reports the TV runs better.
+# Applied in four batches with a screenshot between them: the four telemetry lines; nettv.market, fitness,
+# fusion.android.tv.demo, disclaimercustomization (tools/disable.sh took it) and partnercustomizer; tvrecommendations,
+# backdrop, feedback, partnersetup, onetimeinitializer, syncadapters.calendar and autoinstalls.config.tpv.device; then
+# by the owner's choice Prime Video, Disney+ and com.google.android.marvin.talkback. videos, youtube.tvmusic and
+# play.games shipped disabled. Kept by choice: mediashell (Chromecast), katniss (Assistant), com.android.tv.ota,
+# Netflix, Spotify and YouTube; eum, nettvregistration and the MMP player stayed enabled. After each reboot the
+# disabled list matched what was applied.
+# Backdrop is a preference: the owner later re-enabled it for the ambient-mode pictures, and with
+# screensaver_components and screensaver_default_component set back to com.google.android.backdrop/.Backdrop the
+# screensaver runs normally (seen on screen). Quirk 1 applies only while backdrop is disabled.
+# The stock launcher's Input and Wi-Fi icons were still there after the vendor batch and gone after the Google batch,
+# as on the eighth and ninth units. `dumpsys tv_input` still lists HDMI and the tuner, and the Source key opens
+# com.mediatek.wwtv.tvcenter/.nav.inputpanel.InputsPanelActivity (TV, HDMI 1-4).
+# setupwraith owns the saved Wi-Fi network (cname=com.google.android.tungsten.setupwraith) and is not a HOME claimant
+# (the only others are tvlauncher and FallbackHome): left enabled. Home handed over to launcher/ on the first try.
+# Quirk 5 shows too: after a reboot the firmware resumes com.mediatek.wwtv.tvcenter/.nav.TurnkeyUiMainActivity.
+# power_on_home with key_filter false and HOME_KEY_SERVICE=1 brought Home back (in front once boot settled, through the
+# third reboot), and with that helper bound a held Volume Up still ramps on the real remote. So the seventh and ninth
+# units' key_filter false fix holds on TPM215L and Android 11 too, where the sixth unit, with the filtering helper,
+# lost the ramp. Standby and power on lands on Home.
+# Real remote with the launcher as Home: Home, Source and the Netflix key work (this remote has no Settings key). The
+# Inputs pill lists HDMI 1-4 and Live TV, and the D-pad walk on Home behaves.
+# LARGE 4K FILES in a third-party streaming app that runs its own on-device torrent server (not part of the list):
+# the decoder is not the limit. HEVC 4K is hardware-decoded (CPU about 45% busy), Dolby Vision profile 8 (dvhe.08.06)
+# is reported unsupported by every OMX.MS DOLBY_VISION decoder so it plays as its HDR10 base layer, and E-AC3/Atmos
+# goes to the audio HAL. RAM is: the player (~330 MB) plus its server process (110-190 MB) filled the 499 MB zram
+# swap, lmkd logged "device is low on swap and thrashing" and later killed the server, which the player reports as a
+# ConnectException to its local server. `cmd appops set <package> RUN_ANY_IN_BACKGROUND ignore` on the other
+# third-party apps installed (undo: `allow`) took swap-out during playback from ~340 pages/s to 0.
+# Not checked: HDMI picture, live channels, Bluetooth, casting. Closed afterwards: USB debugging off, authorisations
+# revoked, reboot; tools/adb-closed.py reports 5555 refused.
+#
 # TPV / Philips telemetry
 org.droidtv.candeebug                       # "DAC" analytics uploader, as on the 50PUS8517
 org.droidtv.gel                             # metrics collector running in candeebug's process
