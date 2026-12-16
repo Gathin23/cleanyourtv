@@ -1,0 +1,33 @@
+# Caixun Apollo Premium 4K (Expressluck "Apollo Premium4K TV", codename marina, MediaTek m7332), Google TV on Android 11, firmware RTMA.250416.060
+# Sold as Catsun in some shops. Same board as examples/smarttech-apollo-premium-4k (Google TV 14); this is the older Android 11 firmware,
+# with no Anoki ACR and no Android ad services packages installed.
+# Stock launcher: com.google.android.apps.tv.launcherx. Live TV: com.mediatek.wwtv.tvcenter.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/caixun-apollo-premium-4k/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/caixun-apollo-premium-4k/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# ADB: Developer options > USB debugging (network ADB answers on port 5555). When done, switch USB debugging off
+# again and check with tools/adb-closed.py <tv ip> that the port is closed.
+#
+# Status: applied 2026-12-16 with tools/disable.sh in two batches (junk, then apps) with a Home screenshot after each,
+# then rebooted: everything below stayed disabled and Wi-Fi came back on its own. Used one day so far.
+# Kept on purpose: Chromecast built-in, Google Assistant, Play Store, the phone remote service, Live TV and HDMI.
+# The factory menu (com.expressluck.facmenu, com.at.factory.*, com.cvte.tv.at) is left alone and was never opened.
+
+# Feedback reporter
+com.google.android.feedback
+
+# Store demo mode and factory test app
+fusion.android.tv.demo
+com.express.fac.test                   # Expressluck factory test; the factory menu itself is kept
+
+# Preloaded Google app
+com.google.android.play.games
+
+# Preloaded streaming apps. This set has these off; uncomment the ones you don't use
+# com.amazon.amazonvideo.livingroom    # Prime Video
+# com.wbd.stream                       # Max
+# com.apple.atve.androidtv.appletv     # Apple TV
+# com.google.android.youtube.tvmusic   # YouTube Music
+# com.mercadolibre.android.mplay_tv    # Mercado Play
+# com.iqiyi.i18n.tv                    # iQIYI
