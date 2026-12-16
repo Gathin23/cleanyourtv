@@ -288,6 +288,15 @@ final class ProSettingsHelper {
         return "";
     }
 
+    static String heroTargetKey(String pkg, String label) {
+        return (pkg == null ? "" : pkg.trim()) + "|" + (label == null ? "" : label);
+    }
+
+    static boolean shouldApplyHeroCallback(
+            String expectedKey, String currentKey, boolean destroyed, boolean heroShown) {
+        return !destroyed && heroShown && expectedKey != null && expectedKey.equals(currentKey);
+    }
+
     private static String[] splitConfigHotkeyEntry(String entry) {
         if (entry == null) return null;
         String s = entry.trim();

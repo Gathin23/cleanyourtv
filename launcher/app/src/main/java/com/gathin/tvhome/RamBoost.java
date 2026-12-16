@@ -85,7 +85,7 @@ final class RamBoost {
      */
     static void killPreviousMediaDelayed(Context ctx, String previousMediaPkg, String nextPkg) {
         if (ctx == null) return;
-        List<String> targets = SingleAppPolicy.targetsToKillOnOpen(
+        List<String> targets = SingleAppPolicy.targetsToKillOnTarget(
                 previousMediaPkg, nextPkg, ctx.getPackageName());
         if (targets.isEmpty()) return;
         Context appCtx = ctx.getApplicationContext() != null ? ctx.getApplicationContext() : ctx;

@@ -82,6 +82,13 @@ final class RemoteKeys {
                 || keyCode == KeyEvent.KEYCODE_PROG_BLUE;
     }
 
+    /** Returns true when a key event on Home should invoke the fallback hotkey handler (supports <1000 & scan). */
+    static boolean shouldDispatchHomeFallbackHotkey(
+            int keyCode, int scanCode, boolean hasMappedKey, boolean hasMappedScancode) {
+        if (hasMappedScancode) return true;
+        return hasMappedKey && ProSettingsHelper.isCapturableRemoteKey(keyCode, scanCode);
+    }
+
     /** keycode -> package, with key names resolved by Android. */
     static Map<Integer, String> parseAppKeys(String[] entries) {
         return parseAppKeys(Arrays.asList(entries), KeyEvent::keyCodeFromString);
@@ -547,13 +554,13 @@ final class RemoteKeys {
     }
 
     private static void killPreviousMediaIfSingleApp(Context ctx, String target) {
-        if (!ProPrefs.isSingleAppEnabled(ctx)) return;
+        if (!ProPrefs.isSingleAppEnabled(ctx) || SingleAppPolicy.isOverlayTarget(target)) return;
         String nextPkg = launchTargetPackage(target);
         if (nextPkg == null) return;
         String prevMedia = HomeKeyService.activeMediaPackage();
         if (prevMedia.isEmpty() && SingleAppPolicy.isMediaPackage(frontPackage)) {
             prevMedia = frontPackage;
         }
-        RamBoost.killPreviousMediaDelayed(ctx, prevMedia, nextPkg);
+        RamBoost.killPreviousMediaDelayed(ctx, prevMedia, target);
     }
 }

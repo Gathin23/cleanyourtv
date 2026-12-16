@@ -55,6 +55,13 @@ import java.util.Set;
  */
 public class HomeKeyService extends AccessibilityService {
 
+    /** True while LauncherSettingsActivity's key-capture dialog is awaiting a physical remote button. */
+    static volatile boolean capturingRemoteKey;
+
+    static boolean shouldBypassForKeyCapture(boolean capturing) {
+        return capturing;
+    }
+
     /** restore_key_services was on when the config was read: this helper is noted for ServiceRepair. */
     private boolean repairRecord;
     /** Remote buttons that should open Settings (config.xml, settings_key_scancodes and settings_key_keycodes). */
@@ -659,6 +666,9 @@ public class HomeKeyService extends AccessibilityService {
     protected boolean onKeyEvent(KeyEvent event) {
         if (pinOverlay != null && pinOverlay.isShowing()) {
             return pinOverlay.onKeyEvent(event);
+        }
+        if (shouldBypassForKeyCapture(capturingRemoteKey)) {
+            return false;
         }
         if (autoLaunchOverlay != null && autoLaunchOverlay.isShowing()
                 && event.getKeyCode() == KeyEvent.KEYCODE_BACK) {

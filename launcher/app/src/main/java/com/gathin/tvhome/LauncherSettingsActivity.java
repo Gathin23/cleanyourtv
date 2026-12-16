@@ -241,12 +241,14 @@ public final class LauncherSettingsActivity extends Activity {
     @Override
     protected void onPause() {
         super.onPause();
+        HomeKeyService.capturingRemoteKey = false;
         if (weatherPicker != null) weatherPicker.setActive(false);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        HomeKeyService.capturingRemoteKey = false;
         if (weatherPicker != null) weatherPicker.destroy();
         dismissActivePinDialog();
     }
@@ -542,21 +544,31 @@ public final class LauncherSettingsActivity extends Activity {
 
     private void showRemoteKeyCaptureDialog() {
         final boolean[] captured = {false};
+        HomeKeyService.capturingRemoteKey = true;
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(R.string.pro_hotkey_capture_title)
                 .setMessage(R.string.pro_hotkey_capture_message)
-                .setNegativeButton(android.R.string.cancel, (d, w) -> showRemoteHotkeysPicker())
+                .setNegativeButton(android.R.string.cancel, (d, w) -> {
+                    HomeKeyService.capturingRemoteKey = false;
+                    showRemoteHotkeysPicker();
+                })
+                .setOnCancelListener(d -> {
+                    HomeKeyService.capturingRemoteKey = false;
+                    showRemoteHotkeysPicker();
+                })
                 .create();
+        dialog.setOnDismissListener(d -> HomeKeyService.capturingRemoteKey = false);
         dialog.setOnKeyListener((d, keyCode, event) -> {
-            if (event == null || event.getAction() != KeyEvent.ACTION_DOWN) return false;
-            if (event.getRepeatCount() > 0 || captured[0]) return true;
+            if (event == null) return false;
             if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE
                     || keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
                     || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
                     || keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
-                    || keyCode == KeyEvent.KEYCODE_HOME) {
+                    || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER || keyCode == KeyEvent.KEYCODE_HOME) {
                 return false;
             }
+            if (event.getAction() != KeyEvent.ACTION_DOWN) return true;
+            if (event.getRepeatCount() > 0 || captured[0]) return true;
             int scanCode = event.getScanCode();
             if (!ProSettingsHelper.isCapturableRemoteKey(keyCode, scanCode)) {
                 Toast.makeText(this, R.string.pro_hotkey_capture_unsupported, Toast.LENGTH_SHORT).show();
@@ -565,6 +577,7 @@ public final class LauncherSettingsActivity extends Activity {
             String token = ProSettingsHelper.formatCapturedKeyToken(keyCode, scanCode);
             if (token.isEmpty()) return true;
             captured[0] = true;
+            HomeKeyService.capturingRemoteKey = false;
             d.dismiss();
             showHotkeyTargetPicker(token);
             return true;

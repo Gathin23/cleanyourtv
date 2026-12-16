@@ -169,6 +169,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private ImageView heroLogo;
     private boolean heroLogoEnabled = true;
     private String heroLogoKey;
+    private String heroTargetKey;
     private static final DecelerateInterpolator HERO_EASE = new DecelerateInterpolator(1.5f);
     /** config.xml cinematic_dots: false leaves the dock position dots out of the cinematic shelf. */
     private boolean heroDotsShown = true;
@@ -487,9 +488,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     };
 
     private java.util.Map<Integer, String> homeAppKeys = java.util.Collections.emptyMap();
+    private java.util.Map<Integer, String> homeAppScancodes = java.util.Collections.emptyMap();
     /** clock_format, for the race panel's session times (the TextClocks take it in onCreate). */
     private String clockFormat = "system";
     private java.util.Map<Integer, String> homeHoldAppKeys = java.util.Collections.emptyMap();
+    private java.util.Map<Integer, String> homeHoldAppScancodes = java.util.Collections.emptyMap();
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -501,12 +504,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         loadedConfig = cfg;
         ProAlarmReceiver.scheduleAll(this);
         weatherEnabled = cfg.weatherEnabled;
+        iconOnlyButtons = cfg.iconOnlyButtons;
         List<String> mergedHotkeys = RemoteKeys.mergeHotkeyEntries(
                 cfg.appKeys, ProPrefs.remoteHotkeyEntries(this));
         homeAppKeys = RemoteKeys.parseAppKeys(mergedHotkeys);
+        homeAppScancodes = RemoteKeys.parseAppScancodes(mergedHotkeys);
         clockFormat = cfg.clockFormat;
         ClockFormat.apply(getWindow().getDecorView(), clockFormat);
         homeHoldAppKeys = RemoteKeys.parseHoldAppKeys(mergedHotkeys);
+        homeHoldAppScancodes = RemoteKeys.parseHoldAppScancodes(mergedHotkeys);
         appLibrarySelection = cfg.appLibrarySelection;
         libraryOkOpens = cfg.libraryOkOpens;
         // restore_key_services: after a force stop, put back the remote's accessibility helpers that Android took
@@ -635,6 +641,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         btnWeather = findViewById(R.id.btnWeather);
         if (btnWeather != null) {
+            btnWeather.setMaxWidth(Math.round((iconOnlyButtons ? 105f : 170f) * density));
             btnWeather.setVisibility(weatherEnabled ? View.VISIBLE : View.GONE);
             if (weatherEnabled) {
                 btnWeather.setOnClickListener(v -> open(new Intent(this, WeatherActivity.class)));
@@ -1316,6 +1323,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             heroLogo.animate().cancel();
             heroLogo.setAlpha(0f);
             heroLogoKey = null;
+            heroTargetKey = null;
         }
         if (rebuild) reloadTiles();
         if (animate && entrance && animations && !reducedMotion) {
@@ -1575,14 +1583,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // A real key, not onUserInteraction: that also runs when the firmware starts Live TV over Home at power-on.
         if (event.getAction() == KeyEvent.ACTION_DOWN) HomeKeyService.keyOnHome();
         if (homeIgnoreChannelKeys && RemoteKeys.isChannelKey(event.getKeyCode())) return true;
-        // Vendor keys (TCL Netflix button, 4062) never reach the key services, only the focused window, so their
-        // "hold:" entries run here too or nowhere. Only while resumed: onPause releases Home's holds, and a DOWN
-        // taken after that would arm one nothing releases.
-        if (resumed && (event.getKeyCode() >= 1000 || RemoteKeys.isColorKey(event.getKeyCode()))
-                && RemoteKeys.handle(this, event, homeAppKeys.get(event.getKeyCode()),
-                homeHoldAppKeys.get(event.getKeyCode()))) {
-            refreshBoostPill();
-            return true;
+        // Handle hardware hotkeys on Home when filtering is paused or the firmware sends vendor keys here directly.
+        if (resumed) {
+            int keyCode = event.getKeyCode();
+            int scanCode = event.getScanCode();
+            String scanTap = homeAppScancodes.get(scanCode);
+            String scanHold = homeHoldAppScancodes.get(scanCode);
+            boolean hasScan = scanTap != null || scanHold != null;
+            String keyTap = homeAppKeys.get(keyCode);
+            String keyHold = homeHoldAppKeys.get(keyCode);
+            boolean hasKey = keyTap != null || keyHold != null;
+            if (RemoteKeys.shouldDispatchHomeFallbackHotkey(keyCode, scanCode, hasKey, hasScan)) {
+                if (hasScan && RemoteKeys.handle(this, event, scanTap, scanHold)) {
+                    refreshBoostPill();
+                    return true;
+                }
+                if (hasKey && RemoteKeys.handle(this, event, keyTap, keyHold)) {
+                    refreshBoostPill();
+                    return true;
+                }
+            }
         }
         if (handleSettingsKey(event)) return true;
         if (holdOk(event)) return true;
@@ -2064,12 +2084,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void showHero(int position, float dockTopInRoot) {
         String label = adapter.labelAt(position);
+        String targetKey = ProSettingsHelper.heroTargetKey(adapter.packageAt(position), label);
         int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - 14 * density - 26 * density - hero.getHeight();
         float logoY = Math.max(88f * density, y + (hero.getHeight() - heroLogoHeightPx()) / 2f);
-        boolean changed = !label.contentEquals(heroName.getText());
+        boolean changed = heroTargetKey == null
+                ? !label.contentEquals(heroName.getText())
+                : !targetKey.equals(heroTargetKey);
+        heroTargetKey = targetKey;
         if (cinematic && heroArtAlpha > 0f) showHeroArt(position);
-        if (heroLogoEnabled) showHeroLogo(position, logoY, changed);
 
         if (!animations || reducedMotion) {
             // Snap the shelf instead of sliding and fading it: each of those frames repaints the
@@ -2085,6 +2108,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 ambient.setAlpha(1f);
             }
             heroShown = true;
+            if (heroLogoEnabled) showHeroLogo(position, logoY, changed, targetKey);
             return;
         }
 
@@ -2101,9 +2125,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 ambient.animate().alpha(1f).setDuration(600).start();
             }
             heroShown = true;
+            if (heroLogoEnabled) showHeroLogo(position, logoY, false, targetKey);
         } else if (changed) {
-            if (advancedEffects) hero.animate().cancel();
+            hero.animate().cancel();
+            if (heroLogoEnabled) showHeroLogo(position, logoY, true, targetKey);
+            final String expectedKey = targetKey;
             hero.animate().alpha(0f).translationX(-12 * density).setDuration(120).withEndAction(() -> {
+                if (!ProSettingsHelper.shouldApplyHeroCallback(expectedKey, heroTargetKey, isDestroyed(), heroShown)) {
+                    return;
+                }
                 fillHero(position, label);
                 hero.setY(y);
                 hero.setTranslationX(12 * density);
@@ -2122,13 +2152,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 }).start();
             }
         } else {
+            hero.animate().cancel();
+            fillHero(position, label);
             hero.setY(y);
+            hero.setTranslationX(0f);
             // onPause cancels the fade-ins, and a second Home during one lands on the same tile, which starts none:
             // finish them, or the shelf and the glow stay dim until focus moves to another app.
             if (hero.getAlpha() < 1f) hero.animate().alpha(1f).setDuration(260).start();
             if (ambientGlow && color == ambientColor && ambient.getAlpha() < 1f) {
                 ambient.animate().alpha(1f).setDuration(600).start();
             }
+            if (heroLogoEnabled) showHeroLogo(position, logoY, false, targetKey);
         }
     }
 
@@ -2144,10 +2178,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         return heroLogo.getHeight() > 0 ? heroLogo.getHeight() : Math.round(118f * density);
     }
 
-    private void showHeroLogo(int position, float y, boolean changed) {
+    private void showHeroLogo(int position, float y, boolean changed, String targetKey) {
         if (!heroLogoEnabled || heroLogo.getVisibility() != View.VISIBLE) return;
+        heroLogo.animate().cancel();
         if (!animations || reducedMotion) {
-            heroLogo.animate().cancel();
             bindHeroLogo(position);
             heroLogo.setY(y);
             heroLogo.setTranslationX(0f);
@@ -2156,28 +2190,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             heroLogo.setAlpha(1f);
             return;
         }
-        if (!heroShown) {
-            heroLogo.animate().cancel();
+        if (heroLogo.getAlpha() == 0f || !changed) {
             bindHeroLogo(position);
             heroLogo.setY(y);
             heroLogo.setTranslationX(0f);
             heroLogo.setScaleX(1f);
             heroLogo.setScaleY(1f);
-            heroLogo.animate().alpha(1f).setDuration(220).start();
-        } else if (changed) {
-            if (advancedEffects) heroLogo.animate().cancel();
+            if (heroLogo.getAlpha() < 1f) heroLogo.animate().alpha(1f).setDuration(220).start();
+        } else {
+            final String expectedKey = targetKey;
             heroLogo.animate().alpha(0f).translationX(12f * density).scaleX(0.95f).scaleY(0.95f)
                     .setDuration(100).withEndAction(() -> {
-                        if (isDestroyed() || !heroShown) return;
+                        if (!ProSettingsHelper.shouldApplyHeroCallback(
+                                expectedKey, heroTargetKey, isDestroyed(), heroShown)) {
+                            return;
+                        }
                         bindHeroLogo(position);
                         heroLogo.setY(y);
                         heroLogo.setTranslationX(-12f * density);
                         heroLogo.animate().alpha(1f).translationX(0f).scaleX(1f).scaleY(1f)
                                 .setDuration(180).setInterpolator(HERO_EASE).start();
                     }).start();
-        } else {
-            heroLogo.setY(y);
-            if (heroLogo.getAlpha() < 1f) heroLogo.animate().alpha(1f).setDuration(220).start();
         }
     }
 
@@ -2403,6 +2436,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroLogo.animate().cancel();
         heroLogo.setAlpha(0f);
         heroLogoKey = null;
+        heroTargetKey = null;
         heroShown = false;
         if (!ambientGlow) return;
         if (!animations || reducedMotion) {
@@ -2433,9 +2467,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         ambient.animate().cancel();
         heroArt.animate().cancel();
         heroLogo.animate().cancel();
-        heroLogo.animate().cancel();
         heroShown = false;
         heroLogoKey = null;
+        heroTargetKey = null;
         if (animations && !reducedMotion) {
             hero.animate().alpha(0f).setDuration(160).start();
             if (ambientGlow) ambient.animate().alpha(0f).setDuration(300).start();
@@ -2518,9 +2552,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     private void applyWeatherBadge(WeatherClient.Report r, WeatherClient.Location loc, WeatherClient.Options opt) {
         if (btnWeather == null) return;
-        btnWeather.setText(WeatherClient.shortPillText(this, r, opt.fahrenheit));
+        String full = WeatherClient.shortPillText(this, r, opt.fahrenheit);
+        btnWeather.setText(WeatherClient.formatTopPillText(iconOnlyButtons, r.tempC, opt.fahrenheit, full));
         btnWeather.setCompoundDrawablesRelativeWithIntrinsicBounds(WeatherClient.iconRes(r.code, r.day), 0, 0, 0);
-        btnWeather.setContentDescription(loc.city + ", " + btnWeather.getText());
+        btnWeather.setContentDescription(loc.city + ", " + full);
     }
 
     // ---- optional system stats (config.xml show_stats) --------------------------------------------

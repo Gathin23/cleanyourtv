@@ -69,4 +69,16 @@ public class TileFitTest {
         assertTrue(AppAdapter.tileWidthPx(INNER, GRID_H, 4, 1, false, true, D)
                 > AppAdapter.tileWidthPx(INNER, GRID_H, 4, 1, true, true, D));
     }
+
+    @Test
+    public void focusedTileAtActualZoomPlusGlassFitsInsideCellAcrossFourToSixColumns() {
+        for (int cols : new int[]{4, 5, 6}) {
+            int w = AppAdapter.tileWidthPx(INNER, cols, D);
+            float scale = AppAdapter.focusScale(true, true, cols);
+            float occupiedPx = w * scale + 12f * D;
+            float cellPx = INNER / (float) cols;
+            assertTrue("cols=" + cols + " occupied=" + occupiedPx + " > cell=" + cellPx,
+                    occupiedPx <= cellPx + 0.5f);
+        }
+    }
 }

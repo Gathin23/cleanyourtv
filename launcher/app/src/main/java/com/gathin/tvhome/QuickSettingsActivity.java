@@ -2,6 +2,7 @@ package com.gathin.tvhome;
 
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.provider.Settings;
@@ -54,6 +55,10 @@ public final class QuickSettingsActivity extends Activity {
         rows.getChildAt(0).requestFocus();
     }
 
+    static boolean shouldBindQuickWeather(boolean weatherEnabled) {
+        return weatherEnabled;
+    }
+
     private void bindQuickHeader() {
         View header = findViewById(R.id.quickHeader);
         ImageView weatherIcon = findViewById(R.id.quickWeatherIcon);
@@ -61,6 +66,13 @@ public final class QuickSettingsActivity extends Activity {
         if (header == null || weatherIcon == null || weatherText == null) return;
         Config cfg = Config.load(this);
         ClockFormat.apply(header, cfg.clockFormat);
+        if (!shouldBindQuickWeather(cfg.weatherEnabled)) {
+            weatherIcon.setVisibility(View.GONE);
+            weatherText.setVisibility(View.GONE);
+            return;
+        }
+        weatherIcon.setVisibility(View.VISIBLE);
+        weatherText.setVisibility(View.VISIBLE);
         WeatherClient.Location loc = WeatherClient.effectiveLocation(this, cfg);
         WeatherClient.Options opt = WeatherClient.readOptions(this);
         WeatherClient.Report cached = WeatherClient.readCached(
@@ -71,14 +83,20 @@ public final class QuickSettingsActivity extends Activity {
         }
         weatherIcon.setImageResource(R.drawable.ic_weather_partly_cloudy);
         weatherText.setText(WeatherClient.formatQuickHeaderSummary(null, opt.fahrenheit, "", loc.city));
+        final Context appCtx = getApplicationContext();
+        final java.lang.ref.WeakReference<QuickSettingsActivity> selfRef =
+                new java.lang.ref.WeakReference<>(this);
         Thread fetch = new Thread(() -> {
             try {
                 WeatherClient.Report fresh = WeatherClient.fetch(
                         loc.latitude, loc.longitude, opt.forecastDays);
-                WeatherClient.saveCached(this, loc.latitude, loc.longitude, fresh);
-                runOnUiThread(() -> {
-                    if (!isFinishing() && !isDestroyed()) {
-                        renderQuickWeather(weatherIcon, weatherText, fresh, opt, loc.city);
+                WeatherClient.saveCached(appCtx, loc.latitude, loc.longitude, fresh);
+                QuickSettingsActivity act = selfRef.get();
+                if (act == null || act.isFinishing() || act.isDestroyed()) return;
+                act.runOnUiThread(() -> {
+                    QuickSettingsActivity target = selfRef.get();
+                    if (target != null && !target.isFinishing() && !target.isDestroyed()) {
+                        target.renderQuickWeather(weatherIcon, weatherText, fresh, opt, loc.city);
                     }
                 });
             } catch (Exception ignored) {

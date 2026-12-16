@@ -104,19 +104,21 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         }
     }
 
-    static final float FOCUS_SCALE = 1.10f;
+    static final float FOCUS_SCALE = 1.18f;
+    static final float FOCUS_SCALE_SIX_PLUS = 1.16f;
     /** Design size of a tile (dp); tiles shrink from here when the columns don't fit, see tileWidthPx. */
     static final float DESIGN_W_DP = 180f, DESIGN_H_DP = 101f;
 
     /**
-     * Tile width for a grid of this inner width: the cell minus room for the focus zoom and the glass
-     * highlight, capped at the design size so 4 columns on a 1080p TV look exactly as before.
+     * Tile width for a grid of this inner width: the cell minus room for the active focus zoom and the glass
+     * highlight, capped at the design size so tiles keep clear spacing even at 1.18x/1.16x zoom.
      */
     static int tileWidthPx(int innerWidthPx, int columns, float density) {
         int design = Math.round(DESIGN_W_DP * density);
         if (innerWidthPx <= 0 || columns <= 0) return design;
         int cell = innerWidthPx / columns;
-        int fit = (int) ((cell - 12 * density) / FOCUS_SCALE);
+        float scale = columns >= 6 ? FOCUS_SCALE_SIX_PLUS : FOCUS_SCALE;
+        int fit = (int) ((cell - 12 * density) / scale);
         return Math.max(Math.round(80 * density), Math.min(design, fit));
     }
 
@@ -139,7 +141,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
      * row. The plain grid fits more rows on the screen, and with item_app.xml's roomier spacing the tiles came
      * out small with wide gaps between them.
      */
-    static final float COMPACT_ITEM_EXTRA_DP = 4 + 4 + 4 + 20;
+    static final float COMPACT_ITEM_EXTRA_DP = 4 + 6 + 4 + 20;
     static final float COMPACT_BOTTOM_ROOM_DP = 16;
 
     /** item_app.xml: 8dp padding above and below, a 7dp gap and the 22dp name label under the tile. */
@@ -433,7 +435,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         View name = v.findViewById(R.id.name);
         ViewGroup.MarginLayoutParams nameLp = (ViewGroup.MarginLayoutParams) name.getLayoutParams();
         nameLp.width = w;
-        nameLp.topMargin = h + Math.round((dockRow ? 7 : 4) * density);
+        nameLp.topMargin = h + Math.round((dockRow ? 10 : 6) * density);
         if (!dockRow) {
             // Compact spacing (COMPACT_ITEM_EXTRA_DP): 4dp item padding and a 20dp name instead of 8dp and 22dp.
             nameLp.height = Math.round(20 * density);
@@ -707,7 +709,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
 
     static float focusScale(boolean animations, boolean advancedEffects, int columns) {
         if (!animations) return 1f;
-        if (advancedEffects) return columns >= 6 ? 1.16f : 1.18f;
+        if (advancedEffects) return columns >= 6 ? FOCUS_SCALE_SIX_PLUS : FOCUS_SCALE;
         return 1.14f;
     }
 
@@ -715,7 +717,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         return focusScale(animations, advancedEffects, dockSize);
     }
 
-    /** A vivid colour resolved from brand table, light-banner icon fallback, or banner sampling; cached per entry. */
+    /** A vivid colour resolved from brand table, lazy light-banner icon fallback, or banner sampling. */
     int ambientColorAt(int position) {
         if (position < 0 || position >= items.size()) return 0xFF444444;
         Entry e = items.get(position);
@@ -729,13 +731,24 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 int[] px = samplePixels(e.banner, 32);
                 int bannerColor = vividColorFromPixels(px);
                 boolean lightBanner = BrandColors.isMostlyLightOrNeutral(px);
-                int iconColor = lightBanner ? dominantColor(e.icon) : 0;
-                e.ambient = BrandColors.resolveAccent(e.pkg, bannerColor, iconColor, lightBanner);
+                int iconColor = e.icon != null && lightBanner ? dominantColor(e.icon) : 0;
+                e.ambient = BrandColors.resolveAccentWithLazyIcon(
+                        e.pkg, bannerColor, iconColor, lightBanner,
+                        () -> dominantColor(loadAppIconUnretained(ctx.getPackageManager(), e.pkg)));
             } else {
                 e.ambient = vividColor(e.icon);
             }
         }
         return e.ambient;
+    }
+
+    private static Drawable loadAppIconUnretained(PackageManager pm, String pkg) {
+        if (pm == null || pkg == null || pkg.isEmpty()) return null;
+        try {
+            return pm.getApplicationIcon(pkg);
+        } catch (PackageManager.NameNotFoundException | RuntimeException ignored) {
+            return null;
+        }
     }
 
     /** Draws {@code live} into an {@code n x n} ARGB buffer without altering bounds on the original drawable. */
@@ -1031,7 +1044,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     // Same place as the full motion's slide ends: the layout's -6dp is only its starting point, and
                     // left there the name overlaps the zoomed tile.
                     // Only on focus: snapping it back to -6dp while it fades out would jump it up over the tile.
-                    if (focused) name.setTranslationY(density * 4f);
+                    if (focused) name.setTranslationY(density * (focusScale > 1.14f ? 7f : 4f));
                 } else {
                     view.animate().scaleX(s).scaleY(s)
                             .translationY(focused && advancedEffects && !inDock ? -4f * density : 0f)
@@ -1045,7 +1058,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                                 .setDuration(focused ? 200 : 150).start();
                     }
                     name.animate().alpha(focused ? 1f : restNameAlpha)
-                            .translationY(focused ? density * 4f : -density * 6f)
+                            .translationY(focused ? density * (focusScale > 1.14f ? 7f : 4f) : -density * 6f)
                             .setDuration(focused ? 180 : 140).start();
                 }
                 int pos = getBindingAdapterPosition();

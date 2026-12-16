@@ -189,4 +189,26 @@ public class LauncherSettingsHelperTest {
         assertEquals(Arrays.asList("4062", "4168", "4020", "4065", "4159", "4103"),
                 ProSettingsHelper.collectEditableHotkeyKeys(Collections.emptyMap(), Collections.emptyList()));
     }
+
+    @Test
+    public void heroTargetKeyAndCallbackGuardPreventStaleRapidFocusRace() {
+        String mytv = ProSettingsHelper.heroTargetKey("vn.mytvnet.b2cott", "MyTV");
+        String youtube = ProSettingsHelper.heroTargetKey("com.google.android.youtube.tv", "YouTube");
+        assertTrue(ProSettingsHelper.shouldApplyHeroCallback(mytv, mytv, false, true));
+        assertFalse(ProSettingsHelper.shouldApplyHeroCallback(youtube, mytv, false, true));
+        assertFalse(ProSettingsHelper.shouldApplyHeroCallback(mytv, mytv, true, true));
+        assertFalse(ProSettingsHelper.shouldApplyHeroCallback(mytv, mytv, false, false));
+    }
+
+    @Test
+    public void homeFallbackAndCaptureBypassHonorNonNavKeysAndScancodes() {
+        assertTrue(RemoteKeys.shouldDispatchHomeFallbackHotkey(265, 0, true, false));
+        assertTrue(RemoteKeys.shouldDispatchHomeFallbackHotkey(191, 0, true, false));
+        assertTrue(RemoteKeys.shouldDispatchHomeFallbackHotkey(4062, 0, true, false));
+        assertTrue(RemoteKeys.shouldDispatchHomeFallbackHotkey(KeyEvent.KEYCODE_UNKNOWN, 490, false, true));
+        assertFalse(RemoteKeys.shouldDispatchHomeFallbackHotkey(KeyEvent.KEYCODE_DPAD_CENTER, 0, true, false));
+        assertFalse(RemoteKeys.shouldDispatchHomeFallbackHotkey(4062, 0, false, false));
+        assertTrue(HomeKeyService.shouldBypassForKeyCapture(true));
+        assertFalse(HomeKeyService.shouldBypassForKeyCapture(false));
+    }
 }

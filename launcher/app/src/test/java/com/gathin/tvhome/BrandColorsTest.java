@@ -59,4 +59,32 @@ public class BrandColorsTest {
         assertEquals(0xFF0284C7,
                 BrandColors.resolveAccent("com.custom.app", 0xFF0284C7, 0xFF6E6E73, true));
     }
+
+    @Test
+    public void resolveAccentUsesLazyIconColorWhenLightBannerHasNullEntryIcon() {
+        final int[] calls = {0};
+        // Uncurated app with light banner and deferred icon should lazily inspect icon color once
+        assertEquals(0xFF16A34A,
+                BrandColors.resolveAccentWithLazyIcon("com.custom.vietnamtv", 0xFF38BDF8, 0, true, () -> {
+                    calls[0]++;
+                    return 0xFF16A34A;
+                }));
+        assertEquals(1, calls[0]);
+
+        // Known curated package never invokes lazy icon supplier
+        assertEquals(0xFFF59E0B,
+                BrandColors.resolveAccentWithLazyIcon("vn.mytvnet.b2cott", 0xFF0055FF, 0, true, () -> {
+                    calls[0]++;
+                    return 0xFF16A34A;
+                }));
+        assertEquals(1, calls[0]);
+
+        // Vivid dark banner never invokes lazy icon supplier
+        assertEquals(0xFF9333EA,
+                BrandColors.resolveAccentWithLazyIcon("com.custom.dark", 0xFF9333EA, 0, false, () -> {
+                    calls[0]++;
+                    return 0xFF16A34A;
+                }));
+        assertEquals(1, calls[0]);
+    }
 }

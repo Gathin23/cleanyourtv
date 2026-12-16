@@ -164,4 +164,23 @@ public class ProPrefsTest {
         assertEquals(Arrays.asList("com.google.android.youtube.tv", "com.tcl.browser"),
                 Arrays.asList(normalized.toArray(new String[0])));
     }
+
+    @Test
+    public void themeSyncResetKeysCoverAllUserProOverridesButPreserveRuntimeState() {
+        List<String> resetKeys = Arrays.asList(ProPrefs.THEME_RESET_PREF_KEYS);
+        assertTrue(resetKeys.contains(ProPrefs.KEY_PIN_LOCK_ENABLED));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_PIN_LOCK_CODE));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_PIN_LOCK_START_MIN));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_PIN_LOCK_END_MIN));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_AUTO_LAUNCH_ENABLED));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_AUTO_LAUNCH_TIME_MIN));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_AUTO_LAUNCH_PACKAGE));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_SINGLE_APP_MODE));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_BOOST_PILL));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_LOCKED_APPS));
+        assertTrue(resetKeys.contains(ProPrefs.KEY_HOTKEYS));
+        assertFalse(resetKeys.contains(ProPrefs.KEY_PIN_UNLOCKED_WINDOW));
+        assertFalse(resetKeys.contains(ProPrefs.KEY_AUTO_LAUNCH_DONE_DATE));
+        assertFalse(resetKeys.contains(ProPrefs.KEY_SLEEP_UNTIL_MS));
+    }
 }

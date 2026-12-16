@@ -47,6 +47,31 @@ public final class SingleAppPolicy {
         return pkg != null && pkg.startsWith(MYTV_SHORTCUT_PREFIX);
     }
 
+    /** Returns {@code true} for translucent overlay screens like Quick Settings that must not kill active media. */
+    public static boolean isOverlayTarget(String target) {
+        if (target == null) return false;
+        String clean = target.trim();
+        return clean.equals(".QuickSettingsActivity") || clean.endsWith("/.QuickSettingsActivity");
+    }
+
+    /**
+     * Activity/component-aware overload of {@link #targetsToKillOnOpen(String, String, String)}
+     * that preserves active media when launching overlay screens such as Quick Settings.
+     */
+    public static List<String> targetsToKillOnTarget(
+            String previousMediaPkg, String nextTarget, String launcherPkg) {
+        if (isOverlayTarget(nextTarget)) {
+            return Collections.emptyList();
+        }
+        String clean = nextTarget == null ? "" : nextTarget.trim();
+        String nextPkg = clean;
+        if (!clean.startsWith("input:")) {
+            int slash = clean.indexOf('/');
+            if (slash > 0) nextPkg = clean.substring(0, slash).trim();
+        }
+        return targetsToKillOnOpen(previousMediaPkg, nextPkg, launcherPkg);
+    }
+
     /**
      * Returns the packages to stop when transitioning from {@code previousMediaPkg} to
      * {@code nextPkg}. Never targets {@code launcherPkg}, {@link #PROTECTED_SYSTEM},

@@ -425,6 +425,11 @@ final class WeatherClient {
         return degrees(celsius, fahrenheit) + (fahrenheit ? "°F" : "°C");
     }
 
+    static String formatTopPillText(
+            boolean iconOnly, double celsius, boolean fahrenheit, String fullPillText) {
+        return iconOnly ? compactTempText(celsius, fahrenheit) : fullPillText;
+    }
+
     static String formatQuickHeaderSummary(Integer tempDeg, boolean fahrenheit, String skyLabel, String city) {
         String sky = skyLabel == null ? "" : skyLabel.trim();
         String place = city == null ? "" : city.trim();

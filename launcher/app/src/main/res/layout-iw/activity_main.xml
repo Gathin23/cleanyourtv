@@ -235,7 +235,8 @@
                     <TextView
                         android:id="@+id/shamsiDate"
                         android:gravity="right"
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
+                        android:maxWidth="240dp"
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:ellipsize="end"
@@ -250,6 +251,7 @@
                         android:id="@+id/date"
                         android:gravity="right"
                         android:layout_width="wrap_content"
+                        android:maxWidth="280dp"
                         android:layout_height="wrap_content"
                         android:singleLine="true"
                         android:ellipsize="end"
@@ -265,7 +267,8 @@
                         <TextView
                             android:id="@+id/lunarDate"
                             android:gravity="right"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
+                            android:maxWidth="280dp"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="6dp"
                             android:singleLine="true"

@@ -45,6 +45,7 @@
   "show_library_pill": true,
   "lunar_date": true,
   "lunar_utc_offset": 7,
+  "date_below_clock": true,
   "show_stats": true,
   "weather_enabled": true,
   "weather_city": "TP. Hồ Chí Minh",

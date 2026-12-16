@@ -43,6 +43,21 @@ final class ProPrefs {
     static final String KEY_AUTO_LAUNCH_DONE_DATE = "pro_auto_launch_done_date";
     static final String KEY_SLEEP_UNTIL_MS = "pro_sleep_until_ms";
 
+    /** User-configured Pro overrides cleared when an explicit theme push updates theme_revision. */
+    static final String[] THEME_RESET_PREF_KEYS = {
+            KEY_PIN_LOCK_ENABLED,
+            KEY_PIN_LOCK_CODE,
+            KEY_PIN_LOCK_START_MIN,
+            KEY_PIN_LOCK_END_MIN,
+            KEY_AUTO_LAUNCH_ENABLED,
+            KEY_AUTO_LAUNCH_TIME_MIN,
+            KEY_AUTO_LAUNCH_PACKAGE,
+            KEY_SINGLE_APP_MODE,
+            KEY_BOOST_PILL,
+            KEY_LOCKED_APPS,
+            KEY_HOTKEYS
+    };
+
     private static final String THEME_PREFIX = "theme_";
     private static final String DIRTY_PREFIX = "de_dirty_";
 

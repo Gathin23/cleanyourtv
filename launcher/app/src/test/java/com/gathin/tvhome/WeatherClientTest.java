@@ -1,8 +1,10 @@
 package com.gathin.tvhome;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
@@ -71,5 +73,17 @@ public class WeatherClientTest {
         assertEquals("TP. Hồ Chí Minh",
                 WeatherClient.formatQuickHeaderSummary(null, false, "", "TP. Hồ Chí Minh"));
         assertEquals("", WeatherClient.formatQuickHeaderSummary(null, false, null, null));
+    }
+
+    @Test
+    public void topPillDisplayAndQuickWeatherEnabledPolicy() {
+        assertEquals("31°C",
+                WeatherClient.formatTopPillText(true, 31.2, false, "31°C · Nhiều mây"));
+        assertEquals("88°F",
+                WeatherClient.formatTopPillText(true, 31.0, true, "88°F · Cloudy"));
+        assertEquals("31°C · Nhiều mây",
+                WeatherClient.formatTopPillText(false, 31.2, false, "31°C · Nhiều mây"));
+        assertFalse(QuickSettingsActivity.shouldBindQuickWeather(false));
+        assertTrue(QuickSettingsActivity.shouldBindQuickWeather(true));
     }
 }

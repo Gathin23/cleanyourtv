@@ -3,6 +3,7 @@ package com.gathin.tvhome;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.IntSupplier;
 
 /**
  * Curated brand accents and light-banner fallback logic so white/neutral TV banners (e.g. MyTV, YouTube)
@@ -61,16 +62,30 @@ final class BrandColors {
 
     /** Resolves the best ambient/highlight ARGB accent for an app tile. */
     static int resolveAccent(String pkg, int bannerColor, int iconColor, boolean bannerMostlyLight) {
+        return resolveAccentWithLazyIcon(pkg, bannerColor, iconColor, bannerMostlyLight, null);
+    }
+
+    /** Resolves accent using a lazy icon color supplier only when needed (curated unknown + light banner). */
+    static int resolveAccentWithLazyIcon(
+            String pkg,
+            int bannerColor,
+            int iconColor,
+            boolean bannerMostlyLight,
+            IntSupplier lazyIconSupplier) {
         int brand = brandColorForPackage(pkg);
         if (brand != 0) return brand;
 
-        boolean usefulIcon = !isNeutralColor(iconColor);
+        int resolvedIcon = iconColor;
+        if (bannerMostlyLight && isNeutralColor(resolvedIcon) && lazyIconSupplier != null) {
+            resolvedIcon = lazyIconSupplier.getAsInt();
+        }
+        boolean usefulIcon = !isNeutralColor(resolvedIcon);
         boolean usefulBanner = !isNeutralColor(bannerColor);
-        if (bannerMostlyLight && usefulIcon) return iconColor;
+        if (bannerMostlyLight && usefulIcon) return resolvedIcon;
         if (usefulBanner && !bannerMostlyLight) return bannerColor;
-        if (usefulIcon) return iconColor;
+        if (usefulIcon) return resolvedIcon;
         if (usefulBanner) return bannerColor;
-        return bannerColor != 0 ? bannerColor : (iconColor != 0 ? iconColor : FALLBACK_DARK);
+        return bannerColor != 0 ? bannerColor : (resolvedIcon != 0 ? resolvedIcon : FALLBACK_DARK);
     }
 
     private static boolean isLightOrNeutralPixel(int argb) {

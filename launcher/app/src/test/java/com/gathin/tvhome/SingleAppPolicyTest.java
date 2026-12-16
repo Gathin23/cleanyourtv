@@ -82,4 +82,19 @@ public class SingleAppPolicyTest {
         assertEquals(Collections.singletonList(YOUTUBE),
                 SingleAppPolicy.targetsToKillOnOpen(YOUTUBE, "com.antigem.ch.vtv1", LAUNCHER));
     }
+
+    @Test
+    public void overlayTargetsLikeQuickSettingsNeverKillBackgroundMedia() {
+        assertTrue(SingleAppPolicy.isOverlayTarget("com.gathin.tvhome/.QuickSettingsActivity"));
+        assertTrue(SingleAppPolicy.isOverlayTarget(".QuickSettingsActivity"));
+        assertFalse(SingleAppPolicy.isOverlayTarget("com.gathin.tvhome/.MainActivity"));
+        assertFalse(SingleAppPolicy.isOverlayTarget(YOUTUBE));
+
+        assertEquals(Collections.emptyList(),
+                SingleAppPolicy.targetsToKillOnTarget(MYTV, "com.gathin.tvhome/.QuickSettingsActivity", LAUNCHER));
+        assertEquals(Collections.emptyList(),
+                SingleAppPolicy.targetsToKillOnTarget(YOUTUBE, ".QuickSettingsActivity", LAUNCHER));
+        assertEquals(Collections.singletonList(YOUTUBE),
+                SingleAppPolicy.targetsToKillOnTarget(YOUTUBE, "net.fptplay.ottbox/.MainActivity", LAUNCHER));
+    }
 }
