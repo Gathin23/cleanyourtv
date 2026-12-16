@@ -1,0 +1,77 @@
+# Xiaomi TV A Pro 43" 4K (MiTV-MZTU0, codename river, MediaTek), Google TV on Android 14 (SDK 34),
+# firmware UKN1.240806.017.V816.0.26.6.4.7.URTMIXM, 1.8 GB RAM.
+# Same product code (MiTV-MZTU0 / river) as examples/xiaomi-tv-a-pro-2026 (55"/75"), but this is the
+# 43-inch 4K unit with its own firmware and remote; see README.md for the key map and launcher handover.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/xiaomi-tv-a-pro-43-4k/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/xiaomi-tv-a-pro-43-4k/debloat.txt com.google.android.apps.tv.launcherx
+# Check after a firmware update: TV_HOST=<tv ip> tools/venv/bin/python -I tools/check.py examples/xiaomi-tv-a-pro-43-4k/debloat.txt
+#
+# Stock launcher: com.google.android.apps.tv.launcherx (disabled by launcher/build-and-install.sh after
+#   CleanYourTV is Home; not on an active line here).
+# Live TV app: com.mitv.livetv (set as live_tv_package in config.json; the Inputs menu's Live TV row, the
+#   EPG button and the LIVE TV tile all use it).
+# Already disabled at the factory: com.iwedia.tvinput, com.mediatek.dtv.tvinput.atsctuner,
+#   com.mediatek.dtv.tvinput.isdbtuner (left alone).
+#
+# Keep (TV needs them): mitv.service and com.mitv.overseaservice (remote keys, Netflix/Prime buttons,
+#   Bluetooth remote); com.mediatek.* (tv.agent, tis, tuners, AirPlay/Miracast); com.mitv.livetv;
+#   com.mi.bluetooth; com.mitv.setup; com.xiaomi.android.tvsetup.partnercustomizer; com.xiaomi.mitv.scenemode.
+# Keep (apps this unit uses): com.mitv.gallery + com.mitv.videoplayer + com.xiaomi.mitv.mediaexplorer (USB
+#   media), com.google.android.apps.mediashell (Google Cast), com.xiaomi.mi_connect_service, Netflix, YouTube,
+#   Vidio, Amazon Prime Video, Google Play Store and GMS.
+# Kept by choice: the three firmware updaters (com.xiaomi.mitv.updateservice, com.mitv.upgrader,
+#   com.mediatek.tv.systemupdater), Google Assistant (com.google.android.katniss) and Gboard.
+# Re-enabled during the session: com.mitv.overseaservice, com.xiaomi.android.tvsetup.partnercustomizer,
+#   com.mitv.gallery, com.mitv.videoplayer, com.xiaomi.mitv.mediaexplorer and Amazon Prime Video.
+#
+# Google TV 14 Home quirk (same as examples/xiaomi-tv-a-pro-2026): HOME is resolved by intent priority.
+#   Disabling launcherx alone lets setupwraith's RecoveryActivity take Home (system_server crash-loop).
+#   On the TV, forget and re-join the saved Wi-Fi in Settings first so the network belongs to
+#   android.uid.system (check: dumpsys wifi | grep -o 'cname=[^ ]*'); then disable setupwraith, install the
+#   launcher (STOCK_LAUNCHER=com.google.android.apps.tv.launcherx INPUT_KEY_SERVICE=1 HOME_KEY_SERVICE=1
+#   launcher/build-and-install.sh), and confirm Home stays on com.gathin.tvhome after a reboot.
+#
+# ADB: open Developer options > ADB/Network debugging (or Wireless debugging); close the same toggle when
+#   done and run tools/adb-closed.py <tv ip> - port 5555 is plaintext.
+#
+# Rebooted once after applying (2026-12-16) with CleanYourTV as Home: all 15 active entries and the 10
+#   commented optional ones stayed disabled, Home resolved to com.gathin.tvhome, Wi-Fi came back on its own,
+#   InputKeyService and HomeKeyService stayed bound, and Google Cast, AirPlay and Mi Connect were still running.
+
+# Xiaomi + Google telemetry
+com.miui.tv.analytics
+com.xiaomi.statistic
+com.xiaomi.tvqs.overseas.y24           # quality-stats uploader
+com.google.android.feedback
+
+# PatchWall / "Mi Home" tab, content rows, promos
+com.mitv.tvhome.atv                    # PatchWall
+com.mitv.tvhome.michannel
+com.mitv.tvhome.mitvplus               # Mi TV+ FAST channels
+com.mitv.tvhome.oemtab                 # the "Mi Home" tab injected into Google TV home
+com.xm.webcontent
+android.autoinstalls.config.google.gtvpai   # Play auto-install of partner apps
+
+# Xiaomi background service
+com.xiaomi.mitv.tvmanager              # "TV Manager" cleaner / booster
+
+# Google TV setup wizard: disable only after the saved Wi-Fi was forgotten and re-joined, see the header
+com.google.android.tungsten.setupwraith
+
+# Preloaded apps / personal choice (this unit does not use these; uncomment if you do)
+com.google.android.play.games
+com.xiaomi.mimusic2                    # Mi Music
+com.google.android.youtube.tvmusic      # YouTube Music
+
+# Optional: this unit also disabled the entries below after the reboot check above; uncomment to match it.
+#   com.google.android.apps.tv.dreamx      # Google ambient screensaver (switch to the Clock dream first)
+#   com.mitv.toolhouse                     # Xiaomi tool box
+#   com.xiaomo.tv.milegal                  # Xiaomi legal pages
+#   com.android.printspooler               # print service
+#   com.google.android.syncadapters.calendar
+#   com.android.tv.feedbackconsent         # feedback consent prompt
+#   com.android.healthconnect.controller   # Health Connect
+#   com.android.dynsystem                  # Dynamic System Updates installer
+#   com.google.android.partnersetup        # partner setup leftover
+#   com.android.dreams.basic               # basic colour screensaver

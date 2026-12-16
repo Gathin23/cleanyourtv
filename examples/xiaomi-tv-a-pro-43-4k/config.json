@@ -1,0 +1,13 @@
+{
+  "live_tv_package": "com.mitv.livetv",
+  "app_library": true,
+  "volume_pauses_filter": true,
+  "app_keys": [
+    "190:com.google.android.youtube.tv",
+    "KEYCODE_TV_INPUT:inputs",
+    "KEYCODE_GUIDE:guide:com.mitv.livetv",
+    "KEYCODE_MACRO_1:library",
+    "KEYCODE_PROG_GREEN:screensaver",
+    "scan:174:home"
+  ]
+}
