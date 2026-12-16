@@ -22,8 +22,8 @@ The list and the bullet are read with the helpers in tests/test_g10_mic_bridge.p
 bullet's prose can be rewritten without touching this file.
 
 The grep and the walk around it read `examples/*/debloat.txt` until now, and a folder may ship a second
-list beside it: eight do (debloat-keep-cast.txt twice, debloat-65u7esg.txt, debloat-32-inch.txt,
-debloat-extra.txt, debloat-display-only.txt twice, debloat-75t8c-eu.txt), each applied with the same
+list beside it (debloat-keep-cast.txt, debloat-65u7esg.txt, debloat-32-inch.txt, debloat-extra.txt,
+debloat-display-only.txt, debloat-75t8c-eu.txt and others), each applied with the same
 tools/disable.sh, and the EU 75T8C one already carries the mirror of this warning on its katniss line
 ("comment out to keep the mic button"). A second list that turns the bridge off answered "not in the set"
 to the reader, and the walk that models the grep could not see it either, because both stopped at the

@@ -10,7 +10,7 @@ Undo line passed nothing.
 Only restore commands for the folder's own list are compared, in the bash and PowerShell forms.
 
 A folder can hold a second list beside debloat.txt (debloat-keep-cast.txt, debloat-65u7esg.txt,
-debloat-32-inch.txt, debloat-extra.txt, debloat-display-only.txt x2, debloat-75t8c-eu.txt), and
+debloat-32-inch.txt, debloat-extra.txt, debloat-display-only.txt, debloat-75t8c-eu.txt and others), and
 tools/disable.sh and restore.sh take one like any other, so the README's way back from that list is
 the same rule on the same terms. This walk read debloat.txt alone, so a README that sent an owner to
 restore.sh with a second list and a different stock launcher than that list's own Undo line was quiet -
@@ -113,7 +113,7 @@ class FolderUndoAgreesTest(unittest.TestCase):
             self.assertEqual((1, []), disagreements(root))
 
     def test_the_sweep_reads_every_list_a_folder_ships(self):
-        # Eight folders ship a second list, which restore.sh takes like the first: a walk back to
+        # Folders ship a second list, which restore.sh takes like the first: a walk back to
         # */debloat.txt alone stops holding the README's way back from them.
         read = lists(ROOT)
         seconds = [p for p in read if p.name != "debloat.txt"]
@@ -149,7 +149,7 @@ class FolderUndoAgreesTest(unittest.TestCase):
             self.assertEqual((1, []), disagreements(root))
 
     def test_a_second_list_no_readme_undoes_is_left_out(self):
-        # Four folders that ship a second list have no README at all, and the other four never hand
+        # Folders that ship a second list may have no README at all, and the rest never hand
         # restore.sh one of them: nothing to compare is not a disagreement.
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

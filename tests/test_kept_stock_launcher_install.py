@@ -21,14 +21,14 @@ The checks read the lists rather than naming them:
 - a paragraph that says a package is not in KNOWN_STOCK_LAUNCHERS must not be about one the script
   lists. The packages are read out of the script by test_stock_launcher_docs.sh_known.
 
-Every list a folder ships is read, not only its debloat.txt: eight folders put a second list beside it
-(debloat-keep-cast.txt twice, debloat-75t8c-eu.txt, debloat-32-inch.txt, debloat-extra.txt,
-debloat-display-only.txt twice, debloat-65u7esg.txt) and each is a file an owner applies with the same
-tools/disable.sh and launcher/build-and-install.sh pair. The sweep globbed */debloat.txt, so an install
-command on one of those eight could have passed a stock launcher its own note keeps enabled and neither
-rule above would have seen it. None does today: the eight carry no STOCK_LAUNCHER=<package> and the two
-packages they say to keep (TalkBack on the OnePlus 32-inch, com.vewd.core.service on the Sony) are not
-sent by either list. tests/test_sweeps_read_second_lists.py holds this file to reading them.
+Every list a folder ships is read, not only its debloat.txt: a folder can put a second list beside it
+(debloat-keep-cast.txt, debloat-75t8c-eu.txt, debloat-32-inch.txt, debloat-extra.txt,
+debloat-display-only.txt, debloat-65u7esg.txt and others), and each is a file an owner applies with
+the same tools/disable.sh and launcher/build-and-install.sh pair. The sweep globbed */debloat.txt, so
+an install command on a second list could have passed a stock launcher its own note keeps enabled and
+neither rule above would have seen it. None does today: no second list carries STOCK_LAUNCHER=<package>
+and the packages they say to keep (TalkBack on the OnePlus 32-inch, com.vewd.core.service on the Sony)
+are not sent by either list. tests/test_sweeps_read_second_lists.py holds this file to reading them.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """

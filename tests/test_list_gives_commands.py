@@ -5,17 +5,19 @@ and the stock launcher, because the file an owner downloads is the only place th
 want `TV_HOST` and the list path, and `tools/restore.sh` wants the same list back. Every folder in
 `examples/` that ships a list names one of `tools/disable.sh`, `tools/disable.ps1`, `tools/restore.sh`,
 `tools/restore.ps1` or `tools/check.py` in the comment block above its first package line, or points
-at a README that does (four of them say "the commands in README.md here" because the firmware refuses
+at a README that does (some say "the commands in README.md here" because the firmware refuses
 `pm disable-user` and the batch is their own).
 
-The walk reads every list a folder ships (`*/debloat*.txt`), not only its `debloat.txt`. Eight folders
-keep a second list beside it - `debloat-keep-cast.txt` on the two Google TV boxes that keep casting,
-`debloat-display-only.txt` on the two Sony sets used as a screen, and `debloat-65u7esg.txt`,
-`debloat-32-inch.txt`, `debloat-extra.txt`, `debloat-75t8c-eu.txt` - and each is a file an owner opens
-and applies with the same two commands (the header of the OPPO one says to apply it on top of the
-folder's own list). The other sweeps over lists in `tests/` already read them (`test_examples.py`,
-`test_list_header_counts.py`, `test_stock_launcher_undo.py`); this one globbed `debloat.txt`, so eight
-headers were held to no rule at all. They name a command today, and the walk now says so.
+The walk reads every list a folder ships (`*/debloat*.txt`), not only its `debloat.txt`. A folder can
+keep a second list beside it - `debloat-keep-cast.txt` on sets that keep casting,
+`debloat-display-only.txt` on sets used as a screen, and names of their own for the rest, like
+`debloat-65u7esg.txt`, `debloat-32-inch.txt`, `debloat-75t8c-eu.txt` or `debloat-extra.txt` - and each
+is a file an owner opens and applies with the same two commands (the header of the OPPO one says to
+apply it on top of the folder's own list). How many folders do is not written down here, because it
+grows with every folder added: the walk finds them in the tree. The other sweeps over lists in `tests/`
+already read them (`test_examples.py`, `test_list_header_counts.py`, `test_stock_launcher_undo.py`);
+this one globbed `debloat.txt`, so a second list's header was held to no rule at all. They name a
+command today, and the walk now says so.
 
 `examples/mecool-km2-plus` named none: seven header lines of model and build, one package, and no
 command at all, so an owner who opened it had to work out which script sends a list and that undo is
@@ -31,7 +33,7 @@ that hands out `tools/check.py` as a command has to name the venv's Python in fr
 `tools/check.py` as 100644 (only `tools/tv.py` and `tools/adb-closed.py` are 100755), so
 `tools/check.py <list>` answers `Permission denied` (exit 126), and the system `python3` answers
 `cannot load tools/tv.py` and exit 2, because the tools read the TV through `adb_shell` in
-`tools/venv`. Two headers handed out a check command neither way would run, against the four that
+`tools/venv`. Headers here have handed out a check command neither way would run, beside those that
 spell it the way `docs/firmware-updates.md` does, and `tests/test_documented_tool_commands.py` reads
 the pages but not these files - a list header is plain text, not a code span.
 
@@ -177,7 +179,7 @@ class TreeTest(unittest.TestCase):
 
     def test_the_sweep_reads_the_commands_it_was_written_for(self):
         # The rule only has teeth if it sees the commands: a header that names check.py the documented
-        # way is what it reads, and the tree has five of those lines today.
+        # way is what it reads, and the tree's headers carry such lines.
         seen = ["%s:%d %s" % (path.relative_to(ROOT), number, script)
                 for _, path in lists()
                 for number, _, script in commands(path.read_text(encoding="utf-8"))]
