@@ -167,14 +167,19 @@ one session, not evidence that every S3+ has the same software or recovery optio
 The owner kept Netflix, YouTube, Google Assistant, firmware updates, Play Store and Play Services.
 The cleanup disabled `com.android.adservices.api`, `com.android.ondevicepersonalization.services`,
 `com.android.federatedcompute.services`, `com.sdt.producttest`, `com.android.tv.feedbackconsent` and
-`com.google.android.feedback`. Play Games, Prime Video, YouTube Music and Chromecast were disabled by
-the owner's choice, not as defaults for another household. `com.oem.qa` was disabled before the update
-but was no longer installed afterward. The remaining ten choices stayed disabled after the update.
+`com.google.android.feedback`. The owner also chose to disable Play Games (`com.google.android.play.games`),
+Prime Video (`com.amazon.amazonvideo.livingroom`), YouTube Music (`com.google.android.youtube.tvmusic`)
+and Chromecast (`com.google.android.apps.mediashell`). These four are not defaults for another household.
+`com.oem.qa` was disabled before the update but was no longer installed afterward. The other ten packages
+were still disabled immediately after the update; the Home changes below happened later. This does not
+show that those Home changes will survive a firmware update.
 
 ### Home handover and recovery
 
-Initially the stock launcher stayed enabled and `stock_home_redirect` sent its Home screen to the
-reference launcher. It worked, but stock Home flashed briefly. The owner then chose to test without it.
+Initially the stock launcher stayed enabled (`STOCK_LAUNCHER=none` when installing). With
+`HOME_KEY_SERVICE=1` and `stock_home_redirect` set to `com.google.android.apps.tv.launcherx`, pressing
+Home reached the reference launcher, but stock Home flashed briefly. The owner then chose to test
+without stock Home.
 On this firmware `launcherx` had HOME priority 2, setupwraith's `RecoveryActivity` priority 1, and
 the reference launcher priority 0. Even with the reference launcher holding the HOME role, the resolver
 still chose stock Home while it was enabled. Disabling stock Home alone risks handing HOME to recovery.
@@ -188,17 +193,19 @@ fallback, accepting the brief flash.
 On the S3+ the staged attempt below worked across two restarts; this does not establish that it is safe
 on another unit:
 
-1. Back up the package and settings state. Install the reference launcher and confirm it opens as Home
-   before changing the stock launcher. Pair and verify Wireless debugging as described in
+1. Follow [the backup and install procedure](../../PROMPT.md) and leave stock Home enabled. Press Home
+   and confirm the reference launcher is visible after the redirect. This is a check that it opens,
+   not proof that Android resolves HOME to it. Pair and verify Wireless debugging as described in
    [`tools/native-adb.md`](../../tools/native-adb.md); it may switch off or take a new port on restart.
 2. Check saved Wi-Fi ownership with `dumpsys wifi`. The connected network on this unit belonged to
    Android, but another saved network belonged to setupwraith. With the owner's permission the unused
    network was forgotten; that also erased its saved password. Do not remove a network someone needs:
-   forget and re-join it first so Android owns it. `tools/disable.sh` guards setupwraith when any saved
-   network still belongs to it.
+   make sure you can re-join it in Settings before forgetting it. Re-check Wi-Fi ownership and ADB
+   before continuing. `tools/disable.sh` guards setupwraith when any saved network still belongs to it.
 3. Save a recovery record covering both `com.google.android.tungsten.setupwraith` and
-   `com.google.android.apps.tv.launcherx`. Disable **only setupwraith** with `tools/disable.sh`, while
-   stock Home stays enabled. Check the screen, Home and ADB before continuing.
+   `com.google.android.apps.tv.launcherx` before either change. Preview the restore plan and confirm it
+   found the saved record. Disable **only setupwraith** with `tools/disable.sh`, while stock Home stays
+   enabled. Check the screen, Home and ADB before continuing.
 4. With the replacement holding the HOME role, disable **only launcherx** with `tools/disable.sh`.
    Check that the resolver and focused activity both name `com.gathin.tvhome/.MainActivity`, then test
    the real remote. Only after those checks did the owner approve a restart and confirm Home and the
@@ -213,18 +220,40 @@ com.google.android.tungsten.setupwraith
 com.google.android.apps.tv.launcherx
 ```
 
-Save the combined record **before** either step, then retain that exact list and TV address for undo:
+In the commands below, `<tv ip>` stands for the actual address. With paired Wireless debugging, set
+`TV_ADB_BINARY` and use the current connection endpoint (not the pairing port) as in the
+[native ADB guide](../../tools/native-adb.md). Save and preview the combined record **before** either
+disable step, then retain that exact list at the same path for undo:
 
 ```bash
 TV_HOST=<tv ip> tools/venv/bin/python -I tools/recovery.py --save <combined-list>
+TV_HOST=<tv ip> tools/venv/bin/python -I tools/recovery.py --commands <combined-list> com.google.android.apps.tv.launcherx
+```
+
+Run the setup-only step first:
+
+```bash
 TV_HOST=<tv ip> tools/disable.sh <setup-only-list>
+```
+
+Only run the launcher-only step after confirming setupwraith is disabled and the screen, Home and ADB
+still work. If a guard refuses the change or a check fails, stop rather than overriding the guard.
+
+```bash
 TV_HOST=<tv ip> tools/disable.sh <launcher-only-list>
+```
+
+To undo the Home handover (not the earlier cleanup), use the saved combined record. On this unit its
+preview showed launcherx re-enabled **before** setupwraith, then stock Home restored. The plan was
+previewed, not applied as part of this test:
+
+```bash
 TV_HOST=<tv ip> tools/restore.sh <combined-list> com.google.android.apps.tv.launcherx
 ```
 
-For paired Wireless debugging, use its current connection port and `TV_ADB_BINARY` as in the native ADB
-guide. The saved recovery record restores launcherx **before** setupwraith; keep that order. A restore
-requires an authorized, reachable ADB connection, and if the port changes the record must still be found.
+A restore requires an authorized, reachable ADB connection. The record is keyed by the TV's address
+and the list's path, not the port. If the preview warns that it cannot find the record, locate it
+before restoring; otherwise the tool falls back to enabling the whole list and resetting defaults.
 
 The owner used the built-in appearance with four columns, Netflix, Jellyfin and YouTube in that order,
 `fill_dock` false and an empty `live_tv_package`. Those dock choices are independent of the remote keys.
@@ -247,9 +276,10 @@ button and mapped the other two according to this owner's choices:
 }
 ```
 
-The profile button opens Android account settings, **not** Google TV's profile switcher. The TV button
-opens Jellyfin. These mappings are choices, not defaults: another person can leave them out or choose a
-different installed app. To choose them with the existing tool, start with a personal theme folder (or
+The profile button opens Android account settings, **not** the Google TV profile switcher it opened
+with stock Home. The TV button opens Jellyfin. The two `scan:` values are from this remote; other
+remotes may send different codes. These mappings are choices, not defaults: leave out any unwanted
+mapping, or use a different installed app's package name. Start with a personal theme folder (or
 use the local copy of the theme already on the box), and replace the targets in the complete `app_keys`
 list. `set` replaces that whole list and pushes the theme; pushing a theme also replaces the current TV
 theme and its wallpapers. Keep any other wanted keys and pictures in that personal folder.
@@ -264,11 +294,13 @@ Enable `HomeKeyService` when installing the launcher (`HOME_KEY_SERVICE=1`); the
 without the bound helper.
 Test the real remote, not injected keys.
 
-This box was set to Google TV volume control under Remotes & Accessories: CEC automatic did not respond
-in the owner's monitor and Sony TV tests. With key filtering enabled, a held volume key stepped once;
+Under **Remotes & Accessories > Set up remote buttons > Volume control**, the owner switched from
+**CEC automatic** to **Google TV**. The CEC tests on a monitor and a Sony TV did not establish the
+cause: holding volume did not repeat even with the helper off. Google TV volume control worked and
+repeated. With key filtering enabled for the final remote mappings, holding volume stepped once;
 `volume_pauses_filter` made a tap followed by a hold within four seconds repeat. Other mapped buttons
-may not work during that four-second pause. The owner confirmed Settings, account, TV, Home and volume
-after a restart.
+may not work during that four-second pause. The owner confirmed Home, Netflix, YouTube, Settings,
+account settings, TV to Jellyfin and the volume workaround on the physical remote after restarting.
 
 ### Debugging closure
 
