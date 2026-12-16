@@ -259,7 +259,7 @@
     <string name="pro_boost_pill_title">Home RAM boost button</string>
     <string name="pro_boost_now_title">Boost RAM now</string>
     <string name="pro_weather_city_title">Weather city</string>
-    <string name="pro_hotkeys_title">Remote color shortcuts</string>
+    <string name="pro_hotkeys_title">Remote shortcuts</string>
     <string name="pro_state_with_detail">%1$s · %2$s</string>
     <string name="pro_none">None</string>
     <string name="pro_custom_time_window">Custom HH:MM - HH:MM…</string>
@@ -288,10 +288,20 @@
     <string name="pro_hotkey_target_thvl1">THVL1</string>
     <string name="pro_hotkey_target_youtube">YouTube</string>
     <string name="pro_hotkey_target_browser">BrowseHere</string>
+    <string name="pro_hotkey_target_netflix">Netflix</string>
+    <string name="pro_hotkey_target_fpt">FPT Play</string>
     <string name="pro_hotkey_target_boost">Boost RAM</string>
+    <string name="pro_hotkey_target_quick_settings">Quick settings</string>
     <string name="pro_hotkey_target_sleep">Sleep TV</string>
     <string name="pro_hotkey_target_home">Home</string>
+    <string name="pro_hotkey_target_screensaver">Screensaver clock</string>
+    <string name="pro_hotkey_target_settings">TV settings</string>
+    <string name="pro_hotkey_target_ignore">Disable button</string>
     <string name="pro_hotkey_default">Default</string>
     <string name="pro_hotkey_clear">Clear (Default)</string>
     <string name="pro_hotkey_row_format">%1$s: %2$s</string>
+    <string name="pro_hotkey_capture_action">+ Press remote button to bind…</string>
+    <string name="pro_hotkey_capture_title">Press remote button</string>
+    <string name="pro_hotkey_capture_message">Press the button on your TV remote that you want to bind.\n\nPress Back to cancel.</string>
+    <string name="pro_hotkey_capture_unsupported">Reserved navigation/volume key — try another button</string>
 </resources>

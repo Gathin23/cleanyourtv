@@ -225,7 +225,7 @@
     <string name="pro_boost_pill_title">Nút Dọn RAM trên màn hình chính</string>
     <string name="pro_boost_now_title">Dọn RAM ngay</string>
     <string name="pro_weather_city_title">Tỉnh / Thành phố Thời tiết</string>
-    <string name="pro_hotkeys_title">Phím tắt Remote (Đỏ / Xanh lá / Vàng / Xanh dương)</string>
+    <string name="pro_hotkeys_title">Phím tắt Remote</string>
     <string name="pro_state_with_detail">%1$s · %2$s</string>
     <string name="pro_none">Không</string>
     <string name="pro_custom_time_window">Tùy chỉnh HH:MM - HH:MM…</string>
@@ -254,10 +254,20 @@
     <string name="pro_hotkey_target_thvl1">THVL1</string>
     <string name="pro_hotkey_target_youtube">YouTube</string>
     <string name="pro_hotkey_target_browser">BrowseHere</string>
+    <string name="pro_hotkey_target_netflix">Netflix</string>
+    <string name="pro_hotkey_target_fpt">FPT Play</string>
     <string name="pro_hotkey_target_boost">Tăng tốc RAM</string>
+    <string name="pro_hotkey_target_quick_settings">Cài đặt nhanh</string>
     <string name="pro_hotkey_target_sleep">Ngủ TV</string>
     <string name="pro_hotkey_target_home">Màn hình chính</string>
+    <string name="pro_hotkey_target_screensaver">Đồng hồ chờ</string>
+    <string name="pro_hotkey_target_settings">Cài đặt hệ thống</string>
+    <string name="pro_hotkey_target_ignore">Tắt phím này</string>
     <string name="pro_hotkey_default">Mặc định</string>
     <string name="pro_hotkey_clear">Xóa (Mặc định)</string>
     <string name="pro_hotkey_row_format">%1$s: %2$s</string>
+    <string name="pro_hotkey_capture_action">+ Bấm nút trên remote để gán mới…</string>
+    <string name="pro_hotkey_capture_title">Bấm nút trên remote</string>
+    <string name="pro_hotkey_capture_message">Hãy bấm nút bất kỳ trên remote TV bạn muốn gán.\n\n(Bấm Back để hủy)</string>
+    <string name="pro_hotkey_capture_unsupported">Phím điều hướng/âm lượng hệ thống, hãy bấm phím chức năng khác</string>
 </resources>

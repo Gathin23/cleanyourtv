@@ -134,6 +134,8 @@ public class ProPrefsTest {
         hotkeys.put("KEYCODE_PROG_RED", "vn.mytvnet.b2cott");
         hotkeys.put("KEYCODE_PROG_BLUE", "boost");
         hotkeys.put("scan:490", "com.wbd.hbomax");
+        hotkeys.put("4062", "com.netflix.ninja");
+        hotkeys.put("4103", "net.fptplay.ottbox");
         hotkeys.put("hold:KEYCODE_BUTTON_8", "org.xbmc.kodi");
         hotkeys.put("hold:scan:491", "sleep");
         hotkeys.put("front:172", "guide:vn.mytvnet.b2cott");
@@ -144,6 +146,8 @@ public class ProPrefsTest {
         Map<Integer, String> appKeys = RemoteKeys.parseAppKeys(entries, ProPrefsTest::keyCode);
         assertEquals("vn.mytvnet.b2cott", appKeys.get(183));
         assertEquals("boost", appKeys.get(186));
+        assertEquals("com.netflix.ninja", appKeys.get(4062));
+        assertEquals("net.fptplay.ottbox", appKeys.get(4103));
         assertEquals("org.xbmc.kodi", RemoteKeys.parseHoldAppKeys(entries, ProPrefsTest::keyCode).get(195));
         assertEquals("com.wbd.hbomax", RemoteKeys.parseAppScancodes(entries).get(490));
         assertEquals("sleep", RemoteKeys.parseHoldAppScancodes(entries).get(491));

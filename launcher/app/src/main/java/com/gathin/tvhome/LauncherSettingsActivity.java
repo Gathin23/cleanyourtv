@@ -13,6 +13,7 @@ import android.graphics.Typeface;
 import android.os.Bundle;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -520,38 +521,86 @@ public final class LauncherSettingsActivity extends Activity {
 
     private void showRemoteHotkeysPicker() {
         Map<String, String> userHotkeys = ProPrefs.hotkeyMap(this);
-        String[] rows = new String[ProSettingsHelper.COLOR_HOTKEY_KEYS.length];
-        for (int i = 0; i < ProSettingsHelper.COLOR_HOTKEY_KEYS.length; i++) {
-            String key = ProSettingsHelper.COLOR_HOTKEY_KEYS[i];
+        List<String> keys = ProSettingsHelper.collectEditableHotkeyKeys(userHotkeys, config.appKeys);
+        String[] rows = new String[keys.size() + 1];
+        rows[0] = getString(R.string.pro_hotkey_capture_action);
+        for (int i = 0; i < keys.size(); i++) {
+            String key = keys.get(i);
             String target = ProSettingsHelper.resolveHotkeyTarget(key, userHotkeys, config.appKeys);
-            rows[i] = getString(R.string.pro_state_with_detail,
+            rows[i + 1] = getString(R.string.pro_state_with_detail,
                     hotkeyFullName(key), hotkeyTargetLabel(target));
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(R.string.pro_hotkeys_title)
-                .setItems(rows, (dialog, which) ->
-                        showHotkeyTargetPicker(ProSettingsHelper.COLOR_HOTKEY_KEYS[which]))
+                .setItems(rows, (dialog, which) -> {
+                    if (which == 0) showRemoteKeyCaptureDialog();
+                    else showHotkeyTargetPicker(keys.get(which - 1));
+                })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private void showRemoteKeyCaptureDialog() {
+        final boolean[] captured = {false};
+        AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
+                .setTitle(R.string.pro_hotkey_capture_title)
+                .setMessage(R.string.pro_hotkey_capture_message)
+                .setNegativeButton(android.R.string.cancel, (d, w) -> showRemoteHotkeysPicker())
+                .create();
+        dialog.setOnKeyListener((d, keyCode, event) -> {
+            if (event == null || event.getAction() != KeyEvent.ACTION_DOWN) return false;
+            if (event.getRepeatCount() > 0 || captured[0]) return true;
+            if (keyCode == KeyEvent.KEYCODE_BACK || keyCode == KeyEvent.KEYCODE_ESCAPE
+                    || keyCode == KeyEvent.KEYCODE_DPAD_UP || keyCode == KeyEvent.KEYCODE_DPAD_DOWN
+                    || keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT
+                    || keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER
+                    || keyCode == KeyEvent.KEYCODE_HOME) {
+                return false;
+            }
+            int scanCode = event.getScanCode();
+            if (!ProSettingsHelper.isCapturableRemoteKey(keyCode, scanCode)) {
+                Toast.makeText(this, R.string.pro_hotkey_capture_unsupported, Toast.LENGTH_SHORT).show();
+                return true;
+            }
+            String token = ProSettingsHelper.formatCapturedKeyToken(keyCode, scanCode);
+            if (token.isEmpty()) return true;
+            captured[0] = true;
+            d.dismiss();
+            showHotkeyTargetPicker(token);
+            return true;
+        });
+        dialog.show();
     }
 
     private void showHotkeyTargetPicker(String keyName) {
         String current = ProSettingsHelper.resolveHotkeyTarget(
                 keyName, ProPrefs.hotkeyMap(this), config.appKeys);
-        String[] labels = new String[ProSettingsHelper.HOTKEY_TARGETS.length];
-        int checked = ProSettingsHelper.HOTKEY_TARGETS.length - 1;
-        for (int i = 0; i < ProSettingsHelper.HOTKEY_TARGETS.length; i++) {
-            String target = ProSettingsHelper.HOTKEY_TARGETS[i];
-            labels[i] = target.isEmpty()
-                    ? getString(R.string.pro_hotkey_clear)
-                    : hotkeyTargetLabel(target);
-            if (!target.isEmpty() && target.equals(current)) checked = i;
+        List<String> targets = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+
+        for (String action : ProSettingsHelper.QUICK_HOTKEY_ACTIONS) {
+            targets.add(action);
+            labels.add(hotkeyTargetLabel(action));
+        }
+        for (ProSettingsHelper.AppOption app : queryLaunchableApps(ProSettingsHelper.MYTV_PACKAGE, true)) {
+            targets.add(app.packageName);
+            labels.add(app.label);
+        }
+        targets.add("");
+        labels.add(getString(R.string.pro_hotkey_clear));
+
+        int checked = targets.size() - 1;
+        for (int i = 0; i < targets.size() - 1; i++) {
+            if (targets.get(i).equals(current)) {
+                checked = i;
+                break;
+            }
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(hotkeyFullName(keyName))
-                .setSingleChoiceItems(labels, checked, (dialog, which) -> {
+                .setSingleChoiceItems(labels.toArray(new String[0]), checked, (dialog, which) -> {
                     dialog.dismiss();
-                    ProPrefs.setHotkey(this, keyName, ProSettingsHelper.HOTKEY_TARGETS[which]);
+                    ProPrefs.setHotkey(this, keyName, targets.get(which));
                     applyProChange();
                     showRemoteHotkeysPicker();
                 })
@@ -938,14 +987,21 @@ public final class LauncherSettingsActivity extends Activity {
 
     private String summarizeHotkeys() {
         Map<String, String> userHotkeys = ProPrefs.hotkeyMap(this);
+        List<String> keys = ProSettingsHelper.collectEditableHotkeyKeys(userHotkeys, config.appKeys);
         StringBuilder sb = new StringBuilder();
-        for (String key : ProSettingsHelper.COLOR_HOTKEY_KEYS) {
+        int shown = 0;
+        int totalActive = 0;
+        for (String key : keys) {
             String target = ProSettingsHelper.resolveHotkeyTarget(key, userHotkeys, config.appKeys);
             if (target.isEmpty()) continue;
+            totalActive++;
+            if (shown >= 3) continue;
             if (sb.length() > 0) sb.append(" · ");
             sb.append(getString(R.string.pro_hotkey_row_format,
                     hotkeyShortName(key), hotkeyTargetLabel(target)));
+            shown++;
         }
+        if (totalActive > shown) sb.append(" (+").append(totalActive - shown).append(')');
         return sb.length() > 0 ? sb.toString() : getString(R.string.pro_hotkey_default);
     }
 
@@ -955,7 +1011,7 @@ public final class LauncherSettingsActivity extends Activity {
             case "KEYCODE_PROG_GREEN": return getString(R.string.pro_hotkey_green);
             case "KEYCODE_PROG_YELLOW": return getString(R.string.pro_hotkey_yellow);
             case "KEYCODE_PROG_BLUE": return getString(R.string.pro_hotkey_blue);
-            default: return key;
+            default: return ProSettingsHelper.hotkeyDisplayLabel(key);
         }
     }
 
@@ -965,7 +1021,7 @@ public final class LauncherSettingsActivity extends Activity {
             case "KEYCODE_PROG_GREEN": return getString(R.string.pro_hotkey_green_short);
             case "KEYCODE_PROG_YELLOW": return getString(R.string.pro_hotkey_yellow_short);
             case "KEYCODE_PROG_BLUE": return getString(R.string.pro_hotkey_blue_short);
-            default: return key;
+            default: return ProSettingsHelper.hotkeyDisplayLabel(key);
         }
     }
 
@@ -977,9 +1033,16 @@ public final class LauncherSettingsActivity extends Activity {
             case "com.antigem.ch.thvl1": return getString(R.string.pro_hotkey_target_thvl1);
             case "com.google.android.youtube.tv": return getString(R.string.pro_hotkey_target_youtube);
             case "com.tcl.browser": return getString(R.string.pro_hotkey_target_browser);
+            case "com.netflix.ninja": return getString(R.string.pro_hotkey_target_netflix);
+            case "net.fptplay.ottbox": return getString(R.string.pro_hotkey_target_fpt);
             case "boost": return getString(R.string.pro_hotkey_target_boost);
+            case "com.gathin.tvhome/.QuickSettingsActivity":
+                return getString(R.string.pro_hotkey_target_quick_settings);
             case "sleep": return getString(R.string.pro_hotkey_target_sleep);
             case "home": return getString(R.string.pro_hotkey_target_home);
+            case "screensaver": return getString(R.string.pro_hotkey_target_screensaver);
+            case "settings": return getString(R.string.pro_hotkey_target_settings);
+            case "ignore": return getString(R.string.pro_hotkey_target_ignore);
             default: return resolveAppLabel(target);
         }
     }

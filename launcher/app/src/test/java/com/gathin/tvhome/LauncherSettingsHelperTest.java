@@ -4,6 +4,8 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.view.KeyEvent;
+
 import org.junit.Test;
 
 import java.util.Arrays;
@@ -90,6 +92,9 @@ public class LauncherSettingsHelperTest {
 
         assertEquals("com.antigem.ch.htv7",
                 ProSettingsHelper.resolveHotkeyTarget("KEYCODE_PROG_RED", Collections.emptyMap(), configKeys));
+        assertEquals("com.wbd.hbomax",
+                ProSettingsHelper.resolveHotkeyTarget("scan:490", Collections.emptyMap(),
+                        Arrays.asList("scan:490:com.wbd.hbomax")));
     }
 
     @Test
@@ -98,5 +103,90 @@ public class LauncherSettingsHelperTest {
         assertFalse(ProSettingsHelper.requiresSettingsPin(false, null));
         assertTrue(ProSettingsHelper.requiresSettingsPin(true, Collections.emptySet()));
         assertTrue(ProSettingsHelper.requiresSettingsPin(false, Collections.singleton("com.google.android.youtube.tv")));
+    }
+
+    @Test
+    public void capturableRemoteKeyRejectsNavigationAndAcceptsAppOrScanKeys() {
+        int[] blocked = {
+                KeyEvent.KEYCODE_UNKNOWN,
+                -1,
+                KeyEvent.KEYCODE_HOME,
+                KeyEvent.KEYCODE_BACK,
+                KeyEvent.KEYCODE_DPAD_UP,
+                KeyEvent.KEYCODE_DPAD_DOWN,
+                KeyEvent.KEYCODE_DPAD_LEFT,
+                KeyEvent.KEYCODE_DPAD_RIGHT,
+                KeyEvent.KEYCODE_DPAD_CENTER,
+                KeyEvent.KEYCODE_ENTER,
+                KeyEvent.KEYCODE_NUMPAD_ENTER,
+                KeyEvent.KEYCODE_ESCAPE,
+                KeyEvent.KEYCODE_POWER,
+                KeyEvent.KEYCODE_VOLUME_UP,
+                KeyEvent.KEYCODE_VOLUME_DOWN,
+                KeyEvent.KEYCODE_VOLUME_MUTE,
+                KeyEvent.KEYCODE_CHANNEL_UP,
+                KeyEvent.KEYCODE_CHANNEL_DOWN
+        };
+        for (int code : blocked) {
+            assertFalse("keyCode " + code + " should not be capturable",
+                    ProSettingsHelper.isCapturableRemoteKey(code));
+        }
+
+        int[] allowed = {
+                4062, 4168, 4020, 4065, 4159, 4103,
+                KeyEvent.KEYCODE_PROG_RED,
+                KeyEvent.KEYCODE_BUTTON_1,
+                KeyEvent.KEYCODE_F1,
+                KeyEvent.KEYCODE_GUIDE,
+                KeyEvent.KEYCODE_INFO,
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+        };
+        for (int code : allowed) {
+            assertTrue("keyCode " + code + " should be capturable",
+                    ProSettingsHelper.isCapturableRemoteKey(code));
+        }
+        assertTrue(ProSettingsHelper.isCapturableRemoteKey(KeyEvent.KEYCODE_UNKNOWN, 490));
+        assertFalse(ProSettingsHelper.isCapturableRemoteKey(KeyEvent.KEYCODE_UNKNOWN, 0));
+        assertFalse(ProSettingsHelper.isCapturableRemoteKey(KeyEvent.KEYCODE_BACK, 490));
+    }
+
+    @Test
+    public void formatCapturedKeyTokenProducesValidRemoteKeyTokens() {
+        assertEquals("scan:490", ProSettingsHelper.formatCapturedKeyToken(KeyEvent.KEYCODE_UNKNOWN, 490));
+        assertEquals("", ProSettingsHelper.formatCapturedKeyToken(KeyEvent.KEYCODE_UNKNOWN, 0));
+        assertEquals("", ProSettingsHelper.formatCapturedKeyToken(KeyEvent.KEYCODE_BACK, 490));
+        assertEquals("KEYCODE_PROG_RED", ProSettingsHelper.formatCapturedKeyToken(KeyEvent.KEYCODE_PROG_RED, 0));
+        assertEquals("KEYCODE_PROG_GREEN", ProSettingsHelper.formatCapturedKeyToken(KeyEvent.KEYCODE_PROG_GREEN, 0));
+        assertEquals("KEYCODE_PROG_YELLOW", ProSettingsHelper.formatCapturedKeyToken(KeyEvent.KEYCODE_PROG_YELLOW, 0));
+        assertEquals("KEYCODE_PROG_BLUE", ProSettingsHelper.formatCapturedKeyToken(KeyEvent.KEYCODE_PROG_BLUE, 0));
+        assertEquals("4062", ProSettingsHelper.formatCapturedKeyToken(4062, 100));
+        assertEquals("190", ProSettingsHelper.formatCapturedKeyToken(190, 0));
+    }
+
+    @Test
+    public void hotkeyDisplayLabelAndCollectEditableKeysCoverPhysicalAndCustomButtons() {
+        assertEquals("Netflix", ProSettingsHelper.hotkeyDisplayLabel("4062"));
+        assertEquals("VTV", ProSettingsHelper.hotkeyDisplayLabel("4168"));
+        assertEquals("TCL", ProSettingsHelper.hotkeyDisplayLabel("4020"));
+        assertEquals("YouTube", ProSettingsHelper.hotkeyDisplayLabel("4065"));
+        assertEquals("Browser", ProSettingsHelper.hotkeyDisplayLabel("4159"));
+        assertEquals("FPT Play", ProSettingsHelper.hotkeyDisplayLabel("4103"));
+        assertEquals("Scan #490", ProSettingsHelper.hotkeyDisplayLabel("scan:490"));
+        assertEquals("Key #190", ProSettingsHelper.hotkeyDisplayLabel("190"));
+        assertEquals("Red", ProSettingsHelper.hotkeyDisplayLabel("KEYCODE_PROG_RED"));
+
+        List<String> configKeys = Arrays.asList(
+                "4062:com.netflix.ninja",
+                "4168:vn.mytvnet.b2cott",
+                "4062:com.netflix.ninja"
+        );
+        Map<String, String> userHotkeys = new LinkedHashMap<>();
+        userHotkeys.put("4168", "com.google.android.youtube.tv");
+        userHotkeys.put("scan:490", "net.fptplay.ottbox");
+
+        assertEquals(Arrays.asList("4062", "4168", "scan:490"),
+                ProSettingsHelper.collectEditableHotkeyKeys(userHotkeys, configKeys));
+        assertEquals(Arrays.asList("4062", "4168", "4020", "4065", "4159", "4103"),
+                ProSettingsHelper.collectEditableHotkeyKeys(Collections.emptyMap(), Collections.emptyList()));
     }
 }
