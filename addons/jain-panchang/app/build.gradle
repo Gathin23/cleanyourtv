@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.jainpanchang.tv'
+    compileSdk 34
+    defaultConfig { applicationId 'com.jainpanchang.tv'; minSdk 24; targetSdk 34; versionCode 2; versionName '1.1' }
+    buildTypes { release {
+        minifyEnabled false
+        signingConfig signingConfigs.debug
+    } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_1_8; targetCompatibility JavaVersion.VERSION_1_8 }
+}
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
