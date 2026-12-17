@@ -344,8 +344,17 @@ def fix(dev, listed, back_on, home_drifted, preferred):
             # Stop here, as the comment above says: Home is still on what it was, which may be a
             # package this list disables, and disabling it now leaves the TV with setupwraith's
             # RecoveryActivity or a placeholder for Home (#1573).
-            print(f"Home: asked for {target} but the TV still resolves {home or 'nothing'}; "
-                  f"nothing was disabled. Reboot it and check again")
+            if home and "RecoveryActivity" in home and SETUPWRAITH in home:
+                # Home is on setupwraith's recovery screen. A reboot here has factory-reset TVs
+                # (Xiaomi MiTV-MOSR4, MiTV-MOEU0, #3578). Re-enable the stock launcher first.
+                print(f"Home: asked for {target} but the TV still resolves "
+                      f"{home}; nothing was disabled. Do not reboot — rebooting while Home is "
+                      f"on setupwraith's recovery screen has factory-reset TVs (#3578). "
+                      f"Re-enable the stock launcher first: "
+                      f"docs/TROUBLESHOOTING.md (\"A reboot on setupwraith's recovery screen\")")
+            else:
+                print(f"Home: asked for {target} but the TV still resolves {home or 'nothing'}; "
+                      f"nothing was disabled. Reboot it and check again")
             return 1
         print(f"Home: set to {target}")
     left_on = []
