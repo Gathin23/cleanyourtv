@@ -320,6 +320,22 @@ class ThisRepositoryTest(unittest.TestCase):
                               f"{page} carries the brand block but tools/gen_tables.py never rewrites it: "
                               f"add it to TRANSLATIONS with the three words its counts are stated in")
 
+    def test_the_recipe_names_every_page_that_carries_the_brand_block(self):
+        """docs/workflows/tv-list.md step 5 is where a list PR is told the pages gen_tables.py writes.
+
+        README.hu.md joined TRANSLATIONS when the Hungarian page landed (95081abe7), so the brand grid is
+        written on six pages now, but step 5 still named five and did not mention the Hungarian page at
+        all. The page list there is the one a contributor reads to know what a regeneration moves, so it
+        is read against the mapping rather than left to lag behind the next translation.
+        """
+        recipe = (ROOT / "docs" / "workflows" / "tv-list.md").read_text(encoding="utf-8")
+        for page in ["README.md"] + sorted(gen_tables.TRANSLATIONS):
+            with self.subTest(page=page):
+                self.assertIn(
+                    page, recipe,
+                    f"docs/workflows/tv-list.md does not name {page}, which tools/gen_tables.py writes the "
+                    f"brand grid into, so the step leaves it out of the pages a list PR must not touch")
+
     def test_the_walk_reads_this_checkout(self):
         entries = gen_tables.load(ROOT)
         self.assertGreaterEqual(len(entries), 300)
