@@ -21,6 +21,7 @@ public class PanchangShortDayTest {
         int shortDays = 0;
         for (LocalDate d = LocalDate.of(2025, 11, 20); d.isBefore(LocalDate.of(2026, 1, 20)); d = d.plusDays(1)) {
             PanchangEngine.DayPanchang p = PanchangEngine.calculate(d, TROMSO);
+            if (p.sunState != PanchangEngine.SUN_NORMAL) continue; // polar day or night: #4924 marks the times unavailable
             int len = p.sunsetMin - p.sunriseMin;
             if (len >= 120) continue;
             shortDays++;

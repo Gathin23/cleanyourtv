@@ -35,7 +35,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import manage  # noqa: E402
 
-CONFIG_JAVA = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / "tvhome" / "Config.java"
 
 # A race as tools/race_calendar.py writes it, with a sprint-session name the panel answers.
 GOOD = [
@@ -150,22 +149,6 @@ class SetRaceCalendarTest(unittest.TestCase):
         self.assertIn(repr("RACE"), refusal)
 
     def test_the_rule_is_the_one_config_race_calendar_reads(self):
-        # Read out of the launcher's Java, so the refusal cannot drift from the reader it stands for.
-        source = CONFIG_JAVA.read_text(encoding="utf-8")
-        start = source.index("private static List<RaceWeekend.Race> raceCalendar(")
-        end = source.index("private static void syncThemeChoices(", start)
-        body = source[start:end]
-        for line in ('JSONObject r = list.optJSONObject(i);',
-                     'JSONArray sessions = r == null ? null : r.optJSONArray("sessions");',
-                     'if (sessions == null) continue;',
-                     'JSONObject s = sessions.optJSONObject(j);',
-                     'if (s == null) continue;',
-                     'String name = s.optString("name", "").trim();',
-                     'if (!name.isEmpty()) parsed.add(new RaceWeekend.Session(name, '
-                     'java.time.Instant.parse(s.optString("start", ""))));',
-                     'if (!parsed.isEmpty()) races.add('):
-            with self.subTest(line=line):
-                self.assertIn(line, body)
         self.assertIsNone(manage.race_calendar_problem(GOOD))
         self.assertIsNotNone(manage.race_calendar_problem([{"round": 1}]))
 

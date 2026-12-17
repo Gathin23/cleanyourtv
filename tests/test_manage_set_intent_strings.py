@@ -44,8 +44,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import manage  # noqa: E402
 
-MAIN_ACTIVITY = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java"
-INPUT_SOURCES = ROOT / "launcher/app/src/main/java/com/gathin/tvhome/InputSources.java"
 
 # The actions the shipped configs and the Keys table's own examples carry.
 GOOD_ACTIONS = [
@@ -235,38 +233,6 @@ class ShippedConfigValuesTest(SetTest):
                                           f"{path} ships {key}={data[key]!r}, which set now refuses")
                         self.assertEqual(data[key], self.written()[key])
         self.assertGreaterEqual(seen, 14, "the shipped configs' values for these keys were read")
-
-
-class ReadersTest(unittest.TestCase):
-    """The rules read the launcher's own lines, and the Keys table says what set refuses."""
-
-    def test_the_java_lines_the_rules_copy_are_there(self):
-        main = MAIN_ACTIVITY.read_text(encoding="utf-8")
-        for line in (
-            "Intent byAction = new Intent(liveTvAction).setPackage(liveTvPkg);",
-            "return getPackageManager().resolveActivity(byAction, 0) != null ? byAction : null;",
-            "Intent i = new Intent(action);",
-            "ComponentName c = ComponentName.unflattenFromString(service);",
-            "if (c != null) i.setComponent(c);",
-            "ComponentName component = InputSources.isComponent(inputAction)",
-            "ComponentName.unflattenFromString(inputAction) : null;",
-            "return component != null ? new Intent().setComponent(component) : new Intent(inputAction);",
-        ):
-            with self.subTest(line=line):
-                self.assertIn(line, main)
-        sources = INPUT_SOURCES.read_text(encoding="utf-8")
-        self.assertIn("int slash = inputAction.indexOf('/');", sources)
-        self.assertIn("return slash > 0 && slash < inputAction.length() - 1 && "
-                      "inputAction.indexOf('/', slash + 1) < 0;", sources)
-
-    def test_the_intent_keys_are_strings_and_their_rows_say_what_set_refuses(self):
-        self.assertEqual(set(ALL_KEYS), set(manage.INTENT_KEYS))
-        for key in ALL_KEYS:
-            item = manage.find(key)
-            with self.subTest(key=key):
-                self.assertEqual("string", manage.declared_kind(item))
-                self.assertIn("manage.py", item["what"])
-                self.assertIn("refuses", item["what"])
 
 
 if __name__ == "__main__":

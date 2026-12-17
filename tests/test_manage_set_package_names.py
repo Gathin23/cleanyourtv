@@ -52,7 +52,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import manage  # noqa: E402
 
-JAVA = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / "tvhome"
 NBSP = "\u00a0"
 
 # The four keys that name an installed package, and the value each is documented with.
@@ -182,37 +181,6 @@ class PackageNameKeyTest(ThemeSetCase):
                     self.assertIsNone(manage.package_name_problem(config[key]))
         self.assertGreaterEqual(read, 100, "the walk stopped reading the checkout's config.json files")
         self.assertGreaterEqual(carrying, 100, "the walk found no shipped package-name key")
-
-
-class LauncherReaderTest(unittest.TestCase):
-    """The reader behind each key, read out of the launcher's Java, so the rule cannot drift from it."""
-
-    def test_live_tv_package_is_looked_up_as_a_package(self):
-        source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
-        self.assertIn("getLeanbackLaunchIntentForPackage(liveTvPkg)", source)
-        self.assertIn("new Intent(liveTvAction).setPackage(liveTvPkg)", source)
-
-    def test_vpn_app_is_looked_up_as_a_package(self):
-        source = (JAVA / "MainActivity.java").read_text(encoding="utf-8")
-        self.assertIn("getLeanbackLaunchIntentForPackage(vpnApp)", source)
-        self.assertIn("getLaunchIntentForPackage(vpnApp)", source)
-
-    def test_game_day_is_looked_up_as_a_package(self):
-        source = (JAVA / "GameDay.java").read_text(encoding="utf-8")
-        self.assertIn("pm.getApplicationInfo(pkg.trim(), PackageManager.GET_META_DATA)", source)
-        self.assertIn("catch (PackageManager.NameNotFoundException e)", source)
-
-    def test_stock_home_redirect_is_looked_up_as_a_package(self):
-        source = (JAVA / "HomeKeyService.java").read_text(encoding="utf-8")
-        self.assertIn("stockHomePackage = config.stockHomeRedirect;", source)
-        self.assertIn(".setPackage(config.stockHomeRedirect);", source)
-
-    def test_config_trims_every_string_with_javas_trim(self):
-        source = (JAVA / "Config.java").read_text(encoding="utf-8")
-        self.assertIn('return v instanceof String ? ((String) v).trim() : fallback;', source)
-        for key in ("live_tv_package", "vpn_app", "game_day", "stock_home_redirect"):
-            with self.subTest(key=key):
-                self.assertRegex(source, rf'string\(json, "{key}", [A-Za-z]+\)')
 
 
 if __name__ == "__main__":

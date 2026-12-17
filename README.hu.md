@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="549 tévémodell · 149 márka · 36 nyelv · 609 KB-os launcher. Megjelent a TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris, TechPP oldalain és további 605 helyen: 621 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
+  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="552 tévémodell · 150 márka · 36 nyelv · 609 KB-os launcher. Megjelent a TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris, TechPP oldalain és további 605 helyen: 621 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
 </p>
 
 ## Kezdd itt
@@ -126,25 +126,25 @@ Közreműködőktől származó tesztelt listák, modellenként egy mappa az [`e
 
 | | | | | | |
 |---|---|---|---|---|---|
-| [TCL](https://cleanyour.tv/tvs?q=TCL) · 95 | [Sony](https://cleanyour.tv/tvs?q=Sony) · 54 | [Xiaomi](https://cleanyour.tv/tvs?q=Xiaomi) · 47 | [Philips](https://cleanyour.tv/tvs?q=Philips) · 27 | [Hisense](https://cleanyour.tv/tvs?q=Hisense) · 21 | [Skyworth](https://cleanyour.tv/tvs?q=Skyworth) · 20 |
+| [TCL](https://cleanyour.tv/tvs?q=TCL) · 96 | [Sony](https://cleanyour.tv/tvs?q=Sony) · 54 | [Xiaomi](https://cleanyour.tv/tvs?q=Xiaomi) · 47 | [Philips](https://cleanyour.tv/tvs?q=Philips) · 27 | [Hisense](https://cleanyour.tv/tvs?q=Hisense) · 21 | [Skyworth](https://cleanyour.tv/tvs?q=Skyworth) · 20 |
 | [SHARP](https://cleanyour.tv/tvs?q=SHARP) · 12 | [Haier](https://cleanyour.tv/tvs?q=Haier) · 11 | [Amazon Fire TV](https://cleanyour.tv/tvs?q=Amazon%20Fire%20TV) · 9 | [BenQ](https://cleanyour.tv/tvs?q=BenQ) · 8 | [JVC](https://cleanyour.tv/tvs?q=JVC) · 8 | [Panasonic](https://cleanyour.tv/tvs?q=Panasonic) · 8 |
 | [Thomson](https://cleanyour.tv/tvs?q=Thomson) · 6 | [Toshiba](https://cleanyour.tv/tvs?q=Toshiba) · 6 | [Acer](https://cleanyour.tv/tvs?q=Acer) · 4 | [CHiQ](https://cleanyour.tv/tvs?q=CHiQ) · 4 | [Formovie](https://cleanyour.tv/tvs?q=Formovie) · 4 | [Nokia](https://cleanyour.tv/tvs?q=Nokia) · 4 |
-| [NVIDIA Shield](https://cleanyour.tv/tvs?q=NVIDIA%20Shield) · 4 | [OnePlus](https://cleanyour.tv/tvs?q=OnePlus) · 4 | [RockTek](https://cleanyour.tv/tvs?q=RockTek) · 4 | [Artel](https://cleanyour.tv/tvs?q=Artel) · 3 | [FFalcon](https://cleanyour.tv/tvs?q=FFalcon) · 3 | [Google](https://cleanyour.tv/tvs?q=Google) · 3 |
-| [Grundig](https://cleanyour.tv/tvs?q=Grundig) · 3 | [Master-G](https://cleanyour.tv/tvs?q=Master-G) · 3 | [Motorola](https://cleanyour.tv/tvs?q=Motorola) · 3 | [Noblex](https://cleanyour.tv/tvs?q=Noblex) · 3 | [onn](https://cleanyour.tv/tvs?q=onn) · 3 | [RCA](https://cleanyour.tv/tvs?q=RCA) · 3 |
+| [NVIDIA Shield](https://cleanyour.tv/tvs?q=NVIDIA%20Shield) · 4 | [OnePlus](https://cleanyour.tv/tvs?q=OnePlus) · 4 | [RockTek](https://cleanyour.tv/tvs?q=RockTek) · 4 | [Artel](https://cleanyour.tv/tvs?q=Artel) · 3 | [Challenger](https://cleanyour.tv/tvs?q=Challenger) · 3 | [FFalcon](https://cleanyour.tv/tvs?q=FFalcon) · 3 |
+| [Google](https://cleanyour.tv/tvs?q=Google) · 3 | [Grundig](https://cleanyour.tv/tvs?q=Grundig) · 3 | [Master-G](https://cleanyour.tv/tvs?q=Master-G) · 3 | [Motorola](https://cleanyour.tv/tvs?q=Motorola) · 3 | [Noblex](https://cleanyour.tv/tvs?q=Noblex) · 3 | [onn](https://cleanyour.tv/tvs?q=onn) · 3 |
 
 <details>
-<summary>+101 more brands and 18 projector brands</summary>
+<summary>+102 more brands and 18 projector brands</summary>
 
-**Redmi** 3 · **Sber** 3 · **Vidda** 3 · **Vu** 3 · **BTV** 2 · **Challenger** 2 · **DEXP** 2 · **EKO** 2 ·
-**Hitachi** 2 · **Homatics** 2 · **Insignia Fire TV** 2 · **Kalley** 2 · **KIVI** 2 · **Kogan** 2 · **Lumio** 2 ·
-**MECOOL** 2 · **Metz** 2 · **Next** 2 · **PRISM+** 2 · **Sankey** 2 · **Síragon** 2 · **TIM** 2 · **Verizon** 2 ·
+**RCA** 3 · **Redmi** 3 · **Sber** 3 · **Vidda** 3 · **Vu** 3 · **BTV** 2 · **DEXP** 2 · **EKO** 2 · **Hitachi** 2 ·
+**Homatics** 2 · **Insignia Fire TV** 2 · **Kalley** 2 · **KIVI** 2 · **Kogan** 2 · **Lumio** 2 · **MECOOL** 2 ·
+**Metz** 2 · **Next** 2 · **PRISM+** 2 · **Sankey** 2 · **Síragon** 2 · **TIM** 2 · **Verizon** 2 ·
 AiPro2K · AiPro4K · AIWA · AQUA · ASUS · Beko · Bell Canada · BGH · BPL · Caxium · Cecotec · Compac ·
 Continental Edison · Daewoo · Dcolor · Dialog · Durabrand · DYON · Element · ENGY · Essentiel b · Formuler · Freebox ·
 Glofiish · HAAM · Hikeen · Home+ · Impex · INCLO · Indurama · Jio · KAGIS · Karbonn · Kodak · Koryo · KTC · KUNFT ·
 Liberton · LYNCAST · Magyar Telekom · MarQ · MediaTek · MTC · OK. · OPPO · Panavox · PEAQ · Philco · Polytron · PPTV ·
 Prosonic · realme · Rockchip · Salora · SAMPO · SANYO · Seleco · Smarttech · STRONG · SunWind · Super General ·
-Supersonic · Tanix · TD Systems · Tele System · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio · VISIO · Vision ·
-Vityas · Vivensis · VSTV · Walton · X.Vision ·
+Supersonic · T-Mobile · Tanix · TD Systems · Tele System · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio · VISIO ·
+Vision · Vityas · Vivensis · VSTV · Walton · X.Vision ·
 Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, HY320, JMGO, Magcubic, Nonete, Portronics, Stellamore, Wanbo, WiMiUS and XGIMI projectors
 
 </details>
@@ -510,7 +510,7 @@ Ebből a repóból nem. A beépített Chromecast megmarad az Androidos telefonok
 
 2026. október 17-én közzétettem [egy előtte-utána képet](https://x.com/gathint/status/2111379569030939102) a szüleim tévéjéről, amelyet a Claude Code tisztított meg Wi-Fi-n keresztül. 8,6 millió megtekintést ért el, az emberek elkezdték ugyanezt megcsinálni a saját tévéjükkel, és a válaszaikból lettek az itteni listák: több mint 170 tévémodell, több mint 200 közreműködőtől az első négy napban. A repót 19-éig tv-vibehacknek hívták; a régi linkek működnek.
 
-Két héttel később ez volt a GitHub 1. számú felkapott repója az október 19-25-i héten, több mint 46 ezer csillaggal és 5,7 ezer forkkal, valamint 1,4 millió megtekintéssel és 260 ezer klónozással 14 nap alatt. November 20-ára 59 ezer csillagja és 7,8 ezer forkja volt. A listák most 549 tévémodellt fednek le 149 márkától.
+Két héttel később ez volt a GitHub 1. számú felkapott repója az október 19-25-i héten, több mint 46 ezer csillaggal és 5,7 ezer forkkal, valamint 1,4 millió megtekintéssel és 260 ezer klónozással 14 nap alatt. November 20-ára 59 ezer csillagja és 7,8 ezer forkja volt. A listák most 552 tévémodellt fednek le 150 márkától.
 A sajtómegjelenések: 621 cikk 59 országból és 944 videó a YouTube-on és a Bilibili-n, mindez a [docs/PRESS.md](docs/PRESS.md) fájlban
 (a számok 2026. december 6-i állapot szerint).
 
@@ -523,7 +523,7 @@ Kódoló ágensen keresztül járulsz hozzá? Az [AGENTS.md](AGENTS.md) ugyanazo
 |---|---|
 | **A tévéd debloat-listája** | A leghasznosabb: a következő, ugyanazzal a modellel rendelkező ember kihagyja a felfedezést. |
 | **Indító és prompt** | Az indító fejlesztései és az élesebb prompt-megfogalmazások is szívesen látottak. |
-| **Építettél valamit a tetejére?** | Egy indítót, egy portot, egy témát: add hozzá a [SHOWCASE.md](SHOWCASE.md) fájlhoz, ahol már 309 projekt él, kezdőképernyőkre, forkokra, kiegészítőkre, eszközökre és más platformokra rendezve, tévémárka szerinti indexszel. |
+| **Építettél valamit a tetejére?** | Egy indítót, egy portot, egy témát: add hozzá a [SHOWCASE.md](SHOWCASE.md) fájlhoz, ahol már 310 projekt él, kezdőképernyőkre, forkokra, kiegészítőkre, eszközökre és más platformokra rendezve, tévémárka szerinti indexszel. |
 
 Azok az emberek, akiknek a munkája ebben a repóban van:
 

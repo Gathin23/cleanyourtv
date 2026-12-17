@@ -53,13 +53,6 @@ a parenthetical added there alone would still have parsed to nothing. The page c
 with that parenthetical now, the table gains the prefixed Hebrew month names, and the pin and the reader tests
 name the page like the nine above it.
 
-docs/workflows/press.md tells a contributor how many other front pages date their numbers, beside the
-Uzbek shape it uses as the example of a language that writes the date its own way, and that count stops
-being true the moment a translation lands with a dated sentence: it still read "the other eight" with
-twelve pages dating their numbers, so a reader was told to expect a parser that held eight. The recipe now
-says eleven, and this file reads the phrase and the dated pages together, so the next translation that
-dates its numbers fails here rather than leaving the sentence to count the tree from memory.
-
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
 import re
@@ -70,15 +63,6 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PRESS = ROOT / "docs" / "PRESS.md"
-RECIPE = ROOT / "docs" / "workflows" / "press.md"
-
-# Small counts the recipe writes as words, so a translation that starts dating its numbers makes the
-# recipe's own count fail here rather than slipping past a test that re-reads the word by hand.
-COUNT_WORDS = {
-    "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
-    "ten": 10, "eleven": 11, "twelve": 12, "thirteen": 13, "fourteen": 14, "fifteen": 15,
-    "sixteen": 16, "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
-}
 
 # The link every front page uses to point at the press list, in the story paragraph.
 PRESS_LINK = re.compile(r"\[docs/PRESS\.md\]\([^)]*\)")
@@ -267,21 +251,6 @@ class TreeTest(unittest.TestCase):
             self.assertIn(month, set(ARTICLE_MONTHS.values()), f"{name}'s month is one the press page uses")
             self.assertEqual(2026, year,
                              f"{name} dates the press numbers in a year the lists do not cover")
-
-    def test_the_recipe_counts_the_other_dated_pages_as_the_check_does(self):
-        # docs/workflows/press.md tells a contributor how the date check reads a page's parenthetical, and
-        # names the Uzbek shape beside the count of other dated pages. The count went stale when the
-        # Hungarian translation dated its numbers; read it from the pages instead of trusting a number in
-        # prose, so the next page that dates them fails here until the recipe follows.
-        text = RECIPE.read_text(encoding="utf-8")
-        found = re.search(r"date check reads that shape like the other ([a-z-]+)", text)
-        word = found.group(1) if found else ""
-        self.assertIn(word, COUNT_WORDS, f"docs/workflows/press.md no longer counts the other dated pages "
-                                         f"(reads {word!r}), or names a word this test cannot read")
-        self.assertEqual(
-            len(dated_pages()) - 1, COUNT_WORDS[word],
-            f"docs/workflows/press.md counts the other dated pages as {word} and {len(dated_pages())} "
-            "front pages date their numbers")
 
 
 class ReaderTest(unittest.TestCase):

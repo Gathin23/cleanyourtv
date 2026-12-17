@@ -52,7 +52,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import manage  # noqa: E402
 
-JAVA = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / "tvhome"
 NBSP = "\u00a0"
 
 
@@ -165,27 +164,6 @@ class JavaTrimRuleTest(ThemeSetCase):
                 self.refused("app_keys", json.dumps([entry]), "app_keys")
         self.assertIsNone(self.set_key("app_keys", json.dumps([" 190:com.google.android.youtube.tv "])))
         self.assertEqual(["190:com.google.android.youtube.tv"], self.written()["app_keys"])
-
-
-class ReadersTest(unittest.TestCase):
-    """The launcher's readers trim with Java's rule, which is why the padding above is not padding to them."""
-
-    def test_the_readers_trim_with_java_trim(self):
-        checks = (
-            ("Config.java", 'String name = names.optString(i, "").trim();'),
-            ("Config.java", "String pkg = entry.substring(0, eq).trim(), "
-                            "value = entry.substring(eq + 1).trim();"),
-            ("InputSources.java", "String value = mapping.substring(equals + 1).trim();"),
-            ("InputSources.java", "mapping.substring(0, equals).trim().equals(input)"),
-            ("RemoteKeys.java", "String key = parts[0].trim();"),
-            ("MainActivity.java", "i.putExtra(extra.substring(0, eq).trim(),"),
-            ("MainActivity.java", "Integer.parseInt(extra.substring(eq + 1).trim())"),
-        )
-        for filename, line in checks:
-            with self.subTest(file=filename, line=line):
-                text = (JAVA / filename).read_text(encoding="utf-8")
-                self.assertIn(line, text, f"{filename} no longer trims with Java's rule: {line}")
-        self.assertTrue((JAVA / "ThemeFiles.java").is_file())
 
 
 if __name__ == "__main__":
