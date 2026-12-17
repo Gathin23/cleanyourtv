@@ -21,7 +21,7 @@ It needs JDK 17 and Android SDK platform 34. On macOS: `brew install openjdk@17 
 and `sdkmanager "platforms;android-34" "build-tools;34.0.0"`. On Linux the install script finds
 `~/Android/Sdk` and the `java` on your PATH.
 
-The build reads two project properties. The first is `launcherApplicationId`
+The build reads three project properties. The first is `launcherApplicationId`
 ([`launcher/app/build.gradle`](../launcher/app/build.gradle)), and answers `com.gathin.tvhome` when it is
 not passed. It exists because some firmware only accepts a package name it allowlists as Home, so those
 sets are built under another id - `com.ts.launcher` on China-market Xiaomi, `com.coocaa.tvhome` on a
@@ -40,6 +40,14 @@ The second is `bootListing`, `false` unless passed. `BOOT_LISTING=1 launcher/bui
 PowerShell twin's `-BootListing`) builds the launcher's do-nothing `BOOT_COMPLETED` receiver enabled, so
 Hisense's Launch Management lists the launcher and it can be switched on there. Hisense `songshan` sets on
 Android 11 need it for the remote's helpers to bind after a restart; see [Troubleshooting](TROUBLESHOOTING.md).
+
+The third is `launcherProcessName`, which defaults to `launcherApplicationId`. Its one use is Xiaomi
+MFTP0 (Android 9): the firmware's standby handler force-stops every process whose name has no colon, so
+`-PlauncherProcessName=:home` runs the launcher in a private `:home` process that survives standby
+(#1434). On that set it is combined with the China-market id:
+`./gradlew assembleRelease -PlauncherApplicationId=com.ts.launcher -PlauncherProcessName=:home`; the
+[redmi-mitv-mftp0 note](../examples/redmi-mitv-mftp0/debloat.txt) has the details. The build scripts do
+not pass it.
 
 ## Configure
 
