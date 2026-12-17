@@ -165,6 +165,38 @@
 #   Settings > System while on Android Home and shows it again on an active HDMI console signal.)
 # - MemAvailable after debloat + launcher: ~755 MB (out of 2 GB RAM).
 #
+# Also tested 2026-12-17 on a unit in Spain (product G07_4K_GB_NF, client TCL-EU-RTD51A-S1, software
+# V8-R51AT01-LF1V126, incremental AR07, fingerprint .../AR17, Bluetooth remote BT_RC833_U1 on event3), on
+# Ethernet through the set's own port. One session with one reboot check, not yet lived with for several days:
+# - Applied from Windows with tools\disable.ps1 in five batches with screenshots between them: 23 lines of this
+#   list plus tv.wuaki.apptv (Rakuten TV, unused), then setupwraith, then dreamx (replaced by the launcher's
+#   ClockDream). The launcher went in with launcher\build-and-install.ps1 -HomeKeyService, which disabled
+#   launcherx itself.
+# - Kept by choice: com.tcl.ttvs (firmware updates), voice (katniss, com.tcl.assistant, tv.assistant),
+#   Chromecast (mediashell), Miracast and MagiConnect, the USB Media Player (com.tcl.ui_mediaCenter), YouTube
+#   (kept so casting YouTube from a phone still works) and com.tcl.usercenter (a 43C641 rebooted on every wake
+#   with it off, examples/tcl-43c645).
+# - Already disabled before the session: au.com.stan.and, com.tcl.micmanager, com.tcl.smartalexa.
+# - Wi-Fi: both saved networks were unused (the set is wired) and one belonged to setupwraith, so they were
+#   forgotten first (`cmd wifi forget-network <id>`). With no saved network left, disable.ps1 then skips
+#   setupwraith ("could not check which app owns the saved Wi-Fi networks") and says to set FORCE_SETUPWRAITH=1
+#   on Ethernet; with it, setupwraith went off and Ethernet stayed up. Until setupwraith was off,
+#   build-and-install found its RecoveryActivity owning Home and re-enabled launcherx, as the script says it will.
+# - After the reboot every disabled package stayed disabled and the TV booted straight to the launcher (no Live
+#   TV takeover); com.tcl.notereminder came back on later in the same session, as on the AR07 units above, and
+#   is hidden in config.xml.
+# - Remote, with the real BT_RC833_U1: Home, Back and the mic worked without a helper. Gear (KEY_FORWARDMAIL,
+#   keycode 4077), Netflix and YouTube did nothing once launcherx was off. getevent shows Netflix as scancode
+#   241 (KEY_VIDEO_PREV), which /system/usr/keylayout/Generic.kl does not map, and `scan:241` in app_keys
+#   never matched; the TTVS_LOG "KeyDownBehaviorReceiver" line in logcat shows it reaching Android as keycode
+#   4062, and `4062:com.netflix.ninja` works. YouTube is scancode 245 (TCL_YOUTUBE):
+#   KEYCODE_TCL_YOUTUBE:com.google.android.youtube.tv works. So with HOME_KEY_SERVICE=1 this remote needs
+#   settings_key_keycodes 4077 and app_keys 4062:com.netflix.ninja and
+#   KEYCODE_TCL_YOUTUBE:com.google.android.youtube.tv. Holding volume up still ramps with the helper on.
+# - Private DNS (the README's optional extra) validated on Ethernet; Netflix opened and Twitch played.
+# - PowerShell 5.1 stopped launcher\build-and-install.ps1 on Gradle's "SDK XML version 4" warning on stderr
+#   (the build itself had finished); SKIP_BUILD=1 then installed the APK that was already built.
+#
 # DO NOT DISABLE: com.tcl.tv (Live TV, HDMI playback), com.tcl.tvinput (tuner, HDMI and AV inputs),
 # com.tcl.suspension (Quick Panel, also the Input key's source panel), com.tcl.keyhelp (remote virtual keys),
 # com.tcl.autopair, com.google.android.tv.remote.service, com.tcl.inputmethod.international (the keyboard),
