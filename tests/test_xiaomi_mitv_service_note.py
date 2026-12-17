@@ -15,9 +15,9 @@ tests keep the note a reader has to be able to act on - the device, the logcat s
 that put the service back, the two ways out and the trap - and keep every list that names the package in
 either direction pointing at it, so the line cannot be carried to a CN set without the warning.
 
-The walk reads every list a folder ships, not only its `debloat.txt`: eight folders here carry a second
-list (`debloat-keep-cast.txt` in two, `debloat-65u7esg.txt`, `debloat-32-inch.txt`, `debloat-extra.txt`,
-`debloat-display-only.txt` in two, `debloat-75t8c-eu.txt`), `tools/disable.sh` applies each like the
+The walk reads every list a folder ships, not only its `debloat.txt`: a folder can carry a second list
+(`debloat-keep-cast.txt`, `debloat-65u7esg.txt`, `debloat-32-inch.txt`, `debloat-extra.txt`,
+`debloat-display-only.txt`, `debloat-75t8c-eu.txt` and others), `tools/disable.sh` applies each like the
 first, and a `mitv.service` line moved into one would have been read by nothing.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
@@ -77,11 +77,11 @@ def list_lines(path):
 def lists(root=EXAMPLES):
     """Every list under `examples`, not only each folder's debloat.txt.
 
-    Eight folders ship a second list beside it (debloat-keep-cast.txt in two, debloat-65u7esg.txt,
-    debloat-32-inch.txt, debloat-extra.txt, debloat-display-only.txt in two, debloat-75t8c-eu.txt),
-    and tools/disable.sh applies one like the first: a second list that disables `mitv.service` is the
-    same mistake as a `debloat.txt` that does, and one that says to leave it alone carries the same
-    duty to say why.
+    A folder can ship a second list beside it (debloat-keep-cast.txt, debloat-65u7esg.txt,
+    debloat-32-inch.txt, debloat-extra.txt, debloat-display-only.txt, debloat-75t8c-eu.txt and
+    others), and tools/disable.sh applies one like the first: a second list that disables
+    `mitv.service` is the same mistake as a `debloat.txt` that does, and one that says to leave it
+    alone carries the same duty to say why.
     """
     return sorted(Path(root).glob("*/debloat*.txt"))
 

@@ -3,7 +3,7 @@
 `tools/gen_tables.py` writes both TV tables (README.md's brand line and examples/README.md's row)
 from each folder's `tv.json`, so `notes` is the only text a reader browsing the tables sees about a
 folder. A folder can carry more than one list - `debloat-keep-cast.txt`, `debloat-display-only.txt`,
-`debloat-65u7esg.txt` and the like - and nine of the eleven second lists on main were named in their
+`debloat-65u7esg.txt` and the like - and most second lists were named in their
 folder's `notes` before this test, because that is the only way the reader of a table row learns the
 list exists at all.
 

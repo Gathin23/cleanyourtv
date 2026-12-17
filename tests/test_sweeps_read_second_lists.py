@@ -12,7 +12,7 @@ tests/test_apply_override_caveat.py already read both.
 
 tools/match.py's per-package tally was the fourth: it printed how many examples/*/debloat.txt disable a
 package, so a package only a second list carries - examples/oppo-k9-55-oppocnm632/debloat-extra.txt's
-com.changba.sd, com.google.android.videos on four of the eight second lists - read as 0, "no tested list
+com.changba.sd, com.google.android.videos on several of the second lists - read as 0, "no tested list
 has tried this", in the one tool an owner runs before disabling something.
 
 The mic walk (tests/test_remote_mic_bridge_lists.py) was the fifth, on both halves of the same rule: the

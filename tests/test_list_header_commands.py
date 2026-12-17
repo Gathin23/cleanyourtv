@@ -14,9 +14,9 @@ sends `pm hide`. A header that only says `pm hide` is refused by its firmware (t
 google-tv-streamer-4k-kirkwood, xiaomi-mitv-ansp0, philips-65oled907, xiaomi-mitv-mteq0) gives no such
 batch and is not one.
 
-It found the folders and then read each one's debloat.txt, so the second list eight folders ship
-(debloat-keep-cast.txt in two, debloat-65u7esg.txt, debloat-32-inch.txt, debloat-extra.txt,
-debloat-display-only.txt in two, debloat-75t8c-eu.txt) was held to no rule at all - though
+It found the folders and then read each one's debloat.txt, so a second list a folder ships
+(debloat-keep-cast.txt, debloat-65u7esg.txt, debloat-32-inch.txt, debloat-extra.txt,
+debloat-display-only.txt, debloat-75t8c-eu.txt and others) was held to no rule at all - though
 tools/disable.sh applies each like the first, and AGENTS.md's rule is about the list a reader applies.
 `hiding()` now reads every `debloat*.txt` and answers the list's path rather than its folder's name, so a
 failure names the file whose header is wrong.
@@ -95,9 +95,9 @@ def list_files(root=None):
 def hiding(root=None):
     """The lists whose header hides, as paths relative to the tree root.
 
-    A folder can ship a second list beside debloat.txt (debloat-keep-cast.txt in two folders,
-    debloat-65u7esg.txt, debloat-32-inch.txt, debloat-extra.txt, debloat-display-only.txt in two,
-    debloat-75t8c-eu.txt), and tools/disable.sh applies each like the first, so the walk reads every
+    A folder can ship a second list beside debloat.txt (debloat-keep-cast.txt, debloat-65u7esg.txt,
+    debloat-32-inch.txt, debloat-extra.txt, debloat-display-only.txt, debloat-75t8c-eu.txt and
+    others), and tools/disable.sh applies each like the first, so the walk reads every
     `debloat*.txt`: one of those hiding with no `pm unhide` breaks AGENTS.md's rule as quietly as
     debloat.txt would. The path is answered rather than the folder's name, so a failure names the file
     the reader applies.

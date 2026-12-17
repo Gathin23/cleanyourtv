@@ -17,9 +17,9 @@ The helpers read the list the way `tools/disable.sh` does - the text before the 
 everything after it is a comment - so a note that drifts onto the wrong package, or a package a later
 edit comments out, fails here instead of being silently unverifiable.
 
-`labelled_as_analytics` walks every list a folder ships, not only its `debloat.txt`: eight folders here
-carry a second list (`debloat-keep-cast.txt` in two, `debloat-65u7esg.txt`, `debloat-32-inch.txt`,
-`debloat-extra.txt`, `debloat-display-only.txt` in two, `debloat-75t8c-eu.txt`) and `tools/disable.sh`
+`labelled_as_analytics` walks every list a folder ships, not only its `debloat.txt`: a folder can carry
+a second list (`debloat-keep-cast.txt`, `debloat-65u7esg.txt`, `debloat-32-inch.txt`,
+`debloat-extra.txt`, `debloat-display-only.txt`, `debloat-75t8c-eu.txt` and others) and `tools/disable.sh`
 applies each like the first, so a mirakulo line moved into one would have kept its wrong label unseen.
 """
 from pathlib import Path
@@ -92,10 +92,10 @@ def mirakulo_lines(path):
 def lists(root=EXAMPLES):
     """Every list under `examples`, not only each folder's debloat.txt.
 
-    Eight folders ship a second list beside it (debloat-keep-cast.txt in two, debloat-65u7esg.txt,
-    debloat-32-inch.txt, debloat-extra.txt, debloat-display-only.txt in two, debloat-75t8c-eu.txt),
-    and tools/disable.sh applies one like the first, so the label rule below is the same for a line
-    carried there.
+    A folder can ship a second list beside it (debloat-keep-cast.txt, debloat-65u7esg.txt,
+    debloat-32-inch.txt, debloat-75t8c-eu.txt, debloat-extra.txt, debloat-display-only.txt and
+    others), and tools/disable.sh applies one like the first, so the label rule below is the same
+    for a line carried there.
     """
     return sorted(Path(root).glob("*/debloat*.txt"))
 

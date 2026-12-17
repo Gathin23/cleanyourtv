@@ -30,9 +30,9 @@ row leaves the table describing a list that is one package shorter, with the sui
 So a count in the notes is compared with the number of packages the list would send,
 the same way a fate is.
 
-A folder may also ship a second list beside its debloat.txt - eight do today, from
-examples/hisense-u75-hengshan/debloat-65u7esg.txt to examples/sony-bravia-4k-ur3/debloat-display-only.txt -
-and tools/disable.sh applies each of them like the first. This walk read the folder's debloat.txt alone, so a
+A folder may also ship a second list beside its debloat.txt, under a name of its own
+(`debloat-65u7esg.txt`, `debloat-display-only.txt` and others), and tools/disable.sh applies each of
+them like the first. This walk read the folder's debloat.txt alone, so a
 row that said a package was `kept` while the second list sent it passed: the same failure #1203 fixed inside
 one list, and the one tests/test_sweeps_read_second_lists.py records for the other walks (#3553, #3596, #3618,
 #3598). A fate is judged against every list the folder ships. Only the size stays on debloat.txt: the number a
@@ -100,9 +100,9 @@ def list_packages(path):
 def list_files(folder):
     """Every list one folder ships, debloat.txt first and the second lists by name after it.
 
-    A folder may hold a second list beside its debloat.txt (tests/test_sweeps_read_second_lists.py names the
-    eight that do), with its own Apply and Undo lines, and tools/disable.sh applies it like the first - so a
-    package "kept" in a row has to be off all of them, not only off debloat.txt.
+    A folder may hold a second list beside its debloat.txt (tests/test_sweeps_read_second_lists.py covers
+    the walks that read them), with its own Apply and Undo lines, and tools/disable.sh applies it like the
+    first - so a package "kept" in a row has to be off all of them, not only off debloat.txt.
     """
     lists = sorted(Path(folder).glob("debloat*.txt"))
     lists.sort(key=lambda path: (path.name != "debloat.txt", path.name))
@@ -250,7 +250,7 @@ class ReadmePackageFatesTest(unittest.TestCase):
             shutil.rmtree(root)
 
     def test_the_walk_reads_every_list_a_folder_ships(self):
-        # So the sweep above cannot pass by reading debloat.txt alone again: eight folders ship a second
+        # So the sweep above cannot pass by reading debloat.txt alone again: folders ship a second
         # list, and the walk is what hands it to every row's judgement.
         second = [path for folder in EXAMPLES.iterdir() if folder.is_dir()
                   for path in list_files(folder) if path.name != "debloat.txt"]

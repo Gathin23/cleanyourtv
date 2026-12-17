@@ -25,8 +25,8 @@ as the list ("`debloat.txt` is the list: 33 packages"), what it holds ("The list
 packages"), and the same count in bold ("The list disables **5 packages**"). Four shipped pages use
 one each, so a list edit could leave one of them describing a list that no longer exists with the
 suite green, which is the Hikeen failure again. A sentence that says only "The list disables 10
-packages" is read while `debloat.txt` is the folder's only list, and left alone in the eight folders
-that ship a second one, where "the list" could be that file. A bare fragment ("28 packages, all
+packages" is read while `debloat.txt` is the folder's only list, and left alone in a folder that
+ships a second one, where "the list" could be that file. A bare fragment ("28 packages, all
 disabled") names nothing and is not read.
 
 A sentence is read as a sentence, not as a line: these pages wrap their prose by hand at about 100
@@ -206,7 +206,7 @@ def folders():
 def only_list(folder):
     """True when debloat.txt is the only list the folder ships.
 
-    Eight folders carry a second list (`debloat-keep-cast.txt`, `debloat-extra.txt`,
+    A folder can carry a second list (`debloat-keep-cast.txt`, `debloat-extra.txt`,
     `debloat-display-only.txt`, ...), and there `The list disables N packages` could be about either
     file, so the words are left unread rather than guessed at.
     """
