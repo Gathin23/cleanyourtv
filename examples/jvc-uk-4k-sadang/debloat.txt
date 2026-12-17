@@ -4,6 +4,8 @@
 # Same MTC board and firmware build as examples/hitachi-65qledsm20 (bangbae), with the UK Freeview Play
 # layer instead of Anoki; same JVC firmware family as examples/mtc-uk-2k-android-tv.
 #
+# Newer firmware RTO8.260819.001: see README.md for a single-session report; the full list was not retested.
+#
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/jvc-uk-4k-sadang/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/jvc-uk-4k-sadang/debloat.txt
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
