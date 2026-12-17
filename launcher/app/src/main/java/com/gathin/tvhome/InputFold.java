@@ -16,4 +16,11 @@ final class InputFold {
         if (!hdmi) return true;
         return state != -1 && state != TvInputManager.INPUT_STATE_CONNECTED;
     }
+
+    /** auto_switch_input: a port comes on when it turns CONNECTED from a known other state. before is -1 when the
+     *  launcher has not seen the port yet (an input added at boot with its device already on), which never counts. */
+    static boolean comesOn(int before, int after) {
+        return before != -1 && before != TvInputManager.INPUT_STATE_CONNECTED
+                && after == TvInputManager.INPUT_STATE_CONNECTED;
+    }
 }
