@@ -1247,6 +1247,26 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   left the receiver at `isFrozen=false` with 8008 and 8009 open, and casting worked again. It is the Developer
   options switch "Suspend execution for cached apps", it covers every cached app, not only the receiver, and
   `device_default` undoes it ([the MOEU0 list](../examples/xiaomi-mitv-moeu0/debloat.txt), fourth unit).
+- **Phones stop listing the TV, and the Cast receiver never opens 8008/8009, after a Google Play services
+  beta update**, seen on a Philips 65OLED718/12 (Philips Google TV TA1, `UKN2.241117.001/3000518`) the same day
+  as its debloat, so the list looked guilty and was not. `com.google.android.apps.mediashell` runs with
+  `CastReceiverService` in the foreground, but nothing listens on 8008/8009, the TV does not answer an mDNS
+  query for `_googlecast._tcp`, and the receiver's log stops at `cast_CastReceiverService: Attempting to connect
+  to CastAuth gmscore module...`, followed by `cast_LocalGrpcAuthService: CastReceiver not initialized yet.` at
+  growing intervals. Google Play services answers with `ProviderHelper: Unknown dynamite feature
+  cast_tv_dynamite`: the installed build has no Cast module for TV. There it was beta 26.50.31, installed by
+  itself that morning because the owner's Google account was enrolled in the Play services beta (Play Store
+  titles the app "Google Play services (Beta)"). Enabling every package of the list again, switching the key
+  helper off and Private DNS to automatic changed nothing. Leaving the beta at
+  https://play.google.com/apps/testing/com.google.android.gms with that account, then Play Store > Google Play
+  services > Uninstall (updates only; the set went back to 25.22.34) and a reboot brought 8008/8009 and
+  discovery back, and Cast stayed up with the whole list applied again. Check the version before blaming a
+  list: `tools/tv.py "dumpsys package com.google.android.gms | grep -m1 versionName"`. While looking, do not
+  use `am force-stop` or `pm clear` on the receiver: on that set both left it `stopped=true` in `dumpsys
+  package`, a stopped package gets no `BOOT_COMPLETED`, and it did not start again even after a reboot, unlike
+  the TCL case above where the TV started it on demand. Opening its settings screen once, `tools/tv.py "am
+  start -n com.google.android.apps.mediashell/.settings.CastSettingsActivity"`, cleared the stopped state
+  ([the TA1 notes](../examples/philips-google-tv-ta1/README.md)).
 - **Video & TV SideView will not register the TV, so the network remote does not work**, seen on a
   China-market 2015 Sony (KD-55X8000C, `SVP-DTV15`, Android TV 7.0, build
   `SVP4KDTV15_CN-user 7.0 NRD91N.S47 5.465`,
