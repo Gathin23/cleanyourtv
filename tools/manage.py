@@ -930,6 +930,14 @@ def value_as(key, item, text):
         else:
             # A string key is read as a String only, so `set greeting_name 42` means the text 42, not a number.
             value = enum_value(key, parsed if isinstance(parsed, str) else text)
+        if key in INTENT_KEYS:
+            # These four keys become an Intent's action or component; a value neither shape can resolve leaves
+            # the TV with nothing while set reports the key as written.
+            problem = intent_problem(key, value)
+            if problem:
+                sys.exit(f"{key} takes {INTENT_KEYS[key]}, and {problem}. The launcher builds an Intent from "
+                         f"this value, so it would carry nothing the TV can resolve. Nothing was written or "
+                         f"pushed.")
         if key == "festival_until":
             problem = festival_until_problem(value)
             if problem:
@@ -1026,6 +1034,96 @@ def value_as(key, item, text):
                      f"Config.raceCalendar() drops such a race or session without a word, so the panel would "
                      f"never show it while the theme says it is set. Nothing was written or pushed.")
     return parsed
+
+
+# Four Keys-table string keys are not free text: the launcher builds an Intent out of each one. `live_tv_action`
+# is the action liveTvIntent() sends to `live_tv_package`, `source_panel_service` the component
+# openSourcePanel() sets, `source_panel_action` that intent's action, and `input_action` an action of its own or,
+# when InputSources.isComponent() sees one slash with text on both sides, the activity inputActionIntent() starts:
+#
+#     // MainActivity.liveTvIntent()
+#     Intent byAction = new Intent(liveTvAction).setPackage(liveTvPkg);
+#     return getPackageManager().resolveActivity(byAction, 0) != null ? byAction : null;
+#
+#     // MainActivity.openSourcePanel()
+#     Intent i = new Intent(action);
+#     ComponentName c = ComponentName.unflattenFromString(service);
+#     if (c != null) i.setComponent(c);
+#
+#     // MainActivity.inputActionIntent()
+#     ComponentName component = InputSources.isComponent(inputAction)
+#             ? ComponentName.unflattenFromString(inputAction) : null;
+#     return component != null ? new Intent().setComponent(component) : new Intent(inputAction);
+#
+# `new Intent(text)` carries the whole string as the action, so a component written into an action key
+# (`com.tcl.tv/.TVActivity` in `live_tv_action`, `source_panel_action` or `input_action`), a display name
+# ("TCL TV") or a bare word can never resolve: liveTvIntent() answers null and the Live TV row leaves the Inputs
+# menu, and openSourcePanel()/openInput() fall back with the theme saying the intent is set. And
+# ComponentName.unflattenFromString() answers null for a component without a package before its '/' and a class
+# after it, so `source_panel_service` set to a bare package name is dropped from the intent without a word. An
+# intent action is a dotted name like android.intent.action.MAIN - the same rule app_key_target_problem() applies
+# to an `action:` target - and a component is `package/.Activity` or `package/full.Class`, as the Keys table
+# gives them. The empty string is the documented "not set" for all four and is kept.
+INTENT_KEYS = {
+    "live_tv_action": "an intent action",
+    "source_panel_action": "an intent action",
+    "source_panel_service": "a `package/.Activity` component",
+    "input_action": "an intent action or a `package/.Activity` component",
+}
+# A component's class half: the `.Activity` shorthand ComponentName.unflattenFromString() expands with the
+# package, or a full dotted class name; `$` is kept for a nested class.
+ACTIVITY_NAME = re.compile(r"(?:\.[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)*"
+                           r"|[A-Za-z_$][A-Za-z0-9_$]*(?:\.[A-Za-z_$][A-Za-z0-9_$]*)+)")
+
+
+def component_problem(value):
+    """Why ComponentName.unflattenFromString() would leave the launcher without a component, or None."""
+    # Config.string() trims the value with Java's trim(), which stops at U+0020.
+    text = value.strip("".join(map(chr, range(33))))
+    if not text:
+        return None
+    package, slash, cls = text.partition("/")
+    if not slash:
+        return (f"{value!r} has no '/' in it, and ComponentName.unflattenFromString() answers null for a "
+                f"string without a package before a '/' and a class after it, so the launcher leaves the "
+                f"component out")
+    if "/" in cls:
+        return (f"{value!r} carries a second '/': a component is `package/.Activity` or `package/full.Class`, "
+                f"and a class name holds no slash, so nothing answers this component")
+    if not package or not cls:
+        return (f"{value!r} has an empty half around its '/', and ComponentName.unflattenFromString() answers "
+                f"null for it, so the launcher leaves the component out")
+    if not PACKAGE_NAME.fullmatch(package):
+        return (f"{value!r}: {package!r} is not a package name, so no app has that component")
+    if not ACTIVITY_NAME.fullmatch(cls):
+        return (f"{value!r}: {cls!r} is not a class name - write the activity as `.Activity` or "
+                f"`package.Activity`")
+    return None
+
+
+def action_problem(value):
+    """Why `new Intent(value)` would carry no action an activity can answer, or None."""
+    text = value.strip("".join(map(chr, range(33))))
+    if not text:
+        return None
+    if "/" in text:
+        return (f"{value!r} is a `package/.Activity` component, not an intent action, and the launcher does "
+                f"`new Intent(text)` here: the text goes out as the action string and no activity answers it")
+    if not PACKAGE_NAME.fullmatch(text):
+        return (f"{value!r} is not an intent action, which is a dotted name like android.intent.action.MAIN")
+    return None
+
+
+def intent_problem(key, value):
+    """Why the Intent the launcher builds from this key's value would carry nothing it can resolve, or None."""
+    text = value.strip("".join(map(chr, range(33))))
+    if not text:
+        return None
+    if key == "source_panel_service":
+        return component_problem(value)
+    if key == "input_action" and "/" in text:
+        return component_problem(value)
+    return action_problem(value)
 
 
 # ---------------------------------------------------------------- the theme folder set writes into
