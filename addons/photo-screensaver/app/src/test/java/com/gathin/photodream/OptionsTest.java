@@ -1,6 +1,7 @@
 package com.gathin.photodream;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 
 import android.content.SharedPreferences;
 
@@ -47,6 +48,10 @@ public class OptionsTest {
             writeSeconds(dir, String.valueOf(seconds));
             assertEquals(seconds, new Options(preferences, dir).secondsPerPicture);
         }
+    }
+
+    @Test public void bingPhotosStayOffUntilSwitchedOn() {
+        assertFalse(new Options(preferences(null), null).web);
     }
 
     private static void writeSeconds(File dir, String value) throws Exception {
