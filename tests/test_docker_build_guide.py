@@ -286,6 +286,23 @@ class DockerBuildGuideTest(unittest.TestCase):
         self.assertIn("$TvHost = $env:TV_HOST", install_ps1,
                       "launcher/build-and-install.ps1 no longer takes -TvHost")
 
+    def test_each_header_s_install_example_names_the_tv(self):
+        # The guide's two install lines are checked above, but each twin's own header repeats one for
+        # a reader who opens the script instead of the page. build-and-install.ps1 throws before it
+        # builds anything when neither -TvHost nor $env:TV_HOST is given, so the PowerShell header
+        # that left the host out was a command that could not run as printed.
+        sh_header = "\n".join(self.sh.splitlines()[:12])
+        ps1_header = "\n".join(self.ps1.splitlines()[:12])
+        sh_line = next((line for line in sh_header.splitlines()
+                        if "launcher/build-and-install.sh" in line), "")
+        ps1_line = next((line for line in ps1_header.splitlines()
+                         if "launcher\\build-and-install.ps1" in line), "")
+        self.assertIn("TV_HOST", sh_line,
+                      "tools/docker-build.sh's header install line never sets the host its install reads")
+        self.assertIn("-TvHost", ps1_line,
+                      "tools/docker-build.ps1's header install line never names the host "
+                      "build-and-install.ps1 requires")
+
 
 class ReaderTest(unittest.TestCase):
     """The same readers over pages, twins and Dockerfiles written here."""
