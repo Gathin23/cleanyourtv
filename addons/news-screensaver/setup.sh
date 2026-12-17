@@ -36,7 +36,7 @@ IDLE_MINUTES="${IDLE_MINUTES:-0}"
 SECONDS_PER_HEADLINE="${SECONDS_PER_HEADLINE:-}"
 tv() { "$PY" -I tv.py "$@"; }
 
-[[ "$IDLE_MINUTES" =~ ^[0-9]+$ ]] && [ "$IDLE_MINUTES" -le 1440 ] || { echo "IDLE_MINUTES takes 1 to 1440" >&2; exit 1; }
+[[ "$IDLE_MINUTES" =~ ^[0-9]+$ ]] && [ "$IDLE_MINUTES" -le 1440 ] || { echo "IDLE_MINUTES takes 0 to 1440 (0 keeps the TV's own idle timeout)" >&2; exit 1; }
 # Base 10: bash reads 08 and 09 as bad octal and the timeout was never set.
 IDLE_MINUTES=$((10#$IDLE_MINUTES))
 [ -z "$SECONDS_PER_HEADLINE" ] || { [[ "$SECONDS_PER_HEADLINE" =~ ^[0-9]+$ ]] && [ "$SECONDS_PER_HEADLINE" -ge 5 ] \
