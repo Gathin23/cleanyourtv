@@ -1,0 +1,55 @@
+# Challenger QLED 50KG190 BT T2 (50" QLED; ro.product.model "4K SMART TV", brand CHALLENGER, made by KTC),
+# Colombia. MediaTek MT5896 (ro.board.platform=merak, device elliniko, product KTC_CHALLENGER_4K_COL_24GV1).
+# Google TV on Android 14 (API 34), build UKN6.260116.009.
+#
+# Same KTC elliniko board as examples/siragon-4k-smart-tv-elliniko (UKN6.260116.117) and
+# examples/jvc-4k-smart-tv-elliniko (UKN4.250714.142), with a list of its own: this unit's owner kept
+# casting and the voice assistant, and turned the OEM factory tools off.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/challenger-qled-50kg190/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/challenger-qled-50kg190/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx (launcher/build-and-install.sh disables it, not this
+# list; pass it to restore.sh as above to get the stock Home back).
+# Live TV:        com.mediatek.tv.oneworld.tvcenter
+#
+# Network ADB: Wireless debugging (Developer options) only; its port changes at every start, and 5555 stays
+# closed. Switch Wireless debugging off again when you are done and check that it is: tools/adb-closed.py
+# <tv ip> <port> straight after, then tools/adb-closed.py <tv ip> once the TV has been restarted.
+#
+# Rebooted after applying, with the launcher from this repo installed: every package below stayed disabled,
+# Home stayed on com.gathin.tvhome, and the TV came back on its Wi-Fi network on its own.
+#
+# Kept: Chromecast (com.google.android.apps.mediashell), the voice assistant (com.google.android.katniss),
+# Miracast, the Live TV app, the firmware updater, and com.mediatek.tv.agent, which routes
+# KEYCODE_SETTINGS and KEYCODE_TV_INPUT on this board.
+#
+# The four KTC/MediaTek factory packages are off here and the remote kept working in full - volume,
+# input/TV and Settings - so they are not needed for the hardware hotkeys on this build.
+# examples/siragon-4k-smart-tv-elliniko, on the same board, keeps them for that reason: if a key stops
+# answering after this list is applied, comment those four lines out first and re-enable them.
+#
+# setupwraith carries the saved Wi-Fi network on some Google TV builds, and disabling it there takes the TV
+# off Wi-Fi, and ADB with it. Check first: tools/tv.py "dumpsys wifi | grep -o 'cname=[^ ]*'". On this unit
+# the TV stayed online through the disable and the reboot. Turning setupwraith back on hands it Home
+# (RecoveryActivity), so run `cmd package set-home-activity` for the launcher afterwards.
+
+# ACR: automatic content recognition of what is on screen
+tv.anoki.acr.anokiacroptin                      # Anoki ACR, opt-in row in the Google TV settings
+
+# Google feedback telemetry
+com.google.android.feedback                     # crash and feedback reporter
+
+# OEM factory and production-line tools; disabled, never started
+com.ktc.serialport                              # KTC serial-port helper for the factory menu
+com.ktc.tv.factory                              # KTC factory app
+ktc.factorymenu.ui                              # KTC factory menu
+mediatek.factorymenu.ui                         # MediaTek factory menu
+
+# Store demo and the on-screen manual
+com.mediatek.tv.retaildemo                      # retail demo loop
+com.electronic.manual                           # on-screen user manual
+
+# Setup wizard: on Google TV it answers HOME ahead of the launcher (read the header note on its Wi-Fi first)
+com.google.android.tungsten.setupwraith
