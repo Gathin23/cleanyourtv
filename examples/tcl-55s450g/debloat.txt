@@ -20,10 +20,12 @@
 # Still disabled after a restart that day. Used through 2026-11-10. Nothing was re-enabled.
 # Netflix, YouTube, Prime Video, Apple, TCL Channel, Home, gear, Input, a held volume button,
 # casting and HDMI playback all worked with launcherx off.
-# Second unit (Canada 55S450G-CA): verified 2026-11-28 (same-day across four reboots, not yet lived with
-# for multiple days). Same AR24 build with 0 packages disabled at the factory; all 25 active packages
-# below (plus the commented-out optional group) stayed disabled across reboots with the reference
-# launcher (v3.6), examples/tcl-g03-google-tv/config.json, both key helpers bound, ClockDream,
+# Second unit (Canada 55S450G-CA): disabled 2026-11-28, lived with through 2026-12-15 (17 days of
+# daily standby/wake use; nothing re-enabled and usercenter off did not trigger wake reboots). Same
+# AR24 build with 0 packages disabled at the factory; all 25 active packages below (plus the
+# commented-out optional group) stayed disabled with the reference launcher (upgraded v3.6 -> v3.7),
+# examples/tcl-g03-google-tv/config.json (plus 4139:action:android.settings.DISPLAY_SETTINGS for
+# com.tcl.settings/.PictureActivity), both key helpers bound across cold reboot, ClockDream,
 # Chromecast, Google voice and Private DNS working.
 # Third unit (US 43S450G): disabled 2026-11-28, reboot-checked and used through 2026-11-29 (nothing
 # re-enabled). All 25 active packages below were installed and stayed disabled across reboot. Unlike
@@ -89,7 +91,7 @@ com.google.android.apps.tv.dreamx
 # ---- Stock Google TV home, after com.gathin.tvhome is Home ----
 com.google.android.apps.tv.launcherx
 
-# ---- Optional: disabled on the second unit (55S450G-CA, same-day across four reboots) ----
+# ---- Optional: disabled on the second unit (55S450G-CA, lived with 17 days, 2026-11-28 to 2026-12-15) ----
 # Uncomment only what you do not use; kept commented out so existing households are unaffected.
 # com.tcl.channelplus                       # TCL FAST IPTV channels (leaves only com.tcl.tvinput hardware services)
 # com.tcl.android.webview                   # Unused TCL WebView (verify com.google.android.webview is active via dumpsys webviewupdate)
