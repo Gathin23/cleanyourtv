@@ -299,7 +299,7 @@ def keycode_problem(values):
 APP_KEYS = "list of strings"
 
 # RemoteKeys.java's own shapes: NUMERIC_KEY = Pattern.compile("[0-9]{1,6}"), KEYCODE_KEY =
-# Pattern.compile("KEYCODE_[A-Z0-9_]+"), `if (code > 0) keys.put(...)`, and the ten words isAction() answers. A key
+# Pattern.compile("KEYCODE_[A-Z0-9_]+"), `if (code > 0) keys.put(...)`, and the eleven words isAction() answers. A key
 # listed twice is the launcher's documented last-one-wins rule, so a repeat is left alone: config.xml and a theme
 # both hand over the whole list, and the entry that wins is the one the owner wrote last.
 APP_KEY_NUMBER = re.compile(r"[0-9]{1,6}")
@@ -377,7 +377,7 @@ def app_key_problem(entry):
 def app_key_target_problem(entry, target):
     """Why launch() would open nothing for this target, or None.
 
-    launch() reads a target as an action word (isAction()'s ten), the input switcher ("inputs"), an input
+    launch() reads a target as an action word (isAction()'s eleven), the input switcher ("inputs"), an input
     ("input:<input id>"), a program guide ("guide:<package>"), an intent action ("action:<intent action>"), an
     activity ("package/.Activity") or a package; a target that is none of those - "youtube" without its dots,
     "guide:" with no package, "action:" with no dotted action - finds no launch intent and does nothing. A package name always has a dot, which is how isAction() tells a word from an app.
