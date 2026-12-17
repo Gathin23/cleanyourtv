@@ -195,3 +195,27 @@ com.google.android.apps.tv.launcherx
 #   stock app disabled, Philips' own key handler still opens that app's Play Store page over the mapped app, a
 #   second or two later.
 # - A held volume key kept ramping with volume_pauses_filter true.
+#
+# ---------------------------------------------------------------------------------------------------------------
+# Seventh set, Philips 65OLED718/12 (OLED, "Philips Google TV TA1", PH1M_WW_9972, UKN2.241117.001/3000518, security
+# patch 2026-01-05, Philips SW TPM231WW_R.201.100.228.212), Spain, Wi-Fi, no tuner in use. Applied 2026-12-16 in five
+# batches with a screenshot after each and several cold reboots; every package stayed disabled. Not yet lived with
+# for days. README.md has the details.
+# Same Home setup as the third, fourth and sixth sets (Chromecast kept, setupwraith owned four saved networks):
+# setupwraith and launcherx stayed enabled, STOCK_LAUNCHER=none HOME_KEY_SERVICE=1, home_long_press_home,
+# stock_home_redirect set to launcherx and volume_pauses_filter true.
+# Differences on that set:
+# - Kept by choice: Prime Video, AirPlay (all three packages), Chromecast and DIAL, Mimi (personalisedsound and
+#   io.mimi.sdk.service, for HBO Max as on the third set), the USB player and DLNA.
+# - Netflix, YouTube Music, ivi, the Vewd browser and Play Games came disabled from the factory.
+# - org.droidtv.demome: skipped by tools/disable.sh's input-driver check, as on the other sets.
+#   org.droidtv.m7opapp went off without TVINPUT_ALLOW there; com.mediatek.dtv.tvinput.dvbtuner was not touched.
+# - Also off there, from the commented lines in this file: com.google.android.feedback,
+#   org.droidtv.tv.frameworklogger, com.google.android.katniss (the mic button then does nothing),
+#   com.netflix.tokenmanager, org.droidtv.oemtabprovider, org.droidtv.alhuewizard (Ambilight itself kept) and the
+#   broadcast group except dvbtuner.
+# - com.google.android.youtube.tv was disabled, then enabled again for the second profile's owner.
+# - org.droidtv.aurora (ambient screen) hidden with hidden_apps, not disabled: see the 50PUS8517 notes on xtv.
+# - Chromecast went missing that day because of a Google Play services beta, not this list (README.md).
+# Also disabled on that set, beyond this list. Uncomment it if you don't use it:
+# com.tpv.moments                             # Philips Moments: phone photos to the TV by QR code or PIN
