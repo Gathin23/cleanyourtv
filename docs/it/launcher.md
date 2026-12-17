@@ -24,7 +24,7 @@ Servono JDK 17 e Android SDK platform 34. Su macOS: `brew install openjdk@17 and
 `sdkmanager "platforms;android-34" "build-tools;34.0.0"`. Su Linux lo script di installazione trova
 `~/Android/Sdk` e il `java` nel tuo PATH.
 
-La compilazione legge due proprietà di progetto. La prima è `launcherApplicationId`
+La compilazione legge tre proprietà di progetto. La prima è `launcherApplicationId`
 ([`launcher/app/build.gradle`](../../launcher/app/build.gradle)), e risponde `com.gathin.tvhome` quando non le
 viene passata. Esiste perché alcuni firmware accettano come Home solo un nome di pacchetto che hanno in
 elenco, quindi quegli apparecchi si compilano con un altro id: `com.ts.launcher` su uno Xiaomi del mercato
@@ -47,6 +47,14 @@ nella versione PowerShell) compila il launcher con attivo il suo ricevitore `BOO
 Gestione avvio di Hisense elenca il launcher e lì si può attivare. Gli apparecchi Hisense `songshan` con Android 11 ne
 hanno bisogno perché gli aiuti per il telecomando si colleghino dopo un riavvio; vedi la
 [Risoluzione dei problemi](../TROUBLESHOOTING.md) (in inglese).
+
+La terza è `launcherProcessName`, che per impostazione predefinita è `launcherApplicationId`. Il suo unico
+uso è lo Xiaomi MFTP0 (Android 9): il gestore dello standby del firmware termina con force-stop ogni processo
+il cui nome non contiene due punti, quindi `-PlauncherProcessName=:home` esegue il launcher in un processo
+privato `:home` che sopravvive allo standby (#1434). Su quell'apparecchio si combina con l'id del mercato
+cinese: `./gradlew assembleRelease -PlauncherApplicationId=com.ts.launcher -PlauncherProcessName=:home`; la
+[nota su redmi-mitv-mftp0](../../examples/redmi-mitv-mftp0/debloat.txt) (in inglese) ha i dettagli. Gli script
+di compilazione non la passano.
 
 ## Configurazione
 
