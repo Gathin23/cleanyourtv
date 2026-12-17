@@ -33,7 +33,13 @@ it needed no parser - only a line in COUNT_PAGES, which it did not get. The fold
 bumped its row from 230 to 234 by hand while nothing was reading it, so the page agrees today and is
 free to drift on the next project: the six pages in the table bumped, this one left at 234, and a
 French reader offered the old number with the suite green. The row is read now, and the floor below
-counts seven pages rather than six.
+names the pages it counts.
+
+README.hu.md joined the table last, and is the first that spells the count as one Hungarian compound
+(háromszáznégy): a compound is not a word any parser in this table can hold, so the page was read by
+nothing and its row stayed where the translation put it while the English row was bumped, offering a
+Hungarian reader projects the showcase does not hold. It writes the count in digits now, the shape
+the German, Dutch, Spanish, Ukrainian and Uzbek rows already use, and it is in COUNT_PAGES.
 
 Adding a project therefore means bumping every page in COUNT_PAGES, which is what the failure
 message says.
@@ -205,6 +211,7 @@ COUNT_PAGES = {
     "README.uk.md": ("проєктів", digits_number),
     "README.uz.md": ("loyiha", digits_number),
     "README.el.md": ("έργα", digits_number),
+    "README.hu.md": ("projekt", digits_number),
 }
 
 
@@ -248,8 +255,8 @@ class ShowcaseProjectCount(unittest.TestCase):
     def test_every_page_that_states_the_count_agrees_with_the_rows(self):
         counted = len(project_rows(self.showcase))
         self.assertGreaterEqual(
-            len(COUNT_PAGES), 7,
-            "fewer pages are read than the seven front pages that state the count: a page dropped from "
+            len(COUNT_PAGES), 10,
+            "fewer pages are read than the ten front pages that state the count: a page dropped from "
             "COUNT_PAGES stops being judged, and its number is free to drift again",
         )
         for page, (word, reader) in COUNT_PAGES.items():
@@ -366,6 +373,21 @@ class TheCheckerItself(unittest.TestCase):
         # The other sentence on that page that names "projets" states no number, so it is not a claim.
         self.assertEqual(
             spelled_count(["Ces applications sont des projets indépendants"], "projets", digits_number),
+            (None, None),
+        )
+
+    def test_the_hungarian_row_is_read_in_digits_and_its_compound_is_not(self):
+        """README.hu.md's row as the page writes it: the count in digits, before "projekt".
+
+        The number below is a stand-in; the page's own row is read against SHOWCASE.md above.
+        """
+        row = ("| **Építettél valamit a tetejére?** | Egy indítót, egy portot, egy témát: add hozzá a "
+               "[SHOWCASE.md](SHOWCASE.md) fájlhoz, ahol már 240 projekt él, kezdőképernyőkre rendezve |")
+        self.assertEqual(spelled_count([row], "projekt", digits_number), (240, "240"))
+        # Why that page writes digits: "háromszáznégy" is one Hungarian word, and no reader this
+        # table holds can read a compound, so the number the page used to spell was invisible here.
+        self.assertEqual(
+            spelled_count(["ahol már háromszáznégy projekt él"], "projekt", digits_number),
             (None, None),
         )
 
