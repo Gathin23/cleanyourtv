@@ -1443,7 +1443,10 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   package-state counterpart of the lazy app-ops write above. A `sync` before the reboot does not stand in
   for the wait: on an A4 on Android TV 9 (`PTMR.190127.037` / `02.00.00.01`), `sync` and the reboot
   `tools/tv.py --reboot` sends, a few seconds after `tools/disable.sh`, brought all four packages of the
-  batch back, and the same batch given 25 seconds stayed disabled. `sync` flushes what is already on its
+  batch back, and the same batch given 25 seconds stayed disabled. A TCL G10 (`G10_4K_GB_NF_32BIT`,
+  Android 12, `STT2.230203.001`) needed longer still: a reboot sent a few seconds after the pm changes
+  lost every package, and the same changes survived once about 90 seconds were left before rebooting
+  ([#5062](https://github.com/Gathin23/cleanyourtv/issues/5062)). `sync` flushes what is already on its
   way to disk, and Android has not written the package state yet.
 - **A firmware update quietly undoes the cleanup.** The update installs over the cleaned-up system, so
   every listed package is enabled again, Home goes back to the stock launcher and new preloads
