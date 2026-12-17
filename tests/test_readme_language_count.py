@@ -2,13 +2,19 @@
 
 The card's alt text and the `| **<n> languages** |` feature row both carry the number of languages the
 launcher ships, and `tools/gen_tables.py` writes it for the pages in its TRANSLATIONS map (README.md,
-README.nl.md, README.de.md, README.uk.md, README.tr.md) and for `tools/readme_stats.py`'s STATS, which
-the pictures are drawn from. Two more front pages state the same number in that row and carry neither
-the card nor the marker the generator looks for: README.he.md and README.pt-BR.md. Nothing writes them
-and nothing read them, so `docs/workflows/translation.md` step 9 - the step a translator adds a
-language with - named the five generated pages and stopped there.
+README.nl.md, README.de.md, README.uk.md, README.tr.md, README.hu.md) and for `tools/readme_stats.py`'s
+STATS, which the pictures are drawn from. Two more front pages state the same number in that row and
+carry neither the card nor the marker the generator looks for: README.he.md and README.pt-BR.md. Nothing
+writes them and nothing read them, so `docs/workflows/translation.md` step 9 - the step a translator adds
+a language with - named the generated pages and stopped there.
 
-The gap that leaves: add a language folder, run `tools/gen_tables.py` as the step says, and the five
+README.hu.md joined the TRANSLATIONS map when the Hungarian page landed (#4947): it states the row as
+`| **36 nyelv** |`, in a word this file did not carry, so the coverage test below passed over it and
+nothing in the suite read it. A language folder added without the page moved left the Hungarian row one
+short with the suite green, the same gap the six hand-kept pages had; the table now carries `nyelv` and
+a test holds every page the generator writes to being one this file reads.
+
+The gap that leaves: add a language folder, run `tools/gen_tables.py` as the step says, and the
 generated pages and the pictures move to 32 while the Hebrew and Portuguese pages keep 31 - one fewer
 language than the launcher ships, on two pages a reader picks their language from, with the suite and
 `tools/gen_tables.py --check` green. Both pages set to 30 on this checkout of main: 2987 tests OK
@@ -41,10 +47,12 @@ import gen_tables  # noqa: E402  (needs tools/ on the path)
 RECIPE = ROOT / "docs" / "workflows" / "translation.md"
 
 # The pages that state how many languages the launcher ships, and the word each one states it in. The
-# five above the last three are the pages tools/gen_tables.py writes (its TRANSLATIONS map, plus
-# README.md); README.he.md and README.pt-BR.md are the hand-kept pair this file was written for, and
-# README.uz.md is the page it could not see: its word is `til`, not the Turkish `dil` the table carries,
-# so the cover test below - which reads a row written in one of these words - passed over it.
+# first six are the pages tools/gen_tables.py writes (its TRANSLATIONS map, plus README.md);
+# README.he.md and README.pt-BR.md are the hand-kept pair this file was written for; README.uz.md is a
+# page the coverage test could not see: its word is `til`, not the Turkish `dil` the table carries, so
+# the cover test below - which reads a row written in one of these words - passed over it. README.hu.md
+# came here the same way once the Hungarian page was added to the generator's own map: its word is
+# `nyelv`, outside the set the cover test knew.
 LANG_ROW = {
     "README.md": "languages",
     "README.de.md": "Sprachen",
@@ -52,6 +60,7 @@ LANG_ROW = {
     "README.es.md": "idiomas",
     "README.fr.md": "langues",
     "README.he.md": "שפות",
+    "README.hu.md": "nyelv",
     "README.nl.md": "talen",
     "README.pt-BR.md": "idiomas",
     "README.tr.md": "dil",
@@ -115,7 +124,7 @@ class LanguageCountTest(unittest.TestCase):
                 self.assertEqual(
                     stated, shipped,
                     f"{name} says {stated} languages and the launcher ships {shipped}: "
-                    f"`tools/gen_tables.py` writes the five pages in its TRANSLATIONS map and nothing "
+                    f"`tools/gen_tables.py` writes the pages in its TRANSLATIONS map and nothing "
                     f"writes this one, so its row moves by hand")
 
     def test_no_page_states_the_count_twice(self):
@@ -143,9 +152,10 @@ class LanguageCountTest(unittest.TestCase):
         """A page that copies a label this file knows is read, not left outside it.
 
         README.uk.md, README.tr.md and README.pt-BR.md each joined the table after stating their count
-        where nothing looked. A page that copies one of these eight words is the same case; one that
+        where nothing looked. A page that copies one of these words is the same case; one that
         writes the count in a word this file does not carry (a new translation's own, as README.uz.md's
-        `til` was beside the Turkish `dil`) is out of its reach, and that word is the line to add here.
+        `til` was beside the Turkish `dil`, or README.hu.md's `nyelv`) is out of its reach, and that word
+        is the line to add here.
         """
         words = set(LANG_ROW.values())
         for page in front_pages():
@@ -174,6 +184,20 @@ class LanguageCountTest(unittest.TestCase):
                     f"docs/workflows/translation.md does not name {name}, which states the language "
                     f"count, so the step a translator follows leaves it claiming the old number")
 
+    def test_every_page_gen_tables_writes_is_in_the_table(self):
+        """A page the generator writes states the count in its own word too, so it belongs here.
+
+        README.hu.md was added to tools/gen_tables.py's TRANSLATIONS map while nothing in this file
+        knew its word: the coverage test above only sees rows written in a word already in the table,
+        so a generated page could sit outside the check and go unread by the suite.
+        """
+        for name in sorted(gen_tables.TRANSLATIONS):
+            with self.subTest(page=name):
+                self.assertIn(
+                    name, LANG_ROW,
+                    f"tools/gen_tables.py writes {name} and this file does not read its row: its word "
+                    f"belongs in LANG_ROW so a language added without moving the row is caught here")
+
 
 class TheReader(unittest.TestCase):
     """claimed() over rows written here, so the rule is pinned rather than the pages' wording."""
@@ -197,6 +221,12 @@ class TheReader(unittest.TestCase):
                 "oʻngdan chapga joylashuv |")
         self.assertEqual(31, claimed(text, "til"))
         self.assertIsNone(claimed(text, "dil"))
+
+    def test_the_hungarian_row_is_read(self):
+        """`nyelv`, the word the Hungarian page states its count in."""
+        text = ("| **36 nyelv** | Követi a tévé nyelvét, héberhez teljesen tükrözött, jobbról balra "
+                "haladó elrendezéssel |")
+        self.assertEqual(36, claimed(text, "nyelv"))
 
     def test_every_ukrainian_plural_is_read(self):
         """31 мова, 32 мови and 35 мов are the same row: the noun follows the number."""
