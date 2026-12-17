@@ -46,7 +46,7 @@
    "Matbuotdagi aks: 412 maqola ...", "La couverture médiatique : 534 articles ..."), since that colon is
    what the reader cuts the three numbers at.
    The Uzbek page dates them too ("(raqamlar 2026-yil 31-oktabr holatiga)"), the year before the day and the
-   month in its own language, and the date check reads that shape like the other eight. A page counts as one
+   month in its own language, and the date check reads that shape like the other eleven. A page counts as one
    of them by its paragraph, so a translation that copies the story without the picture is read without the
    test being edited - the French and Spanish pages, which landed last, needed their month names in the
    check's table and their names in the pins beside it.
