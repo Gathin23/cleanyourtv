@@ -1,0 +1,46 @@
+# TCL 40S330 (Android product BeyondTV5, device BeyondTV; North America, Realtek RTD2851 / rtd285o, TCL-NA-RT2851-S1),
+# Android TV 9 (API 28), build PPR1.180610.011 AP14, software V8-R851T10-LF1V112, security patch 2021-09-05.
+# Status: applied 2026-11-25 in three batches with tools/disable.sh and a screenshot after each, then rebooted:
+# every package below stayed disabled, the TV powered on straight into CleanYourTV (com.gathin.tvhome), Wi-Fi
+# came back on its own and the D-pad worked (no arrow-key lock on this build). Lived with daily since, nothing
+# re-enabled. Started from examples/tcl-32s334 (same BeyondTV5 platform, older build AP13).
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-40s330/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-40s330/debloat.txt
+# ADB: Settings > Device Preferences > About, press OK on Build seven times, then Developer options > USB
+# debugging, which also opens network ADB on port 5555. Switch USB debugging off again when you are done and
+# check with tools/adb-closed.py <tv ip>.
+# Stock launcher: com.google.android.tvlauncher. It is not in this list: launcher/build-and-install.sh
+# disables it once CleanYourTV is confirmed as Home.
+# Live TV app: com.tcl.tv. Leave the tuner, HDMI passthrough, source menu, remote, Bluetooth, keyboard,
+# Play Store and Play Services packages enabled.
+# Already disabled from the factory, left alone: com.tcl.bootadservice, uk.co.freeview.systemdistributor.
+# Kept: Chromecast (com.google.android.apps.mediashell), the firmware updaters (com.tcl.rc.ota,
+# com.tcl.versionUpdateApp), Alexa (com.tcl.smartalexa, which relies on com.tcl.usercenter and
+# com.tcl.xian.StartandroidService) and the streaming apps the owner uses.
+# com.tcl.smartalexa and com.tcl.usercenter were never disabled here, so unlike examples/tcl-32s334 nothing
+# came back at reboot.
+# Google Assistant (com.google.android.katniss) was disabled at first and then re-enabled: the remote's voice
+# button needs it, and no other voice app exists for this TV. It is not in this list.
+
+# TCL analytics and utilities
+com.tcl.bi                              # TCL analytics / telemetry (BIService)
+com.tcl.esticker                        # retail demo stickers
+com.tcl.tvweishi                        # TCL cleaner/widget service
+com.tcl.copydatatotv                    # one-time TV transfer utility
+com.google.android.feedback             # Google feedback collector
+
+# Content feeds, push messages and the stock launcher's recommendation rows
+com.google.android.tvrecommendations    # recommendation rows for the stock launcher
+com.google.android.leanbacklauncher.recommendations
+com.tcl.waterfall.overseas              # TCL content/media-detail feed
+com.tcl.messagebox                      # TCL push messages
+
+# TCL assistant bridge and Google preloads
+com.tcl.assistant                       # TCL assistant bridge (Alexa keeps working through com.tcl.smartalexa)
+com.google.android.play.games           # Play Games
+
+# This set has these off; uncomment the ones you don't use
+# com.cbs.ott                           # Paramount+
+# com.google.android.youtube.tvmusic    # YouTube Music
+# com.google.android.videos             # Google Play Movies & TV
