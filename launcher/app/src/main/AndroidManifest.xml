@@ -194,15 +194,17 @@
             android:noHistory="true"
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
-        <!-- stock_home_redirect at boot: HomeKeyService opens this invisible activity once, so the screen behind
-             it sends a window event when it closes (HomeKeyService.probeAtBoot). -->
+        <!-- stock_home_redirect at boot: HomeKeyService opens this opaque activity once; its window
+             hides the stock launcher so Android sends TYPE_WINDOW_STATE_CHANGED when the stock home
+             resumes on close (HomeKeyService.probeAtBoot). A translucent probe never hides the stock
+             launcher, so no event fires on firmware where it stays visible behind it (#1546). -->
         <activity
             android:name=".ProbeActivity"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"
             android:taskAffinity=""
-            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+            android:theme="@android:style/Theme.NoTitleBar.Fullscreen" />
 
         <!-- Screensaver: pick it in Settings, or `settings put secure screensaver_components
              com.gathin.tvhome/.ClockDream` over adb. -->
