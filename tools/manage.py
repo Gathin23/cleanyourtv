@@ -36,8 +36,10 @@ and that button would open nothing. A list of `"package=value"` entries (`app_la
 `launch_actions`) is read one entry at a time too: Config.packageMap() keeps only an entry with a package before
 the '=' and a value after it, so an entry without both halves is refused rather than written as one the tile never
 reads, and so is an `app_banners` name the launcher cannot draw: AppAdapter.bundledBanner() answers null for anything
-but a `banner_*` drawable this checkout ships, so `com.netflix.ninja=magenta` is a banner the theme says is set and
-the tile never shows. The two keys the Inputs menu reads a vendor number out of are read the same way:
+bad drawable this checkout ships, so `com.netflix.ninja=magenta` is a banner the theme says is set and
+the tile never shows; a `launch_actions` value of `input:` or `view:` with nothing after the prefix is
+refused too, since LaunchActions.inputId() and viewUri() answer null for an empty tail and the tile falls back
+to its normal launch. The two keys the Inputs menu reads a vendor number out of are read the same way:
 `input_sources` entries one at a time, since InputSources.mapped() skips an entry it cannot match to an input id,
 and `source_panel_extra` as the `"name=value"` pair openSourcePanel() sends, since a value without a name or a
 whole number before the '=' sends no extra at all. A `wallpaper_moods` object is read group by group for the same
@@ -454,6 +456,46 @@ def bundled_banners(root=ROOT):
     return sorted(names)
 
 
+# LaunchActions.java reads two prefixes out of a launch_actions value, and both answer null when the tail is
+# empty after trim():
+#
+#     static String inputId(String action) {
+#         if (action == null || !action.startsWith("input:")) return null;
+#         String id = action.substring(INPUT_PREFIX.length()).trim();
+#         return id.isEmpty() ? null : id;
+#     }
+#     static String viewUri(String value) {
+#         if (value == null || !value.startsWith("view:")) return null;
+#         String uri = value.substring(VIEW_PREFIX.length()).trim();
+#         return uri.isEmpty() ? null : uri;
+#     }
+#
+# packageMap() has already trimmed the right half, so `com.x=input:` or `com.x=view:   ` is a value the launcher
+# answers null for: the tile (or top-bar button) falls back to the app's normal launch while the theme says the
+# action is set. Any other value is an intent action, which stays free text.
+LAUNCH_ACTION_PREFIXES = (("input:", "input id", "inputId()"), ("view:", "URI", "viewUri()"))
+
+
+def launch_action_problem(values):
+    """The first launch_actions value whose input: or view: prefix names nothing, or None.
+
+    A pair package_pair_problem() has already refused is not read here: an entry with no '=' or an empty half
+    never reaches the map, so its value is never read by LaunchActions either.
+    """
+    for entry in values:
+        if not isinstance(entry, str):
+            continue
+        text = entry.strip()
+        if "=" not in text:
+            continue
+        value = text.partition("=")[2].strip()
+        for prefix, what, reader in LAUNCH_ACTION_PREFIXES:
+            if value.startswith(prefix) and not value[len(prefix):].strip():
+                return (f"{entry!r} gives `{prefix}` with no {what} after it, and LaunchActions.{reader} answers "
+                        f"null for an empty one, so the tile keeps its normal launch")
+    return None
+
+
 def banner_problem(values, root=ROOT):
     """The first app_banners entry whose banner name the launcher cannot draw, or None.
 
@@ -814,6 +856,13 @@ def value_as(key, item, text):
             problem = banner_problem(parsed)
             if problem:
                 sys.exit(f"{key} takes {cell}, and this list has an entry the launcher cannot draw: {problem}. "
+                         f"Nothing was written or pushed.")
+        if key == "launch_actions":
+            # input:/view: with no tail is not a free-text action: LaunchActions answers null for it and the
+            # tile falls back to its normal launch.
+            problem = launch_action_problem(parsed)
+            if problem:
+                sys.exit(f"{key} takes {cell}, and this list has an entry the launcher ignores: {problem}. "
                          f"Nothing was written or pushed.")
         return [entry.strip() for entry in parsed or []]
     if key == "input_sources":

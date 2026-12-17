@@ -179,7 +179,8 @@ class BannerNameTest(ThemeSetCase):
         self.assertEqual(["com.cvte.tv.setting = banner_tv"], self.written()["app_banners"])
 
     def test_the_other_two_lists_are_not_held_to_a_banner_name(self):
-        # A label and a launch action are free text after the '=': only app_banners names a bundled drawable.
+        # A label is free text after the '=', and a launch action is held only to its input:/view: prefix rule:
+        # only app_banners names a bundled drawable.
         self.assertIsNone(self.set_key('["com.netflix.ninja=magenta"]', "app_labels"))
         self.assertEqual(["com.netflix.ninja=magenta"], self.written()["app_labels"])
         self.assertIsNone(self.set_key('["fr.bouyguestelecom.tv.bbui=view:bbox://live"]', "launch_actions"))
@@ -242,6 +243,60 @@ class PackagePairProblemTest(unittest.TestCase):
         self.assertIn("an entry without both halves is skipped", source)
 
 
+class LaunchActionPrefixTest(ThemeSetCase):
+    """A launch_actions value whose input: or view: prefix names nothing is refused, not written silently."""
+
+    def test_an_input_action_with_no_input_id_is_refused(self):
+        text = self.refused('["com.tcl.tv=input:"]', "launch_actions",
+                            "input:", "LaunchActions.inputId()", "normal launch")
+        self.assertIn("Nothing was written or pushed", text)
+
+    def test_a_view_action_with_no_uri_is_refused(self):
+        text = self.refused('["fr.bouyguestelecom.tv.bbui=view:"]', "launch_actions",
+                            "view:", "LaunchActions.viewUri()", "normal launch")
+        self.assertIn("Nothing was written or pushed", text)
+
+    def test_a_tail_of_spaces_is_still_empty(self):
+        # packageMap() trims the value and each reader trims the tail, so spaces after the prefix name nothing.
+        self.refused('["com.tcl.tv=input:   "]', "launch_actions", "LaunchActions.inputId()")
+        self.refused('["fr.bouyguestelecom.tv.bbui=view:  "]', "launch_actions", "LaunchActions.viewUri()")
+
+    def test_the_prefixes_that_name_something_are_written(self):
+        for entry in ("com.mediatek.wwtv.tvcenter=input:com.mediatek.tvinput/.hdmi.HDMIInputService/HW5",
+                      "fr.bouyguestelecom.tv.bbui=view:bbox://live"):
+            with self.subTest(entry=entry):
+                self.assertIsNone(self.set_key(json.dumps([entry]), "launch_actions"))
+                self.assertEqual([entry], self.written()["launch_actions"])
+
+    def test_the_prefix_is_case_sensitive_as_java_reads_it(self):
+        # startsWith() is case-sensitive: "INPUT:" is a plain intent action, like any other value.
+        self.assertIsNone(self.set_key('["com.x=INPUT:"]', "launch_actions"))
+        self.assertEqual(["com.x=INPUT:"], self.written()["launch_actions"])
+
+    def test_another_pair_list_stays_free_text(self):
+        # app_labels is displayed text, so an "input:" tail is a label and not a launch target.
+        self.assertIsNone(self.set_key('["com.x=input:"]', "app_labels"))
+        self.assertEqual(["com.x=input:"], self.written()["app_labels"])
+
+
+LAUNCH_ACTIONS_JAVA = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / "tvhome" / "LaunchActions.java"
+
+
+class LaunchActionRuleTest(unittest.TestCase):
+    """The rule is read out of the launcher, so the refusal cannot drift from the code it stands for."""
+
+    def test_the_rule_is_the_one_launch_actions_reads(self):
+        source = LAUNCH_ACTIONS_JAVA.read_text(encoding="utf-8")
+        for line in ('private static final String INPUT_PREFIX = "input:";',
+                     'if (action == null || !action.startsWith(INPUT_PREFIX)) return null;',
+                     "return id.isEmpty() ? null : id;",
+                     'static final String VIEW_PREFIX = "view:";',
+                     'if (value == null || !value.startsWith(VIEW_PREFIX)) return null;',
+                     "return uri.isEmpty() ? null : uri;"):
+            with self.subTest(line=line):
+                self.assertIn(line, source)
+
+
 class ShippedPairsTest(unittest.TestCase):
     def test_every_shipped_pair_survives_the_rule(self):
         # The refusal must not turn a theme or a list this checkout ships into one set cannot write.
@@ -266,5 +321,8 @@ class ShippedPairsTest(unittest.TestCase):
                     if key == "app_banners":
                         self.assertIsNone(manage.banner_problem(entries),
                                           "a banner this checkout ships is one set refuses to write")
+                    if key == "launch_actions":
+                        self.assertIsNone(manage.launch_action_problem(entries),
+                                          "a launch action this checkout ships is one set refuses to write")
         self.assertGreaterEqual(read, 100, "the walk stopped reading the checkout's config.json files")
         self.assertGreaterEqual(carrying, 8, "the walk found fewer pair lists than the tree ships")
