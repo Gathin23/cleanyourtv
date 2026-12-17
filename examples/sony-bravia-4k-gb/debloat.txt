@@ -61,6 +61,22 @@
 # Home, Input and Settings/Action Menu work on the remote; the Inputs pill lists HDMI 1-4 and AV 1-2, and HDMI gives
 # picture and sound. Same-day checks; not lived with for days yet.
 #
+# Also confirmed 2026-12-15 on a Sony KD-55XE9005 (Italy, product BRAVIA_ATV2_EU, model BRAVIA 4K GB), same build:
+# BRAVIA_ATV2_EU-user 9 PTT1.190515.001.S54 672201 release-keys. Wi-Fi, nothing on USB. tv.samba.ssm,
+# com.google.android.videos and com.google.android.play.games were already off. Applied with tools/disable.sh in
+# five batches, Home screenshotted after each: every active line below, plus by choice Chromecast, screen mirroring,
+# wifidirect, the three DLNA lines, the USB media and music players, com.google.android.tv.remote.service,
+# com.google.android.katniss and com.vewd.core.integration.dia (the browser's UI). Live TV lines kept (antenna in
+# use). com.sony.dtv.smarthomesettings (Alexa setup) was held back by the TVINPUT_ALLOW check although it is not in
+# `pm query-services -a android.media.tv.TvInputService` here; left enabled and hidden in the launcher.
+# com.google.android.backdrop went after screensaver_components and screensaver_default_component pointed at
+# com.gathin.tvhome/.ClockDream, which starts as the screensaver. launcher/ installed (live_tv_package
+# com.sony.dtv.tvx, programme guide hidden, no key helper); Home resolved to it once com.google.android.tvlauncher
+# was disabled. Rebooted after a sync: the disabled list was identical, Home came up on the launcher with no Live TV
+# takeover, and Wi-Fi reconnected on its own. The Inputs pill lists HDMI 1-4 with CEC names and TV in diretta, and
+# HDMI 2 opens in com.sony.dtv.tvx. Home, Input, Action Menu, the app buttons and a held Volume Up (still ramping)
+# checked on the real remote. Same-day checks; not lived with for days yet.
+#
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sony-bravia-4k-gb/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sony-bravia-4k-gb/debloat.txt
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
