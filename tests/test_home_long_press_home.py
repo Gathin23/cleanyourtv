@@ -53,7 +53,7 @@ class TestHomeLongPressHomeWiring(unittest.TestCase):
                         "the switch must come first: redirectHomeKey passes a held press on to Android")
         block = HOME_KEY[takes:redirect]
         self.assertIn('return true', block, "the Home key must be consumed, or Android still sees the hold")
-        self.assertRegex(block, r'ACTION_UP\s*&&\s*!event\.isCanceled\(\)\)\s*openHome\(\)',
+        self.assertRegex(block, r'ACTION_UP\s*&&\s*!event\.isCanceled\(\)\)\s*openHome\([^)]*\)',
                          "Home must open on release, once per press")
 
     def test_a_hold_only_app_keys_entry_runs_on_a_held_press_and_a_tap_still_opens_home(self):
@@ -67,7 +67,7 @@ class TestHomeLongPressHomeWiring(unittest.TestCase):
         self.assertRegex(HOME_KEY, r'!homeHold\s*&&[^;{]*RemoteKeys\.handle\(this, event, tap, hold\)',
                          "RemoteKeys must not consume Home for a hold-only entry: its tap would do nothing")
         arms, held, opens = (block.find('RemoteKeys.handle(this, event, null, hold)'),
-                             block.find('if (RemoteKeys.held(event)) return true'), block.find('openHome()'))
+                             block.find('if (RemoteKeys.held(event)) return true'), block.find('openHome('))
         self.assertNotEqual(arms, -1, "the hold entry must be armed on the Home press")
         self.assertNotEqual(held, -1, "a press that ran the hold entry must not open Home too")
         self.assertNotIn('getDownTime', block, "the event's down time can be another key's")

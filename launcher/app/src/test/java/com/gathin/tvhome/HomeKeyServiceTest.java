@@ -57,6 +57,37 @@ public class HomeKeyServiceTest {
         assertFalse(HomeKeyService.firstBindAfterBoot(12, 11, HomeKeyService.BOOT_WINDOW_MS));
     }
 
+    // A stock home window reported again while it settles must keep the app the redirect is about to focus.
+    @Test public void theStockHomeRepeatingKeepsTheAppBeforeIt() {
+        assertTrue(HomeKeyService.stockHomeRepeat("com.google.android.tvlauncher", "com.google.android.tvlauncher"));
+    }
+
+    // The launcher itself in front means the stock home is arriving over Home, so the target becomes a rewind.
+    @Test public void theLauncherInFrontIsNotTheStockHomeRepeating() {
+        assertFalse(HomeKeyService.stockHomeRepeat("com.gathin.tvhome", "com.google.android.tvlauncher"));
+    }
+
+    // But only once the press's own redirect is done: until then that window is an echo, not Home on Home.
+    @Test public void theLauncherWindowDuringThePressEchoKeepsTheApp() {
+        assertFalse(HomeKeyService.keepsFocusBeforeStockHome(
+                "com.gathin.tvhome", "com.google.android.tvlauncher", 1_000, 1_300));
+    }
+
+    @Test public void theLauncherWindowAfterTheEchoIsTheRevival() {
+        assertTrue(HomeKeyService.keepsFocusBeforeStockHome(
+                "com.gathin.tvhome", "com.google.android.tvlauncher", 1_000, 1_000 + HomeKeyService.HOME_ECHO_MS));
+    }
+
+    @Test public void duringTheEchoNothingReplacesTheAppTheKeySaw() {
+        assertFalse(HomeKeyService.keepsFocusBeforeStockHome("com.netflix.ninja", "com.google.android.tvlauncher", 1_000, 1_300));
+    }
+
+    @Test public void withoutARecentPressTheWindowDecides() {
+        assertTrue(HomeKeyService.keepsFocusBeforeStockHome("com.netflix.ninja", "com.google.android.tvlauncher", 0, 1_300));
+        assertFalse(HomeKeyService.keepsFocusBeforeStockHome(
+                "com.google.android.tvlauncher", "com.google.android.tvlauncher", 0, 1_300));
+    }
+
     @Test public void noBootCountMeansNoProbe() {
         assertFalse(HomeKeyService.firstBindAfterBoot(-1, -1, SOON));
     }

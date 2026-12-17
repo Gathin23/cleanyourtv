@@ -82,6 +82,10 @@ public class HomeKeyService extends AccessibilityService {
     private String stockHomePackage = "";
     /** Until this uptime a stock home window is one opened on purpose (voice search results), not a revived home. */
     private long stockDeepLinkUntil;
+    /** The last window-state package, to tell a Home press on Home from one in an app. */
+    private String frontPackage = "";
+    /** The app in front when the stock home came up, so the redirect focuses its tile, not the first one. */
+    private String focusBeforeStockHome = "";
     /** power_on_home: the Live TV package to send back to Home, empty when off; armed until this uptime or a key. */
     private String powerOnLiveTv = "";
     private long powerOnUntil;
@@ -253,7 +257,7 @@ public class HomeKeyService extends AccessibilityService {
         }
         // home_key_service.xml subscribes to no events, so the redirects ask for window changes only when one is on.
         AccessibilityServiceInfo info = getServiceInfo();
-        if (info != null && (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty() || watchFront)) {
+        if (info != null && (!stockHome.isEmpty() || !powerOnLiveTv.isEmpty() || watchFront || homeLongPressHome)) {
             info.eventTypes |= AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED;
             // setServiceInfo() rewrites flags and drops the XML's flagRequestFilterKeyEvents, so a
             // key_filter build that also uses a window-watching redirect loses key filtering (gear/app
@@ -335,7 +339,7 @@ public class HomeKeyService extends AccessibilityService {
                 RemoteKeys.handle(this, event, null, hold);
                 if (RemoteKeys.held(event)) return true;
             }
-            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
+            if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome(frontPackage);
             return true;
         }
         if (event.getKeyCode() == KeyEvent.KEYCODE_HOME && !stockHome.isEmpty()) {
@@ -343,7 +347,7 @@ public class HomeKeyService extends AccessibilityService {
             return false;
         }
         if (event.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
-        if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome();
+        if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) openHome(frontPackage);
         return true;
     }
 
@@ -358,28 +362,28 @@ public class HomeKeyService extends AccessibilityService {
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
         if (event.getEventType() != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return;
-        // app_keys "front:" entries: only activities count, so a toast or the volume bar doesn't change the app in front.
-        if ((!frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty())
-                && event.getPackageName() != null && event.getClassName() != null) {
-            try {
-                ComponentName window = new ComponentName(event.getPackageName().toString(), event.getClassName().toString());
-                getPackageManager().getActivityInfo(window, 0);
-                RemoteKeys.frontPackage = window.getPackageName();
-            } catch (PackageManager.NameNotFoundException notAnActivity) {
-                // a dialog, panel or overlay: the app under it is still in front
-            }
+        String previousPackage = frontPackage;
+        // Only activities count, so a toast or the volume bar doesn't change the app in front.
+        CharSequence pkg = event.getPackageName(), cls = event.getClassName();
+        if ((!frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty() || !stockHome.isEmpty() || homeLongPressHome)
+                && pkg != null && cls != null && isActivity(pkg, cls)) {
+            frontPackage = pkg.toString();
+            // app_keys "front:" entries follow the app in front, for both helpers.
+            if (!frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty()) RemoteKeys.frontPackage = frontPackage;
         }
         // power_on_home: the firmware opened Live TV by itself at power-on, before anyone pressed a key.
         if (powerOnRedirect(powerOnLiveTv, event.getPackageName(), SystemClock.elapsedRealtime(), powerOnUntil)) {
-            openHome();
+            openHome("");
             return;
         }
         // stock_home_redirect: the firmware turned the stock launcher back on and its home screen came up.
-        CharSequence pkg = event.getPackageName(), cls = event.getClassName();
         if (stockHome.isEmpty() || pkg == null || cls == null) return;
         long now = SystemClock.elapsedRealtime();
         String window = pkg.toString();
         if (stockHome.contains(cls.toString())) {
+            // The key path already opened Home for this press. The stock windows it brings up are the same press
+            // landing, and opening Home again reloads the tiles and drops the focus they just set.
+            if (homePressEcho(homePressAt, now)) return;
             // Google TV shows voice search results in launcherx's HomeActivity, reached through the Assistant and
             // launcherx's own LauncherDeepLink; sending that back here lost the results. Such a window stays.
             boolean onPurpose = deepLinked(now, stockDeepLinkUntil);
@@ -391,6 +395,12 @@ public class HomeKeyService extends AccessibilityService {
                 // The results page is what the person asked for: no second look either.
                 otherWindowSinceRedirect = true;
             } else {
+                // The app before the stock home keeps its tile through the redirect. The stock home reports itself
+                // again while it settles; those repeats do not replace it, and neither does this launcher's own
+                // window when it is the echo of the Home key that just redirected.
+                if (keepsFocusBeforeStockHome(previousPackage, stockHomePackage, homePressAt, now)) {
+                    focusBeforeStockHome = previousPackage;
+                }
                 // Not at once: the Assistant can bring the stock home up a few ms before the app it was asked to
                 // open (YouTube), and Home started then would cover that app. Another app's screen in between
                 // cancels it.
@@ -462,7 +472,7 @@ public class HomeKeyService extends AccessibilityService {
         if (running != this) return; // the Home key's delayed post, after onDestroy
         otherWindowSinceRedirect = false;
         rechecksLeft = REDIRECT_RECHECKS;
-        openHome();
+        openHome(focusBeforeStockHome);
         handler.removeCallbacks(recheckRedirect);
         handler.postDelayed(recheckRedirect, REDIRECT_RECHECK_MS);
     }
@@ -470,7 +480,7 @@ public class HomeKeyService extends AccessibilityService {
     private void recheckRedirect() {
         if (!redirectAgain(MainActivity.inFront, otherWindowSinceRedirect, rechecksLeft)) return;
         rechecksLeft--;
-        openHome();
+        openHome(focusBeforeStockHome);
         handler.postDelayed(recheckRedirect, REDIRECT_RECHECK_MS);
     }
 
@@ -504,7 +514,7 @@ public class HomeKeyService extends AccessibilityService {
 
     /** power_on_home_always: Home, unless a key was pressed since the screen came on (the user has the TV). */
     private void homeAtPowerOn() {
-        if (stillArmed(SystemClock.elapsedRealtime(), powerOnUntil)) openHome();
+        if (stillArmed(SystemClock.elapsedRealtime(), powerOnUntil)) openHome("");
     }
 
     static boolean stillArmed(long now, long armedUntil) {
@@ -595,6 +605,10 @@ public class HomeKeyService extends AccessibilityService {
 
     /** Lets the system see the key, so a long press still does what the firmware gives it. */
     private static final long HOME_KEY_DELAY_MS = 250;
+    /** Stock-home windows this soon after a Home key belong to that press's redirect, not to a new arrival. */
+    static final long HOME_ECHO_MS = 1_500L;
+    /** When the Home key last scheduled a redirect, 0 before the first one. */
+    private long homePressAt;
     private final Handler handler = new Handler(Looper.getMainLooper());
 
     /** stock_home_redirect on the Home key: when the stock home is already on screen (it came up at boot, before
@@ -605,6 +619,9 @@ public class HomeKeyService extends AccessibilityService {
     private void redirectHomeKey(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()
                 && isShortPress(event.getDownTime(), event.getEventTime(), ViewConfiguration.getLongPressTimeout())) {
+            // The app the person was in, before the stock home takes the screen for these 250 ms.
+            focusBeforeStockHome = frontPackage;
+            homePressAt = SystemClock.elapsedRealtime();
             handler.postDelayed(this::redirectFromStockHome, HOME_KEY_DELAY_MS);
         }
     }
@@ -622,9 +639,33 @@ public class HomeKeyService extends AccessibilityService {
         return homeLongPressHome && keyCode == KeyEvent.KEYCODE_HOME && tap == null && hold != null;
     }
 
-    private void openHome() {
+    /** The stock home reporting itself again while it settles, not a new arrival: the app before it is unchanged. */
+    static boolean stockHomeRepeat(String previous, String stockHomePackage) {
+        return stockHomePackage.equals(previous);
+    }
+
+    /** A stock-home window this soon after a Home key is that press's own redirect landing, not something else. */
+    static boolean homePressEcho(long homePressAt, long now) {
+        return homePressAt != 0 && now - homePressAt < HOME_ECHO_MS;
+    }
+
+    /** The app the redirect returns to. Not the stock home settling, and not this launcher echoing its own open:
+     *  openHome treats this launcher's package as Home in front, which rewinds the tile the press restored. */
+    static boolean keepsFocusBeforeStockHome(String previous, String stockHome, long homePressAt, long now) {
+        return !stockHomeRepeat(previous, stockHome) && !homePressEcho(homePressAt, now);
+    }
+
+    /** Set when the Home key was pressed with this launcher already in front: MainActivity rewinds to the first tile. */
+    static final String EXTRA_HOME_AGAIN = "com.gathin.tvhome.HOME_AGAIN";
+    /** The app in front when Home was pressed, so MainActivity can focus its tile even if it was opened elsewhere. */
+    static final String EXTRA_FOCUS_PACKAGE = "com.gathin.tvhome.FOCUS_PACKAGE";
+
+    private void openHome(String focusPackage) {
         Intent open = stockHomeStays() ? new Intent(this, MainActivity.class)
                 : new Intent(Intent.ACTION_MAIN).setPackage(getPackageName());
+        boolean homeInFront = getPackageName().equals(focusPackage) || stockHomePackage.equals(focusPackage);
+        if (homeInFront) open.putExtra(EXTRA_HOME_AGAIN, true);
+        else if (!focusPackage.isEmpty()) open.putExtra(EXTRA_FOCUS_PACKAGE, focusPackage);
         startActivity(open.addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
     }
@@ -633,7 +674,7 @@ public class HomeKeyService extends AccessibilityService {
      *  one). A Home intent would then put this launcher in the home task and make it the home process, and from
      *  Android 10 the stock launcher, no longer exempt from the limits on background activity starts, can't open
      *  apps for the remote's YouTube and Netflix buttons (#1274). openHome starts it like an app instead:
-     *  CATEGORY_HOME without ACTION_MAIN is not a Home intent, but still sends MainActivity back to the first tile.
+     *  CATEGORY_HOME without ACTION_MAIN is not a Home intent, and still brings MainActivity forward from an app.
      *  A MainActivity already in the home task, as the install scripts' first start leaves it, is reused as it is
      *  until that task goes (a restart or a reinstall). With this launcher or Android's chooser as Home, openHome
      *  keeps the Home intent. */
