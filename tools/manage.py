@@ -42,7 +42,10 @@ refused too, since LaunchActions.inputId() and viewUri() answer null for an empt
 to its normal launch. The two keys the Inputs menu reads a vendor number out of are read the same way:
 `input_sources` entries one at a time, since InputSources.mapped() skips an entry it cannot match to an input id,
 and `source_panel_extra` as the `"name=value"` pair openSourcePanel() sends, since a value without a name or a
-whole number before the '=' sends no extra at all. A `wallpaper_moods` object is read group by group for the same
+whole number before the '=' sends no extra at all. A `race_calendar` list is read race by race and session by
+session, because Config.raceCalendar() drops a race without a sessions array, a session with no name, and a
+session whose start java.time.Instant.parse() throws on, so a hand-edited calendar would lose that weekend with
+no word on the TV. A `wallpaper_moods` object is read group by group for the same
 reason: Config.moods() walks WallpaperMood.ALL's morning, evening and night and keeps only a name
 ThemeFiles.collectionImage() accepts, and WallpaperMood.select() answers a group holding none of the collection's
 pictures with the whole collection, so a group named anything else, an empty group, and a name this theme does not
@@ -575,6 +578,69 @@ def input_source_problem(values):
     return None
 
 
+# Config.raceCalendar() reads a theme's race_calendar one race and one session at a time and leaves out what it
+# cannot read, without a word:
+#
+#     JSONObject r = list.optJSONObject(i);
+#     JSONArray sessions = r == null ? null : r.optJSONArray("sessions");
+#     if (sessions == null) continue;
+#     ...
+#     String name = s.optString("name", "").trim();
+#     try {
+#         if (!name.isEmpty()) parsed.add(new RaceWeekend.Session(name, java.time.Instant.parse(s.optString("start", ""))));
+#     } catch (java.time.format.DateTimeParseException ignored) {}
+#     ...
+#     if (!parsed.isEmpty()) races.add(...)
+#
+# so a race that is not an object or has no sessions array, a session that is not an object, has an empty name or
+# a start Instant.parse() throws on, and a race left with no session at all are dropped: the panel never shows
+# that weekend (12 hours before its first session, then 4 hours after the race, themes/README.md) while set
+# reports the calendar as written.
+#
+# Instant.parse() reads the ISO-8601 instant form - a date, 'T', a time, an optional fraction of up to nine
+# digits, then Z (an offset like +02:00 throws on Android 8, the launcher's minSdk, and reads on newer releases,
+# so it is not refused here) - and does not trim the string.
+INSTANT_TEXT = re.compile(r"(\d{4}-\d{2}-\d{2})[Tt](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?([Zz]|[+-]\d{2}:\d{2})")
+
+
+def instant_problem(text):
+    """Why java.time.Instant.parse() would throw for a session start, or None."""
+    if not isinstance(text, str):
+        return f"{text!r} is not a string, and optString() turns it into text Instant.parse() throws on"
+    m = INSTANT_TEXT.fullmatch(text)
+    if not m:
+        return (f"{text!r} is not an instant like 2026-10-23T17:30:00Z, the only form Instant.parse() reads")
+    try:
+        datetime.date.fromisoformat(m.group(1))
+    except ValueError:
+        return f"{text!r} is not a day on the calendar"
+    if int(m.group(2)) > 23 or int(m.group(3)) > 59 or (m.group(4) and int(m.group(4)) > 59):
+        return f"{text!r} is not a time of day"
+    return None
+
+
+def race_calendar_problem(values):
+    """The first race_calendar entry Config.raceCalendar() leaves out, or None."""
+    for number, race in enumerate(values, 1):
+        if not isinstance(race, dict):
+            return f"race {number} is {race!r}, which optJSONObject() answers null for"
+        sessions = race.get("sessions")
+        if not isinstance(sessions, list):
+            return f"race {number} has no sessions array, so Config skips the race"
+        if not sessions:
+            return f"race {number} has an empty sessions array, so Config leaves the race with no session"
+        for index, session in enumerate(sessions, 1):
+            if not isinstance(session, dict):
+                return f"race {number}'s session {index} is {session!r}, which optJSONObject() answers null for"
+            name = session.get("name")
+            if name is None or (isinstance(name, str) and not name.strip("".join(map(chr, range(33))))):
+                return f"race {number}'s session {index} has no name, so Config drops it"
+            problem = instant_problem(session.get("start", ""))
+            if problem:
+                return f"race {number}'s session {index} ({name!r}): {problem}"
+    return None
+
+
 def panel_extra_problem(text):
     """The source_panel_extra value openSourcePanel() sends no extra for, or None.
 
@@ -904,6 +970,13 @@ def value_as(key, item, text):
                      f"Nothing was written or pushed.")
         # mapped() trims both halves, so the file holds the mapping the launcher reads.
         return [entry.strip() for entry in parsed or []]
+    if key == "race_calendar":
+        # Config.raceCalendar() skips a race or session it cannot read without a word (see race_calendar_problem).
+        problem = race_calendar_problem(parsed)
+        if problem:
+            sys.exit(f"{key} takes {cell}, and this list has an entry the launcher would leave out: {problem}. "
+                     f"Config.raceCalendar() drops such a race or session without a word, so the panel would "
+                     f"never show it while the theme says it is set. Nothing was written or pushed.")
     return parsed
 
 
