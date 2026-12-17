@@ -200,6 +200,14 @@
          2K NSTV, Google TV 14). Also "settings_key_clear_task" in a theme's config.json. -->
     <bool name="settings_key_clear_task">false</bool>
 
+    <!-- The Restart row in the launcher settings menu opens com.android.tv.settings About page (which
+         holds Restart and Power off) instead of the system power dialog (GLOBAL_ACTION_POWER_DIALOG).
+         Use on NVIDIA SHIELD (Android TV 11) and other firmware where GLOBAL_ACTION_POWER_DIALOG
+         crashes SystemUI in a loop, leaving no dialog on screen (#4932). Off by default: the system
+         power dialog is used. No effect unless HomeKeyService is on. Can also be set with
+         "power_menu_via_settings": true in a theme's config.json. -->
+    <bool name="power_menu_via_settings">false</bool>
+
     <!-- A force stop of the launcher (Settings, a cleaner app, am force-stop) takes HomeKeyService and InputKeyService
          off the enabled list. true: Home puts the helpers that were running back when it starts; one turned off in
          Settings stays off. Needs WRITE_SECURE_SETTINGS, which build-and-install grants with RESTORE_KEY_SERVICES=1

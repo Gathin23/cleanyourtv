@@ -102,6 +102,8 @@ public class HomeKeyService extends AccessibilityService {
     private boolean steppingOut;
     /** The bound helper, so the opt-in broadcast can arm it without waiting for a new connection. */
     static HomeKeyService running;
+    /** true: Restart row opens com.android.tv.settings About page instead of GLOBAL_ACTION_POWER_DIALOG (#4932). */
+    static boolean powerMenuViaSettings;
 
     @Override
     protected void onServiceConnected() {
@@ -524,10 +526,23 @@ public class HomeKeyService extends AccessibilityService {
         return running != null;
     }
 
-    /** The system power menu (Restart, and Power off where the firmware has it); the TV asks before it acts. */
+    /** The system power menu (Restart, and Power off where the firmware has it); the TV asks before it acts.
+     *  On firmware where GLOBAL_ACTION_POWER_DIALOG crashes SystemUI (e.g. SHIELD Android TV 11, #4932),
+     *  power_menu_via_settings opens com.android.tv.settings About page instead. */
     static void openPowerMenu() {
         HomeKeyService service = running;
-        if (service != null) service.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
+        if (service == null) return;
+        if (powerMenuViaSettings) {
+            try {
+                service.startActivity(new Intent()
+                        .setClassName("com.android.tv.settings", "com.android.tv.settings.about.AboutActivity")
+                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (ActivityNotFoundException ignored) {
+                service.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
+            }
+        } else {
+            service.performGlobalAction(GLOBAL_ACTION_POWER_DIALOG);
+        }
     }
 
     static boolean powerOnRedirect(String liveTv, CharSequence pkg, long now, long armedUntil) {
