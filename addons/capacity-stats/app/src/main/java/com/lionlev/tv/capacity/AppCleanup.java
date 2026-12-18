@@ -120,19 +120,49 @@ final class AppCleanup {
     private void choose(List<App> candidates) {
         Set<String> excluded = exceptions();
         if (candidates.isEmpty()) { message(activity.getString(R.string.no_candidates)); return; }
-        String[] labels = new String[candidates.size()]; boolean[] checked = new boolean[candidates.size()];
-        for (int i = 0; i < candidates.size(); i++) labels[i] = label(candidates.get(i), excluded);
-        dialog = new AlertDialog.Builder(activity).setTitle(R.string.choose_close)
-                .setMultiChoiceItems(labels, checked, (d, which, value) -> {
-                    App app = candidates.get(which);
-                    checked[which] = value && !app.protectedApp && !excluded.contains(app.name);
-                    ((AlertDialog) d).getListView().setItemChecked(which, checked[which]);
-                })
-                .setPositiveButton(R.string.review, (d, which) -> {
-                    List<App> selected = new ArrayList<>();
-                    for (int i = 0; i < checked.length; i++) if (checked[i]) selected.add(candidates.get(i));
-                    if (!selected.isEmpty()) confirm(selected);
-                }).setNegativeButton(android.R.string.cancel, null).create();
+        List<App> available = new ArrayList<>();
+        List<String> protectedLabels = new ArrayList<>();
+        for (App app : candidates) {
+            if (app.protectedApp || excluded.contains(app.name)) {
+                protectedLabels.add(label(app, excluded));
+            } else {
+                available.add(app);
+            }
+        }
+        showClosePicker(available, protectedLabels, new boolean[available.size()]);
+    }
+    private void showClosePicker(List<App> available, List<String> protectedLabels, boolean[] checked) {
+        AlertDialog.Builder picker = new AlertDialog.Builder(activity).setTitle(R.string.choose_close)
+                .setNegativeButton(android.R.string.cancel, null);
+        if (available.isEmpty()) {
+            picker.setMessage(R.string.no_apps_to_close);
+        } else {
+            String[] labels = new String[available.size()];
+            for (int i = 0; i < available.size(); i++) {
+                App app = available.get(i);
+                labels[i] = app.direct && Build.VERSION.SDK_INT < 34
+                        ? app.label : app.label + " " + activity.getString(R.string.app_manual);
+            }
+            picker.setMultiChoiceItems(labels, checked, (d, which, value) -> checked[which] = value)
+                    .setPositiveButton(R.string.review, (d, which) -> {
+                        List<App> selected = new ArrayList<>();
+                        for (int i = 0; i < checked.length; i++) {
+                            if (checked[i]) selected.add(available.get(i));
+                        }
+                        if (!selected.isEmpty()) confirm(selected);
+                    });
+        }
+        if (!protectedLabels.isEmpty()) {
+            picker.setNeutralButton(R.string.protected_apps, (d, which) -> {
+                Runnable back = () -> showClosePicker(available, protectedLabels, checked);
+                dialog = new AlertDialog.Builder(activity).setTitle(R.string.protected_apps)
+                        .setMessage(String.join("\n", protectedLabels))
+                        .setPositiveButton(android.R.string.ok, (list, button) -> back.run())
+                        .setOnCancelListener(list -> back.run()).create();
+                FocusUi.show(dialog);
+            });
+        }
+        dialog = picker.create();
         FocusUi.show(dialog);
     }
     private void confirm(List<App> selected) {

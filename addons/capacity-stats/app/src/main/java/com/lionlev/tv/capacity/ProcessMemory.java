@@ -13,9 +13,10 @@ import java.util.regex.Pattern;
 /** ActivityManager's last PSS observations, not live RSS or a sum of all system RAM. */
 final class ProcessMemory {
     private static final Pattern PROCESS = Pattern.compile("^\\s*\\*(?:APP|PERS)\\*.*?ProcessRecord\\{\\S+\\s+(\\d+):([^/\\s}]+)[^}]*\\}.*$");
+    private static final Pattern PACKAGES = Pattern.compile("^\\s*packageList=\\{([^}]*)\\}\\s*$");
     private static final Pattern PSS = Pattern.compile("(?:^|\\s)lastPss=([^\\s]+)");
     private static final Pattern AGE = Pattern.compile("(?:^|\\s)lastPssTime=([^\\s]+)");
-    private static final Pattern SIZE = Pattern.compile("([0-9]+(?:[.,][0-9]+)?)(B|KB|MB|GB|TB)?");
+    private static final Pattern SIZE = Pattern.compile("([\\p{javaDigit}]+(?:[.,\u066B][\\p{javaDigit}]+)?)(B|KB|MB|GB|TB)?");
     private static final Pattern DURATION = Pattern.compile("(\\d+)(ms|d|h|m|s)");
     static final class Entry {
         final int pid;
@@ -33,7 +34,23 @@ final class ProcessMemory {
     }
     static java.util.Set<String> runningPackages(Reader input) throws IOException {
         java.util.Set<String> names = new java.util.HashSet<>();
-        for (Entry entry : readAll(input)) names.add(entry.name.split(":", 2)[0]);
+        BufferedReader reader = new BufferedReader(input);
+        boolean validPid = false;
+        for (String line; (line = reader.readLine()) != null;) {
+            Matcher process = PROCESS.matcher(line);
+            if (process.matches()) {
+                try { validPid = Integer.parseInt(process.group(1)) > 0; }
+                catch (NumberFormatException invalid) { validPid = false; }
+            } else if (validPid) {
+                Matcher packages = PACKAGES.matcher(line);
+                if (packages.matches()) {
+                    for (String owner : packages.group(1).split(",")) {
+                        String name = owner.trim();
+                        if (!name.isEmpty()) names.add(name);
+                    }
+                }
+            }
+        }
         return names;
     }
     private static List<Entry> read(Reader input, boolean includeUnsampled) throws IOException {
@@ -65,7 +82,7 @@ final class ProcessMemory {
         int power = unit == null || unit.equals("B") ? 0 : unit.equals("KB") ? 1
                 : unit.equals("MB") ? 2 : unit.equals("GB") ? 3 : 4;
         try {
-            return new BigDecimal(value.group(1).replace(',', '.'))
+            return new BigDecimal(value.group(1).replace(',', '.').replace('\u066B', '.'))
                     .multiply(BigDecimal.valueOf(1024).pow(power))
                     .setScale(0, java.math.RoundingMode.HALF_UP).longValueExact();
         } catch (ArithmeticException | NumberFormatException invalid) { return -1; }

@@ -1,4 +1,6 @@
 <resources>
+    <string name="protected_apps">App protette</string>
+    <string name="no_apps_to_close">Non ci sono app da chiudere.</string>
     <string name="close_apps">Chiudi app in background</string>
     <string name="exceptions">Eccezioni</string>
     <string name="exceptions_title">Eccezioni · selezionate = conserva</string>

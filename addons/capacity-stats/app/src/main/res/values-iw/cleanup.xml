@@ -1,4 +1,6 @@
 <resources>
+    <string name="protected_apps">יישומים מוגנים</string>
+    <string name="no_apps_to_close">אין יישומים זמינים לסגירה.</string>
     <string name="close_apps">סגירת יישומים ברקע</string>
     <string name="exceptions">חריגים</string>
     <string name="exceptions_title">חריגים · יישומים מסומנים נשמרים</string>

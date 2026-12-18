@@ -1,4 +1,6 @@
 <resources>
+    <string name="protected_apps">Protected apps</string>
+    <string name="no_apps_to_close">There are no apps available to close.</string>
     <string name="close_apps">Close background apps</string>
     <string name="exceptions">Exceptions</string>
     <string name="exceptions_title">Exceptions · checked apps stay open</string>

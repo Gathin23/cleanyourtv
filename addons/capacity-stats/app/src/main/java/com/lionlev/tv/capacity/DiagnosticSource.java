@@ -37,12 +37,17 @@ final class DiagnosticSource implements AutoCloseable {
         reader.start();
         try {
             if (!process.waitFor(4, TimeUnit.SECONDS)) throw new IOException("Diagnostic timeout");
-            return output.get(1, TimeUnit.SECONDS);
+            return completedOutput(output.get(1, TimeUnit.SECONDS));
         } finally {
             process.destroy();
             output.cancel(true);
             if (running == process) running = null;
         }
+    }
+
+    static String completedOutput(String text) throws IOException {
+        if (text.contains(" DUMP TIMEOUT (")) throw new IOException("Diagnostic service timeout");
+        return text;
     }
 
     @Override public void close() {

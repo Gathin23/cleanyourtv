@@ -7,9 +7,9 @@ import static org.junit.Assert.*;
 
 public class ProcessMemoryTest {
     @Test public void runningAppsIncludeUnsampledAndDeduplicateWorkerProcesses() throws Exception {
-        String dump = "*APP* UID 1 ProcessRecord{a 10:com.google.android.youtube.tv/u0a1}\n lastPss=0.00\n"
-                + "*APP* UID 2 ProcessRecord{b 11:com.gathin.tvhome/u0a2}\n lastPss=bad\n"
-                + "*APP* UID 1 ProcessRecord{c 12:com.google.android.youtube.tv:worker/u0a1}\n lastPss=1MB\n";
+        String dump = "*APP* UID 1 ProcessRecord{a 10:com.google.android.youtube.tv/u0a1}\n packageList={com.google.android.youtube.tv}\n lastPss=0.00\n"
+                + "*APP* UID 2 ProcessRecord{b 11:com.gathin.tvhome/u0a2}\n packageList={com.gathin.tvhome}\n lastPss=bad\n"
+                + "*APP* UID 1 ProcessRecord{c 12:com.google.android.youtube.tv:worker/u0a1}\n packageList={com.google.android.youtube.tv}\n lastPss=1MB\n";
         assertEquals(3, ProcessMemory.readAll(new StringReader(dump)).size());
         assertEquals(-1, ProcessMemory.readAll(new StringReader(dump)).get(2).pssBytes);
         java.util.Set<String> running = ProcessMemory.runningPackages(new StringReader(dump));
@@ -31,7 +31,6 @@ public class ProcessMemoryTest {
         assertEquals("com.example.app:worker", list.get(1).name);
         assertEquals(123456, list.get(1).ageMs);
     }
-
     @Test public void missingAndMalformedMemoryDoNotBecomeZeroRows() throws Exception {
         String dump = "*APP* UID 3 ProcessRecord{a 1:one/u0a1}\n lastRss=20MB\n"
                 + "*APP* UID 4 ProcessRecord{b 2:two/u0a2}\n lastPss=bad\n"
@@ -42,7 +41,6 @@ public class ProcessMemoryTest {
         assertEquals(3, rows.get(0).pid);
         assertEquals(-1, rows.get(0).ageMs);
     }
-
     @Test public void binaryUnitsAndDecimalSamplesAreConvertedSafely() {
         assertEquals(512, ProcessMemory.bytes("512B"));
         assertEquals(1024, ProcessMemory.bytes("1KB"));
@@ -54,7 +52,6 @@ public class ProcessMemoryTest {
         assertEquals(-1, ProcessMemory.bytes("999999999999999999999TB"));
         assertEquals(-1, ProcessMemory.bytes("NaN"));
     }
-
     @Test public void sampleAgeNeverUsesTheFutureOrOverflow() {
         assertEquals(86400000 + 7200000 + 180000 + 4000 + 5, ProcessMemory.age("-1d2h3m4s5ms"));
         assertEquals(0, ProcessMemory.age("0"));
@@ -63,9 +60,26 @@ public class ProcessMemoryTest {
         assertEquals(-1, ProcessMemory.age("-999999999999999999999999ms"));
         assertEquals(-1, ProcessMemory.age("-99999999999999999d"));
     }
-
     @Test public void permissionErrorsAreNotProcessReadings() throws Exception {
         assertTrue(ProcessMemory.read(new StringReader("Permission Denial: missing permission DUMP")).isEmpty());
         assertTrue(ProcessMemory.read(new StringReader("Can't find service: activity")).isEmpty());
+    }
+    @Test public void unicodeDecimalSamplesKeepTheirValue() {
+        for (String sample : new String[]{"\u0661\u066b\u0665MB", "\u06f1\u066b\u06f5MB", "\u09e7.\u09ebMB", "1\u066b5MB"}) {
+            assertEquals(sample, 1572864, ProcessMemory.bytes(sample));
+        }
+        assertEquals(-1, ProcessMemory.bytes("1\u066b\u066b5MB"));
+    }
+    @Test public void packageOwnersComeFromMetadataRatherThanProcessNames() throws Exception {
+        String dump = "*APP* UID 1 ProcessRecord{a 10:com.unrelated.app/u0a1}\n"
+                + " packageList={com.example.player, com.example.shared}\n"
+                + " packageDependencies={com.example.dependency}\n"
+                + "*APP* UID 1 ProcessRecord{b 11:com.example.player:worker/u0a1}\n"
+                + " packageList={com.example.player}\n"
+                + "*APP* UID 2 ProcessRecord{c 12:com.missing.metadata/u0a2}\n"
+                + "*APP* UID 3 ProcessRecord{d 0:com.invalid/u0a3}\n packageList={com.invalid}\n"
+                + "*APP* UID 3 ProcessRecord{e 999999999999:com.overflow/u0a3}\n packageList={com.overflow}\n";
+        assertEquals(new java.util.HashSet<>(java.util.Arrays.asList("com.example.player", "com.example.shared")),
+                ProcessMemory.runningPackages(new StringReader(dump)));
     }
 }
