@@ -79,7 +79,8 @@ CATALOGUE = {
     "tv.samba.ssm": (
         "acr",
         "Samba TV ACR (\"Samba Services Manager\"): identifies what is on screen, HDMI included, to "
-        "target ads; disabled in 34 Sony and 5 Philips lists in examples/",
+        "target ads; disabled in about two in three Sony lists and about one in five Philips lists "
+        "in examples/",
     ),
     "com.tcl.ttvs": (
         "acr",
