@@ -61,8 +61,8 @@ class TableRowsTest(unittest.TestCase):
         self.assertEqual([["x", "y", "z"]], tables.table_rows(text, "| Add-on |"))
 
     def test_row_without_space_separators_is_one_cell(self):
-        """Cells split on " | " only: `|a|b|` is one cell, which is why manage.py
-        indexes later columns behind len() guards."""
+        """A pipe splits cells only with a space on both sides: `|a|b|` is one cell,
+        which is why manage.py indexes later columns behind len() guards."""
         text = "| A | B |\n|---|---|\n|a|b|\n"
         self.assertEqual([["a|b"]], tables.table_rows(text, "| A |"))
 
@@ -71,6 +71,37 @@ class TableRowsTest(unittest.TestCase):
         with len() (manage.py reads the screenshot only when len(c) > 2)."""
         text = "| A | B | C |\n|---|---|---|\n| only-one |\n"
         self.assertEqual([["only-one"]], tables.table_rows(text, "| A |"))
+
+    def test_empty_cell_keeps_its_column(self):
+        """`| a | | c |` is three cells: the empty one stays in the middle instead of
+        turning its neighbour into `| c` - the form several pages of this tree write."""
+        text = "| A | B | C |\n|---|---|---|\n| a | | c |\n"
+        self.assertEqual([["a", "", "c"]], tables.table_rows(text, "| A |"))
+
+    def test_empty_first_and_last_cell(self):
+        """A gap at either edge is an empty cell too, not a dropped column."""
+        text = "| A | B | C |\n|---|---|---|\n| | b | |\n"
+        self.assertEqual([["", "b", ""]], tables.table_rows(text, "| A |"))
+
+    def test_two_empty_cells_in_one_row(self):
+        text = "| A | B | C | D |\n|---|---|---|---|\n| a | | | d |\n"
+        self.assertEqual([["a", "", "", "d"]], tables.table_rows(text, "| A |"))
+
+    def test_cell_of_only_spaces_is_empty(self):
+        """Padding in an otherwise blank cell does not make it a cell of its own text."""
+        text = "| A | B | C |\n|---|---|---|\n| a |    | c |\n"
+        self.assertEqual([["a", "", "c"]], tables.table_rows(text, "| A |"))
+
+    def test_empty_cell_reads_as_no_screenshot(self):
+        """manage.py's len() guard plus img_src: a blank screenshot cell is a cell, not None."""
+        text = (
+            "| Theme | What it does | Screenshot |\n"
+            "|---|---|---|\n"
+            "| [zen/](themes/zen/) | Calm colours | |\n"
+        )
+        rows = tables.table_rows(text, "| Theme |")
+        self.assertEqual(["zen/", "Calm colours", ""], [tables.plain(c) for c in rows[0]])
+        self.assertIsNone(tables.img_src(rows[0][2]))
 
     def test_table_without_separator_line_still_reads_rows(self):
         text = "| H |\n| a |\n"
