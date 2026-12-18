@@ -60,7 +60,7 @@ no Sound setting reaches USB.
   and the menu clicks play on the bar. The firmware applies no volume to the USB output, so the app sets the
   stream volume on that thread through `IAudioFlinger` (`MODIFY_AUDIO_SETTINGS`) and the remote's volume keys
   work; it also sets the bar's own UAC volume to its maximum (it powers up at −39 dB, Windows uses −13 dB).
-  Source and notes: [tv-usb-speaker](https://github.com/ansar-rezaei/tv-usb-speaker).
+  Source and notes: ansar-rezaei's tv-usb-speaker app; its GitHub repository is no longer public.
 - **Live TV and HDMI** cannot move to the bar without root. Their sound is mixed in the MediaTek chip, and the
   only copy an app can read (the HAL's `tv_record` input, opened as a TV tuner or HDMI input with
   `RECORD_AUDIO`) comes after the TV speakers' volume and switch: music index 40 gave −29 dBFS, index 1 gave
