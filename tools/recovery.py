@@ -744,7 +744,12 @@ def main():
     if args[:1] in (["-h"], ["--help"]):
         print((__doc__ or "").strip())
         return 0
-    host = os.environ.get("TV_HOST", "")
+    # Stripped as tools/tv.py, adb-closed.py, relay.py and philips-api.py strip TV_HOST: an address
+    # copied off a page or out of a file carries a space or a newline, and the TV is still reached at
+    # that address. Unstripped here the record was looked for under a name no save() writes
+    # (recovery-_192.168.1.50_-<digest>.json): --commands missed the record and printed the batch that
+    # enables every listed package, and a TV_HOST of only spaces passed the no-address check below.
+    host = os.environ.get("TV_HOST", "").strip()
     if len(args) == 2 and args[0] == "--save":
         return save(args[1], host)
     if len(args) in (2, 3) and args[0] == "--commands":
