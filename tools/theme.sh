@@ -73,8 +73,11 @@ cd "$(dirname "$0")"
 # `${TV_HOST:?}` answered it with "tools/theme.sh: line N: TV_HOST: ..." and exit 1 - the status the header
 # keeps for a push that ran and failed - so a run that never started read as one that had. Judged here, before
 # the client is chosen, in this script's own words and with the status the header gives a run that stopped
-# before the theme was up. An empty TV_HOST is the same mistake as an unset one.
-if [ -z "${TV_HOST:-}" ]; then
+# before the theme was up. An empty TV_HOST is the same mistake as an unset one, and so is a value of only
+# spaces: tv.py strips TV_HOST with Python's str.strip(), so `TV_HOST='   '` reached tv.py, which answered its
+# own "Set TV_HOST..." with 1 - the status this header keeps for a push that ran. LC_ALL=C is set above, so
+# [[:space:]] is ASCII whitespace and an address always carries a character outside it.
+if [ -z "${TV_HOST:-}" ] || [[ "${TV_HOST}" != *[![:space:]]* ]]; then
   echo "set TV_HOST to the TV IP address, e.g. TV_HOST=192.168.1.50 $0 themes/aurora." \
     "Nothing was sent to the TV." >&2
   exit 2

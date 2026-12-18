@@ -119,6 +119,24 @@ class ThemeExitStatusTest(unittest.TestCase):
         result = self.run_theme("--reset", TV_HOST=None)
         self.assert_stopped(result, "set TV_HOST to the TV IP address")
 
+    def test_a_tv_host_of_only_spaces_is_an_empty_one(self):
+        # tv.py strips TV_HOST, so spaces around the address are not part of it and a value that is only
+        # spaces is the empty host this script refuses with 2. It passed [ -z ] here before, reached tv.py,
+        # and that run exited 1 (or, with this test's stub, pushed the theme).
+        for arguments in ((str(self.theme),), ("--reset",)):
+            with self.subTest(arguments=arguments):
+                result = self.run_theme(*arguments, TV_HOST=" \t\n")
+                self.assert_stopped(result, "set TV_HOST to the TV IP address")
+                self.assertNotIn("tools/tv.py --probe", result.stderr,
+                                 "tv.py's own missing-TV_HOST sentence means this script let it through")
+
+    def test_the_windows_script_trims_the_host_before_the_empty_check(self):
+        """theme.ps1 cannot run here, so pin the trim ahead of the check it feeds."""
+        script = (TOOLS / "theme.ps1").read_text(encoding="utf-8")
+        trim = script.index('$TvHost = "$TvHost".Trim()')
+        self.assertLess(trim, script.index("if (-not $TvHost) {"),
+                        "the Trim has to run before the empty check, or -not sees the spaces")
+
     def test_help_is_a_command_line_the_script_cannot_read(self):
         # The defect: resolved as a folder beside the caller, so the reader was told their theme had no
         # config.json at a path they never typed.
