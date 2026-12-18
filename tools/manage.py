@@ -1262,7 +1262,10 @@ def tv_python():
 
 
 def tv(command, quiet=False):
-    if not os.environ.get("TV_HOST"):
+    # Stripped as tools/tv.py strips TV_HOST: a value of only spaces is no address, but the untrimmed check
+    # let it through to tv.py, which exits 1 for an empty TV_HOST - the status of a command the TV ran and
+    # failed - instead of 2 and the "Nothing was asked of the TV." line for a run with no TV to ask.
+    if not (os.environ.get("TV_HOST") or "").strip():
         # The same two lines tools/tv.py prints for this, and the status check.py answers it with: without
         # TV_HOST there is no TV to ask anything, which is not the same as a command that failed on one.
         if sys.platform == "win32":
