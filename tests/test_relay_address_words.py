@@ -16,7 +16,9 @@ the TV's host instead:
 The word is named before the TV's port is read out of it and before anything is bound, with status 2 -
 what every other refusal in this script answers. Left alone on purpose: an address with its own port
 (`<tv ip>:5877`) and a bracketed IPv6 one still forward to the port they name, the forms tools/relay.md
-and tests/test_relay.py pin.
+and tests/test_relay.py pin. A bracketed IPv6 whose bracket is left open, or has words after it, is
+named the same way tools/adb-closed.py and tools/philips-api.py name it (#4377, #4385), before the
+relay binds anything.
 
 The refusals reach no network. The controls start the relay on a free loopback port, read the line that
 says where it forwards to, and stop it.
@@ -126,6 +128,42 @@ class AnAddressThatIsNotOneTest(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertIsNone(module.address_problem(word),
                                   f"{word} is an address this script takes and was refused")
+
+
+class ABracketThatIsNotClosedTest(unittest.TestCase):
+    """A bracketed IPv6 address has to close its bracket, with only `:port` after it (#4377, #4385)."""
+
+    def test_an_open_bracket_is_named_and_the_relay_does_not_start(self):
+        # Before: the relay started and printed "relay 127.0.0.1:... -> [fe80::1:5555".
+        result = refused("[fe80::1", "--port", "0")
+        self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+        self.assertEqual("", result.stdout)
+        self.assertIn("an IPv6 address goes in brackets, closed, with only a port after them", result.stderr)
+        self.assertNotIn("cannot reach", result.stderr)
+
+    def test_text_after_the_closing_bracket_is_named(self):
+        # Before: `[fe80::1]x:5877` lost both the x and the port and forwarded to 5555.
+        for word in ("[fe80::1]x", "[fe80::1]x:5877", "[fe80::1]5877"):
+            with self.subTest(word=word):
+                result = refused(word, "--port", "0")
+                self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+                self.assertEqual("", result.stdout)
+                self.assertIn("an IPv6 address goes in brackets, closed, with only a port after them",
+                              result.stderr)
+                self.assertNotIn("not a port number", result.stderr)
+
+    def test_a_closed_bracketed_address_still_forwards(self):
+        self.assertIn("-> fe80::1:5877\n", forwards_to("[fe80::1]:5877", "--port", "0"))
+        self.assertIn("-> fe80::1:5555\n", forwards_to("[fe80::1]", "--port", "0"))
+
+    def test_the_reader_leaves_closed_brackets_alone(self):
+        module = address_problem_module()
+        for word in ("[fe80::1]", "[fe80::1]:5555", "[2001:db8::1]:5877"):
+            with self.subTest(word=word):
+                self.assertIsNone(module.address_problem(word))
+        for word in ("[fe80::1", "[fe80::1]x", "[fe80::1]x:5877"):
+            with self.subTest(word=word):
+                self.assertIn("brackets, closed", module.address_problem(word) or "")
 
 
 class TheCommandLineItAlreadyTookTest(unittest.TestCase):
