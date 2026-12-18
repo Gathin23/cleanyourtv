@@ -63,6 +63,20 @@ class TvStatusTest(unittest.TestCase):
         self.assertIn("Nothing was asked of the TV.", err)
         run.assert_not_called()
 
+    def test_a_tv_host_of_only_spaces_answers_2_like_unset(self):
+        # tv.py strips TV_HOST before judging it, so spaces are no address; landing in tv.py answered its 1,
+        # which reads as a command the TV ran and failed.
+        for blank in ("   ", "\t", " \n "):
+            with self.subTest(blank=blank), \
+                    mock.patch.dict(os.environ, {"TV_HOST": blank}), \
+                    mock.patch.object(manage, "tv_python", return_value="python"), \
+                    mock.patch.object(manage.subprocess, "run") as run:
+                code, err = stop(manage.tv, "pm list packages")
+                self.assertEqual(2, code)
+                self.assertIn("set TV_HOST to the TV IP address", err)
+                self.assertIn("Nothing was asked of the TV.", err)
+                run.assert_not_called()
+
     def test_a_refused_port_keeps_tools_tv_py_status_2(self):
         done = mock.Mock(returncode=2, stderr=REFUSED + "\n", stdout="")
         with mock.patch.dict(os.environ, {"TV_HOST": "127.0.0.1", "TV_PORT": "1"}), \
