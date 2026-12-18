@@ -284,19 +284,23 @@ class AnAddressThisCannotProbe(unittest.TestCase):
         self.assertEqual(["https://[fe80::1]:1926/6/system", "http://[fe80::1]:1925/6/system"], asked)
 
     def test_a_colon_with_nothing_after_it_is_named(self):
-        code, out, asked, err = run({}, argv=("philips-api.py", "tv.example:"))
-        self.assertEqual(code, 2)
-        self.assertEqual(asked, [], "a URL built from a trailing colon was asked: %s" % asked)
-        self.assertEqual(out, "")
-        self.assertIn("tv.example: ends in a colon with nothing after it", err)
-        self.assertIn("pass the TV's address alone: tv.example.", err)
-        self.assertNotIn("nothing answered", err)
-        self.assertNotIn("off, asleep", err)
+        for host in ("tv.example:", "192.168.1.50: "):
+            with self.subTest(host=host):
+                code, out, asked, err = run({}, argv=("philips-api.py", host))
+                self.assertEqual(code, 2)
+                self.assertEqual(asked, [], "a URL built from a trailing colon was asked: %s" % asked)
+                self.assertEqual(out, "")
+                # The word is stripped first, as tools/tv.py and tools/adb-closed.py read TV_HOST, so
+                # a space after the colon is the trailing colon and not a port spelled ' '.
+                self.assertIn(f"{host.strip()} ends in a colon with nothing after it", err)
+                self.assertIn(f"pass the TV's address alone: {host.strip().rstrip(':')}.", err)
+                self.assertNotIn("nothing answered", err)
+                self.assertNotIn("off, asleep", err)
 
     def test_a_port_that_is_not_a_number_is_named(self):
         # TV_HOST=192.168.1.50:abc is the shape tools/tv.py refuses as `not a port number`, so an owner
         # who mistyped it there had no reason to read this check's answer as the argument's fault either.
-        for host in ("tv.example:abc", "tv.example:1926x", "192.168.1.50: ", "tv.example:-1"):
+        for host in ("tv.example:abc", "tv.example:1926x", "tv.example:-1"):
             with self.subTest(host=host):
                 code, out, asked, err = run({}, argv=("philips-api.py", host))
                 self.assertEqual(code, 2)
