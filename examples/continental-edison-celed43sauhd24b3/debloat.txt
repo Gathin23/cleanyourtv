@@ -1,0 +1,36 @@
+# Continental Edison CELED43SAUHD24B3 (Vestel BODRUM, finch, MediaTek m7332), Android TV 11 / SDK 30,
+# firmware RTM7.230903.141.
+# Apply: TV_HOST=<tv ip> tools/disable.sh examples/continental-edison-celed43sauhd24b3/debloat.txt
+# Undo:  TV_HOST=<tv ip> tools/restore.sh examples/continental-edison-celed43sauhd24b3/debloat.txt com.google.android.tvlauncher
+# Windows: tools/disable.ps1 and tools/restore.ps1 use -TvHost <tv ip> and the same list.
+# Disable only. Back up first and follow PROMPT.md.
+#
+# Tested on one real TV, initially on 2026-11-15. The owner subsequently confirmed continued
+# trouble-free use. No package had to be re-enabled during the initial session.
+# Reboot checked: reporter and feedback stayed disabled, replacement Home resumed, and Wi-Fi/ADB
+# returned without manual reconnection. Remote Home, Input, Settings, held volume, used app shortcuts
+# and Chromecast were confirmed working by the owner. The original screensaver still runs.
+#
+# Stock Home: com.google.android.tvlauncher. Live TV and HDMI: com.mediatek.wwtv.tvcenter.
+# Install and confirm replacement Home before disabling stock Home. During the tested handover,
+# set-home-activity printed Success while stock Home still resolved. Starting the replacement
+# explicitly, checking it was focused, then disabling stock Home completed the handover.
+# No safety override or accessibility key helper was used.
+# setupwraith did not appear among HOME claimants in the observed query and stayed enabled.
+#
+# Keep TV middleware, input services, remote/Bluetooth pairing, keyboard, Play Store/Services,
+# system updates, Chromecast, voice assistant, USB media player and original screensaver.
+# Keep com.mediatek.wwtv.tvcenter even when hiding the Live TV row: HDMI uses it too.
+# Keep fusion.android.tv.demo and the manufacturer key handler. Neither was tested disabled.
+# Previously disabled applications were left unchanged and are outside this list.
+
+# Manufacturer telemetry and Google feedback
+com.vestel.vestelreporter                     # Vestel reporting service
+com.google.android.feedback                 # Google feedback and bug reports
+
+# Optional application: disabled by choice on the tested set, after the recorded reboot.
+# Uncomment only if unused. Its disabled state was not separately checked after reboot.
+# com.google.android.videos                  # Google Play Movies and TV
+
+# Stock Home: launcher/build-and-install.sh handles the handover after verifying the replacement.
+# com.google.android.tvlauncher
