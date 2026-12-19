@@ -228,7 +228,10 @@
          get a chooser on every press. Also "handle_view_inputs": true in a theme's config.json. -->
     <bool name="handle_view_inputs">false</bool>
     <!-- Remote buttons that open an app, as "keycode:package" or "KEYCODE_NAME:package" (INPUT_KEY_SERVICE=1 or
-         HOME_KEY_SERVICE=1; both read this one list, and a theme's config.json can set it too). On Google TV the
+         HOME_KEY_SERVICE=1; both read this one list, and a theme's config.json can set it too). Keycodes from 1000
+         up, the vendor app buttons such as TCL's Netflix (4062), Prime Video (4099) and TCL TV (4184), are also
+         answered while Home is in front with no helper at all, so a set that needs only those from Home keeps
+         held volume repeating (TCL 75QM7K, G08, Android 12). On Google TV the
          YouTube button sends 190 (KEYCODE_BUTTON_3) to the stock launcher, so it does nothing once launcherx
          is disabled (Chromecast with Google TV, Xiaomi MiTV-AXFR2): 190:com.google.android.youtube.tv brings
          it back. The KTC LUMIO VISION remote (Realtek Google TV) sends Netflix 191, YouTube 190, Prime Video 195
