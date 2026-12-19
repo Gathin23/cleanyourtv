@@ -68,13 +68,13 @@ The report listed 165 system apps and 19 other apps by count only. Those 19 are 
 
 ## Launcher handover, 2026-10-26
 
-Same unit and the same build (`UKN6.260116.134`, incremental `15692712`). One sitting, not a few days, so this is still not a list to apply and there is no `examples/` folder.
+Same unit and the same build (`UKN6.260116.134`, incremental `15692712`). One sitting, not a few days, so no list was written from it: the list below covers the 2026-10-26 through 2026-10-30 readings.
 
 `pm install` of the reference launcher succeeded (SDK 34, above `minSdk` 26). The first `launcher/build-and-install.ps1` run started `com.gathin.tvhome`, disabled `com.google.android.apps.tv.launcherx`, then found Home on `com.google.android.tungsten.setupwraith/.RecoveryActivity` and re-enabled `launcherx`. That rollback left the projector on the stock home.
 
 The saved Wi-Fi was then forgotten and joined again in Settings. `dumpsys wifi` showed `cname=android.uid.system:1000` and no `setupwraith` owner. `pm disable-user --user 0 com.google.android.tungsten.setupwraith` after that check left ADB up (`--probe` still answered on port 5555). A second install then left Home on `com.gathin.tvhome/.MainActivity`, confirmed with `mFocusedApp`.
 
-Later, after a theme push, `launcherx` was enabled again and owned Home. `pm disable-user` and `cmd package set-home-activity` put `com.gathin.tvhome` back. `com.xgimi.xrmservice` was left enabled: on other XGIMI boards it puts the stock launcher back, and it was not tested off here. A reboot was not part of this sitting, so an `examples/` list still has to check that Home and ADB survive one.
+Later, after a theme push, `launcherx` was enabled again and owned Home. `pm disable-user` and `cmd package set-home-activity` put `com.gathin.tvhome` back. `com.xgimi.xrmservice` was left enabled: on other XGIMI boards it puts the stock launcher back, and it was not tested off here. A reboot was not part of this sitting; the 2026-10-30 check reported one coming back to the clean launcher (see [The list](#the-list)).
 
 The owner kept the voice assistant (`com.google.android.katniss`), Chromecast (`com.google.android.apps.mediashell`) and `com.mediatek.tv.systemupdater`. `com.android.tv.settings` stayed enabled. The XGIMI hardware, picture, remote and factory packages in the list above were not touched, and the factory packages were not started.
 
