@@ -9,6 +9,17 @@
 # TV was rebooted again: it came up on that launcher with Wi-Fi connected and nothing re-enabled. One package
 # (com.tcl.channelplus) was turned back on after a day; see its line.
 #
+# Second unit: a 75QM7K, US (product G08_4K_US, build STT2.230203.001 AS101, TCL firmware V8-0012T02-LF1V235.00170 in
+# About, ro.software.version_id V8-T653T02-LF1V235), from 24 November 2026. It ran a shorter list with
+# tools/disable.sh: com.tcl.tv.tclhome_passive, com.tcl.useragreement, com.tcl.logkit, com.tcl.channelplus,
+# com.tcl.tv.plus, com.tcl.exhibit, com.tcl.smartlink.core, com.tcl.esticker, com.tcl.hotelmenu,
+# com.tcl.ocean.instructions and com.tcl.initsetup, then the Netflix pair (com.netflix.ninja,
+# com.netflix.tokenmanager) by the owner's choice, then launcherx and setupwraith for the launcher. All of them were
+# still disabled after a reboot, and after 24 days the owner had noticed nothing missing. So on that set
+# com.tcl.useragreement and com.tcl.initsetup, left on below, went off without trouble, and com.tcl.channelplus
+# stayed off (Live TV is not used on that set, so its channels were not checked). Its remote's app-button keycodes
+# are in README.md.
+#
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-85qm7k-google-tv/debloat.txt
 # Check:   TV_HOST=<tv ip> tools/venv/bin/python -I tools/check.py examples/tcl-85qm7k-google-tv/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-85qm7k-google-tv/debloat.txt com.google.android.apps.tv.launcherx
@@ -25,7 +36,8 @@
 # (Cast), com.tcl.airplay2, com.mediatek.AirplayAPK, com.mediatek.airplaydaemon (AirPlay), com.tcl.ttvs (firmware
 # updates; turn ACR off in Settings > Privacy instead), com.tcl.smartalexa, com.tcl.tv, com.tcl.tvinput,
 # com.tcl.suspension (the Input button's panel), com.tcl.gamebar, com.tcl.systemserver, com.tcl.providers.config,
-# com.tcl.globalkeyoverlay, com.tcl.initsetup, com.tcl.useragreement, com.tcl.factory.view, com.tcl.autopair,
+# com.tcl.globalkeyoverlay, com.tcl.initsetup, com.tcl.useragreement (both off on the 75QM7K, see above),
+# com.tcl.factory.view, com.tcl.autopair,
 # com.tvos, com.google.android.inputmethod.latin, com.google.android.katniss (voice), com.google.android.tts.
 
 # Retail demo, hotel mode, TCL promos and FAST channels
@@ -64,6 +76,8 @@ com.android.printspooler               # printing
 # com.instagram.airwave                # Instagram
 # com.haystack.android                 # Haystack News
 # com.google.android.youtube.tvunplugged   # YouTube TV
+# com.netflix.ninja                    # Netflix; off on the 75QM7K by its owner's choice
+# com.netflix.tokenmanager             # goes with Netflix
 
 # Optional, kept on this set
 # com.tcl.dashboard                    # TCL Home panel and promos; the G08 US list disables it, the QM6K list keeps it
