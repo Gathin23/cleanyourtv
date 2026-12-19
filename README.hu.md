@@ -523,7 +523,7 @@ Kódoló ágensen keresztül járulsz hozzá? Az [AGENTS.md](AGENTS.md) ugyanazo
 |---|---|
 | **A tévéd debloat-listája** | A leghasznosabb: a következő, ugyanazzal a modellel rendelkező ember kihagyja a felfedezést. |
 | **Indító és prompt** | Az indító fejlesztései és az élesebb prompt-megfogalmazások is szívesen látottak. |
-| **Építettél valamit a tetejére?** | Egy indítót, egy portot, egy témát: add hozzá a [SHOWCASE.md](SHOWCASE.md) fájlhoz, ahol már 310 projekt él, kezdőképernyőkre, forkokra, kiegészítőkre, eszközökre és más platformokra rendezve, tévémárka szerinti indexszel. |
+| **Építettél valamit a tetejére?** | Egy indítót, egy portot, egy témát: add hozzá a [SHOWCASE.md](SHOWCASE.md) fájlhoz, ahol már 311 projekt él, kezdőképernyőkre, forkokra, kiegészítőkre, eszközökre és más platformokra rendezve, tévémárka szerinti indexszel. |
 
 Azok az emberek, akiknek a munkája ebben a repóban van:
 
