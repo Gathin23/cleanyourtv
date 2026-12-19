@@ -18,6 +18,8 @@
     <string name="festival_dussehra_greeting">Frohes Dussehra</string>
     <string name="festival_diwali_greeting">Frohes Diwali</string>
     <string name="festival_halloween_greeting">Fröhliches Halloween</string>
+    <string name="festival_christmas_greeting">Frohe Weihnachten</string>
+    <string name="festival_new_year_greeting">Frohes neues Jahr</string>
     <string name="ethernet">LAN</string>
     <string name="offline">Offline</string>
     <string name="not_available">Auf diesem TV nicht verfügbar</string>

@@ -19,6 +19,8 @@
     <string name="festival_dussehra_greeting">ダシェラおめでとう</string>
     <string name="festival_diwali_greeting">ディワリおめでとう</string>
     <string name="festival_halloween_greeting">ハッピーハロウィン</string>
+    <string name="festival_christmas_greeting">メリークリスマス</string>
+    <string name="festival_new_year_greeting">ハッピーニューイヤー</string>
     <string name="ethernet">有線LAN</string>
     <string name="offline">オフライン</string>
     <string name="not_available">このTVでは使用できません</string>

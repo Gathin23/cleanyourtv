@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">Hyvää joulua</string>
+    <string name="festival_new_year_greeting">Hyvää uutta vuotta</string>
     <string name="app_name">Koti</string>
     <string name="inputs">Lähteet</string>
     <string name="wifi">Wi-Fi</string>

@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">Rojdestvo muborak</string>
+    <string name="festival_new_year_greeting">Yangi yil muborak</string>
     <string name="app_name">Bosh ekran</string>
     <string name="inputs">Manbalar</string>
     <string name="wifi">Wi-Fi</string>

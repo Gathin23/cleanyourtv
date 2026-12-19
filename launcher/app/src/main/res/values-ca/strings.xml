@@ -18,6 +18,8 @@
     <string name="festival_dussehra_greeting">Feliç Dussehra</string>
     <string name="festival_diwali_greeting">Feliç Diwali</string>
     <string name="festival_halloween_greeting">Feliç Halloween</string>
+    <string name="festival_christmas_greeting">Bon Nadal</string>
+    <string name="festival_new_year_greeting">Bon any nou</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Sense connexió</string>
     <string name="not_available">No disponible en aquest televisor</string>

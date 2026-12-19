@@ -19,6 +19,8 @@
     <string name="festival_dussehra_greeting">Vesel praznik Dussehra</string>
     <string name="festival_diwali_greeting">Vesel praznik Diwali</string>
     <string name="festival_halloween_greeting">Veselo noč čarovnic</string>
+    <string name="festival_christmas_greeting">Vesel božič</string>
+    <string name="festival_new_year_greeting">Srečno novo leto</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Brez povezave</string>
     <string name="not_available">Ni na voljo na tem televizorju</string>

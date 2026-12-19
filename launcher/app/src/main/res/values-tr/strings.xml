@@ -19,6 +19,8 @@
     <string name="festival_dussehra_greeting">Mutlu Dussehra</string>
     <string name="festival_diwali_greeting">Mutlu Diwali</string>
     <string name="festival_halloween_greeting">Mutlu Cadılar Bayramı</string>
+    <string name="festival_christmas_greeting">Mutlu Noeller</string>
+    <string name="festival_new_year_greeting">Mutlu yıllar</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Çevrimdışı</string>
     <string name="not_available">Bu TV’de kullanılamıyor</string>

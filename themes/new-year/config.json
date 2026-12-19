@@ -1,4 +1,6 @@
 {
+  "seasonal_skin": "new-year",
+  "festival_until": "2027-01-03",
   "background_color": "#05060F",
   "wallpaper": true,
   "wallpaper_rotation_minutes": 20,

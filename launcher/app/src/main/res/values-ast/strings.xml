@@ -16,6 +16,8 @@
     <string name="good_forenoon">Bonos díes</string>
     <string name="good_night">Bones nueches</string>
     <string name="festival_dussehra_greeting">Feliz Dussehra</string>
+    <string name="festival_christmas_greeting">Feliz Navidá</string>
+    <string name="festival_new_year_greeting">Feliz añu nuevu</string>
     <string name="festival_diwali_greeting">Feliz Diwali</string>
     <string name="offline">Ensin conexón</string>
     <string name="not_available">Non disponible nesta TV</string>

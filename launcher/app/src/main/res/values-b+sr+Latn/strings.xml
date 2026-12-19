@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">Srećan Božić</string>
+    <string name="festival_new_year_greeting">Srećna Nova godina</string>
     <string name="app_name">Početni ekran</string>
     <string name="inputs">Ulazi</string>
     <string name="wifi">Wi-Fi</string>
