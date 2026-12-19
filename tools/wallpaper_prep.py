@@ -7,8 +7,9 @@ Every JPEG, PNG, WebP and (with pillow-heif) HEIC file in the first folder is ce
 second folder. The originals are never touched: a target that is the source folder (by any spelling or
 link), or an 01.jpg there that is a symlink or hard link to one of your photos, stops the run before
 anything is written. Each picture is kept under --max-kb (300 by default, what
-themes/README.md asks for) by lowering the JPEG quality a step at a time, and a picture that cannot be
-brought under the limit at the quality floor is printed as over it, at the size the file really is. A
+themes/README.md asks for) by lowering the JPEG quality from --quality (84 by default, 30 to 95) a
+step at a time, and a picture that cannot be brought under the limit at the quality floor is printed
+as over it, at the size the file really is. A
 limit no picture can meet - 0 or less - is refused before anything is read.
 Each output is replaced only after a complete JPEG is ready; a failed conversion leaves any earlier
 wallpaper at that name intact.
