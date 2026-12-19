@@ -11,8 +11,8 @@ and wrap() leaves the TV's own language when parse() answers null. So `set local
 it, while the launcher showed the TV's language: the string type check in value_as lets any text through, and
 the key has no closed set of values, so nothing held the tag to the pattern the launcher reads.
 
-The pattern comes from the launcher, not from a second copy in the tool: the test below reads TAG out of
-LauncherLocale.java, so a change there fails here instead of leaving set refusing a tag the TV would have kept.
+The pattern is LauncherLocale.java's own (quoted above), which manage.LOCALE_TAG carries: the tests below hold
+locale_problem() to it. Nothing here opens the Java file; the test that read TAG out of it was dropped on merge.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
@@ -89,7 +89,7 @@ class SetLocaleTagTest(unittest.TestCase):
             with self.subTest(word=word):
                 self.assertIn(word, refusal)
 
-    def test_the_rule_is_the_one_launcher_locale_reads(self):
+    def test_a_lowercase_tag_is_taken_and_a_capitalised_one_refused(self):
         self.assertIsNone(manage.locale_problem("vi"))
         self.assertIsNotNone(manage.locale_problem("VI"))
 
