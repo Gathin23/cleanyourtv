@@ -1,26 +1,4 @@
-"""addons/README.md counts the add-ons whose `--uninstall` puts something back, and missed `overhead`.
-
-The page tells a reader how to take an add-on off: `manage.py remove <add-on>` sends `pm uninstall` and
-nothing else, so the settings the add-on left behind keep pointing at the app that is gone, and the
-add-ons that put those settings back first are named in one sentence:
-
-    six add-ons put something back first - the screensaver the TV had before it was installed (`haunted`,
-    `koi-pond`, `news-screensaver`, `photo-screensaver`, `tatami`) or the service it added to the
-    accessibility list (`sleep-timer`).
-
-`addons/overhead/build-and-install.sh --uninstall` runs `setup.sh --off` before `pm uninstall`, and
-`setup.sh --off` puts back both the screensaver and the screen-off timeout the TV had before the first
-run (`addons/overhead/README.md` says so). It was the seventh add-on putting something back and the
-sentence did not name it, so a reader who trusted the note took overhead for a plain uninstaller and a
-`manage.py remove overhead` left the TV's screensaver pointing at the removed app.
-
-The tests read the scripts rather than a list kept here: every `addons/<name>/*.sh` is scanned for its
-`--uninstall` branch, a branch that sends a setting back (a `--off` helper of its own, or `settings put` /
-`settings delete`, as sleep-timer's accessibility list does) counts as putting something back, and the
-sentence has to name exactly those add-ons and count them. The three plain uninstallers the page names
-after the code block are held to being the rest, so an add-on that gains or loses a restore branch has to
-move in the sentence with it.
-"""
+"""Compare the two lists in the uninstall note with the add-ons' own uninstall branches."""
 import re
 import unittest
 from pathlib import Path
@@ -78,30 +56,11 @@ def restores(branch):
     return any(word in branch for word in RESTORE)
 
 
-def note_text():
-    return NOTE.read_text(encoding="utf-8")
-
-
-def paragraph(text, needle):
-    """The text from `needle` to the end of its paragraph or code fence.
-
-    The page sets the `tv-static`, `wake-app`, `startup-branding` sentence right under a fenced block with
-    no blank line between them, so a split on blank lines alone would take in the `--uninstall` sentence
-    above it. A fence or a blank line ends the slice.
-    """
-    start = text.find(needle)
-    if start == -1:
-        return ""
-    tail = text[start:]
-    stops = [index for index in (tail.find("\n\n"), tail.find("```")) if index != -1]
-    return tail[:min(stops)] if stops else tail
-
-
-def line_containing(text, needle):
-    for line in text.splitlines():
-        if needle in line:
-            return line
-    return ""
+def uninstall_notes():
+    """Read the two paragraphs around the uninstall example, allowing line wrapping."""
+    text = NOTE.read_text(encoding="utf-8")
+    before, after = re.split(r"^```bash\n[^`]*--uninstall[^`]*^```", text, maxsplit=1, flags=re.M)
+    return before.strip().rsplit("\n\n", 1)[-1], after.strip().split("\n\n", 1)[0]
 
 
 def named_addons(slice_text):
@@ -113,7 +72,7 @@ def named_addons(slice_text):
 class UninstallNoteTest(unittest.TestCase):
     def test_every_addon_that_puts_something_back_is_named(self):
         restoring = {name for name, branches in script_branches().items() if any(map(restores, branches))}
-        named = named_addons(paragraph(note_text(), "put something back first"))
+        named = named_addons(uninstall_notes()[0])
         self.assertTrue(restoring, "no add-on with a restoring --uninstall branch was found")
         self.assertEqual(
             restoring, named,
@@ -121,15 +80,13 @@ class UninstallNoteTest(unittest.TestCase):
             f"{sorted(named)} and the scripts that put a setting back first are {sorted(restoring)}")
 
     def test_the_count_in_the_sentence_is_the_number_of_addons(self):
-        match = re.search(r"(\w[\w-]*) add-ons? put something back", note_text())
-        if match is None:
-            self.fail("addons/README.md lost its 'N add-ons put something back' sentence")
-        word = match.group(1)
-        count = NUMBERS.get(word.lower())
-        if count is None:
-            count = int(word) if word.isdigit() else None
-        self.assertIsNotNone(count, f"addons/README.md counts the add-ons as {word!r}, which the test cannot read")
-        named = named_addons(paragraph(note_text(), "put something back first"))
+        note, _ = uninstall_notes()
+        numbers = "|".join(NUMBERS)
+        match = re.search(rf"\b(\d+|{numbers})\s+add-ons?\b", note, re.I)
+        self.assertIsNotNone(match, "addons/README.md is missing the restoring add-on count")
+        word = match.group(1).lower()
+        count = int(word) if word.isdigit() else NUMBERS[word]
+        named = named_addons(note)
         self.assertEqual(count, len(named),
                          f"addons/README.md says {word} add-ons put something back and names {len(named)}: "
                          f"{sorted(named)}")
@@ -137,20 +94,12 @@ class UninstallNoteTest(unittest.TestCase):
     def test_the_plain_uninstallers_are_the_remaining_ones(self):
         branches = script_branches()
         plain = {name for name, found in branches.items() if not any(map(restores, found))}
-        named = named_addons(line_containing(note_text(), "theirs is that same"))
+        named = named_addons(uninstall_notes()[1])
         self.assertTrue(plain, "no add-on with a plain --uninstall branch was found")
         self.assertEqual(plain, named,
                          "addons/README.md names "
                          f"{sorted(named)} as the plain pm uninstallers and the scripts without a restore "
                          f"branch are {sorted(plain)}")
-
-    def test_a_restoring_addon_is_not_called_a_plain_uninstaller(self):
-        branches = script_branches()
-        restoring = {name for name, found in branches.items() if any(map(restores, found))}
-        plain_named = named_addons(line_containing(note_text(), "theirs is that same"))
-        self.assertEqual(set(), restoring & plain_named,
-                         "addons/README.md calls an add-on a plain pm uninstaller while its --uninstall "
-                         "puts a setting back first")
 
 
 if __name__ == "__main__":
