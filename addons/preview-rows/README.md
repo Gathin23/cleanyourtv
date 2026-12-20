@@ -4,7 +4,7 @@ Shows the rows other apps publish as Android TV preview channels (`TvContract.Pr
 
 For the [Clean Your TV](../../README.md) launcher it declares a [module card](../../docs/modules.md): once you answer **Show card**, its tile reads "Preview rows · Channel picks" with a blue glow. On any other Android TV home it works as a standalone Leanback app.
 
-Tested on a Xiaomi Mi TV 4A (MiTV-MOOQ1), Android TV 10, firmware 5283: 14 channels and 248 items, OK opens the item.
+Tested on a Xiaomi Mi TV 4A (MiTV-MOOQ1), Android TV 10, firmware 5283: 14 channels and 248 items, OK on a JioCinema card opened it. Also on a Xiaomi Mi Box 4 (MIBOX4), Android TV 9, firmware PI.3933: 4 channels and 61 items, OK on a Prime Video card opened it.
 
 ![Preview rows on a TV](screenshot.jpg)
 
