@@ -1,6 +1,8 @@
 package com.gathin.tvhome;
 
 import android.view.KeyEvent;
+import java.util.HashSet;
+import java.util.Set;
 import org.junit.Test;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -128,6 +130,17 @@ public class HomeKeyServiceTest {
         assertTrue(HomeKeyService.opensStockHome(stock, stock));
         assertFalse(HomeKeyService.opensStockHome("com.google.android.youtube.tv", stock));
         assertTrue(HomeKeyService.deepLinked(SOON, SOON + HomeKeyService.DEEP_LINK_WINDOW_MS));
+    }
+
+    @Test public void theStockLaunchersSettingsScreenIsNotADeepLink() {
+        String stock = "com.amazon.tv.launcher";
+        Set<String> settings = new HashSet<>();
+        settings.add("com.amazon.tv.launcher.ui.MainSettingsActivity");
+        assertFalse(HomeKeyService.opensStockHome(stock,
+                "com.amazon.tv.launcher.ui.MainSettingsActivity", stock, settings));
+        assertTrue(HomeKeyService.opensStockHome(stock,
+                "com.amazon.tv.launcher.deeplink.activity.SearchResultsDeepLinkActivityDI", stock, settings));
+        assertTrue(HomeKeyService.opensStockHome(HomeKeyService.ASSISTANT_PACKAGE, "anything", stock, settings));
     }
 
     @Test public void aStockHomeLongAfterADeepLinkIsSentBack() {
