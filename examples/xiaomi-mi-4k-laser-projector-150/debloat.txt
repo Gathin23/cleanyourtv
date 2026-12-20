@@ -24,6 +24,20 @@
 # Keep com.fengmi.platform, com.fengmi.fmsettings, com.formovie.fmutils, com.formovie.launchboard,
 # com.fengos.fmexplorer, com.droidlogic.tvinput, com.android.tv and com.google.android.tv.
 # com.google.android.leanbacklauncher is left alone; this projector family can re-enable it at boot.
+#
+# Second unit: Xiaomi Mijia 4K projector (same MiProjL1 / angleeUHD), build PQ3B.190705.003.2978 (older than the
+# first unit's), fingerprint Xiaomi/angleeUHD/angleeUHD:9/PQ3B.190705.003/2978:user/release-keys, security patch
+# 2021-09-05, 2 GB RAM, from 2026-11-27, lived with for three weeks.
+#   - Every active line below was applied batch by batch (usermanual was already off), and nothing came back after
+#     a reboot. Home, the Inputs menu (HDMI1-3, AV), autofocus, keystone, the remote and playback all worked.
+#   - Saved Wi-Fi here belongs to android.uid.system, not setupwraith; setupwraith was left enabled anyway.
+#   - Projectivy Launcher (com.spocky.projengmenu) had been installed with its accessibility service
+#     (WindowChangeDetectingService) catching the Home key. That service was switched off before the launcher
+#     handover, or Home keeps opening Projectivy; Projectivy itself still opens from the dock.
+#   - Also disabled on this unit, commented out at the end of the list until a second owner confirms them,
+#     including com.fengmi.autofocustest: autofocus and keystone kept working without it.
+#   - Kept by choice: Chromecast, the Assistant, cn.formovie.fengos.iot (Mi Home control) and com.fengos.fmexplorer.
+#   - Private DNS (dns.adguard-dns.com) works on this build and survives a reboot.
 
 # Telemetry and partner auto-installs
 com.google.android.feedback
@@ -57,3 +71,15 @@ com.fengmi.testsuite                         # factory test suite: disabled, nev
 # com.google.android.katniss
 # com.google.android.speech.pumpkin
 # com.google.android.apps.mediashell
+
+# Also disabled on the second unit (build .2978) for three weeks with no side effect. Uncomment to apply.
+# com.fengmi.autofocustest                   # factory autofocus test: disabled, never launched
+# com.google.android.partnersetup
+# com.google.android.syncadapters.calendar
+# com.android.cts.ctsshim
+# com.android.cts.priv.ctsshim
+# com.android.backupconfirm
+# com.android.sharedstoragebackup
+# com.android.wallpaperbackup
+# com.android.smspush
+# com.android.htmlviewer
