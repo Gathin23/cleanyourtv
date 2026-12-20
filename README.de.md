@@ -444,7 +444,7 @@ ihren eigenen Fernsehern gemacht, und ihre Antworten wurden zu den Listen hier: 
 ersten vier Tagen. Das Repo hieß bis zum 19. tv-vibehack; alte Links funktionieren.
 
 Zwei Wochen später war es das Repository auf Platz 1 der GitHub-Trends in der Woche vom 19. bis 25. Oktober, mit über 46.000 Sternen
-und 5.700 Forks sowie 1,4 Millionen Aufrufen und 260.000 Klonen in 14 Tagen. Am 20. November waren es 59.000 Sterne und 7.800 Forks. Die Listen umfassen jetzt 552 TV-Modelle von 150 Marken.
+und 5.700 Forks sowie 1,4 Millionen Aufrufen und 260.000 Klonen in 14 Tagen. Am 18. Dezember waren es 65.000 Sterne und 8.700 Forks. Die Listen umfassen jetzt 552 TV-Modelle von 150 Marken.
 Die Berichterstattung: 621 Artikel aus 59 Ländern und 944 Videos auf YouTube und Bilibili, alle in [docs/PRESS.md](docs/PRESS.md) (Stand: 6. Dezember 2026).
 
 ## Mitmachen

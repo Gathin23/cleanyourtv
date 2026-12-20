@@ -538,7 +538,7 @@ their own TVs, and their replies turned into the lists here: 170+ TV models from
 first four days. The repo was called tv-vibehack until the 19th; old links work.
 
 Two weeks on, it was the #1 trending repository on GitHub for the week of 19–25 October, with over 46K stars
-and 5.7K forks, and 1.4M views and 260K clones in 14 days. By 20 November it had 59K stars and 7.8K forks. The lists now cover 552 TV models from 150 brands.
+and 5.7K forks, and 1.4M views and 260K clones in 14 days. By 18 December it had 65K stars and 8.7K forks. The lists now cover 552 TV models from 150 brands.
 The coverage: 621 articles from 59 countries and 944 videos on YouTube and Bilibili, all in [docs/PRESS.md](docs/PRESS.md)
 (numbers as of 6 December 2026).
 
