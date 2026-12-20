@@ -586,6 +586,7 @@ public final class MainActivity extends Activity {
         inFlightPosterUris.add(uri);
         final int targetW = px(204);
         final int targetH = px(114);
+        posterTasks.removeIf(Future::isDone);
         Future<?> task = executor.submit(() -> {
             Bitmap result = null;
             boolean newlyDecoded = false;
