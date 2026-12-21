@@ -1,21 +1,26 @@
 # Smuggs Cams
 
 The mountain webcams of Smugglers' Notch Resort (Jeffersonville, Vermont) on your TV: OK on the card
-and the live stream fills the screen. The resort's webcam page serves the cameras as YouTube
-livestreams, so this app plays those embeds; it scrapes nothing and holds no accounts.
+and the camera opens in the TV's own YouTube app, which plays the resort's livestream with the TV's
+own player. The resort's webcam page serves the cameras as YouTube livestreams; this app asks the
+YouTube app to open them and scrapes nothing itself.
 
 Package `dev.pdwerx.smuggscam`. You see it as **Smuggs Cams**. On cleanyourtv's Home it is also a
-module card, **Smuggs** ("Mountain cams", a blue glow), which opens the stream at once.
+module card, **Smuggs** ("Mountain cams", a blue glow), which opens the mountain camera at once.
 
 ## Using it
 
-The card opens straight into the mountain camera. **Back** brings up the camera picker
-(**Mountain** and **Village**, the two cameras the resort streams); pick one and the picker hides.
-**Back** again leaves the app. The card's artwork is the app's banner, a still image: the module-card
-contract cannot show a live picture on the tile, so the live view is one press away instead.
+The card opens a two-button screen: **Mountain** and **Village**, the two cameras the resort
+streams. OK opens that camera in the YouTube app; Back from YouTube returns here, and Back again
+leaves the app. The card's artwork is the app's banner, a still image: the module-card contract
+cannot show a live picture on the tile, so the live view is one press away instead.
 
-The cameras belong to Smugglers' Notch Resort; this app only embeds what their own webcam page
-embeds. It is not affiliated with the resort.
+A WebView embed was tried first, but YouTube refuses live embeds in an Android TV WebView with
+player error 153 whatever the user agent says, so the app defers to the YouTube app - on a TV that
+is the better player anyway.
+
+The cameras belong to Smugglers' Notch Resort; this app only links what their own webcam page links.
+It is not affiliated with the resort.
 
 ## Install
 
@@ -34,10 +39,10 @@ tile. `adb logcat -s TvHomeCards` says why if a card was refused.
 
 ## Permissions
 
-- **`INTERNET`**: the only permission the app asks for. It loads the YouTube livestream embeds of the
-  resort's cameras in a `WebView` when the app is on screen, and nothing else. No accounts, no
-  storage, no telemetry; nothing runs in the background, and the player pauses with the app.
+- **None.** The app asks for no permissions: it only hands a URL to the installed YouTube app, which
+  does the streaming. Nothing runs in the background, and nothing is stored.
 
 ## Tested on
 
-- Not yet: this scaffold still needs a run on a real TV (and its real `screenshot.jpg` above).
+- TCL Smart TV Pro (G08, Google TV 14): the card prompt, the card, the camera picker, and both
+  cameras opening in the YouTube app.

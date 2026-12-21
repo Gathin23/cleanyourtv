@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- The live cams are YouTube livestream embeds; this is the only permission the app asks for. -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The streaming is done by the installed YouTube app; this app asks it to open a URL and
+         itself touches no network, so it asks for no permissions. -->
 
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
