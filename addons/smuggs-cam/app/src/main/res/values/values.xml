@@ -3,5 +3,6 @@
     <string name="app_name">Smuggs Cams</string>
     <string name="cam_mountain">Mountain</string>
     <string name="cam_village">Village</string>
+    <string name="picker_caption">Smugglers\' Notch Resort</string>
     <string name="hint">OK opens the camera. Back shows the camera picker.</string>
 </resources>
