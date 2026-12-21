@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn for this add-on. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="220" android:viewportHeight="220">
+    <path android:fillColor="#0A1330" android:pathData="M0,0h220v220h-220z" />
+    <group android:translateX="-50" android:translateY="20">
+        <path android:fillColor="#F4F0DC" android:pathData="M173,52a17,17 0 1 0 34,0a17,17 0 1 0 -34,0z" />
+        <path android:fillColor="#0A1330" android:pathData="M183,47a15,15 0 1 0 30,0a15,15 0 1 0 -30,0z" />
+        <path android:fillColor="#1D3055" android:pathData="M100,112L132,74L156,98L186,66L228,112z" />
+        <path android:fillColor="#0E1C36" android:pathData="M96,118C130,96 180,120 226,100V146H96z" />
+        <path android:fillColor="#FFCF7A" android:pathData="M116,122h5v6h-5zM128,122h5v6h-5zM186,120h5v6h-5z" />
+        <path android:fillColor="#6E1F24" android:pathData="M78,24H104V152H78zM216,24H242V152H216z" />
+        <path android:fillColor="#B98A45" android:pathData="M70,20H250V27H70zM78,122H104V127H78zM216,122H242V127H216z" />
+        <path android:fillColor="#7A4A2C" android:pathData="M66,150H254V160H66z" />
+    </group>
+</vector>
