@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Smuggs Cams</string>
+    <string name="app_name">SmuggsCam</string>
     <string name="cam_mountain">Mountain</string>
     <string name="cam_village">Village</string>
     <string name="picker_caption">Smugglers\' Notch Resort</string>

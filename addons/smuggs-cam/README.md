@@ -1,12 +1,12 @@
-# Smuggs Cams
+# SmuggsCam
 
 The mountain webcams of Smugglers' Notch Resort (Jeffersonville, Vermont) on your TV: OK on the card
 and the camera opens in the TV's own YouTube app, which plays the resort's livestream with the TV's
 own player. The resort's webcam page serves the cameras as YouTube livestreams; this app asks the
 YouTube app to open them and scrapes nothing itself.
 
-Package `dev.pdwerx.smuggscam`. You see it as **Smuggs Cams**. On cleanyourtv's Home it is also a
-module card, **Smuggs** ("Mountain cams", a blue glow), which opens the mountain camera at once.
+Package `dev.pdwerx.smuggscam`. You see it as **SmuggsCam**. On cleanyourtv's Home it is also a
+module card, **SmuggsCam** ("Mountain cams", a blue glow), which opens the mountain camera at once.
 
 ## Using it
 
