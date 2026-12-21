@@ -38,7 +38,10 @@ final class WallpaperPlayer {
     private final long interval;
     private final String order;
     private final SharedPreferences preferences;
-    private final ExecutorService decoder = Executors.newSingleThreadExecutor();
+    private ExecutorService decoder;
+    private int decodeGeneration;
+    private Runnable pendingRecycle;
+    private Bitmap pendingRecycleBitmap;
     private final Random random = new Random();
     private final int width;
     /** config wallpaper_true_color: ARGB_8888 instead of RGB_565. */
@@ -132,15 +135,22 @@ final class WallpaperPlayer {
 
     void start() {
         active = true;
+        if (current == null && !files.isEmpty() && image.getParent() != null) {
+            showFirst();
+            return;
+        }
         update();
     }
 
     void stop() {
         active = false;
+        decodeGeneration++;
     }
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
     void releaseForMemoryPressure() {
+        decodeGeneration++;
+        cancelPendingRecycle();
         if (current == null) return;
         image.setImageDrawable(null);
         // The renderer may still have a queued frame that references this hardware bitmap. Drop our references and
@@ -164,7 +174,20 @@ final class WallpaperPlayer {
     void close() {
         active = false;
         closed = true;
-        decoder.shutdownNow();
+        decodeGeneration++;
+        cancelPendingRecycle();
+        if (decoder != null) {
+            decoder.shutdownNow();
+            decoder = null;
+        }
+    }
+
+    private void cancelPendingRecycle() {
+        if (pendingRecycle != null) {
+            image.removeCallbacks(pendingRecycle);
+            pendingRecycle = null;
+            pendingRecycleBitmap = null;
+        }
     }
 
     void update() {
@@ -180,11 +203,13 @@ final class WallpaperPlayer {
         if (selected == null || selected.getName().equals(displayed)) return;
         File next = selected;
         loading = true;
+        final int gen = ++decodeGeneration;
+        if (decoder == null) decoder = Executors.newSingleThreadExecutor();
         decoder.execute(() -> {
             Bitmap bitmap = decode(next);
             root.post(() -> {
                 loading = false;
-                if (closed || !active) {
+                if (closed || !active || gen != decodeGeneration) {
                     if (bitmap != null) bitmap.recycle();
                     return;
                 }
@@ -285,12 +310,28 @@ final class WallpaperPlayer {
 
     /** Puts a picture on screen and releases the previous one after a frame has drawn the new one. */
     private void show(Bitmap bitmap) {
+        if (pendingRecycle != null) {
+            image.removeCallbacks(pendingRecycle);
+            if (pendingRecycleBitmap != null && pendingRecycleBitmap != bitmap && !pendingRecycleBitmap.isRecycled()) {
+                pendingRecycleBitmap.recycle();
+            }
+            pendingRecycle = null;
+            pendingRecycleBitmap = null;
+        }
         Bitmap old = current;
         current = bitmap;
         // The wallpaper covers the whole root; avoid drawing the fallback colour under it.
         root.setBackground(null);
         image.setImageBitmap(bitmap);
-        if (old != null && old != bitmap) image.postDelayed(old::recycle, 500);
+        if (old != null && old != bitmap) {
+            pendingRecycleBitmap = old;
+            pendingRecycle = () -> {
+                pendingRecycle = null;
+                pendingRecycleBitmap = null;
+                if (!old.isRecycled()) old.recycle();
+            };
+            image.postDelayed(pendingRecycle, 500);
+        }
     }
 
     private Bitmap decode(File file) {
