@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Original art: two snow-capped peaks under a winter sky, with pines at the foot. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <!-- sky -->
+    <path android:fillColor="#1C3A5E" android:pathData="M0,0h320v180h-320z" />
+    <!-- far peak -->
+    <path android:fillColor="#54749B" android:pathData="M150,120 L210,34 L278,120 Z" />
+    <path android:fillColor="#E9EEF4" android:pathData="M196,50 L210,34 L226,56 L218,52 L210,60 L204,50 Z" />
+    <!-- near peak -->
+    <path android:fillColor="#3A5677" android:pathData="M20,140 L96,26 L180,140 Z" />
+    <path android:fillColor="#F4F7FA" android:pathData="M74,54 L96,26 L122,60 L112,52 L102,64 L92,50 L84,60 Z" />
+    <!-- pines along the foot -->
+    <path android:fillColor="#16283C" android:pathData="M242,140 L254,112 L266,140 Z M242,124 L254,98 L266,124 Z" />
+    <path android:fillColor="#16283C" android:pathData="M272,140 L282,118 L292,140 Z M272,128 L282,106 L292,128 Z" />
+    <!-- snow line -->
+    <path android:fillColor="#DFE7EF" android:pathData="M0,150 h320 v6 h-320 Z" />
+</vector>
