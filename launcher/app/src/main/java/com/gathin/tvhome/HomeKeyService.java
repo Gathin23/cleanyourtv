@@ -72,6 +72,8 @@ public class HomeKeyService extends AccessibilityService {
     private BroadcastReceiver unlockReceiver;
     /** The stock launcher's HOME activities (stock_home_redirect), disabled ones included. */
     private final Set<String> stockHome = new HashSet<>();
+    /** The stock launcher's Settings screens: opening one is not a deep link to its home screen. */
+    private final Set<String> stockSettings = new HashSet<>();
     /** Categories a vendor home may declare instead of CATEGORY_HOME; Coocaa OS uses the last two (#1351). */
     static final String[] STOCK_HOME_CATEGORIES = {
             Intent.CATEGORY_HOME,
@@ -216,6 +218,7 @@ public class HomeKeyService extends AccessibilityService {
         frontAppScancodes = RemoteKeys.parseFrontAppScancodes(config.appKeys);
         boolean watchFront = !frontAppKeys.isEmpty() || !frontAppScancodes.isEmpty();
         stockHome.clear();
+        stockSettings.clear();
         stockHomePackage = config.stockHomeRedirect;
         if (!config.stockHomeRedirect.isEmpty()) {
             // Coocaa OS declares its home under HOME.CC / HOME.CC_MAIN and never under CATEGORY_HOME, so a
@@ -226,6 +229,7 @@ public class HomeKeyService extends AccessibilityService {
                     stockHome.add(ri.activityInfo.name);
                 }
             }
+            readStockSettings(config.stockHomeRedirect);
             // The activity the firmware actually shows at boot may declare no home category at all; on Coocaa
             // it is named only by persist.service.homepage.cls, paired with persist.service.homepage.pkg
             // (#1351). Add it only when that package is the stock package: the class itself
@@ -267,6 +271,21 @@ public class HomeKeyService extends AccessibilityService {
         holdAppScancodes = RemoteKeys.parseHoldAppScancodes(config.appKeys);
         // gamepad_passthrough and volume_pauses_filter, off by default.
         if (gamepads == null) gamepads = GamepadPassthrough.start(this, config);
+    }
+
+    /** Activities of the stock launcher answering a Settings action, not a deep link to its home screen. */
+    private void readStockSettings(String stockPackage) {
+        PackageManager pm = getPackageManager();
+        Intent[] intents = {
+                new Intent(Settings.ACTION_SETTINGS).setPackage(stockPackage),
+                new Intent(Intent.ACTION_MAIN).addCategory("android.intent.category.LEANBACK_SETTINGS")
+                        .setPackage(stockPackage),
+        };
+        for (Intent intent : intents) {
+            for (ResolveInfo ri : pm.queryIntentActivities(intent, PackageManager.MATCH_DISABLED_COMPONENTS)) {
+                if (ri.activityInfo != null) stockSettings.add(ri.activityInfo.name);
+            }
+        }
     }
 
     /** A tap's target: the "front:" entry while the button's own app is already in front, else the usual one. */
@@ -396,16 +415,21 @@ public class HomeKeyService extends AccessibilityService {
                 // cancels it.
                 handler.postDelayed(stockHomeBack, STOCK_HOME_DELAY_MS);
             }
-        } else if (opensStockHome(window, stockHomePackage) && (ASSISTANT_PACKAGE.equals(window) || isActivity(pkg, cls))) {
+        } else if (opensStockHome(window, cls.toString(), stockHomePackage, stockSettings)
+                && (ASSISTANT_PACKAGE.equals(window) || isActivity(pkg, cls))) {
             stockDeepLinkUntil = now + DEEP_LINK_WINDOW_MS;
             handler.removeCallbacks(stockHomeBack);
             otherWindowSinceRedirect = true;
         } else if (!isOwnHome(pkg, cls) && !isStockHomePanel(pkg, cls)) {
             // Any other window (an app, a panel, the quick panel): the person moved on, so no second look.
             otherWindowSinceRedirect = true;
+            // Reaching Settings ends any earlier voice-result grace; pressing Home there is a Home press.
+            if (stockSettings.contains(cls.toString())) stockDeepLinkUntil = 0;
             // Only another app's screen cancels a pending redirect. Panels closing do not: TV Settings sends a
             // window event for its last pane about 100 ms after the stock home is already up.
-            if (!stockHomePackage.equals(window) && isActivity(pkg, cls)) handler.removeCallbacks(stockHomeBack);
+            if ((!stockHomePackage.equals(window) || stockSettings.contains(cls.toString())) && isActivity(pkg, cls)) {
+                handler.removeCallbacks(stockHomeBack);
+            }
         }
     }
 
@@ -422,6 +446,12 @@ public class HomeKeyService extends AccessibilityService {
     /** A window from the Assistant, or from the stock launcher itself (its deep link trampoline). */
     static boolean opensStockHome(String pkg, String stockHomePackage) {
         return ASSISTANT_PACKAGE.equals(pkg) || stockHomePackage.equals(pkg);
+    }
+
+    /** With its Settings screens left out: opening Settings is not a deep link to the stock home screen. */
+    static boolean opensStockHome(String pkg, String cls, String stockHomePackage, Set<String> stockSettings) {
+        if (ASSISTANT_PACKAGE.equals(pkg)) return true;
+        return stockHomePackage.equals(pkg) && !stockSettings.contains(cls);
     }
 
     static boolean deepLinked(long now, long deepLinkUntil) {
