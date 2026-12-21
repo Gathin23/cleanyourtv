@@ -77,8 +77,13 @@ public class GlassView extends View {
     @Override
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
+        float inset = 6f * density;
+        float innerH = Math.max(1f, h - 2f * inset);
         fill.setShader(new LinearGradient(0, 0, 0, h, 0x3DFFFFFF, 0x12FFFFFF, Shader.TileMode.CLAMP));
-        specular.setShader(new LinearGradient(0, 0, 0, h * 0.45f, 0x66FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP));
+        specular.setShader(new LinearGradient(0, inset, 0, inset + innerH,
+                new int[]{0x48FFFFFF, 0x1AFFFFFF, 0x05FFFFFF, 0x00FFFFFF},
+                new float[]{0f, 0.28f, 0.62f, 1f},
+                Shader.TileMode.CLAMP));
     }
 
     @Override
@@ -108,12 +113,8 @@ public class GlassView extends View {
 
         canvas.drawRoundRect(rect, radius, radius, fill);
 
-        // Sheen across the top 45%: clipRect stays on the GPU (clipPath did not on the MT5895) and
-        // the round rect under it keeps the top corners rounded with a flat bottom edge.
-        canvas.save();
-        canvas.clipRect(rect.left, rect.top, rect.right, rect.top + rect.height() * 0.45f);
+        // Smooth full-height specular sheen fading to transparent with no clipRect seam.
         canvas.drawRoundRect(rect, radius, radius, specular);
-        canvas.restore();
 
         canvas.drawRoundRect(rect, radius, radius, rim);
     }

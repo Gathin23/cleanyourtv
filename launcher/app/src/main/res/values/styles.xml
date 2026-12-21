@@ -4,6 +4,8 @@
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:colorBackground">@android:color/black</item>
         <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:ambientShadowAlpha">0.28</item>
+        <item name="android:spotShadowAlpha">0.48</item>
     </style>
 
     <!-- Frosted pill, tvOS style. -->
