@@ -5,7 +5,7 @@
   "wallpaper": true,
   "wallpaper_rotation_minutes": 20,
   "wallpaper_order": "sequential",
-  "wallpaper_captions": true,
+  "wallpaper_captions": false,
   "wallpaper_dim": 10,
   "rows_below_dock": 0,
   "dock_title": false,
