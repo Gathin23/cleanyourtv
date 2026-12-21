@@ -1,0 +1,6 @@
+{
+  "tv": "TCL 75Q51K",
+  "os": "Google TV 14",
+  "brand": "TCL",
+  "notes": "Profile based on the supplied installed-package inventory and device-tested; TCL telemetry/logging/account and consent candidates include logkit, guard, usercenter, ttvs and interactive; TCL TV/input/system services, Bluetooth remote microphone service, specified accessibility and broadcast packages, and all com.mediatek.* packages except AirPlay kept; stock launcher is launcherx and Live TV/HDMI is com.tcl.tv; firmware updates reported by owner to arrive through Google Play Services"
+}
