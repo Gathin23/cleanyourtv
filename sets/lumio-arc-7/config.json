@@ -1,0 +1,28 @@
+{
+  "dock_apps": [
+    "com.netflix.ninja",
+    "com.google.android.youtube.tv",
+    "in.startv.hotstar"
+  ],
+  "fill_dock": false,
+  "stock_home_redirect": "com.google.android.apps.tv.launcherx",
+  "key_filter": true,
+  "show_greeting": false,
+  "show_inputs_pill": false,
+  "icon_only_buttons": true,
+  "app_library": true,
+  "app_library_selection": true,
+  "library_button": true,
+  "show_library_pill": false,
+  "hidden_apps": [
+    "com.mediatek.wwtv.tvcenter",
+    "com.mitv.gallery",
+    "ai.lumiolabs.tldr"
+  ],
+  "app_keys": [
+    "201:mute",
+    "scan:63:in.startv.hotstar"
+  ],
+  "settings_key_keycodes": [83],
+  "settings_key_panel": true
+}

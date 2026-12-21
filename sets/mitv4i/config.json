@@ -1,0 +1,21 @@
+{
+  "dock_apps": [
+    "com.android.tv",
+    "com.google.android.youtube.tv",
+    "com.xiaomi.mitv.mediaexplorer"
+  ],
+  "fill_dock": false,
+  "stock_home_redirect": "com.google.android.tvlauncher",
+  "show_greeting": false,
+  "show_inputs_pill": false,
+  "icon_only_buttons": true,
+  "app_library": true,
+  "app_library_selection": true,
+  "library_button": true,
+  "show_library_pill": false,
+  "live_tv_package": "com.android.tv",
+  "key_filter": true,
+  "app_keys": [
+    "189:mute"
+  ]
+}
