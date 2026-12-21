@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Drawn for this add-on. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#182F36" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#C79B52" android:pathData="M50,70L270,84V90L50,76zM270,122L50,136V142L270,128z" />
+    <path android:fillColor="#D8483C" android:pathData="M78,58a14,14 0 1 0 28,0a14,14 0 1 0 -28,0z" />
+    <path android:fillColor="#F0A02E" android:pathData="M112,60a14,14 0 1 0 28,0a14,14 0 1 0 -28,0z" />
+    <path android:fillColor="#5DAE62" android:pathData="M146,62a14,14 0 1 0 28,0a14,14 0 1 0 -28,0z" />
+    <path android:fillColor="#3F72C9" android:pathData="M180,64a14,14 0 1 0 28,0a14,14 0 1 0 -28,0z" />
+    <path android:fillColor="#8B5BC0" android:pathData="M214,112a14,14 0 1 0 28,0a14,14 0 1 0 -28,0z" />
+    <path android:fillColor="#35A3B5" android:pathData="M180,114a14,14 0 1 0 28,0a14,14 0 1 0 -28,0z" />
+</vector>
