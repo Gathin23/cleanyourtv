@@ -1,0 +1,106 @@
+# TCL 75Q51K, Google TV (75Q51K; board, SoC)
+# Build reported: G10-user 14 UTT2.250416.001 AU12 release-keys.
+# KEEP LIST — never disable these packages:
+# TCL core / UI / setup / input / accessibility:
+# com.tcl.tv
+# com.tcl.tvinput
+# com.tcl.dashboard
+# com.tcl.suspension       (source/input panel opened by the remote Input button)
+# com.tcl.autopair
+# com.tcl.systemserver
+# com.tcl.providers.config
+# com.tcl.initsetup
+# com.tcl.useragreement
+# com.tcl.globalkeyoverlay
+# com.tcl.systemui.plugin
+# com.tcl.factory.view
+# com.tcl.inputmethod.international
+# com.tcl.eva
+# com.tcl.hearaid           (sound/accessibility and TCL wireless-speaker support)
+# com.tcl.t_solo
+# tv.mopa.ginga             (broadcast middleware)
+#
+# Keep all com.mediatek.* packages except AirPlay.
+# Keep com.google.android.tv.remote.service: it provides
+# AtvSearchAssistantService used by the Bluetooth remote microphone button.
+#
+# Some names above were not in the supplied installed-package inventory;
+# they are documented as protected but are not added as installed packages.
+#
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/TCL-75Q51K/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/TCL-75Q51K/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher package in the supplied inventory: com.google.android.apps.tv.launcherx.
+# Live TV / HDMI app: com.tcl.tv.
+# Keep: com.tcl.tv, com.tcl.tvinput, com.tcl.dashboard, com.tcl.suspension, com.tcl.autopair,
+# com.tcl.systemserver, com.tcl.providers.config, com.tcl.initsetup, com.tcl.useragreement,
+# com.tcl.globalkeyoverlay, com.tcl.systemui.plugin, com.tcl.factory.view,
+# com.tcl.inputmethod.international, com.tcl.eva, com.tcl.hearaid, com.tcl.t_solo,
+# tv.mopa.ginga and com.google.android.tv.remote.service.
+# Keep all com.mediatek.* packages except AirPlay.
+# com.google.android.tv.remote.service is kept because it provides
+# AtvSearchAssistantService for the Bluetooth remote microphone button.
+# com.tcl.suspension is kept because it supplies the source panel opened by the remote Input button.
+# The owner reports firmware updates arrive through Google Play Services; no separate TCL updater
+# was identified in the supplied package inventory.
+#
+# Package roles and disable effects can vary by firmware. Review each entry before applying.
+#
+# TCL telemetry, logging, account and consent-related components.
+# These are candidates only; effects vary by firmware. Review before disabling.
+com.tcl.logkit                         # TCL logging / diagnostic collection
+com.tcl.guard                          # TGuard; device maintenance / usage-related service
+com.tcl.usercenter                     # TCL account service
+com.tcl.ttvs                          # TCL overseas/app-awareness service
+com.tcl.interactive                    # TCL interactive service; exact role not verified
+com.google.android.feedback            # Google feedback reporting
+com.google.android.partnersetup        # Google partner setup / attribution
+
+
+# Android/Google advertising and personalization infrastructure. These are
+# installed on this TV, but disabling may affect ad measurement, app
+# recommendations or other system features; treat as optional experiments.
+com.android.adservices.api             # Android ad services
+com.android.ondevicepersonalization.services # On-device personalization service
+com.android.federatedcompute.services   # Federated computation service
+
+# TCL promotional content / optional channels:
+com.tcl.tv.tclhome_passive
+com.tcl.channelplus
+com.tcl.esticker
+com.tcl.messagebox
+
+
+# More TCL-specific optional apps and content services.
+# These packages are present in the supplied inventory. Disable only if you do
+# not use the feature; behavior has NOT been tested on this exact firmware.
+com.tcl.browser                         # TCL web browser; keep if you use it
+com.tcl.ocean.instructions              # TCL electronic manual / instructions
+com.tcl.repairguide                     # TCL repair and troubleshooting guide
+com.tcl.exhibit                         # retail/demo exhibit content
+com.tcl.hotelmenu                       # hotel-mode menu; KEEP if this TV is in hospitality use
+com.tcl.smartalexa                      # TCL Alexa integration; keep if you use Alexa
+com.tcl.gamebar                         # TCL gaming overlay / game tools
+com.tcl.ui_mediaCenter                  # TCL USB media center; keep if you browse USB media
+com.tcl.tv.plus                         # TCL TV+ content app
+com.tcl.smartlink.core                  # TCL partner-app install service; purpose may vary by firmware
+
+# Optional preinstalled apps — comment out any app you don't use:
+# com.tubitv
+# com.haystack.android
+# com.disney.disneyplus
+# com.wbd.stream
+# com.hulu.livingroomplus
+# com.amazon.amazonvideo.livingroom
+# com.netflix.ninja
+# com.google.android.youtube.tv
+# com.google.android.youtube.tvmusic
+# com.google.android.play.games
+# com.instagram.airwave
+
+# Optional screensaver / accessibility extras — disable only if not used:
+# com.google.android.apps.tv.dreamx
+# com.google.android.marvin.talkback
+
