@@ -10,7 +10,7 @@
     <application
         android:allowBackup="false"
         android:banner="@drawable/banner"
-        android:icon="@drawable/banner"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name">
 
         <!-- The camera screen: the app's own tile and, on the cleanyourtv launcher, its module card. -->
