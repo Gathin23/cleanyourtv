@@ -42,7 +42,7 @@ public final class MainActivity extends Activity {
         rows = findViewById(R.id.cw_rows);
         status = findViewById(R.id.cw_status);
         repository = new WatchNextRepository(this);
-        posterLoader = new PosterLoader(this, 16);
+        posterLoader = new PosterLoader(this);
         showStatus(R.string.cw_loading);
         refresh();
     }
@@ -157,18 +157,32 @@ public final class MainActivity extends Activity {
                 Intent parsed = Intent.parseUri(raw, Intent.URI_INTENT_SCHEME);
                 Uri data = parsed.getData();
                 if (data != null && WatchLaunch.allowedScheme(data.getScheme())) {
-                    launchIntent = new Intent(Intent.ACTION_VIEW, data)
-                            .setPackage(item.packageName)
-                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                    ResolveInfo resolved = getPackageManager().resolveActivity(launchIntent, 0);
+                    String action = parsed.getAction();
+                    if (action == null || action.trim().isEmpty()) action = Intent.ACTION_VIEW;
+                    // Keep the provider's own action/data/extras/categories for resuming, but strip
+                    // anything that could redirect or grant outside the publishing package.
+                    Intent candidate = new Intent(parsed);
+                    candidate.setAction(action);
+                    candidate.setData(data);
+                    candidate.setComponent(null);
+                    candidate.setSelector(null);
+                    candidate.setSourceBounds(null);
+                    candidate.setClipData(null);
+                    candidate.setIdentifier(null);
+                    candidate.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
+                    candidate.setPackage(item.packageName);
+                    ResolveInfo resolved = getPackageManager().resolveActivity(candidate, 0);
                     ActivityInfo info = resolved == null ? null : resolved.activityInfo;
-                    if (info == null || !item.packageName.equals(info.packageName)) {
-                        launchIntent = null;
+                    if (info != null && item.packageName.equals(info.packageName)) {
+                        launchIntent = candidate;
                     }
                 }
             } catch (java.net.URISyntaxException | RuntimeException ignored) {
                 launchIntent = null;
             }
+        }
+        if (launchIntent == null) {
+            launchIntent = getPackageManager().getLeanbackLaunchIntentForPackage(item.packageName);
         }
         if (launchIntent == null) {
             launchIntent = getPackageManager().getLaunchIntentForPackage(item.packageName);

@@ -83,4 +83,28 @@ public class WatchNextRepositoryTest {
         assertEquals("Title 0", result.get(0).title);
         assertEquals("Title 7", result.get(7).title);
     }
+
+    @Test
+    public void negativeAndOverDurationPositionsAreLeftOut() {
+        assertFalse(WatchNextRepository.keepRow(NOW, -1, 1000, NOW));
+        assertFalse(WatchNextRepository.keepRow(NOW, 1000, 1000, NOW));
+        assertFalse(WatchNextRepository.keepRow(NOW, 5000, 1000, NOW));
+    }
+
+    @Test
+    public void exactTieUsesRowIdDeterministically() {
+        WatchNextItem first = item(7, "Same", NOW, 100, 1000, 1, false);
+        WatchNextItem second = item(9, "Same", NOW, 100, 1000, 1, false);
+        List<WatchNextItem> result = WatchNextRepository.select(
+                java.util.Arrays.asList(second, first));
+        assertEquals(9, result.get(0).rowId);
+    }
+
+    @Test
+    public void finishedKnownDurationIsNotInProgressEvenWhenTypeSaysContinue() {
+        WatchNextItem finished = item(1, "Finished", NOW, 1000, 1000, 1, false);
+        assertFalse(finished.isInProgress());
+        WatchNextItem negative = item(2, "Negative", NOW, -5, 1000, 1, false);
+        assertFalse(negative.isInProgress());
+    }
 }

@@ -49,9 +49,10 @@ public final class WatchNextItem {
     }
 
     public boolean isInProgress() {
-        return (durationMillis > 0 && lastPlaybackPositionMillis > 0
-                && lastPlaybackPositionMillis < durationMillis)
-                || watchNextType == android.media.tv.TvContract.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE;
+        if (lastPlaybackPositionMillis < 0) return false;
+        if (durationMillis > 0 && lastPlaybackPositionMillis >= durationMillis) return false;
+        if (durationMillis > 0 && lastPlaybackPositionMillis > 0) return true;
+        return watchNextType == android.media.tv.TvContract.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE;
     }
 
     public String displayTitle() {

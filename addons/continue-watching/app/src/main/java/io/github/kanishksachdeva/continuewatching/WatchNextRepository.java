@@ -89,7 +89,9 @@ public final class WatchNextRepository {
 
 
     static boolean keepRow(long engagementMillis, long positionMillis, long durationMillis, long nowMillis) {
-        if (durationMillis > 0 && positionMillis > 0 && positionMillis * 100L > durationMillis * 95L) {
+        if (positionMillis < 0 || durationMillis < 0) return false;
+        if (durationMillis > 0 && positionMillis > 0
+                && (double) positionMillis / (double) durationMillis > 0.95d) {
             return false;
         }
         if (engagementMillis > 0 && nowMillis - engagementMillis > STALE_MILLIS) return false;
@@ -107,7 +109,8 @@ public final class WatchNextRepository {
         ArrayList<WatchNextItem> result = new ArrayList<>(unique.values());
         result.sort(Comparator.comparing(WatchNextItem::isInProgress).reversed()
                 .thenComparing(Comparator.comparingLong((WatchNextItem i) -> i.lastEngagementTimeUtcMillis).reversed())
-                .thenComparing(i -> i.title.toLowerCase(Locale.ROOT)));
+                .thenComparing(i -> i.title.toLowerCase(Locale.ROOT))
+                .thenComparingLong(i -> i.rowId));
         return result.size() > MAX_ITEMS ? new ArrayList<>(result.subList(0, MAX_ITEMS)) : result;
     }
 
@@ -146,9 +149,13 @@ public final class WatchNextRepository {
     }
 
     static boolean better(WatchNextItem a, WatchNextItem b) {
-        return a.lastEngagementTimeUtcMillis > b.lastEngagementTimeUtcMillis
-                || (a.lastEngagementTimeUtcMillis == b.lastEngagementTimeUtcMillis
-                && a.lastPlaybackPositionMillis > b.lastPlaybackPositionMillis);
+        if (a.lastEngagementTimeUtcMillis != b.lastEngagementTimeUtcMillis) {
+            return a.lastEngagementTimeUtcMillis > b.lastEngagementTimeUtcMillis;
+        }
+        if (a.lastPlaybackPositionMillis != b.lastPlaybackPositionMillis) {
+            return a.lastPlaybackPositionMillis > b.lastPlaybackPositionMillis;
+        }
+        return a.rowId > b.rowId;
     }
 
     private static String string(Cursor c, String column) {
