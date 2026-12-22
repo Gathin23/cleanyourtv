@@ -1,0 +1,12 @@
+01-fjord.jpg	Fjord under the aurora
+02-milky-way.jpg	Milky Way over a mountain lake
+03-eclipse.jpg	Eclipse
+04-saturn.jpg	Saturn
+05-dunes.jpg	Dunes at dusk
+06-forest.jpg	Misty forest
+07-black-sand-coast.jpg	Black sand coast
+08-neon-street.jpg	Neon street
+09-night-train.jpg	Night train
+10-glowing-wave.jpg	Glowing wave
+11-observatory.jpg	Observatory at dusk
+12-blue-glass.jpg	Blue glass
