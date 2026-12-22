@@ -1,0 +1,111 @@
+# TCL 75QM751G (QM7, 2024, US) — device G08, firmware tcl9618-user 14 UTT2.250416.001 AU14 release-keys
+# Google TV / Android 14 (SDK 34), MediaTek platform. `ro.product.model` reads "Smart TV Pro",
+# which TCL shares across ranges; the G08 + AU14 pair is what this list matches. See
+# docs/devices/tcl-75qm751g-qm7.md for the units this folder's notes come from.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-75qm751g-qm7/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-75qm751g-qm7/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx. Live TV / HDMI app: com.tcl.tv
+# (the player; com.tcl.tvinput has no launcher activity).
+#
+# This TV needs the Android 11+ wireless-debugging port (shown in Developer options),
+# not the old 5555, on a wireless-only setup: pair once from Settings -> Developer options
+# -> Wireless debugging -> Pair device with pairing code, then pass that port as TV_PORT.
+# Network ADB answered on 5555 without pairing on Ethernet and Wi-Fi units.
+#
+# 30 packages, applied 7 November 2026 on a 75QM751G and lived with since; the QM6K list
+# (examples/tcl-qm6k-google-tv) is the starting point this list differs from. Rebooted
+# after applying: everything below stayed disabled, Wi-Fi came back on its own, and Home
+# was the installed launcher.
+#
+# Kept on this set: com.tcl.autopair (Bluetooth remote pairing) and com.tcl.suspension
+# (the input/source menu) — with suspension kept the remote's Input button still works on
+# its own, so no handle_view_inputs entry is needed. Streaming apps, casting, voice search
+# and firmware updates were all deliberately kept, so this is a conservative first pass.
+#
+# Known limits on this firmware:
+#   - Google TV's home feed (the "Sponsored" slot and "Top picks for you") is baked
+#     into com.google.android.apps.tv.launcherx and cannot be disabled on Android 14.
+#     Neither com.google.android.tvrecommendations nor
+#     com.google.android.leanbacklauncher.recommendations exist on this platform.
+#     Replacing the launcher is the only way to remove them.
+#   - Disabling com.tcl.tv removes TCL's own promo layer but exposes Google's feed
+#     underneath, so it is not listed here (this set hides it from the grid instead,
+#     see config.json).
+#   - com.tcl.browser and com.tcl.systemui.plugin were already disabled on this
+#     firmware before any of this, so they are not listed either. With
+#     com.tcl.browser gone the launcher can show a "BrowseHere" placeholder tile.
+#   - com.tcl.repairguide is not installed on this preload, so the e-manual entry
+#     com.tcl.ocean.instructions covers is the only one of the pair to disable.
+#   - setupwraith owns the Wi-Fi network saved during setup even on an Ethernet set;
+#     forget or rejoin that network before disabling it, or pass FORCE_SETUPWRAITH=1
+#     (docs/devices/tcl-75qm751g-qm7.md has the details).
+
+# Retail / showroom modes
+com.tcl.exhibit
+com.tcl.tv.plus
+com.tcl.ocean.instructions
+com.tcl.dashboard
+
+# TCL telemetry, logging and partner/ad plumbing
+# (com.tcl.providers.config is deliberately absent: see the warning at the end)
+com.tcl.logkit
+com.tcl.esticker
+com.tcl.partnercustomizer
+com.tcl.smartlink.core
+com.tcl.android.webview
+
+# Setup wizards and onboarding leftovers
+com.tcl.hotelmenu                  # hotel mode, only useful for display panels
+com.tcl.useragreement
+com.tcl.messagebox
+com.tcl.interactive
+com.tcl.t_solo                     # "listen alone" Bluetooth pairing helper
+
+# Google: ad frameworks, feedback and setup wizards
+com.google.android.partnersetup    # the ad one
+com.google.android.onetimeinitializer
+com.google.android.tungsten.setupwraith   # Google TV first-run wizard
+com.google.android.feedback
+com.google.android.play.games
+com.google.android.apps.mediashell
+com.google.android.apps.tv.dreamx # Google TV screensaver
+com.google.android.syncadapters.calendar
+
+# Android 14 ad and privacy services, TCL home push, Alexa stub, print and feedback leftovers,
+# Play Movies
+com.android.adservices.api
+com.android.federatedcompute.services
+com.android.ondevicepersonalization.services
+com.tcl.tv.tclhome_passive
+com.tcl.smartalexa
+com.android.printspooler
+com.android.tv.feedbackconsent
+com.google.android.videos
+
+# ---------------------------------------------------------------------------
+# Deliberately NOT disabled on this TV:
+#   com.tcl.autopair                                                       Bluetooth remote pairing, kept on
+#   com.tcl.suspension                                                     the input/source menu, kept on
+#   com.google.android.ext.services                                        core Android: tools/disable.sh refuses it
+#   com.tcl.airplay2, com.mediatek.airplaydaemon, com.mediatek.AirplayAPK  casting
+#   com.tcl.UpdatePeripheral                                               firmware updates
+#   com.tcl.tvinput                                                        Live TV tuner
+#   com.tcl.systemserver, com.tcl.globalkeyoverlay                         remote keys break subtly
+#   com.google.android.katniss, com.google.android.tts                     voice search
+#   com.google.android.inputmethod.latin                                   on-screen keyboard
+#   com.mediatek.network, com.tailscale.ipn                                networking
+#   com.tcl.tv, com.tcl.usercenter, com.tcl.hearaid                        plausible everyday use
+#
+# Do NOT disable these three on a TCL G08. Disabling them dropped the TV's Wi-Fi
+# connection outright and it took a re-pair over ADB to get back in:
+#
+#   com.tcl.providers.config    network / Wi-Fi provider configuration
+#   com.tcl.initsetup           setup wizard, owns first-run provisioning
+#   com.tcl.factory.view        factory wizard, same role
+#
+# The first one is the likely culprit but all three were re-enabled together,
+# so treat the set as load-bearing rather than bisecting on a live TV.
+# ---------------------------------------------------------------------------
