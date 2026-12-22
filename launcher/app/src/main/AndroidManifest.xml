@@ -195,9 +195,11 @@
             android:theme="@android:style/Theme.Black.NoTitleBar.Fullscreen" />
 
         <!-- stock_home_redirect at boot: HomeKeyService opens this invisible activity once, so the screen behind
-             it sends a window event when it closes (HomeKeyService.probeAtBoot). -->
+             it sends a window event when it closes (HomeKeyService.probeAtBoot). It hides the stock home until the
+             helper is bound, which can be before the unlock. -->
         <activity
             android:name=".ProbeActivity"
+            android:directBootAware="true"
             android:exported="false"
             android:excludeFromRecents="true"
             android:noHistory="true"

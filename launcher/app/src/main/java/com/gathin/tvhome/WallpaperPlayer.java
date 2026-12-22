@@ -38,7 +38,10 @@ final class WallpaperPlayer {
     private final long interval;
     private final String order;
     private final SharedPreferences preferences;
-    private final ExecutorService decoder = Executors.newSingleThreadExecutor();
+    private ExecutorService decoder;
+    private int decodeGeneration;
+    private Runnable pendingRecycle;
+    private Bitmap pendingRecycleBitmap;
     private final Random random = new Random();
     private final int width;
     /** config wallpaper_true_color: ARGB_8888 instead of RGB_565. */
@@ -48,10 +51,15 @@ final class WallpaperPlayer {
     private final int dimColor;
     /** The picture on screen, released once the next one has been drawn. */
     private Bitmap current;
+    /** The same picture for HomeCover, so what covers the stock launcher is what Home shows a moment later. */
+    static Bitmap shown;
     private boolean active;
     private boolean closed;
     private boolean loading;
     private String displayed = "";
+    /** Looks taken so far for a first picture that would not decode, and the next one (see {@link #retryLater}). */
+    private int retries;
+    private final Runnable retry = this::retryFirst;
     /** wallpaper_captions: the shown picture's name from wallpapers/captions.txt; null when off or there are none. */
     private final TextView caption;
     private final Map<String, String> names;
@@ -107,45 +115,111 @@ final class WallpaperPlayer {
      */
     private void showFirst() {
         String previous = preferences.getString("image", "");
-        List<File> playable = playable();
-        File first = WallpaperRotation.find(playable, previous);
-        if (first == null) first = WallpaperRotation.pick(playable, previous, order, random);
-        while (first != null) {
-            Bitmap bitmap = decode(first);
-            if (bitmap != null) {
-                show(bitmap);
-                // The picture covers the whole screen: the root's plain colour under it is overdraw.
-                root.setBackground(null);
-                displayed = first.getName();
-                showCaption(false);
-                if (!displayed.equals(previous)) {
-                    preferences.edit().putString("image", displayed)
-                            .putLong("changed", System.currentTimeMillis()).apply();
-                }
-                return;
-            }
-            files.remove(first);   // unreadable or over 4K: try another, or keep the plain colour
-            playable = playable();
-            first = WallpaperRotation.pick(playable, previous, order, random);
+        Decoded first = decodeAny(playable(), previous);
+        if (first != null) showFirst(first, previous);
+        else retryLater();
+    }
+
+    private void showFirst(Decoded first, String previous) {
+        root.removeCallbacks(retry);
+        retries = 0;
+        show(first.bitmap);
+        displayed = first.name;
+        showCaption(false);
+        if (!displayed.equals(previous)) {
+            preferences.edit().putString("image", displayed)
+                    .putLong("changed", System.currentTimeMillis()).apply();
         }
+    }
+
+    private static final class Decoded {
+        final String name;
+        final Bitmap bitmap;
+
+        Decoded(String name, Bitmap bitmap) {
+            this.name = name;
+            this.bitmap = bitmap;
+        }
+    }
+
+    /** The previous picture, or else the first of the others that decodes; null when none does. */
+    private Decoded decodeAny(List<File> playable, String previous) {
+        List<File> untried = new ArrayList<>(playable);
+        File next = WallpaperRotation.find(untried, previous);
+        if (next == null) next = WallpaperRotation.pick(untried, previous, order, random);
+        while (next != null) {
+            Bitmap bitmap = decode(next);
+            if (bitmap != null) return new Decoded(next.getName(), bitmap);
+            untried.remove(next);
+            next = WallpaperRotation.pick(untried, previous, order, random);
+        }
+        return null;
+    }
+
+    /**
+     * No picture decoded. Right after a cold boot that says nothing about the files: /sdcard can go away between
+     * listing them and reading them. They stay on the list, and a few more looks follow, further and further apart.
+     * A picture that is really damaged costs those looks and then one more at each return to Home.
+     */
+    private void retryLater() {
+        long wait = ThemeCopy.retryDelay(retries);
+        root.removeCallbacks(retry);
+        if (wait >= 0) {
+            retries++;
+            root.postDelayed(retry, wait);
+        } else {
+            Log.w("TvHome.Wallpaper", "No readable image among " + files.size());
+        }
+    }
+
+    private void retryFirst() {
+        if (closed || !active || current != null) return;   // start() looks again when Home is back
+        List<File> playable = new ArrayList<>(playable());
+        String previous = preferences.getString("image", "");
+        final int gen = ++decodeGeneration;
+        decoder().execute(() -> {
+            Decoded first = decodeAny(playable, previous);
+            root.post(() -> {
+                if (closed || !active || current != null || gen != decodeGeneration) {
+                    if (first != null) first.bitmap.recycle();
+                    return;
+                }
+                if (first != null) showFirst(first, previous);
+                else retryLater();
+            });
+        });
+    }
+
+    private ExecutorService decoder() {
+        if (decoder == null) decoder = Executors.newSingleThreadExecutor();
+        return decoder;
     }
 
     void start() {
         active = true;
+        if (current == null && !files.isEmpty() && image.getParent() != null) {
+            showFirst();
+            return;
+        }
         update();
     }
 
     void stop() {
         active = false;
+        root.removeCallbacks(retry);
+        decodeGeneration++;
     }
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
     void releaseForMemoryPressure() {
+        decodeGeneration++;
+        cancelPendingRecycle();
         if (current == null) return;
         image.setImageDrawable(null);
         // The renderer may still have a queued frame that references this hardware bitmap. Drop our references and
         // let Android reclaim its native buffer after rendering releases it instead of recycling it mid-frame.
         current = null;
+        shown = null;
         displayed = "";
         root.setBackgroundColor(backgroundColor);
     }
@@ -164,11 +238,27 @@ final class WallpaperPlayer {
     void close() {
         active = false;
         closed = true;
-        decoder.shutdownNow();
+        if (shown == current) shown = null;
+        root.removeCallbacks(retry);
+        decodeGeneration++;
+        cancelPendingRecycle();
+        if (decoder != null) {
+            decoder.shutdownNow();
+            decoder = null;
+        }
+    }
+
+    private void cancelPendingRecycle() {
+        if (pendingRecycle != null) {
+            image.removeCallbacks(pendingRecycle);
+            pendingRecycle = null;
+            pendingRecycleBitmap = null;
+        }
     }
 
     void update() {
-        if (!active || closed || loading || files.isEmpty()) return;
+        // Without a first picture there is nothing to rotate from: showFirst and its retries have it.
+        if (!active || closed || loading || files.isEmpty() || current == null) return;
         String previous = preferences.getString("image", "");
         // A picture outside the time of day's group (the group changed) is replaced at once, not after the interval.
         List<File> playable = playable();
@@ -180,11 +270,12 @@ final class WallpaperPlayer {
         if (selected == null || selected.getName().equals(displayed)) return;
         File next = selected;
         loading = true;
-        decoder.execute(() -> {
+        final int gen = ++decodeGeneration;
+        decoder().execute(() -> {
             Bitmap bitmap = decode(next);
             root.post(() -> {
                 loading = false;
-                if (closed || !active) {
+                if (closed || !active || gen != decodeGeneration) {
                     if (bitmap != null) bitmap.recycle();
                     return;
                 }
@@ -285,12 +376,29 @@ final class WallpaperPlayer {
 
     /** Puts a picture on screen and releases the previous one after a frame has drawn the new one. */
     private void show(Bitmap bitmap) {
+        if (pendingRecycle != null) {
+            image.removeCallbacks(pendingRecycle);
+            if (pendingRecycleBitmap != null && pendingRecycleBitmap != bitmap && !pendingRecycleBitmap.isRecycled()) {
+                pendingRecycleBitmap.recycle();
+            }
+            pendingRecycle = null;
+            pendingRecycleBitmap = null;
+        }
         Bitmap old = current;
         current = bitmap;
+        shown = bitmap;
         // The wallpaper covers the whole root; avoid drawing the fallback colour under it.
         root.setBackground(null);
         image.setImageBitmap(bitmap);
-        if (old != null && old != bitmap) image.postDelayed(old::recycle, 500);
+        if (old != null && old != bitmap) {
+            pendingRecycleBitmap = old;
+            pendingRecycle = () -> {
+                pendingRecycle = null;
+                pendingRecycleBitmap = null;
+                if (!old.isRecycled()) old.recycle();
+            };
+            image.postDelayed(pendingRecycle, 500);
+        }
     }
 
     private Bitmap decode(File file) {
@@ -315,10 +423,20 @@ final class WallpaperPlayer {
             // and the GPU converts the full-screen picture on every frame: ~90% late frames on a MiTV-MOOQ1 (Mali,
             // Android 10) against 0% for the same picture without the profile.
             options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
-            options.inMutable = dimColor != 0;
+            options.inMutable = true;
             Bitmap decoded = BitmapFactory.decodeFile(file.getPath(), options);
             if (decoded == null) return null;
-            if (dimColor != 0) new Canvas(decoded).drawColor(dimColor);
+            Canvas canvas = new Canvas(decoded);
+            if (dimColor != 0) canvas.drawColor(dimColor);
+            // Subtle top-edge readability scrim baked once at decode (zero extra views or per-frame overdraw).
+            float scrimH = decoded.getHeight() * 0.26f;
+            android.graphics.Paint scrimPaint = new android.graphics.Paint();
+            scrimPaint.setShader(new android.graphics.LinearGradient(
+                    0, 0, 0, scrimH,
+                    new int[]{0x59000000, 0x22000000, 0x00000000},
+                    new float[]{0f, 0.55f, 1f},
+                    android.graphics.Shader.TileMode.CLAMP));
+            canvas.drawRect(0, 0, decoded.getWidth(), scrimH, scrimPaint);
             // One copy in GPU memory instead of a software bitmap plus its texture; the decode stays off the UI
             // thread for rotations, and Home's return no longer uploads 4-8 MB to the GPU.
             Bitmap gpu = decoded.copy(Bitmap.Config.HARDWARE, false);

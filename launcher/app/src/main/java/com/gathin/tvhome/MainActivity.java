@@ -174,6 +174,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private String heroArtKey;
     /** The focus glow's colour while the cinematic shelf tints it, 0 for plain white glass. */
     private int glassAccent;
+    private static final ArgbEvaluator ARGB_EVALUATOR = new ArgbEvaluator();
     private int ambientColor = -1;
     private ValueAnimator ambientAnimator;
     /** config.xml glow_snap: the glow takes a new colour in one frame instead of the dip-and-fade. */
@@ -684,9 +685,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 return true;
             }
         });
-        ((GridLayoutManager) grid.getLayoutManager()).setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+        GridLayoutManager lm = (GridLayoutManager) grid.getLayoutManager();
+        lm.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override public int getSpanSize(int position) { return !singleRow && adapter != null && adapter.isLibraryAt(position) ? COLUMNS : 1; }
         });
+        lm.setInitialPrefetchItemCount(COLUMNS);
+        grid.setItemViewCacheSize(COLUMNS);
+        grid.getRecycledViewPool().setMaxRecycledViews(0, Math.max(15, COLUMNS * 3));
         grid.setHasFixedSize(true);
         grid.setItemAnimator(null);
         // Tiles that scroll out while reordering come back from the view cache without a rebind; set their
@@ -837,7 +842,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 Motion.reduce(s);
             } else if (!focusOvershoot) {
                 // Critically damped: glides straight onto the tile without swinging past it.
-                s.setSpring(new SpringForce().setStiffness(advancedEffects ? 520f : 440f).setDampingRatio(1f));
+                s.setSpring(new SpringForce().setStiffness(advancedEffects ? 620f : 440f).setDampingRatio(1f));
             } else {
                 s.setSpring(new SpringForce().setStiffness(advancedEffects ? 320f : 260f)
                         .setDampingRatio(advancedEffects ? 0.76f : 0.58f));
@@ -992,6 +997,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             handler.postDelayed(storageTimeout, 10_000);
         }
 
+        if (cfg.storageReady) {
+            new Thread(() -> Config.keepWallpaper(getApplicationContext()), "KeepWallpaper").start();
+        } else {
+            lookForStorage(cfg, 0);
+        }
+
         // From the application, not this activity: on Android 12 a ConnectivityManager keeps the context it was
         // made with (its static sInstance, and the callback Messenger the system holds), so every recreate() left
         // the previous Home and its bitmaps behind.
@@ -1091,6 +1102,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
+        uncoverAfterNextDraw();   // Home pressed on Home: onResume may not run
         if (openLauncherSettingsIfAsked(intent)) return;
         if (openLibraryIfAsked(intent)) return;
         if (openInputsIfAsked(intent)) return;
@@ -1128,6 +1140,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onResume();
         resumed = true;
         inFront = true;
+        uncoverAfterNextDraw();
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -1188,6 +1201,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
+    /** stock_home_redirect: takes HomeCover away once this resume's frame has gone to the screen. */
+    private void uncoverAfterNextDraw() {
+        root.postOnAnimation(() -> {
+            // Just before the frame's draw. At boot that draw and the way to the screen can take most of a second.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                root.getViewTreeObserver().registerFrameCommitCallback(() -> root.post(HomeKeyService::homeDrawn));
+                root.invalidate();   // there has to be a frame
+            } else {
+                root.post(HomeKeyService::homeDrawn);
+            }
+        });
+    }
+
     /** Launcher settings' change count (Config.SETTINGS_REVISION_KEY); onResume rebuilds Home when it moved. */
     private long settingsRevision() {
         return getSharedPreferences(Config.SETTINGS_NAME, MODE_PRIVATE).getLong(Config.SETTINGS_REVISION_KEY, 0);
@@ -1241,7 +1267,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         final String returnKey = lastFocusedKey;
         final int returnSlot = lastFocused;
         final boolean restoreFocus = appLibrary == null && (animate || grid.hasFocus());
-        if (restoreFocus) {
+        final boolean fastRefocus = !rebuild && restoreFocus && !restoreLibrary && adapter.appCount() > 0;
+        if (restoreFocus && !fastRefocus) {
             glassShown = false;
             glass.setAlpha(0f);
             heroShown = false;
@@ -1257,7 +1284,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (!rebuild) grid.invalidate();
         }
 
-        if (restoreFocus) {
+        if (fastRefocus) {
+            int pos = adapter.positionOf(returnKey);
+            int target = Math.max(0, Math.min(pos >= 0 ? pos : returnSlot, adapter.appCount() - 1));
+            RecyclerView.ViewHolder vh = grid.findViewHolderForAdapterPosition(target);
+            View card = vh == null ? null : vh.itemView.findViewById(R.id.card);
+            if (card != null && card.isFocused()) {
+                refitGlass();
+                tilesReady = true;
+                startPendingSettingsReorder();
+                showCardPrompt();
+            } else if (card != null) {
+                focusTile(target);
+                tilesReady = true;
+                startPendingSettingsReorder();
+                showCardPrompt();
+            } else {
+                restoreFocus();
+            }
+        } else if (restoreFocus) {
             // Keep a focused footer at the end even when the app count changes.
             if (restoreLibrary) grid.post(this::focusLibrary);
             else restoreFocus();
@@ -1373,6 +1418,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onStop() {
         super.onStop();
+        int focusedPos = focusedTilePosition();
+        if (focusedPos >= 0) {
+            lastFocused = focusedPos;
+            lastFocusedKey = adapter.keyAt(focusedPos);
+        }
         started = false;
         unregisterReceiver(timeReceiver);
         clockRefresh.stop();
@@ -1395,6 +1445,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     public void onTrimMemory(int level) {
         super.onTrimMemory(level);
+        if (level == TRIM_MEMORY_UI_HIDDEN && !started) {
+            // Secondary artwork cache is cheap to rebuild; keep tiles and wallpaper warm for instant return.
+            heroArtCache.clear();
+            heroArtKey = null;
+            return;
+        }
         // RUNNING_LOW and CRITICAL also arrive while Home is visible when an accessibility service keeps the
         // process in the foreground; never blank the screen the owner is looking at.
         if (!MemoryTrimPolicy.shouldRelease(level, started)) return;
@@ -1407,6 +1463,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         heroArtKey = null;
         wallpaperPlayer.releaseForMemoryPressure();
         tileRefresh.invalidate();
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        onTrimMemory(TRIM_MEMORY_RUNNING_CRITICAL);
     }
 
     @Override
@@ -1426,6 +1488,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         boolean onTile = newF != null && newF.getId() == R.id.card;
         if (!onTile) hideGlass();
     };
+
+    /**
+     * Home was built from the copies of the theme because /sdcard could not be read yet (a cold boot). Look again
+     * until it can, for about a minute, and build Home again only if the theme on it is not the copied one.
+     */
+    private void lookForStorage(Config shown, int attempt) {
+        long wait = ThemeCopy.retryDelay(attempt);
+        if (wait < 0) return;
+        handler.postDelayed(() -> new Thread(() -> {
+            boolean ready = Config.storageReadable(getApplicationContext());
+            boolean current = ready && Config.copiesCurrent(getApplicationContext(), shown);
+            handler.post(() -> {
+                if (isFinishing() || isDestroyed() || current) return;
+                if (ready) recreate();
+                else lookForStorage(shown, attempt + 1);
+            });
+        }, "LookForStorage").start(), wait);
+    }
 
     private void onStorageMounted() {
         if (!waitingForStorage) return;
@@ -1451,6 +1531,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             unregisterReceiver(storageReceiver);
             waitingForStorage = false;
         }
+        handler.removeCallbacksAndMessages(null);
+        root.removeCallbacks(showIdleClock);
+        stopAmbientAnimation();
+        grid.setAdapter(null);
         wallpaperPlayer.close();
         ConnectivityManager cm = getApplicationContext().getSystemService(ConnectivityManager.class);   // as registered
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);
@@ -1898,9 +1982,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         float y = r.exactCenterY() - h / 2f - (lifted ? 4f * density : 0f);
 
         ViewGroup.LayoutParams lp = glass.getLayoutParams();
-        if (lp.width != (int) w || lp.height != (int) h || card.getWidth() != glassCardW) {
-            lp.width = (int) w;
-            lp.height = (int) h;
+        int glassW = Math.round(w);
+        int glassH = Math.round(h);
+        if (lp.width != glassW || lp.height != glassH || card.getWidth() != glassCardW) {
+            lp.width = glassW;
+            lp.height = glassH;
             glass.setLayoutParams(lp);
             // GlassView draws its slab inset by pad, i.e. exactly over the zoomed tile: same corners as the tile.
             glass.setRadius(AppAdapter.cornerRadius(card.getWidth(), density) * scale);
@@ -1967,8 +2053,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (card == null || card.getWidth() <= 0 || !card.isFocused()) return;
         float pad = 6f * density;
         float scale = adapter.focusScale();
-        int w = (int) (card.getWidth() * scale + 2 * pad);
-        int h = (int) (card.getHeight() * scale + 2 * pad);
+        int w = Math.round(card.getWidth() * scale + 2 * pad);
+        int h = Math.round(card.getHeight() * scale + 2 * pad);
         // The tile's rect, not only its width: the grid's top padding lands after the tile has its width, so a
         // cold start can leave the glass at the right size and the wrong place. Comparing the rect catches that.
         Rect r = tileRect;
@@ -2245,8 +2331,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         ambient.animate().alpha(1f).setDuration(180).start();
-        ambientAnimator = ValueAnimator.ofObject(new ArgbEvaluator(), ambientColor, color);
-        ambientAnimator.setDuration(360);
+        ambientAnimator = ValueAnimator.ofObject(ARGB_EVALUATOR, ambientColor, color);
+        ambientAnimator.setDuration(240);
         ambientAnimator.addUpdateListener(animation -> setAmbient((int) animation.getAnimatedValue()));
         ambientAnimator.start();
     }
