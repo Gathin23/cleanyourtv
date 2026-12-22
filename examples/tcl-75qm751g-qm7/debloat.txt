@@ -1,7 +1,7 @@
 # TCL 75QM751G (QM7, 2024, US) — device G08, firmware tcl9618-user 14 UTT2.250416.001 AU14 release-keys
 # Google TV / Android 14 (SDK 34), MediaTek platform. `ro.product.model` reads "Smart TV Pro",
 # which TCL shares across ranges; the G08 + AU14 pair is what this list matches. See
-# docs/devices/tcl-75qm751g-qm7.md for the units this folder's notes come from.
+# docs/devices/tcl-qm7-75qm751g.md for the units this folder's notes come from.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-75qm751g-qm7/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-75qm751g-qm7/debloat.txt com.google.android.apps.tv.launcherx
@@ -41,7 +41,7 @@
 #     com.tcl.ocean.instructions covers is the only one of the pair to disable.
 #   - setupwraith owns the Wi-Fi network saved during setup even on an Ethernet set;
 #     forget or rejoin that network before disabling it, or pass FORCE_SETUPWRAITH=1
-#     (docs/devices/tcl-75qm751g-qm7.md has the details).
+#     (docs/devices/tcl-qm7-75qm751g.md has the details).
 
 # Retail / showroom modes
 com.tcl.exhibit

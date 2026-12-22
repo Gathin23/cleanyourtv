@@ -31,7 +31,7 @@ not a several-day list: everything below was disabled and checked in one sitting
 - The saved Wi-Fi network belonged to `setupwraith` (`cname=com.google.android.tungsten.setupwraith` in
   `dumpsys wifi`). The owner forgot it and joined it again in Settings first, after which the owner was
   `android.uid.system:1000`, and only then was `setupwraith` disabled; the TV stayed on Wi-Fi. This is the
-  same Home-safety dance as `aipro2k` and `tcl-75qm751g-qm7`.
+  same Home-safety dance as `aipro2k` and `tcl-75qm751g-qm7/`.
 - Reboot-checked: nothing re-enabled itself, and the launcher stayed Home.
 
 ## What was disabled (`pm disable-user --user 0`, nothing uninstalled)

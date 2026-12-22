@@ -10,10 +10,10 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGE = ROOT / "docs" / "devices" / "tcl-75qm751g-qm7.md"
+PAGE = ROOT / "docs" / "devices" / "tcl-qm7-75qm751g.md"
 TROUBLE = ROOT / "docs" / "TROUBLESHOOTING.md"
 EXAMPLES = ROOT / "examples" / "README.md"
-LINK = "../docs/devices/tcl-75qm751g-qm7.md"
+LINK = "../docs/devices/tcl-qm7-75qm751g.md"
 
 
 def flat(text):
@@ -112,7 +112,7 @@ class CastingBulletTest(unittest.TestCase):
         ):
             with self.subTest(needle=needle):
                 self.assertIn(needle, bullet)
-        self.assertIn("devices/tcl-75qm751g-qm7.md", bullet)
+        self.assertIn("devices/tcl-qm7-75qm751g.md", bullet)
 
     def test_credentials_case_kept_apart(self):
         titles = [title for title, _ in bullets(TROUBLE)]
