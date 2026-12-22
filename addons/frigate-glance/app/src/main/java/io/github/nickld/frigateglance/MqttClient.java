@@ -100,7 +100,7 @@ public final class MqttClient {
 
     /** True when a session lasted at least one ping interval, so the next reconnect starts the backoff over. */
     static boolean resetsBackoff(long connectedAt, long endedAt) {
-        return endedAt - connectedAt >= PING_EVERY_MS;
+        return connectedAt >= 0 && endedAt - connectedAt >= PING_EVERY_MS;
     }
 
     /** The protocol, over any pair of streams. Reports the end through onDisconnected. */

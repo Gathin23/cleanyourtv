@@ -367,7 +367,7 @@ public class GlanceService extends Service {
             }
             mqtt = client;
             client.run(SocketFactory.getDefault());
-            if (connectedAt[0] >= 0 && MqttClient.resetsBackoff(connectedAt[0], SystemClock.elapsedRealtime())) attempt = 0;
+            if (MqttClient.resetsBackoff(connectedAt[0], SystemClock.elapsedRealtime())) attempt = 0;
             if (!running || gen != generation) break;
             try {
                 Thread.sleep(MqttClient.backoffMs(attempt++));
