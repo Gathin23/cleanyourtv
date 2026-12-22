@@ -992,6 +992,12 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             handler.postDelayed(storageTimeout, 10_000);
         }
 
+        if (cfg.storageReady) {
+            new Thread(() -> Config.keepWallpaper(getApplicationContext()), "KeepWallpaper").start();
+        } else {
+            lookForStorage(cfg, 0);
+        }
+
         // From the application, not this activity: on Android 12 a ConnectivityManager keeps the context it was
         // made with (its static sInstance, and the callback Messenger the system holds), so every recreate() left
         // the previous Home and its bitmaps behind.
@@ -1426,6 +1432,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         boolean onTile = newF != null && newF.getId() == R.id.card;
         if (!onTile) hideGlass();
     };
+
+    /**
+     * Home was built from the copies of the theme because /sdcard could not be read yet (a cold boot). Look again
+     * until it can, for about a minute, and build Home again only if the theme on it is not the copied one.
+     */
+    private void lookForStorage(Config shown, int attempt) {
+        long wait = ThemeCopy.retryDelay(attempt);
+        if (wait < 0) return;
+        handler.postDelayed(() -> new Thread(() -> {
+            boolean ready = Config.storageReadable(getApplicationContext());
+            boolean current = ready && Config.copiesCurrent(getApplicationContext(), shown);
+            handler.post(() -> {
+                if (isFinishing() || isDestroyed() || current) return;
+                if (ready) recreate();
+                else lookForStorage(shown, attempt + 1);
+            });
+        }, "LookForStorage").start(), wait);
+    }
 
     private void onStorageMounted() {
         if (!waitingForStorage) return;
