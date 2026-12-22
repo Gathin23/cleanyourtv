@@ -24,6 +24,10 @@ OUT=$(tv 'pm install -r /data/local/tmp/continue-watching.apk; rm -f /data/local
 echo "$OUT"
 case "$OUT" in *Success*) ;; *) echo "ERROR: pm install failed" >&2; exit 1 ;; esac
 
-tv "pm grant $PKG android.permission.READ_TV_LISTINGS; echo permissions granted"
+GRANT=$(tv "pm grant $PKG android.permission.READ_TV_LISTINGS 2>&1; dumpsys package $PKG | grep -m1 'READ_TV_LISTINGS: granted=true' || true")
+case "$GRANT" in
+    *"granted=true"*) echo "permissions granted" ;;
+    *) echo "ERROR: READ_TV_LISTINGS was not granted: $GRANT" >&2; exit 1 ;;
+esac
 tv "am start -n $PKG/.MainActivity >/dev/null; echo opened"
 echo "Installed. Continue watching is open on the TV; press Home and answer Show card for the card."

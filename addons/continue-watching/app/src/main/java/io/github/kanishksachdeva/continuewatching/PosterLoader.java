@@ -55,7 +55,7 @@ public final class PosterLoader {
     private final Map<ImageView, Future<?>> pending = new WeakHashMap<>();
     private volatile boolean stopped;
 
-    public PosterLoader(Context context, int maxEntries) {
+    public PosterLoader(Context context) {
         this.context = context.getApplicationContext();
         this.resolver = this.context.getContentResolver();
     }
@@ -267,15 +267,7 @@ public final class PosterLoader {
         while (true) {
             String sizeLine = readLine(input, 64);
             if (sizeLine == null) throw new IOException("bad chunk");
-            int semi = sizeLine.indexOf(';');
-            if (semi >= 0) sizeLine = sizeLine.substring(0, semi);
-            int size;
-            try {
-                size = Integer.parseInt(sizeLine.trim(), 16);
-            } catch (NumberFormatException e) {
-                throw new IOException("bad chunk");
-            }
-            if (size < 0) throw new IOException("bad chunk");
+            long size = parseChunkSize(sizeLine, out.size());
             if (size == 0) {
                 while (true) {
                     String trailer = readLine(input, 4096);
@@ -283,11 +275,11 @@ public final class PosterLoader {
                 }
                 return out.toByteArray();
             }
-            if (out.size() + size > MAX_BYTES) throw new IOException("image too large");
-            byte[] buffer = new byte[Math.min(8192, size)];
-            int remaining = size;
+            if (size > MAX_BYTES - out.size()) throw new IOException("image too large");
+            byte[] buffer = new byte[(int) Math.min(8192, size)];
+            long remaining = size;
             while (remaining > 0) {
-                int read = input.read(buffer, 0, Math.min(buffer.length, remaining));
+                int read = input.read(buffer, 0, (int) Math.min(buffer.length, remaining));
                 if (read == -1) throw new IOException("bad chunk");
                 out.write(buffer, 0, read);
                 remaining -= read;
@@ -320,10 +312,23 @@ public final class PosterLoader {
         }
     }
 
-    private static byte[] readBounded(InputStream input) throws IOException {
+    static long parseChunkSize(String sizeLine, int used) throws IOException {
+        int semi = sizeLine.indexOf(';');
+        if (semi >= 0) sizeLine = sizeLine.substring(0, semi);
+        long size;
+        try {
+            size = Long.parseLong(sizeLine.trim(), 16);
+        } catch (NumberFormatException e) {
+            throw new IOException("bad chunk");
+        }
+        if (size < 0 || size > MAX_BYTES - (long) used) throw new IOException("image too large");
+        return size;
+    }
+
+    static byte[] readBounded(InputStream input) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] buffer = new byte[8192];
-        int total = 0;
+        long total = 0;
         int count;
         while ((count = input.read(buffer)) != -1) {
             total += count;
