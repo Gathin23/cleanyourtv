@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Inicio Canales</string>
+    <style name="Inicio" parent="@android:style/Theme.Material.Light.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/fondo</item>
+    </style>
+    <color name="fondo">#EEF0F2</color>
+</resources>

@@ -1,0 +1,4 @@
+# Clave de firma local y APK: no se suben
+*.jks
+*.apk
+*.idsig
