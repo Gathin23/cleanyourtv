@@ -16,6 +16,17 @@ traces/
 bench-results/
 .DS_Store
 
+# Local agent-tooling state (skills, per-tool settings) stays out of the repo.
+.agent/
+.agents/
+.claude/
+.cursor/
+.gemini/
+.hermes/
+.omp/
+.opencode/
+.pi/
+
 # Generated install bundles and JVM crash reports stay out of contributions.
 *.apk
 *.aab
