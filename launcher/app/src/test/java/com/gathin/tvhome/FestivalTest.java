@@ -67,5 +67,24 @@ public class FestivalTest {
         assertFalse(Festival.parse("dussehra", "", "", "").isHalloween());
         assertFalse(Festival.parse("onam", "", "", "").isHalloween());
         assertFalse(Festival.NONE.isHalloween());
+        assertFalse(Festival.parse("dussehra", "", "", "").isWinter());
+        assertFalse(Festival.parse("halloween", "", "", "").isWinter());
+        assertFalse(Festival.NONE.isWinter());
+    }
+
+    @Test
+    public void christmasAndNewYearAreTheWinterSkins() {
+        Festival xmas = Festival.parse(" Christmas ", "2027-01-07", "", "");
+        assertTrue(xmas.isWinter());
+        assertFalse(xmas.isNewYear());
+        assertFalse(xmas.isHalloween());
+        assertTrue(xmas.active(LocalDate.of(2027, 1, 7)));     // Orthodox Christmas still has it
+        assertFalse(xmas.active(LocalDate.of(2027, 1, 8)));
+        assertEquals(Festival.DEFAULT_ACCENT, xmas.accentColor());
+
+        Festival ny = Festival.parse("NEW-YEAR", "2027-01-03", "", "");
+        assertTrue(ny.isWinter());
+        assertTrue(ny.isNewYear());
+        assertFalse(Festival.parse("new year", "", "", "").isWinter());   // the name has a hyphen
     }
 }

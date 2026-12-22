@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">Veselé Vianoce</string>
+    <string name="festival_new_year_greeting">Šťastný nový rok</string>
     <string name="app_name">Domov</string>
     <string name="inputs">Vstupy</string>
     <string name="wifi">Wi-Fi</string>

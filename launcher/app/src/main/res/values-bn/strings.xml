@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">শুভ বড়দিন</string>
+    <string name="festival_new_year_greeting">শুভ নববর্ষ</string>
     <string name="app_name">হোম</string>
     <string name="inputs">ইনপুট</string>
     <string name="wifi">ওয়াই-ফাই</string>

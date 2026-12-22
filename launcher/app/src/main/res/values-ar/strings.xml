@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">عيد ميلاد مجيد</string>
+    <string name="festival_new_year_greeting">سنة جديدة سعيدة</string>
     <string name="app_name">الرئيسية</string>
     <string name="inputs">المدخلات</string>
     <string name="wifi">واي فاي</string>
