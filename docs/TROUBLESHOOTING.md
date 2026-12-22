@@ -1227,7 +1227,7 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   in `CLOSE_WAIT` on 8009 with unread data. `tools/tv.py "am force-stop
   com.google.android.apps.mediashell"` restarts it (the TV starts it again on demand), and
   advertising returned within seconds, without a reboot. Device notes:
-  [TCL 75QM751G](devices/tcl-75qm751g-qm7.md).
+  [TCL 75QM751G](devices/tcl-qm7-75qm751g.md).
   On Android 14 the receiver may be frozen rather than hung: with launcherx disabled nothing keeps it
   above the cached state, and the cached-app freezer stops it a few minutes after each wake. A TCL Smart TV Pro
   (`G08_4K_US`, `UTT2.250416.001 AU16`) showed `isFrozen=true` and `curProcState=19` in

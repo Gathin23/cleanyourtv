@@ -1,0 +1,6 @@
+{
+  "tv": "TCL 75QM751G (QM7, 2024, US; G08, tcl9618, MediaTek), firmware AU14",
+  "os": "Google TV 14",
+  "brand": "TCL",
+  "notes": "Smart TV Pro by model string; same G08 board as the QM6K list, which this folder's list differs from. 30 packages off, com.tcl.autopair (remote pairing) and com.tcl.suspension (the input menu) kept on; verified on the real remote: Home, HDMI, the Input button through the stock menu, the Settings gear (keycode 83) and the Netflix, YouTube, Prime Video and Apple TV buttons; com.tcl.tv hidden from the grid; streaming apps and AirPlay kept. More units and the cast-receiver hang: [the QM7 notes](../docs/devices/tcl-qm7-75qm751g.md)"
+}

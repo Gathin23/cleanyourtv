@@ -162,7 +162,7 @@ adb -s <tv ip>:<connect port> tcpip 5555   # now tools/tv.py and the scripts wor
 `cname=com.google.android.tungsten.setupwraith` (a second, older saved network belonged to
 `android.uid.system:1000`). The owner forgot the network in Settings and joined it again. After that its
 creator was `com.android.tv.settings`, not `android.uid.system` as on the
-[QM751G](../../docs/devices/tcl-75qm751g-qm7.md). setupwraith then owned no network, and `tools/disable.sh` disabled it without
+[QM751G](../../docs/devices/tcl-qm7-75qm751g.md). setupwraith then owned no network, and `tools/disable.sh` disabled it without
 `FORCE_SETUPWRAITH`. Wi-Fi stayed up, and the TV kept the same IP.
 
 Order used, as in the Q7C README: setupwraith first, while launcherx still owned Home, then
