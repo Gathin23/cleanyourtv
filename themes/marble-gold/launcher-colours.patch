@@ -1,0 +1,454 @@
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/AppLibraryDialog.java b/launcher/app/src/main/java/com/gathin/tvhome/AppLibraryDialog.java
+index 3733b51..44981e7 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/AppLibraryDialog.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/AppLibraryDialog.java
+@@ -133,7 +133,7 @@ final class AppLibraryDialog {
+         GradientDrawable bg = new GradientDrawable();
+         bg.setColor(color);
+         bg.setCornerRadius(dp(radius));
+-        bg.setStroke(dp(1), 0x18FFFFFF);
++        bg.setStroke(dp(1), 0x59B8862B);
+         return bg;
+     }
+ 
+@@ -334,7 +334,7 @@ final class AppLibraryDialog {
+     }
+ 
+     private void heading(String text) {
+-        TextView title = text(text, 18, 0xFFFFFFFF);
++        TextView title = text(text, 18, 0xFF2B241B);
+         title.setMaxLines(1);
+         title.setEllipsize(TextUtils.TruncateAt.END);
+         title.setPadding(dp(12), dp(10), dp(12), dp(8));
+@@ -356,13 +356,13 @@ final class AppLibraryDialog {
+         header.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
+         header.setGravity(Gravity.CENTER_VERTICAL);
+         header.setPadding(dp(12), dp(4), dp(8), dp(4));
+-        TextView title = text(activity.getString(R.string.app_library), 22, Color.WHITE);
++        TextView title = text(activity.getString(R.string.app_library), 22, 0xFF2B241B);
+         header.addView(title, new LinearLayout.LayoutParams(0, dp(36), 1));
+         title.setGravity(Gravity.CENTER_VERTICAL | (rtl ? Gravity.RIGHT : Gravity.LEFT));
+         title.setSingleLine(true);
+         title.setEllipsize(TextUtils.TruncateAt.END);
+         TextView count = text(activity.getResources().getQuantityString(
+-                R.plurals.library_app_count, totalApps, totalApps), 13, 0xA6FFFFFF);
++                R.plurals.library_app_count, totalApps, totalApps), 13, 0xCC2B241B);
+         count.setSingleLine(true);
+         header.addView(count, new LinearLayout.LayoutParams(-2, -2));
+         // The launcher has no global supportsRtl: explicitly mirror this horizontal row.
+@@ -372,7 +372,7 @@ final class AppLibraryDialog {
+             count.setPadding(0, 0, dp(12), 0);
+         }
+         panel.addView(header, new LinearLayout.LayoutParams(-1, dp(44)));
+-        instructions = text(hint(false), 13, 0xBBFFFFFF);
++        instructions = text(hint(false), 13, 0xD92B241B);
+         instructions.setSingleLine(true);
+         instructions.setEllipsize(TextUtils.TruncateAt.END);
+         instructions.setPadding(dp(12), 0, dp(12), dp(6));
+@@ -624,14 +624,14 @@ final class AppLibraryDialog {
+             icon.setId(R.id.icon);
+             icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+             content.addView(icon, new LinearLayout.LayoutParams(dp(60), dp(60)));
+-            TextView name = text("", 15, Color.WHITE);
++            TextView name = text("", 15, 0xFF2B241B);
+             name.setId(R.id.title);
+             name.setGravity(Gravity.CENTER);
+             name.setMaxLines(2);
+             LinearLayout.LayoutParams nameParams = new LinearLayout.LayoutParams(-1, dp(44));
+             nameParams.topMargin = dp(10);
+             content.addView(name, nameParams);
+-            TextView status = text("", 11, 0xBBFFFFFF);
++            TextView status = text("", 11, 0xD92B241B);
+             status.setId(R.id.status);
+             status.setGravity(Gravity.CENTER);
+             status.setMaxLines(2);
+@@ -655,7 +655,7 @@ final class AppLibraryDialog {
+             boolean recent = !selectionMode && LibraryApps.recent(installTimes.getOrDefault(pkg, 0L), catalogTime);
+             status.setText(home ? R.string.library_on_home : recent ? R.string.library_recent : R.string.library_add_home);
+             status.setVisibility(home || !okOpens ? View.VISIBLE : View.INVISIBLE);
+-            holder.itemView.setBackground(surface(home ? 0x1475BBA4 : 0x0CFFFFFF, 18));
++            holder.itemView.setBackground(surface(home ? 0x40D9B45C : 0x80FFFFFF, 18));
+             View check = holder.itemView.findViewById(R.id.dot);
+             check.getLayoutParams().width = dp(home ? 18 : 8);
+             check.getLayoutParams().height = dp(home ? 18 : 8);
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/DockDecoration.java b/launcher/app/src/main/java/com/gathin/tvhome/DockDecoration.java
+index fe821b9..8ba96cc 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/DockDecoration.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/DockDecoration.java
+@@ -55,10 +55,10 @@ public class DockDecoration extends RecyclerView.ItemDecoration {
+         this.lightGlass = lightGlass;
+         this.evenPadding = evenPadding;
+         this.bandVisible = bandVisible;
+-        band.setColor(translucent ? 0x8C121014 : (Math.round(opacity * 2.55f) << 24) | 0x141416);
++        band.setColor(translucent ? 0x8C121014 : (Math.round(opacity * 2.55f) << 24) | 0xFFFCF6);
+         edge.setStyle(Paint.Style.STROKE);
+         edge.setStrokeWidth(density);
+-        edge.setColor(lightGlass ? 0x38FFFFFF : translucent ? 0x26FFFFFF : 0x1FFFFFFF);
++        edge.setColor(lightGlass ? 0x38FFFFFF : translucent ? 0x26FFFFFF : 0xB3B8862B);
+     }
+ 
+     /** Concentric corners: the band's radius is the tiles' radius plus the band's padding around them. */
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/GlassView.java b/launcher/app/src/main/java/com/gathin/tvhome/GlassView.java
+index 0fd2b6c..0afcd4d 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/GlassView.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/GlassView.java
+@@ -23,9 +23,9 @@ public class GlassView extends View {
+     private final float density;
+     private float radius;
+     /** Glow colour as 0xRRGGBB: white normally, a festival's accent (diya gold) while a festive skin is on. */
+-    private int glowRgb = 0xFFFFFF;
++    private int glowRgb = 0xC69A3E;
+     /** Glow strength: the white glow stays faint, a coloured one needs more alpha to read as warm light. */
+-    private int glowAlpha = 0x30;
++    private int glowAlpha = 0x78;
+     /** glass_style rim or halo: no sheen and no fill, only the crisp rim (and, for halo, a lighter outer glow). */
+     private boolean flat;
+     private boolean halo;
+@@ -35,8 +35,8 @@ public class GlassView extends View {
+         density = getResources().getDisplayMetrics().density;
+         radius = 20f * density;
+         rim.setStyle(Paint.Style.STROKE);
+-        rim.setStrokeWidth(1.5f * density);
+-        rim.setColor(0xCCFFFFFF);
++        rim.setStrokeWidth(2.5f * density);
++        rim.setColor(0xFFC9A04A);
+         glow.setStyle(Paint.Style.STROKE);
+         // Cache the slab as a texture. The spring only changes translation, so the GPU can
+         // move it without replaying clipPath and the glow on every frame. That path is
+@@ -47,9 +47,9 @@ public class GlassView extends View {
+     /** Tints the rim and the outer glow; 0 restores the plain white glass. */
+     void setAccent(int argb) {
+         if (argb == 0) {
+-            glowRgb = 0xFFFFFF;
+-            glowAlpha = 0x30;
+-            rim.setColor(0xCCFFFFFF);
++            glowRgb = 0xC69A3E;
++            glowAlpha = 0x78;
++            rim.setColor(0xFFC9A04A);
+         } else {
+             glowRgb = argb & 0xFFFFFF;
+             glowAlpha = 0x70;
+@@ -65,7 +65,7 @@ public class GlassView extends View {
+     void setStyle(String style) {
+         flat = Config.GLASS_RIM.equals(style) || Config.GLASS_HALO.equals(style);
+         halo = Config.GLASS_HALO.equals(style);
+-        rim.setStrokeWidth((flat ? 2f : 1.5f) * density);
++        rim.setStrokeWidth(2.5f * density);
+         invalidate();
+     }
+ 
+diff --git a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
+index 6737016..29179af 100644
+--- a/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
++++ b/launcher/app/src/main/java/com/gathin/tvhome/MainActivity.java
+@@ -3771,7 +3771,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
+ 
+     private View addSeparator(LinearLayout rows) {
+         View line = new View(this);
+-        line.setBackgroundColor(0x1FFFFFFF);
++        line.setBackgroundColor(0x59B8862B);
+         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, (int) density);
+         int m = (int) (6 * density), h = (int) (12 * density);
+         lp.setMargins(h, m, h, m);
+diff --git a/launcher/app/src/main/res/drawable/glass_panel.xml b/launcher/app/src/main/res/drawable/glass_panel.xml
+index c1d1362..7afaafd 100644
+--- a/launcher/app/src/main/res/drawable/glass_panel.xml
++++ b/launcher/app/src/main/res/drawable/glass_panel.xml
+@@ -2,8 +2,8 @@
+ <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+     <item>
+         <shape android:shape="rectangle">
+-            <gradient android:angle="270" android:startColor="#FF2A2A2E" android:endColor="#FF161618" />
+-            <stroke android:width="1dp" android:color="#33FFFFFF" />
++            <gradient android:angle="270" android:startColor="#FFFDFAF4" android:endColor="#FFF1E9DC" />
++            <stroke android:width="1dp" android:color="#CCB8862B" />
+             <corners android:radius="20dp" />
+         </shape>
+     </item>
+diff --git a/launcher/app/src/main/res/drawable/input_row_bg.xml b/launcher/app/src/main/res/drawable/input_row_bg.xml
+index 3ff6169..987d71c 100644
+--- a/launcher/app/src/main/res/drawable/input_row_bg.xml
++++ b/launcher/app/src/main/res/drawable/input_row_bg.xml
+@@ -2,7 +2,7 @@
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:state_focused="true">
+         <shape android:shape="rectangle">
+-            <solid android:color="#F5FFFFFF" />
++            <solid android:color="#FFE3C274" />
+             <corners android:radius="13dp" />
+         </shape>
+     </item>
+diff --git a/launcher/app/src/main/res/drawable/pill_bg.xml b/launcher/app/src/main/res/drawable/pill_bg.xml
+index cb93cca..70a322b 100644
+--- a/launcher/app/src/main/res/drawable/pill_bg.xml
++++ b/launcher/app/src/main/res/drawable/pill_bg.xml
+@@ -2,7 +2,8 @@
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:state_focused="true">
+         <shape android:shape="rectangle">
+-            <solid android:color="#F5FFFFFF" />
++            <gradient android:angle="270" android:startColor="#FFEBCF8A" android:endColor="#FFCDA148" />
++            <stroke android:width="1dp" android:color="#FF9A7020" />
+             <corners android:radius="21dp" />
+         </shape>
+     </item>
+@@ -16,8 +17,8 @@
+     </item>
+     <item>
+         <shape android:shape="rectangle">
+-            <gradient android:angle="270" android:startColor="#2EFFFFFF" android:endColor="#14FFFFFF" />
+-            <stroke android:width="1dp" android:color="#38FFFFFF" />
++            <gradient android:angle="270" android:startColor="#E6FFFFFF" android:endColor="#C7FBF6EC" />
++            <stroke android:width="1dp" android:color="#CCB8862B" />
+             <corners android:radius="21dp" />
+         </shape>
+     </item>
+diff --git a/launcher/app/src/main/res/drawable/pill_text.xml b/launcher/app/src/main/res/drawable/pill_text.xml
+index 5519385..307ff10 100644
+--- a/launcher/app/src/main/res/drawable/pill_text.xml
++++ b/launcher/app/src/main/res/drawable/pill_text.xml
+@@ -1,5 +1,5 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:state_focused="true" android:color="#FF111111" />
+-    <item android:color="#FFFFFFFF" />
++    <item android:color="#FF2B241B" />
+ </selector>
+diff --git a/launcher/app/src/main/res/drawable/pill_text_mid.xml b/launcher/app/src/main/res/drawable/pill_text_mid.xml
+index ce51b88..5958021 100644
+--- a/launcher/app/src/main/res/drawable/pill_text_mid.xml
++++ b/launcher/app/src/main/res/drawable/pill_text_mid.xml
+@@ -3,5 +3,5 @@
+      to read on the white focused background at 10sp; unfocused a dim white on the dark glass. -->
+ <selector xmlns:android="http://schemas.android.com/apk/res/android">
+     <item android:state_focused="true" android:color="#E6111111" />
+-    <item android:color="#73FFFFFF" />
++    <item android:color="#B32B241B" />
+ </selector>
+diff --git a/launcher/app/src/main/res/layout/activity_main.xml b/launcher/app/src/main/res/layout/activity_main.xml
+index e47bf4b..eea5c55 100644
+--- a/launcher/app/src/main/res/layout/activity_main.xml
++++ b/launcher/app/src/main/res/layout/activity_main.xml
+@@ -3,7 +3,7 @@
+     android:id="@+id/root"
+     android:layout_width="match_parent"
+     android:layout_height="match_parent"
+-    android:background="#FF000000">
++    android:background="#FFF4F0E8">
+ 
+     <!-- Time-of-day backdrop, drawn once a minute (config.xml sky_intensity; 0 keeps it hidden). -->
+     <com.gathin.tvhome.SkyView
+@@ -69,7 +69,7 @@
+                     android:layout_width="wrap_content"
+                     android:layout_height="wrap_content"
+                     android:singleLine="true"
+-                    android:textColor="#B3FFFFFF"
++                    android:textColor="#F32B241B"
+                     android:textSize="12sp"
+                     android:fontFamily="@string/font_medium"
+                     android:letterSpacing="0.22"
+@@ -82,7 +82,7 @@
+                     android:layout_height="wrap_content"
+                     android:layout_marginTop="4dp"
+                     android:singleLine="true"
+-                    android:textColor="#99FFFFFF"
++                    android:textColor="#D92B241B"
+                     android:textSize="12sp"
+                     android:fontFamily="@string/font_medium"
+                     android:letterSpacing="0.12"
+@@ -96,7 +96,7 @@
+             android:layout_height="wrap_content"
+             android:layout_marginTop="8dp"
+             android:singleLine="true"
+-            android:textColor="#FFFFFFFF"
++            android:textColor="#FF2B241B"
+             android:textSize="34sp"
+             android:fontFamily="@string/font_light"
+             android:letterSpacing="-0.01"
+@@ -108,7 +108,7 @@
+             android:layout_height="wrap_content"
+             android:layout_marginTop="12dp"
+             android:singleLine="true"
+-            android:textColor="#99FFFFFF"
++            android:textColor="#D92B241B"
+             android:textSize="12sp"
+             android:fontFamily="@string/font_medium"
+             android:letterSpacing="0.12" />
+@@ -145,7 +145,7 @@
+             android:id="@+id/heroName"
+             android:layout_width="wrap_content"
+             android:layout_height="wrap_content"
+-            android:textColor="#FFFFFFFF"
++            android:textColor="#FF2B241B"
+             android:textSize="48sp"
+             android:fontFamily="@string/font_light"
+             android:letterSpacing="-0.02"
+@@ -160,7 +160,7 @@
+             android:layout_marginStart="4dp"
+             android:layout_marginTop="12dp"
+             android:singleLine="true"
+-            android:textColor="#B3FFFFFF"
++            android:textColor="#F32B241B"
+             android:textSize="15sp"
+             android:fontFamily="@string/font_light"
+             android:visibility="gone" />
+@@ -212,7 +212,7 @@
+                     android:singleLine="true"
+                     android:ellipsize="end"
+                     android:layout_marginStart="4dp"
+-                    android:textColor="#8CFFFFFF"
++                    android:textColor="#FF7D5A12"
+                     android:textSize="12sp"
+                     android:fontFamily="@string/font_medium"
+                     android:letterSpacing="0.22"
+@@ -230,7 +230,7 @@
+                         android:layout_height="wrap_content"
+                         android:format12Hour="h:mm"
+                         android:format24Hour="HH:mm"
+-                        android:textColor="#FFFFFFFF"
++                        android:textColor="#FF2B241B"
+                         android:textSize="52sp"
+                         android:fontFamily="@string/font_light"
+                         android:letterSpacing="-0.04"
+@@ -246,7 +246,7 @@
+                         android:layout_marginBottom="8dp"
+                         android:format12Hour="a"
+                         android:format24Hour=""
+-                        android:textColor="#B3FFFFFF"
++                        android:textColor="#F32B241B"
+                         android:textSize="15sp"
+                         android:fontFamily="@string/font_medium"
+                         android:letterSpacing="0.08"
+@@ -260,7 +260,7 @@
+                         android:layout_marginStart="16dp"
+                         android:layout_marginEnd="16dp"
+                         android:layout_marginBottom="8dp"
+-                        android:background="#33FFFFFF" />
++                        android:background="#CCB8862B" />
+ 
+                     <LinearLayout
+                         android:layout_width="0dp"
+@@ -278,7 +278,7 @@
+                             android:layout_height="wrap_content"
+                             android:singleLine="true"
+                             android:ellipsize="end"
+-                            android:textColor="#E6FFFFFF"
++                            android:textColor="#FF2B241B"
+                             android:textSize="17sp"
+                             android:fontFamily="@string/font_regular"
+                             android:letterSpacing="0.02"
+@@ -296,7 +296,7 @@
+                             android:ellipsize="end"
+                             android:format12Hour="@string/date_format_home"
+                             android:format24Hour="@string/date_format_home"
+-                            android:textColor="#A6FFFFFF"
++                            android:textColor="#E62B241B"
+                             android:textSize="14sp"
+                             android:fontFamily="@string/font_regular"
+                             android:letterSpacing="0.14"
+@@ -311,7 +311,7 @@
+                             android:layout_marginTop="4dp"
+                             android:singleLine="true"
+                             android:ellipsize="end"
+-                            android:textColor="#80FFFFFF"
++                            android:textColor="#C02B241B"
+                             android:textSize="14sp"
+                             android:fontFamily="@string/font_regular"
+                             android:letterSpacing="0.14"
+@@ -334,7 +334,7 @@
+                 android:layout_marginTop="2dp"
+                 android:singleLine="true"
+                 android:ellipsize="end"
+-                android:textColor="#D9FFFFFF"
++                android:textColor="#FF2B241B"
+                 android:textSize="14sp"
+                 android:fontFamily="@string/font_medium"
+                 android:letterSpacing="0.04"
+diff --git a/launcher/app/src/main/res/layout/dialog_card_prompt.xml b/launcher/app/src/main/res/layout/dialog_card_prompt.xml
+index bf4951d..8988b51 100644
+--- a/launcher/app/src/main/res/layout/dialog_card_prompt.xml
++++ b/launcher/app/src/main/res/layout/dialog_card_prompt.xml
+@@ -18,7 +18,7 @@
+         android:layout_height="wrap_content"
+         android:singleLine="true"
+         android:ellipsize="end"
+-        android:textColor="#FFFFFFFF"
++        android:textColor="#FF2B241B"
+         android:textSize="22sp"
+         android:fontFamily="@string/font_medium"
+         android:letterSpacing="-0.01" />
+@@ -28,7 +28,7 @@
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:layout_marginTop="10dp"
+-        android:textColor="#D9FFFFFF"
++        android:textColor="#FF2B241B"
+         android:textSize="15sp"
+         android:lineSpacingExtra="3sp"
+         android:fontFamily="@string/font_body" />
+@@ -38,7 +38,7 @@
+         android:layout_width="match_parent"
+         android:layout_height="wrap_content"
+         android:layout_marginTop="6dp"
+-        android:textColor="#D9FFFFFF"
++        android:textColor="#FF2B241B"
+         android:textSize="15sp"
+         android:lineSpacingExtra="3sp"
+         android:fontFamily="@string/font_body" />
+@@ -49,7 +49,7 @@
+         android:layout_height="wrap_content"
+         android:layout_marginTop="8dp"
+         android:text="@string/card_prompt_hint"
+-        android:textColor="#99FFFFFF"
++        android:textColor="#D92B241B"
+         android:textSize="13sp"
+         android:fontFamily="@string/font_body" />
+ 
+@@ -59,7 +59,7 @@
+         android:layout_height="wrap_content"
+         android:layout_marginTop="8dp"
+         android:maxLines="2"
+-        android:textColor="#80FFFFFF"
++        android:textColor="#C02B241B"
+         android:textSize="12sp"
+         android:letterSpacing="0.03"
+         android:fontFamily="@string/font_body" />
+diff --git a/launcher/app/src/main/res/layout/item_app.xml b/launcher/app/src/main/res/layout/item_app.xml
+index d445bf7..9a06981 100644
+--- a/launcher/app/src/main/res/layout/item_app.xml
++++ b/launcher/app/src/main/res/layout/item_app.xml
+@@ -61,7 +61,7 @@
+         android:ellipsize="end"
+         android:alpha="0"
+         android:translationY="-6dp"
+-        android:textColor="#F2FFFFFF"
++        android:textColor="#FF2B241B"
+         android:textSize="14sp"
+         android:fontFamily="@string/font_medium"
+         android:letterSpacing="0.02" />
+diff --git a/launcher/app/src/main/res/layout/popup_cards.xml b/launcher/app/src/main/res/layout/popup_cards.xml
+index 990143c..7f5b2c3 100644
+--- a/launcher/app/src/main/res/layout/popup_cards.xml
++++ b/launcher/app/src/main/res/layout/popup_cards.xml
+@@ -17,7 +17,7 @@
+         android:paddingTop="8dp"
+         android:paddingBottom="6dp"
+         android:text="@string/module_cards"
+-        android:textColor="#8CFFFFFF"
++        android:textColor="#CC2B241B"
+         android:textSize="11sp"
+         android:fontFamily="@string/font_medium"
+         android:letterSpacing="0.18"
+diff --git a/launcher/app/src/main/res/values/styles.xml b/launcher/app/src/main/res/values/styles.xml
+index 2508912..af9efbd 100644
+--- a/launcher/app/src/main/res/values/styles.xml
++++ b/launcher/app/src/main/res/values/styles.xml
+@@ -1,7 +1,7 @@
+ <?xml version="1.0" encoding="utf-8"?>
+ <resources>
+     <style name="Theme.TvHome" parent="android:Theme.Material.NoActionBar.Fullscreen">
+-        <item name="android:windowBackground">@android:color/black</item>
++        <item name="android:windowBackground">#FFF4F0E8</item>
+         <item name="android:colorBackground">@android:color/black</item>
+         <item name="android:windowAnimationStyle">@null</item>
+     </style>

@@ -1,0 +1,10 @@
+{
+  "columns": 4,
+  "rows_below_dock": 0,
+  "app_library": true,
+  "background_color": "#F4F0E8",
+  "wallpaper": true,
+  "wallpaper_true_color": true,
+  "dock_opacity": 60,
+  "ambient_glow": false
+}
