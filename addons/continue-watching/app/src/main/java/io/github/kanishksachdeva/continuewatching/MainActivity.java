@@ -21,12 +21,9 @@ import java.util.Locale;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.regex.Pattern;
 
 public final class MainActivity extends Activity {
     private static final String READ_TV_LISTINGS = "android.permission.READ_TV_LISTINGS";
-    private static final Pattern PACKAGE_NAME = Pattern.compile(
-            "[A-Za-z][A-Za-z0-9_]*(\\.[A-Za-z][A-Za-z0-9_]*)+");
     private final Handler main = new Handler(Looper.getMainLooper());
     private final AtomicInteger generation = new AtomicInteger();
     private ExecutorService executor;
@@ -149,7 +146,7 @@ public final class MainActivity extends Activity {
     }
 
     private void launch(WatchNextItem item) {
-        if (item.packageName == null || !PACKAGE_NAME.matcher(item.packageName).matches()) {
+        if (!WatchLaunch.validPackage(item.packageName)) {
             showOpenFailure();
             return;
         }
@@ -159,7 +156,7 @@ public final class MainActivity extends Activity {
             try {
                 Intent parsed = Intent.parseUri(raw, Intent.URI_INTENT_SCHEME);
                 Uri data = parsed.getData();
-                if (data != null && allowedScheme(data.getScheme())) {
+                if (data != null && WatchLaunch.allowedScheme(data.getScheme())) {
                     launchIntent = new Intent(Intent.ACTION_VIEW, data)
                             .setPackage(item.packageName)
                             .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
@@ -187,12 +184,6 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private static boolean allowedScheme(String scheme) {
-        if (scheme == null) return false;
-        String value = scheme.toLowerCase(Locale.ROOT);
-        return "http".equals(value) || "https".equals(value) || "intent".equals(value)
-                || "youtube".equals(value) || "vnd.youtube".equals(value);
-    }
 
     private void showOpenFailure() {
         Toast.makeText(this, "Can't open this title", Toast.LENGTH_SHORT).show();

@@ -9,6 +9,8 @@ Continue watching adds a module card and a simple list of in-progress titles pub
 - `READ_TV_LISTINGS` — reads Watch Next rows. Grant it with `pm grant` (the install script does this).
 - `INTERNET` — loads poster art from the `https` URLs in Watch Next rows; `content://` and `android.resource://` posters stay on the TV and nothing is uploaded. Items with no poster URL show their app icon; a failed download leaves the placeholder.
 
+What it sends where: only GET requests for the poster image URLs supplied by the Watch Next rows (usually the row's own app image host). No account, no API key, no other server, nothing uploaded. `READ_TV_LISTINGS` is read locally.
+
 There is no notification access, no background service, and no launcher edit.
 
 ## Build and install
