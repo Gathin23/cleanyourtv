@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Continue watching</string>
+    <string name="cw_title">Continue watching</string>
+    <string name="cw_loading">Loading...</string>
+    <string name="cw_empty">Nothing to continue yet.</string>
+    <string name="cw_no_permission">Allow TV listings to read Continue watching.</string>
+    <string name="cw_error">Could not read the list.</string>
+</resources>
