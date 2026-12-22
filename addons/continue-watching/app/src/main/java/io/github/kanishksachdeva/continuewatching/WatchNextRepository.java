@@ -19,8 +19,8 @@ import java.util.Map;
 /** Read-only access to the system Watch Next table. */
 public final class WatchNextRepository {
     private static final String TAG = "ContinueWatching";
-    private static final int MAX_ITEMS = 8;
-    private static final long STALE_MILLIS = 90L * 24L * 60L * 60L * 1000L;
+    static final int MAX_ITEMS = 8;
+    static final long STALE_MILLIS = 90L * 24L * 60L * 60L * 1000L;
     private final android.content.ContentResolver resolver;
     private final PackageManager packageManager;
 
@@ -77,21 +77,38 @@ public final class WatchNextRepository {
         try (Cursor cursor = resolver.query(TvContract.WatchNextPrograms.CONTENT_URI, columns,
                 null, null, null)) {
             if (cursor == null) return Collections.emptyList();
-            Map<String, WatchNextItem> unique = new HashMap<>();
             long now = System.currentTimeMillis();
+            ArrayList<WatchNextItem> rows = new ArrayList<>();
             while (cursor.moveToNext()) {
                 WatchNextItem item = readRow(cursor, now);
-                if (item == null) continue;
-                String key = dedupeKey(item);
-                WatchNextItem old = unique.get(key);
-                if (old == null || better(item, old)) unique.put(key, item);
+                if (item != null) rows.add(item);
             }
-            ArrayList<WatchNextItem> result = new ArrayList<>(unique.values());
-            result.sort(Comparator.comparing(WatchNextItem::isInProgress).reversed()
-                    .thenComparing(Comparator.comparingLong((WatchNextItem i) -> i.lastEngagementTimeUtcMillis).reversed())
-                    .thenComparing(i -> i.title.toLowerCase(Locale.ROOT)));
-            return result.size() > MAX_ITEMS ? new ArrayList<>(result.subList(0, MAX_ITEMS)) : result;
+            return select(rows);
         }
+    }
+
+
+    static boolean keepRow(long engagementMillis, long positionMillis, long durationMillis, long nowMillis) {
+        if (durationMillis > 0 && positionMillis > 0 && positionMillis * 100L > durationMillis * 95L) {
+            return false;
+        }
+        if (engagementMillis > 0 && nowMillis - engagementMillis > STALE_MILLIS) return false;
+        return true;
+    }
+
+    static List<WatchNextItem> select(List<WatchNextItem> items) {
+        Map<String, WatchNextItem> unique = new HashMap<>();
+        for (WatchNextItem item : items) {
+            if (item == null) continue;
+            String key = dedupeKey(item);
+            WatchNextItem old = unique.get(key);
+            if (old == null || better(item, old)) unique.put(key, item);
+        }
+        ArrayList<WatchNextItem> result = new ArrayList<>(unique.values());
+        result.sort(Comparator.comparing(WatchNextItem::isInProgress).reversed()
+                .thenComparing(Comparator.comparingLong((WatchNextItem i) -> i.lastEngagementTimeUtcMillis).reversed())
+                .thenComparing(i -> i.title.toLowerCase(Locale.ROOT)));
+        return result.size() > MAX_ITEMS ? new ArrayList<>(result.subList(0, MAX_ITEMS)) : result;
     }
 
     private WatchNextItem readRow(Cursor c, long now) {
@@ -101,8 +118,7 @@ public final class WatchNextRepository {
         long engagement = number(c, TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS);
         long position = number(c, TvContract.WatchNextPrograms.COLUMN_LAST_PLAYBACK_POSITION_MILLIS);
         long duration = number(c, TvContract.WatchNextPrograms.COLUMN_DURATION_MILLIS);
-        if (duration > 0 && position > 0 && position * 100L > duration * 95L) return null;
-        if (engagement > 0 && now - engagement > STALE_MILLIS) return null;
+        if (!keepRow(engagement, position, duration, now)) return null;
         String cleanPackage = pkg.trim();
         return new WatchNextItem(number(c, BaseColumns._ID), title.trim(),
                 string(c, TvContract.WatchNextPrograms.COLUMN_EPISODE_TITLE), cleanPackage,

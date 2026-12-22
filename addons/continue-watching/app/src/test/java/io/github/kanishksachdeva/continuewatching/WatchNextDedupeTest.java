@@ -35,4 +35,14 @@ public class WatchNextDedupeTest {
         WatchNextItem ahead = item("Show Name", null, 500L, 2500L);
         assertTrue(WatchNextRepository.better(ahead, behind));
     }
+
+    @Test
+    public void selectCollapsesDuplicateTitlesAndKeepsNewest() {
+        WatchNextItem older = item("Show Name", "intent://ep1", 100L, 1000L);
+        WatchNextItem newer = item("Show Name", "intent://ep2", 300L, 2000L);
+        java.util.List<WatchNextItem> result = WatchNextRepository.select(
+                java.util.Arrays.asList(older, newer));
+        assertEquals(1, result.size());
+        assertEquals("intent://ep2", result.get(0).intentUri);
+    }
 }
