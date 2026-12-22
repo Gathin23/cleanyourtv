@@ -52,6 +52,9 @@ final class WallpaperPlayer {
     private boolean closed;
     private boolean loading;
     private String displayed = "";
+    /** Looks taken so far for a first picture that would not decode, and the next one (see {@link #retryLater}). */
+    private int retries;
+    private final Runnable retry = this::retryFirst;
     /** wallpaper_captions: the shown picture's name from wallpapers/captions.txt; null when off or there are none. */
     private final TextView caption;
     private final Map<String, String> names;
@@ -107,36 +110,92 @@ final class WallpaperPlayer {
      */
     private void showFirst() {
         String previous = preferences.getString("image", "");
-        List<File> playable = playable();
-        File first = WallpaperRotation.find(playable, previous);
-        if (first == null) first = WallpaperRotation.pick(playable, previous, order, random);
-        while (first != null) {
-            Bitmap bitmap = decode(first);
-            if (bitmap != null) {
-                show(bitmap);
-                // The picture covers the whole screen: the root's plain colour under it is overdraw.
-                root.setBackground(null);
-                displayed = first.getName();
-                showCaption(false);
-                if (!displayed.equals(previous)) {
-                    preferences.edit().putString("image", displayed)
-                            .putLong("changed", System.currentTimeMillis()).apply();
-                }
-                return;
-            }
-            files.remove(first);   // unreadable or over 4K: try another, or keep the plain colour
-            playable = playable();
-            first = WallpaperRotation.pick(playable, previous, order, random);
+        Decoded first = decodeAny(playable(), previous);
+        if (first != null) showFirst(first, previous);
+        else retryLater();
+    }
+
+    private void showFirst(Decoded first, String previous) {
+        root.removeCallbacks(retry);
+        retries = 0;
+        show(first.bitmap);   // covers the whole screen, so it also drops the root's plain colour
+        displayed = first.name;
+        showCaption(false);
+        if (!displayed.equals(previous)) {
+            preferences.edit().putString("image", displayed)
+                    .putLong("changed", System.currentTimeMillis()).apply();
         }
+    }
+
+    private static final class Decoded {
+        final String name;
+        final Bitmap bitmap;
+
+        Decoded(String name, Bitmap bitmap) {
+            this.name = name;
+            this.bitmap = bitmap;
+        }
+    }
+
+    /** The previous picture, or else the first of the others that decodes; null when none does. */
+    private Decoded decodeAny(List<File> playable, String previous) {
+        List<File> untried = new ArrayList<>(playable);
+        File next = WallpaperRotation.find(untried, previous);
+        if (next == null) next = WallpaperRotation.pick(untried, previous, order, random);
+        while (next != null) {
+            Bitmap bitmap = decode(next);
+            if (bitmap != null) return new Decoded(next.getName(), bitmap);
+            untried.remove(next);   // unreadable or over 4K: try another, or keep the plain colour
+            next = WallpaperRotation.pick(untried, previous, order, random);
+        }
+        return null;
+    }
+
+    /**
+     * No picture decoded. Right after a cold boot that says nothing about the files: /sdcard can go away between
+     * listing them and reading them. They stay on the list, and a few more looks follow, further and further apart.
+     * A picture that is really damaged costs those looks and then one more at each return to Home.
+     */
+    private void retryLater() {
+        long wait = ThemeCopy.retryDelay(retries);
+        root.removeCallbacks(retry);
+        if (wait >= 0) {
+            retries++;
+            root.postDelayed(retry, wait);
+        } else {
+            Log.w("TvHome.Wallpaper", "No readable image among " + files.size());
+        }
+    }
+
+    /** Looks for the first picture again, in the background: Home is already on screen. */
+    private void retryFirst() {
+        if (closed || !active || loading || current != null || image.getParent() == null) return;
+        List<File> playable = new ArrayList<>(playable());
+        String previous = preferences.getString("image", "");
+        loading = true;
+        decoder.execute(() -> {
+            Decoded first = decodeAny(playable, previous);
+            root.post(() -> {
+                loading = false;
+                if (closed || !active) {
+                    if (first != null) first.bitmap.recycle();
+                    return;
+                }
+                if (first != null) showFirst(first, previous);
+                else retryLater();
+            });
+        });
     }
 
     void start() {
         active = true;
-        update();
+        if (current == null) retryFirst();   // none could be read yet, or it was let go to free memory
+        else update();
     }
 
     void stop() {
         active = false;
+        root.removeCallbacks(retry);
     }
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
@@ -164,11 +223,13 @@ final class WallpaperPlayer {
     void close() {
         active = false;
         closed = true;
+        root.removeCallbacks(retry);
         decoder.shutdownNow();
     }
 
     void update() {
-        if (!active || closed || loading || files.isEmpty()) return;
+        // Without a first picture there is nothing to rotate from: showFirst and its retries have it.
+        if (!active || closed || loading || files.isEmpty() || current == null) return;
         String previous = preferences.getString("image", "");
         // A picture outside the time of day's group (the group changed) is replaced at once, not after the interval.
         List<File> playable = playable();
