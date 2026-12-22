@@ -125,11 +125,11 @@ public final class WatchNextRepository {
         }
     }
 
-    private static String dedupeKey(WatchNextItem item) {
-        return item.packageName + "\u0000" + item.title.toLowerCase(Locale.ROOT) + "\u0000" + item.intentUri;
+    static String dedupeKey(WatchNextItem item) {
+        return item.packageName + "\u0000" + item.title.trim().toLowerCase(Locale.ROOT);
     }
 
-    private static boolean better(WatchNextItem a, WatchNextItem b) {
+    static boolean better(WatchNextItem a, WatchNextItem b) {
         return a.lastEngagementTimeUtcMillis > b.lastEngagementTimeUtcMillis
                 || (a.lastEngagementTimeUtcMillis == b.lastEngagementTimeUtcMillis
                 && a.lastPlaybackPositionMillis > b.lastPlaybackPositionMillis);
