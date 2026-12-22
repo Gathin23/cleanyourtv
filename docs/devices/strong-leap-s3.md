@@ -230,12 +230,14 @@ Two firmware updates landed on the unit under the list: `C3.0.13_20260929`, then
 
 ## Limits
 
-- This note covers one unit, about a day and a half and two reboots. A second unit is still untested.
+- The original LEAP-S3 observations above cover one unit, about a day and a half and two reboots before
+  the later firmware updates. A second LEAP-S3 is still untested; the LEAP-S3+ follow-up below is a
+  separate device and session.
 - The `SW01` hardware factory reset was confirmed on this unit to clear an infinite Google TV boot loop (the
   earlier black-screen failure was also recovered via a board pad).
-- The list was applied by hand, not through `tools/disable.sh`. That script and `tools/recovery.py` were
-  run on two of the packages (`com.oem.qa`, `com.sdt.producttest`) and worked; `restore.sh` and the full
-  list were not run through them.
+- On the original LEAP-S3, the list was applied by hand, not through `tools/disable.sh`. That script and
+  `tools/recovery.py` were run on two of the packages (`com.oem.qa`, `com.sdt.producttest`) and worked;
+  `restore.sh` and the full list were not run through them.
 - Nothing here says another `YDA` box has the same firmware: check `ro.build.display.id` first.
 - Two firmware updates have landed under the list (above). Each one may add or remove vendor apps: compare
   `pm list packages` after an update.
