@@ -645,7 +645,10 @@ def input_source_problem(values):
 # Instant.parse() reads the ISO-8601 instant form - a date, 'T', a time, an optional fraction of up to nine
 # digits, then Z (an offset like +02:00 throws on Android 8, the launcher's minSdk, and reads on newer releases,
 # so it is not refused here) - and does not trim the string.
-INSTANT_TEXT = re.compile(r"(\d{4}-\d{2}-\d{2})[Tt](\d{2}):(\d{2})(?::(\d{2}))?(?:\.\d{1,9})?([Zz]|[+-]\d{2}:\d{2})")
+INSTANT_TEXT = re.compile(
+    r"(\d{4}-\d{2}-\d{2})[Tt](\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(?:[Zz]|([+-])(\d{2}):(\d{2}))",
+    re.ASCII,
+)
 
 
 def instant_problem(text):
@@ -659,8 +662,12 @@ def instant_problem(text):
         datetime.date.fromisoformat(m.group(1))
     except ValueError:
         return f"{text!r} is not a day on the calendar"
-    if int(m.group(2)) > 23 or int(m.group(3)) > 59 or (m.group(4) and int(m.group(4)) > 59):
+    if int(m.group(2)) > 23 or int(m.group(3)) > 59 or int(m.group(4)) > 59:
         return f"{text!r} is not a time of day"
+    if m.group(5):
+        offset_h, offset_m = int(m.group(6)), int(m.group(7))
+        if offset_h > 18 or offset_m > 59 or (offset_h == 18 and offset_m > 0):
+            return f"{text!r} does not have a valid UTC offset (-18:00 to +18:00)"
     return None
 
 
