@@ -23,12 +23,15 @@
 #   so music stops on Home; SoundCloud keeps playing.
 #
 # Most of this list was disabled by the owner before the launcher went on and has been lived with;
-# the Sony agents, help and Play extras marked (new) were added on 19 October 2026. If something
-# breaks, re-enable it with `pm enable <package>` and please report it.
+# the Sony agents, help and Play extras marked (new) were added on 19 October 2026. Additional
+# Sony ACR/crash telemetry and Android 14 Privacy Sandbox packages were added on 22 December 2026
+# from a North American K-65XR80 (BRAVIA 8) on the same 603100 build (soak / post-reboot check in
+# progress). If something breaks, re-enable it with `pm enable <package>` and please report it.
 
 # tracking / ads / recommendations
 tv.samba.ssm                                   # Samba TV (ACR viewing data)
 tv.samba.ssm.ui                                # Samba TV's opt-in and settings screens
+com.sony.dtv.fingerprinterserver               # Sony ACR / SambaContentProvider backend; stays running after tv.samba.ssm is off
 com.qterics.da.product                         # (new) Qterics device agent
 com.sony.dtv.da.service
 com.sonyericsson.idd.agent                     # (new) Sony usage data
@@ -37,10 +40,24 @@ com.sony.dtv.seeds.iot
 com.sony.dtv.promos
 com.sony.dtv.sonyselect
 com.sony.dtv.sonytab                           # Sony tab on the Google TV home; unused once launcherx is off
+com.sony.dtv.launcherxcustomizer               # Sony config companion for launcherx; unused once launcherx is off
 com.google.android.feedback                    # (new)
+com.android.tv.feedbackconsent                 # Android TV feedback/diagnostics consent
+com.google.android.partnersetup                # Google partner setup / promo preloads
+com.android.adservices.api                     # Android 14 Privacy Sandbox Ad Services
+com.android.ondevicepersonalization.services   # Android 14 on-device ad personalization
+com.android.federatedcompute.services          # Android 14 federated analytics/telemetry
 com.sony.dtv.sonybugreportsys                  # (new) bug-report uploader
+com.sony.dtv.crashlogcollector                 # Sony background crash log uploader
 com.sony.dtv.b2b.vendorprotocol                # (new) broadcasts model/MAC/IP over SDDP
 android.autoinstalls.config.sony.bravia        # (new) Play auto-install of partner apps
+
+# optional telemetry / voice / Sony extras (uncomment what you don't use)
+# com.sony.dtv.seeds.auth                      # Sony SEEDS account link (companion to seeds.iot)
+# com.sony.dtv.seeds.iot.remotestart           # Sony SEEDS remote start (some Sony sets drop standby network without it)
+# com.sony.dtv.galleryenabler                  # Sony Living Decor / gallery companion
+# com.android.hotwordenrollment.okgoogle       # hands-free "Hey Google" hotword
+# com.android.hotwordenrollment.xgoogle        # hands-free "Hey Google" hotword
 
 # demo / shop mode
 com.sony.dtv.demosupport
