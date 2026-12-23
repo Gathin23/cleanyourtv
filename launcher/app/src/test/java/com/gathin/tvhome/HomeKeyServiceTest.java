@@ -143,6 +143,15 @@ public class HomeKeyServiceTest {
         assertFalse(HomeKeyService.opensStockHome(stock, home, stock));
     }
 
+    @Test public void otherStockHomesKeepTheirDeepLinkGrace() {
+        String fire = "com.amazon.tv.launcher";
+        String search = "com.amazon.tv.launcher.deeplink.activity.SearchResultsDeepLinkActivityDI";
+        assertFalse(HomeKeyService.isStockDeepLink(search));
+        assertTrue(HomeKeyService.opensStockHome(fire, search, fire));
+        assertTrue(HomeKeyService.opensStockHome(HomeKeyService.ASSISTANT_PACKAGE, "anything", fire));
+        assertFalse(HomeKeyService.opensStockHome("com.amazon.firebat", "com.amazon.firebat.MainActivity", fire));
+    }
+
     @Test public void aStockHomeLongAfterADeepLinkIsSentBack() {
         assertFalse(HomeKeyService.deepLinked(SOON + HomeKeyService.DEEP_LINK_WINDOW_MS, SOON + HomeKeyService.DEEP_LINK_WINDOW_MS));
         assertFalse(HomeKeyService.deepLinked(SOON, 0));
