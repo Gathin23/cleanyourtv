@@ -3168,11 +3168,11 @@ can answer Home, but the guard judges by the apps that answer Home, so a launche
 look the same there: a second launcher installed and enabled, without being the default, is the cheap safety
 net (`pm enable` alone brings the real one back).
 
-Seen again on: a Philips 32E1S5900 (EBONY_V560, Android TV 9), where nothing in the repo disabled the
+**Seen again on:** a Philips 32E1S5900 (`EBONY_V560`, Android TV 9), where nothing in the repo disabled the
 launcher at all:
-当贝市场 (com.dangbeimarket), kept on the set for sideloading APKs, uninstalled the launcher from its own app
-manager (ACTION_DELETE, uid 10050). Same blank FallbackHome, but here a reboot was needed: every adb install
-and pm install after that hung on the commit step until the TV restarted, so pm enable + am start got a
+当贝市场 (`com.dangbeimarket`), kept on the set for sideloading APKs, uninstalled the launcher from its own app
+manager (`ACTION_DELETE`, uid 10050). Same blank FallbackHome, but here a reboot was needed: every `adb install`
+and `pm install` after that hung on the commit step until the TV restarted, so `pm enable` + `am start` got a
 picture back and nothing else would install. The five steps that worked, and the theme push that has to be
 repeated because the APK's data went with the uninstall, are in the
-device note.
+[device note](devices/philips-32e1s5900.md).
