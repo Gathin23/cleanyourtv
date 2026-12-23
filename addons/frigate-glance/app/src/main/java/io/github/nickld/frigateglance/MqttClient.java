@@ -114,12 +114,12 @@ public final class MqttClient {
             out.write(subscribePacket());
             out.flush();
             lastWrite = clock.getAsLong();
-            listener.onConnected();
             while (!stopped) {
                 header = readHeader(in, out);
                 byte[] body = new byte[header[1]];
                 in.readFully(body);
                 if ((header[0] & 0xF0) == 0x30) deliver(header[0], body);
+                else if (header[0] == 0x90) subscribed(body);
                 // A steady stream of messages never lets the read time out, but the broker drops a client it
                 // has not heard from for 1.5 keep-alives: ping on schedule whatever arrives.
                 if (clock.getAsLong() - lastWrite >= PING_EVERY_MS) {
@@ -134,6 +134,14 @@ public final class MqttClient {
         } catch (RuntimeException e) {
             listener.onDisconnected(new IOException("unreadable packet from the broker", e));
         }
+    }
+
+    /** SUBACK: the packet id, then one return code for each topic. */
+    private void subscribed(byte[] body) throws IOException {
+        for (int i = 0; i < topics.size(); i++) {
+            if ((body[2 + i] & 0xff) == 0x80) throw new IOException("broker refused the subscription to " + topics.get(i));
+        }
+        listener.onConnected();
     }
 
     private void deliver(int flags, byte[] body) {

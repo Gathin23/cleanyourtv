@@ -55,6 +55,8 @@ public class GlanceService extends Service {
     /** Re-reads Frigate's config off the network thread when an unknown camera appears (a replay, a new camera). */
     private final java.util.concurrent.ExecutorService refetcher = java.util.concurrent.Executors.newSingleThreadExecutor();
     private volatile long lastRefetch;
+    /** Bumped on every "online", so only the newest re-read keeps retrying. */
+    private volatile int rereads;
     private static final long REFETCH_EVERY_MS = 60_000;
     private OverlayCard card;
     private volatile boolean mqttUp, frigateUp;
@@ -291,9 +293,11 @@ public class GlanceService extends Service {
 
     @Override
     public void onDestroy() {
-        running = false;
-        MqttClient m = mqtt;
-        if (m != null) m.stop();
+        synchronized (this) {
+            running = false;
+            MqttClient m = mqtt;
+            if (m != null) m.stop();
+        }
         if (card != null) card.hide();
         cardThread.quitSafely();
         refetcher.shutdownNow();
@@ -306,7 +310,7 @@ public class GlanceService extends Service {
         return null;
     }
 
-    private void restartNetwork() {
+    private synchronized void restartNetwork() {
         int gen = ++generation;
         running = true;
         MqttClient m = mqtt;
@@ -365,7 +369,11 @@ public class GlanceService extends Service {
                 Log.w(TAG, "mqtt error: the mqtt address in the config is not usable");
                 return;
             }
-            mqtt = client;
+            // Same lock as restartNetwork and onDestroy, so a client they cannot see never starts.
+            synchronized (this) {
+                if (!running || gen != generation) break;
+                mqtt = client;
+            }
             client.run(SocketFactory.getDefault());
             if (connected[0]) attempt = 0;
             if (!running || gen != generation) break;
@@ -377,9 +385,12 @@ public class GlanceService extends Service {
         }
     }
 
-    private void fetchFrigateConfig() {
+    /** False when the read failed, or a reload replaced this Frigate while it ran. */
+    private boolean fetchFrigateConfig() {
+        FrigateApi api = frigate;
         try {
-            JSONObject fc = frigate.config();
+            JSONObject fc = api.config();
+            if (api != frigate) return false;
             frigateConfig = fc;
             detectSizes = FrigateApi.detectSizes(fc);
             liveStreams = FrigateApi.liveStreams(fc);
@@ -393,12 +404,23 @@ public class GlanceService extends Service {
             frigateError = "";
             Log.i(TAG, "frigate ok");
         } catch (IOException | RuntimeException e) {
+            if (api != frigate) return false;
             if (frigateUp || frigateSince == 0) frigateSince = System.currentTimeMillis();
             frigateUp = false;
             frigateError = e.getMessage() == null ? "" : e.getMessage();
             Log.w(TAG, "frigate error: " + e.getMessage());
         }
         updateStatus();
+        return frigateUp;
+    }
+
+    /** Frigate can say "online" before its API answers, so a failed read is tried again. */
+    private void rereadFrigateConfig(int reread, int attempt) {
+        if (!running || reread != rereads) return;
+        refetcher.execute(() -> {
+            if (fetchFrigateConfig() || attempt >= 8) return;
+            cards.postDelayed(() -> rereadFrigateConfig(reread, attempt + 1), MqttClient.backoffMs(attempt));
+        });
     }
 
     private void setUpCards(GlanceConfig c) {
@@ -459,6 +481,7 @@ public class GlanceService extends Service {
         } else if (topic.equals(p + "/available")) {
             boolean online = "online".equals(payload.trim());
             cards.post(() -> { if (controller != null) controller.onAvailable(online); });
+            if (online) rereadFrigateConfig(++rereads, 0);
         }
     }
 
