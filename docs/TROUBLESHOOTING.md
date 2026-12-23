@@ -201,6 +201,11 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   Philips keeps its JointSpace API open on 1926, and 1925 on older sets, whatever the debugging toggles
   say (`tools/philips-api.py` reads the API there), so `tools/adb-closed.py <tv ip> 1925` reports that
   port as open, not as network ADB - the tool says which port it checked, and 5555 is the one to close.
+- **Port 5555 refuses connections on a KBS AndroidTV box (`Hi3798MV310`) with USB debugging on.**
+  On firmware `Hi3798MV310-eng 9 PPR1.180610.011 20261124 test-keys`, ADB used **port 7637** over Wi-Fi.
+  `TV_HOST='<tv ip>' TV_PORT=7637 tools/tv.py --probe` confirmed the port and reported Android 9
+  (API 28), even though Settings showed Android 15. After turning off debugging, run
+  `tools/adb-closed.py '<tv ip>' 7637` to check that this port is closed.
 - **Close port 5555 when you're done**: plaintext, and a shell for anyone on the LAN when `ro.adb.secure=0`, or when it is unset on a debug build or Android 4.4 (`tools/disable.sh` warns about both). Steps in the README FAQ.
 - **The TV sits on a separate VLAN or IoT network** and `tools/tv.py` times out although debugging
   is on: the router keeps the computer from reaching it. Add a temporary firewall rule from your
