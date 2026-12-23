@@ -1,4 +1,4 @@
-# TCL 75Q51K, Google TV
+# TCL 75Q51K (UTT2.250416.001 AU12 release-keys)
 # KEEP LIST — never disable these packages:
 # TCL core / UI / setup / input / accessibility:
 # com.tcl.tv
