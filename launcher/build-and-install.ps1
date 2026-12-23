@@ -71,7 +71,9 @@ if ($env:SKIP_BUILD -ne '1') {
     }
     $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { "$env:LOCALAPPDATA\Android\Sdk" }
     if (-not (Test-Path local.properties)) {
-        "sdk.dir=$($sdk -replace '\\', '\\')" | Out-File -Encoding ascii local.properties
+        # A Java properties file: \uXXXX keeps a non-ASCII user name that the ASCII encoding would write as "?".
+        [regex]::Replace("sdk.dir=$($sdk -replace '\\', '\\')", '[^\x00-\x7F]', { '\u{0:x4}' -f [int][char]$args[0].Value }) |
+            Out-File -Encoding ascii local.properties
     }
 
     # -BootListing: the do-nothing BootListing receiver built enabled (Hisense Launch Management, #3304).
