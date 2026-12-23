@@ -48,9 +48,10 @@ helper (`InputKeyService` / `HomeKeyService`) is needed on this set.
    It is factory-class: it was only ever read with `dumpsys package`, never started. It did not take Home
    over after the handover, but anyone disabling this set's stock launcher should expect it in the HOME
    chooser.
-4. **ES File Explorer is the input opener here.** `tools/disable.ps1` skips `com.estrongs.android.pop`
-   by default with "the TV opens its HDMI/AV inputs and channels with it, so with it disabled the
-   launcher's input tiles do nothing". Confirmed on this unit: with it left enabled the launcher's
+4. 4. **ES File Explorer is the input opener here.** The debloat script refuses to disable ES File
+   Explorer (`com.estrongs.android.pop`) by default, and its own message says why: "the TV opens its
+   HDMI/AV inputs and channels with it, so with it disabled the launcher's input tiles do nothing".
+   Confirmed on this unit: with it left enabled the launcher's
    Inputs pill lists HDMI 1, HDMI 2 and HDMI 3. `HANDLERS_ALLOW=1` disables it anyway; expect a dead
    Inputs pill.
 5. **`power_on_home` and `boot_to_live_tv` do not exist** as settings on this firmware
