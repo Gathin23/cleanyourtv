@@ -489,9 +489,9 @@ Die Menschen, deren Arbeit in diesem Repo steckt:
   software, Firmware oder APKs.
 - Nichts wird deinstalliert, und `tools/restore.sh` setzt alles zurück. Du führst es auf einem Fernseher aus, der dir gehört, auf
   eigenes Risiko, und eine Änderung an der Software eines Fernsehers kann Garantie oder Support berühren.
-- Alles hier wird so bereitgestellt, wie es ist, ohne Gewährleistung irgendeiner Art, unter der MIT-Lizenz unten.
+- Alles hier wird so bereitgestellt, wie es ist, ohne Gewährleistung irgendeiner Art, unter der MITNC-1.0 / MIT-Lizenz unten.
 
 ## Lizenz
 
-MIT, siehe [`LICENSE`](LICENSE). Die Schrift Outfit steht unter der SIL Open Font License, siehe
+MITNC-1.0 (neue Beiträge) / MIT (bisherige Beiträge), siehe [`LICENSE`](LICENSE). Die Schrift Outfit steht unter der SIL Open Font License, siehe
 `launcher/FONT-LICENSE-OFL.txt`.

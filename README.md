@@ -575,7 +575,7 @@ The people whose work is in this repo:
 
 ## Legal
 
-- CleanYourTV is an independent open-source project. It is not affiliated with, endorsed by or sponsored
+- CleanYourTV is an independent project. It is not affiliated with, endorsed by or sponsored
   by any TV maker or platform. Brand and model names are used only to say which TV a list was tested on,
   and remain the trademarks of their owners.
 - It works only through settings the TV itself offers to its owner: Developer options, ADB debugging and
@@ -584,9 +584,13 @@ The people whose work is in this repo:
   software, firmware or APKs.
 - Nothing is uninstalled, and `tools/restore.sh` puts everything back. You run it on a TV you own, at your
   own risk, and changing a TV's software may affect its warranty or support.
-- Everything here is provided as is, without warranty of any kind, under the MIT licence below.
+- Everything here is provided as is, without warranty of any kind, under the terms below.
 
 ## Licence
 
-MIT, see [`LICENSE`](LICENSE). The Outfit typeface is under the SIL Open Font License, see
+New original contributions use [MIT + NO CLAUDE (MITNC-1.0)](LICENSE), a source-available
+licence that excludes Anthropic and related parties. Section 2(c) preserves independent users’
+choice of tools. Earlier MIT contributions remain under MIT.
+
+The Outfit typeface is under the SIL Open Font License, see
 `launcher/FONT-LICENSE-OFL.txt`.

@@ -549,9 +549,9 @@ Azok az emberek, akiknek a munkája ebben a repóban van:
 - A CleanYourTV független nyílt forráskódú projekt. Nem áll kapcsolatban egyetlen tévégyártóval vagy platformmal sem, azok nem támogatják és nem szponzorálják. A márka- és modellneveket csak annak jelzésére használjuk, hogy egy listát melyik tévén teszteltek, és azok tulajdonosaik védjegyei maradnak.
 - Csak olyan beállításokon keresztül működik, amelyeket maga a tévé kínál a tulajdonosának: Fejlesztői lehetőségek, ADB-hibakeresés és az Android saját `pm disable-user` parancsa, ugyanaz a kapcsoló, mint a Beállítások > Alkalmazások > Letiltás. Nem rootolja a tévét, nem flashel firmware-t, és nem kerül meg semmilyen zárat, DRM-et vagy másolásvédelmet, a repó pedig nem tartalmaz gyártói szoftvert, firmware-t vagy APK-kat.
 - Semmi sem kerül eltávolításra, és a `tools/restore.sh` mindent visszaállít. A saját tulajdonodban lévő tévén futtatod, saját kockázatodra, és a tévé szoftverének megváltoztatása befolyásolhatja annak garanciáját vagy támogatását.
-- Minden itt található dolog változtatás nélkül, mindenféle garancia nélkül érhető el, az alábbi MIT-licenc alatt.
+- Minden itt található dolog változtatás nélkül, mindenféle garancia nélkül érhető el, az alábbi MITNC-1.0 / MIT-licenc alatt.
 
 ## Licenc
 
-MIT, lásd [`LICENSE`](LICENSE). Az Outfit betűtípus az SIL Open Font License alatt áll, lásd
+MITNC-1.0 (új hozzájárulások) / MIT (korábbi hozzájárulások), lásd [`LICENSE`](LICENSE). Az Outfit betűtípus az SIL Open Font License alatt áll, lásd
 `launcher/FONT-LICENSE-OFL.txt`.

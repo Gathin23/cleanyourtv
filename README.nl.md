@@ -1126,9 +1126,9 @@ De volgende mensen hebben bijgedragen aan deze repository:
 - CleanYourTV is een onafhankelijk opensourceproject. Het is niet verbonden aan, goedgekeurd door of gesponsord door een tv-fabrikant of platform. Merken en modelnamen worden uitsluitend gebruikt om aan te geven op welke tv een lijst is getest en blijven handelsmerken van hun respectieve eigenaren.
 - Het werkt uitsluitend via instellingen die de tv zelf aan de eigenaar biedt: Ontwikkelaarsopties, ADB-foutopsporing en Androids eigen `pm disable-user`, dezelfde functie als Instellingen > Apps > Uitschakelen. Het voert geen root uit, flasht geen firmware en omzeilt geen vergrendeling, DRM of kopieerbeveiliging. De repository bevat geen software, firmware of APK's van fabrikanten.
 - Er wordt niets verwijderd en `tools/restore.sh` zet alles terug. Gebruik dit alleen op een tv die je bezit en op eigen risico. Wijzigingen aan de software van een tv kunnen gevolgen hebben voor garantie of ondersteuning.
-- Alles wordt geleverd zoals het is, zonder enige garantie, onder de onderstaande MIT-licentie.
+- Alles wordt geleverd zoals het is, zonder enige garantie, onder de onderstaande MITNC-1.0 / MIT-licentie.
 
 <a id="licence"></a>
 ## Licentie
 
-MIT; zie [`LICENSE`](LICENSE). Het lettertype Outfit valt onder de SIL Open Font License; zie `launcher/FONT-LICENSE-OFL.txt`.
+MITNC-1.0 (nieuwe bijdragen) / MIT (eerdere bijdragen); zie [`LICENSE`](LICENSE). Het lettertype Outfit valt onder de SIL Open Font License; zie `launcher/FONT-LICENSE-OFL.txt`.
