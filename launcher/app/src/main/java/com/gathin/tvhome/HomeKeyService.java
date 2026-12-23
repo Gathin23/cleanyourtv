@@ -396,7 +396,8 @@ public class HomeKeyService extends AccessibilityService {
                 // cancels it.
                 handler.postDelayed(stockHomeBack, STOCK_HOME_DELAY_MS);
             }
-        } else if (opensStockHome(window, cls.toString(), stockHomePackage)) {
+        } else if (opensStockHome(window, cls.toString(), stockHomePackage)
+                && (ASSISTANT_PACKAGE.equals(window) || isActivity(pkg, cls))) {
             stockDeepLinkUntil = now + DEEP_LINK_WINDOW_MS;
             handler.removeCallbacks(stockHomeBack);
             otherWindowSinceRedirect = true;
@@ -419,10 +420,18 @@ public class HomeKeyService extends AccessibilityService {
     /** After the first stock home window opened on purpose, how long its repeats still count as the same opening. */
     static final long DEEP_LINK_BURST_MS = 1_500L;
 
-    /** A window from the Assistant, or from a stock launcher deep-link trampoline (voice search results). */
+    /** Google TV's stock launcher, the one whose boot-mode DispatchActivity starts on wake. */
+    static final String LAUNCHERX_PACKAGE = "com.google.android.apps.tv.launcherx";
+
+    /**
+     * A window from the Assistant, or from the stock launcher on its way to a deep link (voice search results).
+     * Only launcherx is narrowed to its gateway classes; other stock homes keep the package check, since their
+     * deep-link classes are named differently (Fire OS 8: ...deeplink.activity.SearchResultsDeepLinkActivityDI).
+     */
     static boolean opensStockHome(String pkg, String cls, String stockHomePackage) {
         if (ASSISTANT_PACKAGE.equals(pkg)) return true;
-        return stockHomePackage.equals(pkg) && isStockDeepLink(cls);
+        if (!stockHomePackage.equals(pkg)) return false;
+        return !LAUNCHERX_PACKAGE.equals(pkg) || isStockDeepLink(cls);
     }
 
     /**
