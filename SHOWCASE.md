@@ -23,7 +23,7 @@ of these projects ask for far more than the reference launcher does:
 
 **Jump to:** [Home screens built as their own app](#home-screens-built-as-their-own-app) · [Forks of the launcher](#forks-of-the-launcher) ([looks](#looks-and-restyles), [features](#added-features), [one TV or brand](#made-for-one-tv-or-brand), [older Android](#ports-to-older-android)) · [Screensavers and add-ons](#screensavers-and-add-ons) · [Tools and companion apps](#tools-and-companion-apps) · [Other platforms: Fire TV and LG webOS](#other-platforms-fire-tv-and-lg-webos) · [Add-ons in this repo](addons/README.md) · [Guides and write-ups](#guides-and-write-ups) · [Find a project by TV brand](#find-a-project-by-tv-brand) · [Add yours](#add-yours)
 
-310 projects so far.
+311 projects so far.
 
 ## Home screens built as their own app
 
@@ -149,6 +149,7 @@ New looks for the same Home: glass, Apple TV and tvOS styles, themes, skins and 
 | [Deep Blue](https://github.com/arsenethouvenin/deep-blue-tv-theme) ([screenshot](https://raw.githubusercontent.com/arsenethouvenin/deep-blue-tv-theme/ef10baa7b7d55d33949a7b9ba42d790241545292/screenshots/1-home.png), [issues](https://github.com/arsenethouvenin/deep-blue-tv-theme/issues)) | A glass restyle shipped as a patch on launcher 3.6 (b3ba652f): white app logos on every tile, a focus frame that reveals each app's colour banner as it slides, grid rows that scroll under a fixed frame, and a photo backdrop blurred once per photo when it is decoded. Adds BLUETOOTH_CONNECT for the pairing pill; no INTERNET permission | Sony BRAVIA 4K VH2, Google TV (Android TV 12) | [arsenethouvenin](https://github.com/arsenethouvenin) |
 | [Theme-picker fork for MiTV-MOOR2](https://github.com/tismartsys-svg/cleanyourtv/tree/on-tv-theme-picker) ([notes](https://github.com/tismartsys-svg/cleanyourtv/blob/on-tv-theme-picker/FORK.md), [screenshot](https://raw.githubusercontent.com/tismartsys-svg/cleanyourtv/6134494b21bb251043e51437de5beaeede90b477/docs/fork/theme-picker.jpg)) | Unofficial fork (not affiliated with Xiaomi): on-TV theme picker with previews, plus screensaver and font pickers and the screensaver idle time. `INTERNET` only for optional weather; `WRITE_SETTINGS` for the idle time | Xiaomi MiTV-MOOR2 65", Android TV 11 | [tismartsys-svg](https://github.com/tismartsys-svg) |
 | [Vetro look with phone tiles](https://github.com/Vondor/cleanyourtv/tree/vetro-look-my-tokyo) ([screenshot](https://raw.githubusercontent.com/Vondor/cleanyourtv/dc514f1a787c8c8d462c30c04cb15e3381388855/themes/vetro-blue/screenshot.jpg)) | An unofficial blue tile grid in the style of Vetro (not affiliated with the Vetro project), with minimal-tv-icons tile art, a Background pill, a looping .mp4 as wallpaper, a video screensaver and a bare "window" start mode for a projector, a Brightness pill for the projector's picker and an AdGuard DNS tile add-on. With the theme key `share_apps` it shares its Home tiles with the [phone remote](https://github.com/Vondor/SerpentSoftware-TVRemote) over the home network (`INTERNET`, HTTP on port 6470, off by default) | JVC LT-39VAH3055 (Vestel, MediaTek), Android TV 11; WiMiUS G2 projector (SDMC, MediaTek), Google TV 14 | [Vondor](https://github.com/Vondor) |
+| [Marble and gold](https://github.com/Emmanuel121003/cleanyourtv/tree/theme-marble-gold) ([screenshot](https://raw.githubusercontent.com/Emmanuel121003/cleanyourtv/7444bf19d252f9c220d92fc31b3957ac94de38d7/themes/marble-gold/screenshot.jpg)) | A light restyle: white marble with gold veins drawn in code, dark text and gold focus, shipped as a theme plus a colours-only patch on the launcher (2e51b29). The settings screen and the clock screensaver stay dark. No new permission, no `INTERNET` | Toptech Smart TV (HiSilicon Hi3751V352E, 1 GB RAM), Android TV 12 | [Emmanuel121003](https://github.com/Emmanuel121003) |
 
 ### Added features
 
@@ -466,6 +467,7 @@ By the TV each project was built and tested on. Most of them run on other Androi
 - **Telefunken:** [Previews on the dock and weather under the clock](https://github.com/Mehdi-Ks/cleanyourtv/blob/my-tv/FORK.md)
 - **Tesla:** [Weather and a three-day forecast under the clock](https://github.com/lukumaki/cleanyourtv/blob/weather-feed/FORK.md)
 - **Thomson:** [Static FM](https://github.com/jonathantiedchen/static-fm), [Taskbar & System Manager](https://github.com/arsha123449/cleanyourtv-free-ram)
+- **Toptech:** [Marble and gold](https://github.com/Emmanuel121003/cleanyourtv/tree/theme-marble-gold)
 - **Toshiba (VIDAA):** [VIDAA Clean TV](https://github.com/HALCONDEORO/vidaa-clean-tv)
 - **Turbo-X (Vestel):** [Live TV mode](https://github.com/dpetrasgr/live-tv-mode)
 - **TX9 (generic Allwinner box):** [Android TV makeover](https://github.com/rayedriasat/android-tv-makeover)
