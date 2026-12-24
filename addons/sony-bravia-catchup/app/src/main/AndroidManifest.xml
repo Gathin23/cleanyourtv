@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One-press catch-up tiles: each activity is a trampoline that fires the firmware's
+     YouView/HbbTV portal intent, validated on a Sony BRAVIA KD-55XE9005 (Android 9).
+     No permissions, no network: it only starts an intent and finishes. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:label="Catch-up Tiles">
+
+        <activity
+            android:name=".BbcIPlayer"
+            android:exported="true"
+            android:banner="@drawable/banner_bbc"
+            android:icon="@mipmap/ic_bbc"
+            android:label="BBC iPlayer"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".ItvX"
+            android:exported="true"
+            android:banner="@drawable/banner_itv"
+            android:icon="@mipmap/ic_itv"
+            android:label="ITVX"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".Channel4"
+            android:exported="true"
+            android:banner="@drawable/banner_ch4"
+            android:icon="@mipmap/ic_ch4"
+            android:label="Channel 4"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <activity
+            android:name=".Channel5"
+            android:exported="true"
+            android:banner="@drawable/banner_ch5"
+            android:icon="@mipmap/ic_ch5"
+            android:label="Channel 5"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+    </application>
+
+</manifest>
