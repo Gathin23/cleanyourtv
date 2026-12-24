@@ -41,5 +41,6 @@ and finishes. No background services, no boot receiver, no analytics.
   (`res/drawable/yvcplogos_v10.png` inside `/system/priv-app/YouView/YouView.apk`), cropped and centred on
   brand-colour canvases - the Channel 5 tile carries the My5 mark, the C5 catch-up service the portal
   launches.
-- `minSdk` 26 / `targetSdk` 28 match the tested set; the app asks for nothing more than a plain Android
-  TV gives it.
+- `minSdk` 26 matches the tested set; `targetSdk` 34 follows the repository's add-on convention. The app
+  declares no permissions and starts no services, so the higher target asks for nothing more than a plain
+  Android TV gives it.
