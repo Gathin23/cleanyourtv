@@ -1,8 +1,8 @@
 # Snowa 55SSD-SMART TV-R2VM3 (device: m7332, product: m7332_eu), Android 11 (SDK 30)
 # Build: m7332_huma_snowa-userdebug 11 RP1A.200720.011 eng.nobody.20240607.113458 release-keys
 # Stock launcher: ir.huma.android.launcher | Huma ecosystem (ir.huma.*)
-# Apply: tools/disable.sh examples/snowa-55ssd-r2vm3/debloat.txt
-# Undo:  tools/restore.sh examples/snowa-55ssd-r2vm3/debloat.txt
+# Apply: TV_HOST=<tv ip> tools/disable.sh examples/snowa-55ssd-r2vm3/debloat.txt
+# Undo:  TV_HOST=<tv ip> tools/restore.sh examples/snowa-55ssd-r2vm3/debloat.txt
 #
 # When done, turn off USB debugging in Developer options and verify the port is closed with tools/adb-closed.py.
 # Install and set the replacement launcher as Home BEFORE disabling ir.huma.android.launcher.
