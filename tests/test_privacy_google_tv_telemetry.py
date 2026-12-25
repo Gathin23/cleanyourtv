@@ -44,6 +44,7 @@ CONSENT = "com.android.tv.feedbackconsent"
 PARTNER = "com.google.android.partnersetup"
 FEEDBACK = "com.google.android.feedback"
 LOGKIT = "com.tcl.logkit"
+SAMBA = "tv.samba.ssm"
 NEW = [LOGGING, NETOSCOPE, CONSENT, PARTNER]
 # The four as that Chromecast prints them: their own appId and part of what they request. None of
 # them asks for RECORD_AUDIO; feedbackconsent is in the system UID, which holds it.
@@ -199,6 +200,25 @@ class CatalogueTest(unittest.TestCase):
         self.assertIn("about two in five TCL lists", privacy.CATALOGUE[LOGKIT][1])
         self.assertTrue(0.34 <= disabled / len(tcl) <= 0.46,
                         f"{disabled} of {len(tcl)} TCL lists disable it")
+
+    def test_the_sony_and_philips_shares_in_the_samba_note_match_their_lists(self):
+        # The note gave an exact count ("34 Sony and 5 Philips lists") that nothing refreshed, so one
+        # more Sony list made it wrong without reddening anything (#5031). The reader wants to know
+        # whether a Sony or Philips set usually carries it, so the note states the share, as the
+        # TCL and partnersetup rows do, and this holds that share against the folders themselves.
+        folders = disabled_by_folder()
+        named = brands()
+        for brand, words, low, high in (
+            ("Sony", "about two in three Sony lists", 0.60, 0.73),
+            ("Philips", "about one in five Philips lists", 0.14, 0.26),
+        ):
+            with self.subTest(brand=brand):
+                own = [name for name in folders if named.get(name) == brand]
+                self.assertGreaterEqual(len(own), 20, "the brand reader has to find the folders")
+                disabled = sum(1 for name in own if SAMBA in folders[name])
+                self.assertIn(words, privacy.CATALOGUE[SAMBA][1])
+                self.assertTrue(low <= disabled / len(own) <= high,
+                                f"{disabled} of {len(own)} {brand} lists disable it")
 
 
 class BrandReaderTest(unittest.TestCase):
