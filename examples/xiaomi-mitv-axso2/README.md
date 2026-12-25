@@ -38,6 +38,25 @@ their defaults on a unit nobody had tuned: mode 0, treble, bass and balance 50, 
 clarity off. How a mode picked
 in the panel maps onto those keys was not worked out here.
 
+## Another Android 9 unit (PI.6432)
+
+Another `dangalUHD` on the same Android 9 firmware, set up on 17 December 2026. Same-day test, so these are notes
+and the list is unchanged. 31 packages were disabled, counting the stock launcher; all 31 stayed disabled after a
+reboot and the TV started on the new Home.
+
+- **The system owns the saved Wi-Fi network here**, not setupwraith as on the unit above: `dumpsys wifi` printed
+  `cname=android.uid.system:1000`. Run that check on your own set; setupwraith was left enabled here too.
+- **Not in the list, disabled here without trouble:** `com.google.android.partnersetup`, which
+  `examples/xiaomi-mitv-axso2-android11/debloat.txt` also has.
+- **Screen mirroring off:** with `com.mitv.milinkservice`, `com.xiaomi.mitv.smartshare` and
+  `com.xiaomi.wfdsinkhelperservice` disabled, `com.google.android.apps.mediashell` (Chromecast) was still running
+  and port 8009 still open after the reboot. Casting from a phone was not tried.
+- **Not on this unit:** `com.google.android.music`, `com.tcl.browser`, `com.xiaomitv.sonyliv` and `com.zee5.xiaomiTV`.
+  `com.google.android.youtube.tvmusic` and the updater were left enabled.
+- **A Home tile for a set-top box on HDMI 1:** in `config.xml`, take `com.android.tv` out of `hidden_apps`, add it to
+  `dock_apps`, and add `com.android.tv=input:com.droidlogic.tvinput/.services.Hdmi1InputService/HW5` to
+  `launch_actions`. Checked by the input the TV selected, not by the picture.
+
 ## Android 11 firmware (`RTT0.211201.001.1150`)
 
 A third unit, a 43" Mi TV 4X sold in India (`L43M4-4AIN`), runs Android 11 (SDK 30, 2 GB RAM, about 4.4 GB
