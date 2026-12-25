@@ -1,8 +1,9 @@
 All eight wallpapers are photos from Wikimedia Commons, each under its own licence (CC BY-SA 3.0 or 4.0), not the
 repository's MIT licence. `prepare_wallpapers.py` rebuilds them from the originals listed there (it checks each
-file's SHA-256). Changes made to every photo: cropped to 16:9 (the box is in the script), resized to 1920x1080,
-darkened toward the bottom, the top-left corner and a little under the top-right buttons so the dock, the clock and
-the buttons stay readable, and saved again as JPEG without the original's EXIF or other metadata. Adaptations of the
+file's SHA-256). Changes made to the photos: converted to sRGB where the original carries another colour
+profile, cropped to 16:9 (the box is in the script), resized to 1920x1080, darkened toward the bottom, the
+top-left corner and a little under the top-right buttons so the dock, the clock and the buttons stay
+readable, and saved again as JPEG without the original's EXIF or other metadata. Adaptations of the
 CC BY-SA pictures stay under CC BY-SA. `wallpapers/captions.txt` keeps each picture's caption and credit; the theme
 leaves `wallpaper_captions` off, so nothing is written under the buttons.
 
