@@ -1,0 +1,25 @@
+<resources>
+    <string name="app_name">Capacity Stats</string>
+    <string name="loading">Leyendo contadores…</string>
+    <string name="unavailable">Datos no disponibles</string>
+    <string name="back">Volver</string>
+    <string name="memory">RAM disponible: %1$s</string>
+    <string name="memory_used">RAM usada: %1$s</string>
+    <string name="storage">Almacenamiento disponible: %1$s</string>
+    <string name="note">La RAM disponible incluye cachés recuperables; la usada es el total menos la disponible. El almacenamiento corresponde a la partición de datos.</string>
+    <string name="monitor_title">MONITOR DE MEMORIA</string>
+    <string name="processor">PROCESADOR / FIRMWARE</string>
+    <string name="processor_cores">%1$d núcleos · %2$s</string>
+    <string name="app_abi">App de %1$d bits · %2$s</string>
+    <string name="cpu_restricted">Android restringe la lectura del uso de CPU.</string>
+    <string name="ram_summary">RAM usada: %1$d / %2$d MiB</string>
+    <string name="ram_note">La RAM disponible incluye cachés recuperables.</string>
+    <string name="top_title">TOP RAM · PROCESOS ANDROID · ÚLTIMA MUESTRA PSS</string>
+    <string name="pss">PSS MiB</string>
+    <string name="sample_age">EDAD</string>
+    <string name="process">PROCESO</string>
+    <string name="monitor_note">Solo lectura · PSS no es RSS · Refresco: 10 s</string>
+    <string name="monitor_status">%1$d procesos · Lectura %2$s · Refresco: 10 s\nPSS = RAM proporcional; EDAD = antigüedad de la muestra.</string>
+    <string name="permission_needed">El top de RAM necesita acceso de diagnóstico. Consulta la configuración de Capacity Stats.</string>
+    <string name="no_samples">Android aún no ha informado muestras PSS.</string>
+</resources>
