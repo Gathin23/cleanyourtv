@@ -52,7 +52,10 @@ pictures with the whole collection, so a group named anything else, an empty gro
 ship in `wallpapers/` are refused rather than written as a group that never shows. A theme's config.json is hand-edited, so one
 that cannot be read, is not JSON, or is not a JSON object is named before the key is written, and a write it cannot
 make says so instead of ending in a traceback. An edit whose UTF-8 config would exceed the launcher's 64 KB
-read limit is refused before writing or pushing; the previous file is kept.
+read limit is refused before writing or pushing; the previous file is kept. A value holding a lone UTF-16
+surrogate - a JSON \\uXXXX escape for half a pair - is refused before that size check: config.json is written
+as UTF-8, which cannot encode one, so such a value ended the run in a UnicodeEncodeError traceback instead of
+a refusal.
 set's own arguments are read first: a switch without a value, a --theme without the folder behind it, and a word
 left over are answered with the usage line and exit 2 before a theme folder is read or written. list, status,
 show, install and remove read their own words the same way, before anything is read from this checkout or asked
@@ -906,7 +909,54 @@ def locale_problem(value):
 
 
 def value_as(key, item, text):
-    """The argument read the way the key's type needs, or a refusal naming what the key takes."""
+    """The argument read the way the key's type needs, or a refusal naming what the key takes.
+
+    A decoded string holding a lone UTF-16 surrogate is refused here, before any size check or write: see
+    lone_surrogate().
+    """
+    value = read_value(key, item, text)
+    bad = lone_surrogate(value)
+    if bad is not None:
+        sys.exit(f"{key} takes {item.get('type')}, and a string in it holds the lone surrogate U+{ord(bad):04X}: "
+                 f"a JSON \\uXXXX escape for half a pair. config.json is written as UTF-8, which cannot encode "
+                 f"one, so the value could not be saved; write the whole character instead. Nothing was "
+                 f"written or pushed.")
+    return value
+
+
+def lone_surrogate(value):
+    """The first lone UTF-16 surrogate in a decoded JSON value, or None.
+
+    json.loads() takes a \\uXXXX escape for half a surrogate pair (``"\\ud800"``) and hands back a Python
+    string holding that code point on its own. config.json is written as UTF-8 with ensure_ascii=False, and
+    UTF-8 cannot encode a lone surrogate: such a value ended cmd_set() in a UnicodeEncodeError traceback from
+    the 64 KB size check, exit 1, rather than a refusal - and the file was read as UTF-8 by the launcher too,
+    so no byte sequence could have carried it. JSON's own paired escapes (``"\\ud83d\\ude00"``) decode to one
+    astral character and are kept.
+    """
+    if isinstance(value, str):
+        for ch in value:
+            if 0xD800 <= ord(ch) <= 0xDFFF:
+                return ch
+        return None
+    if isinstance(value, list):
+        for entry in value:
+            bad = lone_surrogate(entry)
+            if bad is not None:
+                return bad
+        return None
+    if isinstance(value, dict):
+        for name, entry in value.items():
+            bad = lone_surrogate(name)
+            if bad is None:
+                bad = lone_surrogate(entry)
+            if bad is not None:
+                return bad
+    return None
+
+
+def read_value(key, item, text):
+    """value_as()'s reading of the value for its type, before the UTF-8 check on the result."""
     kind = declared_kind(item)
     if kind == "config-only":
         sys.exit(f"{key} is only read from config.xml, not from a theme, so a theme push cannot set it")
@@ -944,8 +994,10 @@ def value_as(key, item, text):
                 sys.exit(f"{key} takes YYYY-MM-DD or nothing, and {problem}. Festival.parse() turns the whole "
                          f"festival skin off for a date it cannot read. Nothing was written or pushed.")
         # Festival.parse(): Java trim() (characters up to U+0020), lowercase, then length() in UTF-16 units.
+        # surrogatepass counts a lone surrogate as the one unit Java's length() would; value_as() refuses it
+        # afterwards, and without it this count ended the run in a UnicodeEncodeError traceback.
         if key in ("festival", "seasonal_skin") and len(
-                java_trim(value).lower().encode("utf-16-le")) // 2 > 40:
+                java_trim(value).lower().encode("utf-16-le", "surrogatepass")) // 2 > 40:
             sys.exit(f"{key} takes a name of at most 40 characters, and {value!r} is longer. Festival.parse() "
                      f"returns no skin for a longer name, so the festival would be off. Nothing was written or "
                      f"pushed.")
