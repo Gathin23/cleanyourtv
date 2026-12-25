@@ -62,7 +62,7 @@ RUNWAY_AIRPORT="${RUNWAY_AIRPORT:-}"
 tv() { "$PY" -I tv.py "$@"; }
 
 # Checked before anything reaches the TV.
-[[ "$IDLE_MINUTES" =~ ^[0-9]+$ ]] && [ "$IDLE_MINUTES" -le 1440 ] || { echo "IDLE_MINUTES takes 1 to 1440" >&2; exit 1; }
+[[ "$IDLE_MINUTES" =~ ^[0-9]+$ ]] && [ "$IDLE_MINUTES" -le 1440 ] || { echo "IDLE_MINUTES takes 0 to 1440 (0 keeps the TV's own idle timeout)" >&2; exit 1; }
 # Base 10: bash reads 08 and 09 as bad octal and the timeout was never set.
 IDLE_MINUTES=$((10#$IDLE_MINUTES))
 if [ -n "$LAT$LON" ]; then

@@ -35,7 +35,7 @@ $before = '/data/local/tmp/cyt-screensaver-before'
 $types = '^\.(jpg|jpeg|png|webp|mp4)$'
 function Tv([string]$cmd) { & $py -I tv.py $cmd; if ($LASTEXITCODE) { throw "tv.py failed: $cmd" } }
 
-if ($IdleMinutes -lt 0 -or $IdleMinutes -gt 1440) { throw '-IdleMinutes takes 1 to 1440' }
+if ($IdleMinutes -lt 0 -or $IdleMinutes -gt 1440) { throw "-IdleMinutes takes 0 to 1440 (0 keeps the TV's own idle timeout)" }
 if ($Seconds -lt 5 -or $Seconds -gt 3600) { throw '-Seconds takes 5 to 3600' }
 if (-not ((Tv "pm path $pkg; true") -match 'package:')) { throw "the photo screensaver is not on the TV: run addons\photo-screensaver\build-and-install.ps1 first" }
 
