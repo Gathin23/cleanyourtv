@@ -4,6 +4,8 @@ package com.gathin.overhead;
 final class Sample {
     String hex = "", callsign = "", reg = "", type = "", desc = "";
     double lat, lon;
+    /** A helicopter (see {@link Rotorcraft}). */
+    boolean heli;
     /** On the ground (alt_baro "ground"). */
     boolean ground;
     /** Barometric altitude, else geometric; 0 on the ground; NaN when the provider gives neither. */

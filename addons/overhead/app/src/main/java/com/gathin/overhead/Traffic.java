@@ -291,6 +291,7 @@ final class Traffic {
             tr.reg = s.reg;
             tr.type = s.type;
             tr.desc = s.desc;
+            tr.heli |= s.heli;
         }
         for (Track tr : list) {
             if (!seen.contains(tr.hex) && ++tr.miss >= MISSED_POLLS) tr.gone = true;

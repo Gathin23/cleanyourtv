@@ -66,6 +66,7 @@ final class AdsbFi {
             s.reg = str(a, "r");
             s.type = type;
             s.desc = str(a, "desc");
+            s.heli = Rotorcraft.is(str(a, "category"), type);
             s.lat = lat;
             s.lon = lon;
             Object baro = a.opt("alt_baro");

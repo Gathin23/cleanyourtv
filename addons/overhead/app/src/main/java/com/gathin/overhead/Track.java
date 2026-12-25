@@ -7,6 +7,8 @@ package com.gathin.overhead;
 final class Track {
     final String hex;
     String callsign = "", reg = "", type = "", desc = "";
+    /** A helicopter; stays set once a poll has said so. */
+    boolean heli;
     /** Drawn position in screen px: the model's position plus the decaying correction. */
     float x, y;
     /** Drawn altitude, ft (smoothed like the position). */
