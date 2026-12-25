@@ -1,0 +1,42 @@
+# Kogan R98T 24-inch 12V Google TV (DVB86KG, Changhong AI PONT, osaka), Android 14, build UKNV.261015.001.
+# MediaTek mt5867. Same osaka board family as AIWA AI PONT SA (ISDB86AW), with a different product code and build.
+# Apply: TV_HOST=<tv ip> tools/disable.sh examples/kogan-r98t/debloat.txt
+# Undo:  TV_HOST=<tv ip> tools/restore.sh examples/kogan-r98t/debloat.txt com.google.android.apps.tv.launcherx
+# See README.md for USB debugging shutdown and the Home redirect.
+#
+# Tested on one set in a single session. Every active and optional package marked below was
+# disabled on that set and stayed off after a reboot. Wi-Fi reconnected and Home worked.
+#
+# Content recognition, ad services and feedback.
+tv.anoki.acr.anokiacroptin    # Anoki automatic content recognition opt-in
+com.android.adservices.api
+com.android.tv.feedbackconsent
+com.google.android.feedback
+com.google.android.partnersetup    # Includes the RLZ ping receiver
+com.homwee.store    # Changhong app store
+#
+# This set had these off. Uncomment only if you do not use the corresponding app or feature.
+# com.amazon.amazonvideo.livingroom    # Prime Video
+# com.google.android.videos    # Google TV / Play Movies
+# au.com.ninenow.ctv    # 9Now
+# au.com.tenplay    # 10
+# com.sbs.ondemand.tv    # SBS On Demand
+# com.swm.live    # 7plus
+# com.google.android.katniss    # Google Assistant
+# com.google.android.apps.mediashell    # Chromecast
+# com.homwee.mmp.screenshare    # Homwee AirPlay receiver
+# com.homwee.multiscreenshare    # Homwee Multi-Screen Share
+#
+# Keep Home and the setup wizard enabled. Setupwraith owns the saved Wi-Fi on the tested unit.
+# com.google.android.apps.tv.launcherx
+# com.google.android.tungsten.setupwraith
+#
+# Keep the updaters, phone remote, and TV middleware.
+# com.homwee.dmt.upgrade
+# com.homwee.upgrade
+# com.google.android.tv.remote.service
+# com.mediatek.wwtv.tvcenter    # Live TV
+# com.google.android.tv.inputplayer    # HDMI and AV passthrough player
+# com.mediatek.tv.service
+# com.mediatek.tvinput
+# com.mediatek.autopair
