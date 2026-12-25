@@ -155,3 +155,14 @@ updates and AirPlay, and the AU streaming apps (Stan, ABC iview, SBS On Demand, 
   ramps volume smoothly over HDMI eARC; a cold hold still moves one step.
 - Power button IR behaviour and missing CPU % in `show_stats` on `rtd6748` are in
   `docs/TROUBLESHOOTING.md`.
+
+## TCL 65C655 Pro (Turkey)
+
+A **TCL 65C655 Pro** on the same `G10_4K_GB` build, `STT2.230203.001` incremental AS50, on Wi-Fi. What it ran and what
+it kept is in the header of `debloat.txt`. The packages went in small batches on 2026-12-24, with one reboot before
+the launcher was installed and one after; the disabled packages, Home and Wi-Fi held both times.
+
+- **The same name is sold on two platforms.** The 65C655 Pro in `examples/tcl-55c725/` is a `G03_4K_GB` set on
+  Android 11; this one is `G10_4K_GB` on Android 12. Check `ro.product.name` before picking a list.
+- **Wi-Fi:** the saved network belonged to `android.uid.system`, as on the 55C655 and unlike the 55T7B, so setupwraith
+  and launcherx went in one run with no re-join.
