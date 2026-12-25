@@ -181,3 +181,32 @@ Applied 2026-11-22 and re-checked live on 2026-11-29: every line of the list was
 nothing had re-enabled itself at boot, the HDMI and tuner input services were still served, and the
 JointSpace/Ambilight control API answered on port 1926. The owner reports the physical remote
 (Volume repeat, Home, Sources) working normally.
+
+## Live TV on the 55PUS7503/12: channel logos, guide and clock
+
+Seen in Spain on the first unit, the 55PUS7503/12, software version `TPM171E_R.107.001.143.000`, with an aerial.
+None of it looks related to the debloat, and it has not been checked on the other units.
+
+**Missing or outdated channel logos.** `com.example.tvcontentprovider` matches channel names against a logo
+database dated March 2021 that ships inside the app. Several channels without a logo have names that are not in
+it, though a few matching names had no logo either, which was not explained. La Séptima, a channel that did not
+exist in 2021, still showed the Atreseries logo. No download code was found in the app, so the built-in database
+appears to depend on firmware updates.
+
+Logos written by hand through Android's TV provider (`content://android.media.tv/channel/<id>/logo`, 136x104 PNG)
+stayed in place after a reboot: at boot the app only looks at channels that have no logo. The `content` command of
+this build has no `write`, so it takes a small helper run from the ADB shell, and `org.droidtv.playtv` was restarted
+afterwards to reload them. The open-source [Channel Logos](https://github.com/berkbb/tv_channel_logos) app says it
+does the same on a TPM171E set; it was not installed here. Not tested: whether the logos survive a channel rescan.
+
+**Another channel's programmes in the guide.** With guide data set to From the Internet, La Séptima listed the
+programmes of Clan, a different channel. Switching to From the Broadcaster corrected it. The setting is under TV
+Guide in the guide's Options menu; the manual also lists it under All Settings > General Settings > Advanced. The
+manual says From the Broadcaster is the default, that the TV may switch to the Internet by itself, and that
+recordings made with one source are hidden while the other is selected. With the broadcaster's data, a channel can
+stay empty until the TV has been tuned to its frequency.
+
+**Clock one hour ahead after a reboot.** With Auto clock mode on Automatic, the TV came back in `Etc/GMT-2` in
+December although the broadcast time signal said UTC+1, and the guide moved with it. Settings > Region and
+language > Clock > Auto clock mode > Country dependent, then choosing the time zone again, set `Europe/Madrid`.
+It was still right after another reboot and the next day. Why it happened was not found.
