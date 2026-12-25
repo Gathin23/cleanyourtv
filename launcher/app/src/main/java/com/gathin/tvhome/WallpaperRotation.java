@@ -82,6 +82,15 @@ final class WallpaperRotation {
         return ORDER_SEQUENTIAL.equals(order) ? next(images, previous) : pick(images, previous, random);
     }
 
+    /**
+     * Whether the wall clock holds a real time yet (MainActivity.TIME_VALID_AFTER_MS). A TV without a clock battery
+     * boots at the epoch: a rotation must neither change the picture then (the clock looks like it went back) nor
+     * save that 1970 time, or the picture changes again as soon as network time arrives.
+     */
+    static boolean clockSet(long now) {
+        return now >= MainActivity.TIME_VALID_AFTER_MS;
+    }
+
     static boolean due(long previous, long now, long interval) {
         // The minute tick is a Handler postDelayed, so it drifts by tens of milliseconds and often lands a few
         // hundred short of the interval. Compared exactly, that pass is skipped and the picture waits a whole
