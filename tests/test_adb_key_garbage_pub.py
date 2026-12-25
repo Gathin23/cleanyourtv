@@ -56,9 +56,9 @@ class AdbKeyGarbagePubTest(unittest.TestCase):
         (stub / "auth" / "keygen.py").write_text(STUB_KEYGEN)
         (stub / "auth" / "sign_pythonrsa.py").write_text(STUB_SIGNER)
 
-        # HOME points at the empty tree, so the stock ~/.android/adbkey branch cannot be taken and the
-        # user's real adb key is never read or touched by this test.
-        env = dict(os.environ, TV_HOST="127.0.0.1", HOME=str(tmp),
+        # HOME (POSIX) and USERPROFILE (Windows) point at the empty tree, so os.path.expanduser("~")
+        # never takes the stock ~/.android/adbkey branch or touches the user's real adb key.
+        env = dict(os.environ, TV_HOST="127.0.0.1", HOME=str(tmp), USERPROFILE=str(tmp),
                    PYTHONPATH=os.pathsep.join([str(tmp / "stub"), str(tools)]))
         return subprocess.run(
             [sys.executable, "-c", "import tv; s = tv.get_signer(); print(type(s).__name__)"],
