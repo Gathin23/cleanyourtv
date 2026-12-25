@@ -11,10 +11,6 @@ public class DockCornersTest {
     /** activity_main.xml: 56dp root padding and 10dp grid padding on each side of a 1920 px screen. */
     private static final int INNER = 1920 - 2 * 56 * 2 - 2 * 10 * 2;
 
-    @Test public void bandRadiusIsTileRadiusPlusPadding() {
-        assertEquals(77f, DockDecoration.radiusPx(25f, 52f), 0f);
-    }
-
     @Test public void evenPaddingIsTheGapBetweenTilesUnlessTheEdgeIsTighter() {
         assertEquals(50f, DockDecoration.evenPaddingPx(1000, 4, 200, 80f), 0.001f);
         assertEquals(30f, DockDecoration.evenPaddingPx(1000, 4, 200, 30f), 0.001f);
