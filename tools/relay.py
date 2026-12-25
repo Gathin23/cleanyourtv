@@ -173,7 +173,11 @@ def main():
     # TV_HOST=127.0.0.1 TV_PORT=15555 exported for the tools, then the relay started in that same terminal: that
     # TV_PORT is a relay's (this one's, or the one TV_HOST points at), not the TV's, and with the TV's IP given
     # the relay would forward to IP:15555.
-    env_host = split_host_port(os.environ.get("TV_HOST", ""))[0]
+    # Stripped as adb-closed.py strips it: an address copied with a space or newline around it is that
+    # address for args.tv_host above and for tv.py, so reading the exported one raw made this TV_HOST look
+    # like another machine: `TV_HOST=" 127.0.0.1 " TV_PORT=15555 relay.py <tv ip> --port 15556` passed the
+    # check below and forwarded the TV's IP to 15555, the port a relay listens on, not the TV's 5555.
+    env_host = split_host_port((os.environ.get("TV_HOST") or "").strip())[0]
     local = this_computer(args.tv_host)
     if port_from_env and (args.tv_port == args.port or (this_computer(env_host) and not local)):
         p.error(f"TV_PORT={args.tv_port} is a relay's port, set for the tools: unset TV_HOST TV_PORT in this "
