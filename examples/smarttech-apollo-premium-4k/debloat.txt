@@ -21,6 +21,14 @@
 # With launcherx left enabled, `set-home-activity` answers Success and changes nothing; the
 # stock_home_redirect route (HOME_KEY_SERVICE=1, key_filter false) worked as a stopgap, with the Google TV home
 # flashing for a moment before each redirect.
+#
+# A third unit: a Caixun-badged 65" set (Expressluck "Apollo Premium4K TV", codename marina, model
+# C65VAUG), same firmware UKNV.260528.001. The list above was applied on it with tools/disable.ps1
+# from Windows: nothing was disabled before, all eight lines went off, and all eight stayed disabled
+# after one reboot. HDMI, Wi-Fi, the remote, Netflix and Chromecast were then tried and worked. The
+# launcher was not tried on this set - its owner uses Projectivy Launcher - so no setupwraith or Home
+# result comes from it. YouTube TV, YouTube Music, Prime Video and Play Games were already off there
+# before the list, which does not touch them.
 
 # ACR: reports what is on screen, HDMI inputs included, for ad targeting
 tv.anoki.acr.anokiacroptin
