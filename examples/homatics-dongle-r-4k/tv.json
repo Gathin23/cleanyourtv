@@ -1,0 +1,6 @@
+{
+  "tv": "Homatics Dongle R 4K (Telly, SEI Robotics SEI700DHM, device YQB, Amlogic S905Y4)",
+  "os": "Android TV 14",
+  "brand": "Homatics",
+  "notes": "Telly-bundled Dongle R 4K: 14 packages disabled for telemetry and feedback, ad services, recommendation rows, SEI partner auto-install, setup leftovers, printing, calendar sync, Starz and Vudu; every other installed app and service kept, including AirCast/AirPlay, Chromecast, Assistant, phone remote, ambient screensaver, Telly ECP Server and firmware updates; stock Android TV launcher replaced by CleanYourTV (working six-app dock config.json included, no Inputs pill) and recovered after reboot; `pm disable-user` works; the NES core service HOME-app uninstaller is gated off on SEI700DHM; reboot-checked; used for five days"
+}
