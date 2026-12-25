@@ -10,7 +10,9 @@ What `table_rows` answers, exactly (the schema every caller relies on):
 - the first table whose header line starts with `header_start`; a page may hold several tables
   (docs/switches.md has one per section) and each caller names the one it wants;
 - the `|---|---|` separator line under the header is skipped;
-- a row is every later line that starts with `|`, split on `" | "` with the cells stripped;
+- a row is every later line that starts with `|`, its cells split on the pipe that has a space on
+  both sides and stripped; a cell left empty between two of those pipes (`| a | | c |`) comes back
+  as `""` in its own column, and a row written without the spaces (`|a|b|`) is one cell;
 - the table ends at the first line that does not start with `|` once rows have been read, so prose
   under the table is left alone and a second table in the same text is not this one.
 
@@ -41,8 +43,22 @@ def table_rows(text, header_start):
                 continue
             if re.match(r"^\|[\s:|-]+\|\s*$", line):
                 continue
-            rows.append([c.strip() for c in line.strip().strip("|").split(" | ")])
+            rows.append(row_cells(line))
     return rows
+
+
+def row_cells(line):
+    """The cells of one table row, with an empty cell keeping its column.
+
+    A cell left empty (`| a | | c |`, as README.md's brand grid and several device notes and
+    examples READMEs write it) used to be read as a stray pipe in its neighbour: splitting on
+    `" | "` turns that row into `["a", "| c"]`, two cells for three columns, and every cell
+    after the gap lands one column to the left. The separator is a pipe with a space on both
+    sides, so the split is on that pipe alone and the cell between two of them is `""`. A row
+    without the spaces (`|a|b|`) stays one cell, which callers rely on.
+    """
+    inner = line.strip().strip("|")
+    return [c.strip() for c in re.split(r"(?<=\s)\|(?=\s)", inner)]
 
 
 def img_src(cell):
