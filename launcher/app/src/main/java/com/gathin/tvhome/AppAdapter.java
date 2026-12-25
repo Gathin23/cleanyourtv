@@ -374,7 +374,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     }
 
     /** The largest a banner is ever drawn, against its tile: the focus zoom times the banner's own (see Holder). */
-    private static final float BANNER_ZOOM = FOCUS_SCALE * 1.035f;
+    private static final float BANNER_ZOOM = 1.12f * 1.035f;
 
     /**
      * The size to keep a banner at, or null to keep it as it is: an app may ship one several times its tile's size

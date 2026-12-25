@@ -58,33 +58,6 @@ The reference launcher works smoothly when built with application ID `com.coocaa
    ```
 4. Remote Home key will now cleanly open CleanYourTV launcher.
 
-### Keeping CleanYourTV in Front Across Reboots (Coocaa OS)
-
-Coocaa OS's `NormalMode` launches `com.tianci.movieplatform/...ProjectorHomeActivity` at boot and clears `enabled_accessibility_services` on reboot. To keep `HomeKeyService` active and redirect back to `com.coocaa.tvhome` without root:
-
-1. Grant `WRITE_SECURE_SETTINGS` once over ADB:
-   ```bash
-   tools/tv.py 'pm grant com.coocaa.tvhome android.permission.WRITE_SECURE_SETTINGS'
-   ```
-2. Add the following to `/sdcard/Android/data/com.coocaa.tvhome/files/config.json` (or `config.xml`):
-   ```json
-   {
-     "stock_home_redirect": "com.tianci.movieplatform",
-     "power_on_home_always": true,
-     "restore_key_services": true
-   }
-   ```
-
-## Optional Non-Root Tweaks (1 GB RAM)
-
-On this ~823 MB usable RAM board, keeping background cache tight helps avoid ZRAM thrashing and software Bluetooth A2DP dropouts:
-
-```bash
-tools/tv.py 'settings put global activity_manager_constants max_cached_processes=4'
-tools/tv.py 'settings put global ble_scan_always_enabled 0'
-tools/tv.py 'dumpsys deviceidle whitelist +com.android.bluetooth'
-```
-
 ### Undo Launcher Handover
 
 To restore the stock Coocaa launcher:

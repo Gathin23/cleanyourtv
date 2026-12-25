@@ -60,9 +60,10 @@ tv.fun.tvupgrade                 # BestV upgrader; can re-install com.bestv.ott
 com.tpv.xmic.ota                 # TPV board OTA; INSTALL_PACKAGES + WRITE_SECURE_SETTINGS
 
 # The store and the preloaded grid apps the owner did not want
-tv.fun.appstore                  # 电视应用商店 / app store; INSTALL_PACKAGES + DELETE_PACKAGES
-tv.fun.children                  # 儿童乐园 / children's zone
-com.shafa.market                 # 沙发管家, a third-party TV app store
+# Not yet reboot-checked (applied after the reboot): uncomment once they hold across one.
+# tv.fun.appstore                  # 电视应用商店 / app store; INSTALL_PACKAGES + DELETE_PACKAGES
+# tv.fun.children                  # 儿童乐园 / children's zone
+# com.shafa.market                 # 沙发管家, a third-party TV app store
 
 # Stock launcher - apply this line only after the new launcher is installed and is Home
 com.bestv.ott                    # 百视通 / BestV home
