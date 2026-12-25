@@ -46,7 +46,9 @@ Run from the repository root: python3 -m unittest discover -s tests -v
 import re
 import tempfile
 import unittest
+from functools import lru_cache
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -312,6 +314,7 @@ def importable_files():
         yield path
 
 
+@lru_cache(maxsize=None)
 def resolve_in_repo(token, root=None):
     """The script sources a documented path could name, from the repository root.
 
@@ -322,6 +325,10 @@ def resolve_in_repo(token, root=None):
     The skip list is read against the path inside the checkout, not against the absolute path: CI
     checks the repository out under `/home/runner/work/...`, where an ancestor folder is called `work`
     and every file would otherwise be pruned as a person's own note.
+
+    The answer is cached because the two walks over the tree ask the same bare names again and again -
+    each one is a full `rglob`, and without the cache this module takes over a minute on a checkout
+    with a few thousand files (#5220). Callers read the list; nothing here mutates it.
     """
     root = ROOT if root is None else root
     cleaned = token.replace("\\", "/").lstrip("./")
@@ -527,6 +534,44 @@ class ProblemReaderTest(unittest.TestCase):
             (root / "work" / "notes" / "disable.ps1").write_text("# a note, not the script\n", encoding="utf-8")
             self.assertEqual(1, len(resolve_in_repo("disable.ps1", root=root)))
             self.assertEqual([], resolve_in_repo("no-such-script.ps1", root=root))
+
+
+class ResolveCacheTest(unittest.TestCase):
+    """One walk per bare name: the tree walk is what a run of this module spends its time on (#5220)."""
+
+    def test_the_same_bare_name_is_walked_once(self):
+        with tempfile.TemporaryDirectory() as parent:
+            root = Path(parent)
+            (root / "tools").mkdir()
+            (root / "tools" / "disable.ps1").write_text("param([string]$List)\n", encoding="utf-8")
+            resolve_in_repo.cache_clear()
+            walks, original = [], Path.rglob
+
+            def counting(self, pattern, *args, **kwargs):
+                walks.append(pattern)
+                return original(self, pattern, *args, **kwargs)
+
+            try:
+                with mock.patch.object(Path, "rglob", counting):
+                    first = resolve_in_repo("disable.ps1", root=root)
+                    second = resolve_in_repo("disable.ps1", root=root)
+            finally:
+                resolve_in_repo.cache_clear()
+            self.assertEqual(1, len(first))
+            self.assertEqual(first, second)
+            self.assertEqual(1, len(walks), f"a bare name was walked {len(walks)} times")
+
+    def test_two_roots_do_not_answer_for_each_other(self):
+        # The cache is keyed by the root as well as the name: a test that builds its own tree in a
+        # temporary folder must not be handed the answer for the checkout, or the other way round.
+        with tempfile.TemporaryDirectory() as parent:
+            roots = [Path(parent) / name for name in ("a", "b")]
+            for root in roots:
+                (root / "tools").mkdir(parents=True)
+            (roots[0] / "tools" / "disable.ps1").write_text("first\n", encoding="utf-8")
+            (roots[1] / "tools" / "disable.ps1").write_text("second\n", encoding="utf-8")
+            self.assertEqual(["first\n"], resolve_in_repo("disable.ps1", root=roots[0]))
+            self.assertEqual(["second\n"], resolve_in_repo("disable.ps1", root=roots[1]))
 
 
 if __name__ == "__main__":
