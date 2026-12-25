@@ -136,7 +136,7 @@ class KeysTableDefaultsTest(unittest.TestCase):
                          "a row's stated default and config.xml disagree; a theme author follows the row")
 
     def test_the_table_is_read(self):
-        # A walk that read nothing would pass the test above: the section states 60 defaults today.
+        # A walk that read nothing would pass the test above: most rows of the section state a default.
         read = rows_with_defaults((ROOT / README).read_text(encoding="utf-8"))
         self.assertGreaterEqual(len(read), 50, f"only {len(read)} rows state a default; the sweep is not reading the table")
         defaults = config_defaults((ROOT / CONFIG_XML).read_text(encoding="utf-8"),

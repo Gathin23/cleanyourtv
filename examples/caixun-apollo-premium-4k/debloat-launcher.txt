@@ -1,0 +1,17 @@
+# Caixun Apollo Premium 4K (Expressluck marina, MediaTek m7332), Google TV on Android 11, firmware RTMA.250416.060
+# For the launcher takeover: apply debloat.txt first.
+# Stock launcher: com.google.android.apps.tv.launcherx (disabled by launcher/build-and-install.sh, not here).
+#
+# Check first: `tools/tv.py "dumpsys wifi | grep -o 'cname=[^ ]*'"`. This unit read android.uid.system:1000,
+# so the Wi-Fi network survived; tools/disable.sh skips setupwraith when the network belongs to it.
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/caixun-apollo-premium-4k/debloat-launcher.txt
+#          TV_HOST=<tv ip> STOCK_LAUNCHER=com.google.android.apps.tv.launcherx launcher/build-and-install.sh
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/caixun-apollo-premium-4k/debloat-launcher.txt com.google.android.apps.tv.launcherx
+#
+# Status: applied 2026-12-16 after debloat.txt, then the launcher; after a reboot Home resolves to com.gathin.tvhome
+# (mFocusedApp), no recovery screen, Wi-Fi and ADB back on their own. Phone casting and the remote's app buttons
+# were not tested yet on this unit.
+
+# Google TV setup wizard: its RecoveryActivity takes Home once launcherx is disabled. It can own the saved Wi-Fi
+# (check cname above first), and on Google TV casting can stop without it (the Smarttech Onvo unit kept casting).
+com.google.android.tungsten.setupwraith

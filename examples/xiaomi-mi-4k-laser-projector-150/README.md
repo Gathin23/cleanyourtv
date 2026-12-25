@@ -9,6 +9,12 @@ The debloat list was applied in small batches on 30 November 2026 and lived with
 again on 2 December 2026. Home, Wi-Fi, HDMI picture, autofocus, manual keystone and the physical remote's Home
 and Back buttons worked, and nothing re-enabled itself across reboots.
 
+A second unit, a Xiaomi Mijia 4K projector on the older build `PQ3B.190705.003.2978`, ran the list from
+27 November 2026 for three weeks with nothing re-enabled. Its saved Wi-Fi belongs to `android.uid.system`, not
+setupwraith. It also had Projectivy Launcher's accessibility service catching the Home key, which has to be
+switched off before the launcher handover. The extra packages it disabled, `com.fengmi.autofocustest` among
+them, are commented out at the end of `debloat.txt`.
+
 ## Apply, launcher handover and undo
 
 Apply the packages first. The stock launcher is deliberately not an active line in the list:

@@ -48,6 +48,9 @@ if ($Rest -and $Rest.Count -gt 0) {
 }
 $ErrorActionPreference = 'Stop'
 $OutputEncoding = New-Object System.Text.UTF8Encoding $false
+# Trimmed as tv.py strips TV_HOST: a copied address may keep a space around it, and a value that is only
+# spaces is the empty address the check below answers with 2 - handed to tv.py, it stopped with its own 1.
+$TvHost = "$TvHost".Trim()
 if (-not $TvHost) {
     # The same status theme.sh answers, for the same reason: a missing address is a run that never started, not
     # a theme that could not be pushed, and 1 is what the header keeps for the push that ran and failed.

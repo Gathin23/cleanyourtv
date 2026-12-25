@@ -16,6 +16,23 @@
 # Live TV's Up-key info panel needs it), Netflix and Prime Video (kept by choice), plus the extras for the 43T69C at
 # the end, for three days and three reboots with the Clean Your TV launcher as Home. No com.tcl.hotelmenu, OSN+,
 # Disney+ MEA, iQIYI or Spotify on it. Remote buttons, the standby LED and the Display & Sound panel: README.md.
+# Fifth unit: TCL 43P7LS (2026), Australia, product G10_4K_GB_NF_32BIT (32-bit build, 1.8 GB),
+# Realtek rtd6748, STT2.230203.001 incremental AS50, software V8-R75PT01-LF1V545, on Wi-Fi with an
+# HDMI ARC/eARC speaker. Same factory state. Its own 29-package list, lived with for two days
+# (2026-12-10 to 2026-12-12) across multiple reboots with the Clean Your TV launcher as Home, was
+# the shared packages above that apply to this set plus the AU extras at the end (including
+# com.tcl.UpdatePeripheral, com.tcl.miracast, com.tcl.magiconnectfree and com.tcl.gamebar, already
+# commented above for earlier units). com.tcl.ttvs, Netflix and the AU streaming apps were kept by
+# choice. Nothing was re-enabled by firmware. setupwraith owned the saved Wi-Fi network, so forget
+# and re-join Wi-Fi in Settings before disabling it, as on the 55T7B. Remote buttons
+# (BT_RC833A_B2), HomeKeyService and volume notes: README.md.
+# Also: TCL 65C655 Pro, Turkey, same G10_4K_GB build (STT2.230203.001, incremental AS50), on Wi-Fi. Not the 65C655 Pro
+# in tcl-55c725/, which is a G03 set on Android 11: match the product, not the name. It ran everything above except
+# ttvs (firmware updater), partnercustomizer, interactive, gtvpai, T-Solo, Netflix, Prime Video and Google TV / Play
+# Movies (kept by choice), plus printspooler, the calendar sync adapter, onetimeinitializer, Play Games and the extra
+# for the 65C655 Pro at the end. No com.tcl.hotelmenu, OSN+, Disney+ MEA or Spotify on it.
+# Status, 65C655 Pro: applied 2026-12-24, two reboots that evening, the second with the Clean Your TV launcher as Home;
+# the packages stayed disabled, and Home and Wi-Fi came back on their own. Notes: README.md.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-55p7k/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-55p7k/debloat.txt com.google.android.apps.tv.launcherx
@@ -101,3 +118,13 @@ com.google.android.play.games          # Play Games
 # com.google.android.youtube.tv        # YouTube; that unit uses SmartTube, with the remote's YouTube key mapped to it
 # com.tcl.airplay2                     # AirPlay
 # com.realtek.airplay2                 # AirPlay receiver (Realtek)
+
+# Extras, disabled on the 43P7LS unit (Australia); left commented here, as they are features some households use
+# com.tcl.useragreement                # TCL end-user agreement screens, only needed during setup
+# com.tcl.ui_mediaCenter               # USB media player
+# com.google.android.marvin.talkback   # re-enable if you need the screen reader
+# com.google.android.apps.tv.dreamx    # stock Ambient Mode screensaver; switch screensaver_components
+#                                      # to com.gathin.tvhome/.ClockDream first
+
+# Extra, disabled on the 65C655 Pro unit (Turkey); left commented here, as some households use it
+# tv.wuaki.apptv                       # Rakuten TV

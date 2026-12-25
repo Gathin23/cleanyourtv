@@ -82,6 +82,9 @@ usage and turns them into keycodes, so map them by keycode (scancode entries wou
 | (app button) | 4141 | does nothing | left unmapped |
 | Mic | 84 (`KEYCODE_SEARCH`) | with katniss off, opens the Play Store search | |
 
+An infrared remote on this same build sends a scancode of its own for each button, colour buttons included: see
+[Twelfth unit](#twelfth-unit-55q6c-infrared-remote).
+
 The YouTube button sends 190 here. The G09 list maps 4065 for its YouTube button, so check yours. Re-pass both
 `*_KEY_SERVICE=1` flags on every reinstall: a reinstall drops the services from the accessibility list.
 
@@ -799,3 +802,58 @@ come back black, so an on-TV ambilight grabber (Hyperion) cannot see what the TV
 - Checked by the owner: HDMI 1 from the dock tile, the gear key, a held Volume+, and the reboot. Casting, AirPlay,
   voice and the tuner were off or absent, so they were not tested.
 - Reported by @bozzomasterflash in [#2613](https://github.com/Gathin23/cleanyourtv/issues/2613).
+
+## Twelfth unit: 55Q6C, infrared remote
+
+One owner's 55Q6C (retail model supplied by the owner) on the same pair as the Q7C above: `G08_4K_GB`,
+`UTT2.250416.001 AU02`, `ro.software.version_id` `V8-T653T01-LF1V643`, Android 14. Read on 2026-12-07, with launcherx
+and setupwraith enabled. This section is only about the remote, and nothing was added to `debloat.txt`.
+
+### Scancodes
+
+The TV reads this remote as `MTK Smart TV IR Receiver`. Each button has **its own scancode**, not the shared 240 of the
+table above, so `scan:` entries in `app_keys` work. The scancodes come from `getevent -lt` over ADB and the
+keycodes from `logcat`, while the owner pressed the real buttons.
+
+| Button | Scancode | Printed by `getevent -lt` | Keycode |
+|---|---|---|---|
+| Netflix | 566 | `0236` | 4062 |
+| Prime Video | 752 | `02f0` | 4099 |
+| YouTube | 569 | `0239` | not caught in the log |
+| Media centre (`com.tcl.ui_mediaCenter`) | 485 | `KEY_FN_RIGHT_SHIFT` | 4057 |
+| TCL Channel (`com.tcl.waterfall.overseas`) | 456 | `01c8` | 4020 |
+| Guide | 365 | `KEY_EPG` | 4001 |
+| Info | 195 | `00c3` | 165 (`KEYCODE_INFO`) |
+| Red | 398 | `KEY_RED` | 183 |
+| Green | 399 | `KEY_GREEN` | 184 |
+| Yellow | 400 | `KEY_YELLOW` | 185 |
+| Blue | 401 | `KEY_BLUE` | 186 |
+| Probably the number pad (123) | 563 | `0233` | 4056 |
+| Home | 102 | `KEY_HOME` | 3 |
+
+The last guess comes from the keycode alone: 4056 is the number pad on the [55C725](../tcl-55c725/) and the 123 button on
+[tcl-g08-us-google-tv](../tcl-g08-us-google-tv/). Netflix is 566 here and 758 on the infrared remotes of the 55C725 and
+the second [43C645](../tcl-43c645/), so read yours before copying an entry.
+
+### A colour button that opens HDMI 1
+
+```json
+{
+  "key_filter": true,
+  "app_keys": ["scan:398:input:com.tcl.tvinput/.TvPassThroughService/HW15"]
+}
+```
+
+With `HomeKeyService` enabled, the red button switched to HDMI 1 on the real remote. `HW15` is `hdmi_port=1` in
+`dumpsys tv_input` on this set; read the id on yours. `scan:566:ignore` made the Netflix button do nothing.
+
+A mapped button loses its usual job inside apps too (teletext, a player's colour shortcuts).
+
+### Test limits
+
+- One set, one remote, one session, no reboot check of these entries. Only red and Netflix were remapped; the other
+  scancodes were read, not mapped.
+- The two entries were tried on a personal build of the launcher that writes them from its settings page. Its
+  `app_keys` handling was this repo's as of 7 December (`65397b9b`).
+- Held volume was not checked with `key_filter` on. Other units here differ on it, so try yours
+  (`docs/devices/tcl-55p71b-g09-key-repeat.md`).

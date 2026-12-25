@@ -118,9 +118,9 @@ final class WallpaperPlayer {
                 root.setBackground(null);
                 displayed = first.getName();
                 showCaption(false);
-                if (!displayed.equals(previous)) {
-                    preferences.edit().putString("image", displayed)
-                            .putLong("changed", System.currentTimeMillis()).apply();
+                long now = System.currentTimeMillis();
+                if (!displayed.equals(previous) && WallpaperRotation.clockSet(now)) {
+                    preferences.edit().putString("image", displayed).putLong("changed", now).apply();
                 }
                 return;
             }
@@ -169,6 +169,9 @@ final class WallpaperPlayer {
 
     void update() {
         if (!active || closed || loading || files.isEmpty()) return;
+        // Before network time arrives a TV without a clock battery reads 1970: changing now would flip the picture
+        // at boot and again once the clock is set. The picture from showFirst stays until the time is real.
+        if (!WallpaperRotation.clockSet(System.currentTimeMillis()) && !displayed.isEmpty()) return;
         String previous = preferences.getString("image", "");
         // A picture outside the time of day's group (the group changed) is replaced at once, not after the interval.
         List<File> playable = playable();
@@ -197,9 +200,9 @@ final class WallpaperPlayer {
                 show(bitmap);
                 displayed = next.getName();
                 showCaption(true);
-                if (!displayed.equals(previous) || changed == 0) {
-                    preferences.edit().putString("image", displayed)
-                            .putLong("changed", System.currentTimeMillis()).apply();
+                long now = System.currentTimeMillis();
+                if ((!displayed.equals(previous) || changed == 0) && WallpaperRotation.clockSet(now)) {
+                    preferences.edit().putString("image", displayed).putLong("changed", now).apply();
                 }
             });
         });
@@ -298,7 +301,11 @@ final class WallpaperPlayer {
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inJustDecodeBounds = true;
             BitmapFactory.decodeFile(file.getPath(), options);
-            int width = options.outWidth, height = options.outHeight;
+            int degrees = WallpaperOrientation.degrees(file);
+            // A sideways-tagged photo is measured as it will stand once turned upright.
+            boolean sideways = WallpaperOrientation.sideways(degrees);
+            int width = sideways ? options.outHeight : options.outWidth;
+            int height = sideways ? options.outWidth : options.outHeight;
             if (width <= 0 || height <= 0) return null;
             int sample = WallpaperSize.sampleSize(width, height, this.width, this.height);
             if (!WallpaperSize.accepted(width / sample, height / sample)) return null;
@@ -318,6 +325,14 @@ final class WallpaperPlayer {
             options.inMutable = dimColor != 0;
             Bitmap decoded = BitmapFactory.decodeFile(file.getPath(), options);
             if (decoded == null) return null;
+            if (degrees != 0) {
+                decoded = WallpaperOrientation.apply(decoded, degrees);
+                if (dimColor != 0 && !decoded.isMutable()) {
+                    Bitmap mutable = decoded.copy(decoded.getConfig(), true);
+                    decoded.recycle();
+                    decoded = mutable;
+                }
+            }
             if (dimColor != 0) new Canvas(decoded).drawColor(dimColor);
             // One copy in GPU memory instead of a software bitmap plus its texture; the decode stays off the UI
             // thread for rotations, and Home's return no longer uploads 4-8 MB to the GPU.

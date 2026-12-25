@@ -131,3 +131,38 @@ every row was checked with the real remote, with launcherx disabled.
   TCL's `ShowWindowService`: `am start-foreground-service -a com.tcl.settings.SHOW_WINDOW -p com.android.tv.settings
   --es Type device_display_sound`. The gear button, Settings, Display & Sound opens it too.
 - The UI runs at 1920x1080 on the 3840x2160 panel (`wm size` shows the 1080p override from the factory).
+
+## Fifth unit: TCL 43P7LS (Australia)
+
+A **TCL 43P7LS** (2026, Australia) on product `G10_4K_GB_NF_32BIT`, Realtek `rtd6748`,
+firmware `STT2.230203.001` incremental AS50, software `V8-R75PT01-LF1V545`, Bluetooth + IR
+remote `BT_RC833A_B2`, on Wi-Fi with an HDMI ARC/eARC speaker. It ran its 29-package list
+for two days across multiple reboots with the Clean Your TV launcher as Home; Home and
+Wi-Fi held and nothing was re-enabled by firmware. `com.tcl.ttvs` was kept for firmware
+updates and AirPlay, and the AU streaming apps (Stan, ABC iview, SBS On Demand, 9Now,
+10 Play, 7plus) were left commented out for each owner to choose.
+
+- **Wi-Fi:** the saved network belonged to setupwraith, as on the 55T7B. Forgetting it and
+  joining again in Settings moved it to `com.android.tv.settings`; disabling setupwraith
+  then kept Wi-Fi and ADB up across reboots.
+- **Screensaver:** before disabling `com.google.android.apps.tv.dreamx`, switch
+  `screensaver_components` to `com.gathin.tvhome/.ClockDream`.
+- **Remote:** Netflix 4062, YouTube 4065, Prime Video 4099, Disney+ 4141, Stan 4136,
+  TCL Channel 4020, Settings gear 83, checked on the real remote against
+  `/system/usr/keylayout/Generic.kl`. With `HOME_KEY_SERVICE=1`, `settings_key_keycodes: [83]`,
+  `settings_key_panel: true` and `volume_pauses_filter: true`, the gear opens the launcher
+  Quick Settings overlay inside every app, and a tap followed by a hold within 4 seconds
+  ramps volume smoothly over HDMI eARC; a cold hold still moves one step.
+- Power button IR behaviour and missing CPU % in `show_stats` on `rtd6748` are in
+  `docs/TROUBLESHOOTING.md`.
+
+## TCL 65C655 Pro (Turkey)
+
+A **TCL 65C655 Pro** on the same `G10_4K_GB` build, `STT2.230203.001` incremental AS50, on Wi-Fi. What it ran and what
+it kept is in the header of `debloat.txt`. The packages went in small batches on 2026-12-24, with one reboot before
+the launcher was installed and one after; the disabled packages, Home and Wi-Fi held both times.
+
+- **The same name is sold on two platforms.** The 65C655 Pro in `examples/tcl-55c725/` is a `G03_4K_GB` set on
+  Android 11; this one is `G10_4K_GB` on Android 12. Check `ro.product.name` before picking a list.
+- **Wi-Fi:** the saved network belonged to `android.uid.system`, as on the 55C655 and unlike the 55T7B, so setupwraith
+  and launcherx went in one run with no re-join.

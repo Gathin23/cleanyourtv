@@ -53,6 +53,54 @@ The older `com.google.android.leanbacklauncher` package was not disabled in this
 the Home checks still resolved to the new launcher. Input/TV middleware, remote and Bluetooth
 services, keyboard, Play Services, Assistant, Chromecast and firmware updates were preserved.
 
+## Second Android TV 9 unit: PI.5514 verification
+
+A further MiTV-MSSP2 (`volver`, Xiaomi), Android TV 9 / SDK 28, firmware `PI.5514 release-keys`,
+MediaTek m5621, low-RAM build, 32-inch EU retail unit (L32M6-6AEU), was set up in one session on
+2026-12-16 over Wi-Fi with no USB devices or USB Ethernet adapter. These are initial observations,
+not several days of validation. Cleanup used small device-specific batches rather than applying
+this folder's `debloat.txt` unchanged, so this report does not validate every entry in that list
+(`com.google.android.music` is not installed on this build, and `com.google.android.videos` was
+already disabled before the session).
+
+- The stock Home was `com.google.android.tvlauncher/.MainActivity`. The reference launcher 3.7,
+  built from source, was installed with `launcher/build-and-install.ps1` and became Home. After
+  reboot both the resolved Home component and the focused window were
+  `com.gathin.tvhome/.MainActivity`; the older `com.google.android.leanbacklauncher` was disabled
+  after that handover.
+- The system screensaver was pointed at `com.gathin.tvhome/.ClockDream` before
+  `com.google.android.backdrop` was disabled; the clock dream was seen on screen.
+- Disabled-package state was read back after reboot and every package listed below stayed
+  disabled. Wi-Fi and the remote continued working.
+- The launcher's Inputs menu listed HDMI 1, HDMI 2 (ARC), HDMI 3, AV and Live TV; the Live TV entry
+  started `com.mitv.livetv.nav.TurnkeyUiMainActivity` in `com.mediatek.wwtv.tvcenter`. TV Settings
+  opened `com.android.tv.settings/.MainSettings`. Live TV and HDMI screenshots came back empty as
+  noted above. No antenna, cable or AV/HDMI source was connected, so tuner and HDMI playback were
+  not verified.
+- With the physical remote, Home, Input/Source, volume (tap and hold) and the remote's app buttons
+  worked; apps from the dock and grid launched. Assistant (`com.google.android.katniss`), Chromecast
+  (`com.google.android.apps.mediashell`), the phone remote (`com.google.android.tv.remote.service`),
+  the firmware updater (`com.xiaomi.mitv.updateservice`), Play Store (`com.android.vending`),
+  Play Services and Gboard stayed enabled. Play Games was disabled on this unit by the owner's
+  choice, and the Play Store still opened.
+
+### Packages observed disabled after reboot
+
+| Purpose in this session | Disabled packages |
+|---|---|
+| Xiaomi analytics and statistics | `com.miui.tv.analytics`, `com.xiaomi.statistic` |
+| Feedback and bug reports | `com.google.android.feedback`, `com.google.android.tv.bugreportsender` |
+| PatchWall, promoted web content and partner auto-installs | `com.mitv.tvhome.atv`, `com.xm.webcontent`, `android.autoinstalls.config.xiaomi.amelie` |
+| Recommendation services and floating overlay | `com.google.android.tvrecommendations`, `com.google.android.leanbacklauncher.recommendations`, `com.xiaomi.floatingframe` |
+| Cleaner, print service and unused preloads | `com.xiaomi.mitv.tvmanager`, `com.android.printspooler`, `com.xiaomi.mimusic2`, `com.mitv.gallery`, `com.mitv.videoplayer`, `com.xiaomi.mitv.mediaexplorer`, `com.google.android.play.games` |
+| Bundled WebView shell browser | `org.chromium.webview_shell` |
+| Legacy launcher, after the reference launcher was Home | `com.google.android.leanbacklauncher` |
+| Google Backdrop, after the screensaver switch | `com.google.android.backdrop` |
+| Stock launcher, disabled by `launcher/build-and-install.ps1` after the handover | `com.google.android.tvlauncher` |
+
+`com.google.android.videos` was already disabled before the session and remained disabled.
+Longer-term stability and recovery by actually running a full restore remain unverified.
+
 ## Live TV: channel buttons only work on a tuner picked in Xiaomi's source menu
 
 Seen on a second unit, Android TV 11, firmware `RTT2.211214.001.933`, Italy, with the real remote. That unit
