@@ -116,6 +116,15 @@ def address_problem(word):
     if "/" in word:
         return ("that is a path, not the TV's address: give the IP (or IP:port) alone, without the / or "
                 "the page it opens, e.g.  tools/venv/bin/python -I tools/relay.py <tv ip>")
+    # A bracketed IPv6 address has to close its bracket, and only `:port` may follow it: the relay started
+    # for `[fe80::1` and printed "-> [fe80::1:5555", and `[fe80::1]x:5877` lost both the x and the port and
+    # forwarded to 5555. Both are arguments this script cannot use, reported the way the URL and the path
+    # above are. adb-closed.py and philips-api.py name the same two shapes (#4377, #4385).
+    if word.startswith("["):
+        end = word.find("]")
+        if end == -1 or (word[end + 1:] and not word[end + 1:].startswith(":")):
+            return ("that is not the TV's address: an IPv6 address goes in brackets, closed, with only "
+                    "a port after them, e.g.  tools/venv/bin/python -I tools/relay.py [2001:db8::1]:5555")
     return None
 
 

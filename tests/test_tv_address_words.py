@@ -18,7 +18,8 @@ answers 2, the status tv.py keeps for a run refused before anything ran on the T
 tools/manage.py reads as "nothing was asked of the TV" rather than a command the TV refused.
 
 What this file pins: those four command lines, the address shapes that must still be taken as they are
-(the IPv6 in brackets, a host name, IP:port), and the two refusals that already named their own
+(the IPv6 in brackets, a host name, IP:port), the bracketed IPv6 shapes tools/adb-closed.py and
+tools/philips-api.py already refuse (#4377, #4385), and the two refusals that already named their own
 mistake and keep their own words and status.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
@@ -149,6 +150,39 @@ class AddressShapesTest(unittest.TestCase):
     def test_an_endpoint_port_still_beats_tv_port(self):
         tv = load_tv({"TV_HOST": "tv.example:39482", "TV_PORT": "15555"})
         self.assertEqual(("tv.example", 39482), (tv.HOST, tv.PORT))
+
+
+class BracketShapesTest(unittest.TestCase):
+    """A bracketed IPv6 address must close its bracket, with only `:port` after it (#4377, #4385)."""
+
+    def test_an_open_bracket_is_named_before_the_lookup(self):
+        # Before: `[fe80::1` went to the lookup as a host name named with the bracket, and the run said
+        # "could not reach [fe80::1:5555 ([Errno -2] Name or service not known). Is the TV on and on this
+        # network?", blaming the TV for an address that was typed wrong.
+        printed, status = refusal(self, "[fe80::1")
+        self.assertIn("TV_HOST='[fe80::1'", printed)
+        self.assertIn("an IPv6 address goes in brackets, closed, with only a port after them", printed)
+        self.assertNotIn("could not reach", printed)
+        self.assertNotIn("Is the TV on", printed)
+        self.assertEqual(2, status)
+
+    def test_text_after_the_closing_bracket_is_named(self):
+        # Before: split_host_port() dropped the x and the port, so `[fe80::1]x:5877` asked fe80::1 on 5555.
+        for host in ("[fe80::1]x", "[fe80::1]x:5877", "[fe80::1]5877"):
+            with self.subTest(host=host):
+                printed, status = refusal(self, host)
+                self.assertIn("an IPv6 address goes in brackets, closed, with only a port after them",
+                              printed)
+                self.assertNotIn("could not reach", printed)
+                self.assertEqual(2, status)
+
+    def test_a_closed_bracketed_address_is_still_taken(self):
+        for host, expected in (("[fe80::1]", ("fe80::1", 5555)),
+                               ("[fe80::1]:5555", ("fe80::1", 5555)),
+                               ("[2001:db8::1]:5877", ("2001:db8::1", 5877))):
+            with self.subTest(host=host):
+                tv = load_tv({"TV_HOST": host})
+                self.assertEqual(expected, (tv.HOST, tv.PORT))
 
 
 class UnchangedRefusalsTest(unittest.TestCase):
