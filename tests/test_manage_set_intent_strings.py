@@ -27,9 +27,9 @@ openSourcePanel()/openInput() fell back while `set` said the key was written and
 ComponentName.unflattenFromString() answers null for a component with no package before its '/' or no class
 after it, so `source_panel_service` set to a bare package name was dropped from the intent without a word.
 
-The rules come from the launcher rather than a second copy in the tool: an intent action is the dotted name
-app_key_target_problem() already requires of an `action:` target, and a component is `package/.Activity` or
-`package/full.Class`, which the tests below pin against the Java lines that read both.
+The rules are the launcher's: an intent action is the dotted name app_key_target_problem() already requires of
+an `action:` target, and a component is `package/.Activity` or `package/full.Class` - the shape the Java lines
+quoted above read. Nothing here opens the Java file; the test that compared the two was dropped on merge.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """

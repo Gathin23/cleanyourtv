@@ -148,7 +148,7 @@ class SetRaceCalendarTest(unittest.TestCase):
         self.assertIn("session 2", refusal)
         self.assertIn(repr("RACE"), refusal)
 
-    def test_the_rule_is_the_one_config_race_calendar_reads(self):
+    def test_a_race_without_sessions_is_refused(self):
         self.assertIsNone(manage.race_calendar_problem(GOOD))
         self.assertIsNotNone(manage.race_calendar_problem([{"round": 1}]))
 
