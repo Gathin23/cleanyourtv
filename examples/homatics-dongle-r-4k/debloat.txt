@@ -4,15 +4,16 @@
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/homatics-dongle-r-4k/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/homatics-dongle-r-4k/debloat.txt com.google.android.tvlauncher
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
-# One session on 2026-12-19; rebooted once with the list applied, all 14 packages below stayed disabled,
-# the replacement Home came back and Wi-Fi reconnected. Not yet a multi-day soak.
+# Applied on 2026-12-19 and used for five days (marked ready 2026-12-24); rebooted once with the list
+# applied, all 14 packages below stayed disabled, the replacement Home came back and Wi-Fi reconnected.
 #
 # Stock launcher: com.google.android.tvlauncher (only other HOME claimant: Settings FallbackHome;
 # setupwraith does not claim HOME here). Install the replacement launcher first and let
 # launcher/build-and-install.sh (or launcher/build-and-install.ps1 on Windows) disable the stock launcher
 # after the new Home has started and been verified. This list leaves the stock launcher out.
 # No Live TV app and no TV inputs (HDMI output only): launcher live_tv_package is empty and show_inputs_pill
-# is false.
+# is false. The folder's config.json holds that layout with six dock slots (Netflix, Disney+, YouTube,
+# Prime Video, Hulu, Max).
 #
 # Notes from this firmware:
 # - pm disable-user --user 0 is accepted for every package below.

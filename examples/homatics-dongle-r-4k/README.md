@@ -14,10 +14,18 @@ Play Store/Services, Gboard, and the SEI/Amlogic remote, Bluetooth, HDMI and aud
 
 `pm disable-user --user 0` works on this firmware. The list leaves the stock launcher out;
 `launcher/build-and-install.sh` (or `launcher/build-and-install.ps1` on Windows) installs the CleanYourTV
-launcher, verifies it, then disables `com.google.android.tvlauncher`. One session was tested with the
-reference launcher as Home and a 6-app dock (Netflix, Disney+, YouTube, Prime Video, Hulu, Max) with the
-Inputs pill hidden (the dongle has HDMI output only). After a reboot the packages stayed disabled, the new
-Home came back, and Wi-Fi reconnected.
+launcher, verifies it, then disables `com.google.android.tvlauncher`. It was installed on 2026-12-19 and
+used for five days with the reference launcher as Home, a six-app dock (Netflix, Disney+, YouTube, Prime
+Video, Hulu, Max) and the Inputs pill hidden (the dongle has HDMI output only). After a reboot the packages
+stayed disabled, the new Home came back, and Wi-Fi reconnected.
+
+The working launcher layout is in [config.json](config.json): six columns and dock apps, an empty
+`live_tv_package`, and `show_inputs_pill` false. Push it to the launcher with:
+
+```text
+TV_HOST=<tv ip> tools/theme.sh examples/homatics-dongle-r-4k
+tools\theme.ps1 -TvHost <tv ip> examples\homatics-dongle-r-4k
+```
 
 **The NES core service does not remove this launcher.** `com.nes.coreservice` contains the
 `EvoBlackListAppsFun` HOME-app uninstaller, but its gate (`i0()` / `o0()`) only runs for `Build.PRODUCT`
