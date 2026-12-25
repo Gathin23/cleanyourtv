@@ -255,6 +255,43 @@
 # - Launcher: tvlauncher's HOME filter has priority 2 here too, so set-home-activity alone did not move Home.
 #   Projectivy's accessibility service took the Home key until tvlauncher was disabled; then HOME resolved to
 #   Projectivy on its own and its HDMI tiles appeared without setup.
+#
+# NINTH UNIT: Philips 58PUS8546/12 "The One" (France, bought in 2022), same board and build (ro.product.model
+# "2021/22 Philips UHD Android TV", PH1M_EA_9970A, RTT2.211108.001/21029, security patch 2025-10-01), so this
+# list applies. Wired Ethernet, no aerial and nothing on HDMI: live TV comes through the OQEE app. Applied on
+# 7 November 2026 in five batches with tools/disable.sh, a screenshot after each, then rebooted twice that day:
+# all 37 packages still disabled (`pm list packages -d`), Home on launcher/ and the network back on its own.
+# In daily use since then, about five weeks.
+# - Disabled from this list: candeebug, gel, usagelogger, nettvrecommender, recommendation, nettv.market,
+#   android.fitness, amazonalexa, dlna, demome, m7opapp, the five Google telemetry/setup entries, katniss,
+#   play.games, youtube.tvmusic, talkback, Netflix and Apple TV, then tvlauncher once launcher/ was Home.
+# - Disabled there beyond this list, nothing missed: android.autoinstalls.config.tpv.device, org.droidtv.nettvapps,
+#   nettv_launcherapp, leanbackcustomizer, astrahdplus, dropboxprovider, com.phorus.playfi.softap,
+#   io.mimi.sdk.service, the two ANT+ packages (com.dsi.ant.plugins.antplus, com.dsi.ant.service.socket),
+#   youtube.tvkids, Canal+ (com.canal.android.canal) and NewPipe, plus the two below that the eighth unit
+#   could not keep off.
+# - org.droidtv.fastip disabled, and on this unit the SOURCES drawer still opens on the real remote, lists TV
+#   and the HDMI inputs and stays on screen, with no crash in the log. Unlike the eighth unit; a picture on an
+#   input was not checked (nothing plugged in), so it stays in the DO NOT DISABLE block below.
+# - org.droidtv.tv.frameworklogger disabled, and it stayed disabled through both reboots, unlike the eighth unit.
+# - Kept there (owner's choice): ipcontrol, stock YouTube, Prime Video, videos, mediashell (quirk 4) and the
+#   firmware updaters. Disabled from the factory: tvrecommendations, org.droidtv.aurora,
+#   org.droidtv.freeviewplayers and 15 uk.co.freeview.* apps.
+# - disable.sh's TV-input guard held back usagelogger and demome again, as on the third, sixth and seventh
+#   units: false positives. Each was then disabled in a run of its own with TVINPUT_ALLOW=1, held through both
+#   reboots, and HDMI/SOURCES were unaffected.
+# - Idle log after the last batch (quirk 5's method, 30 s): no handleConnectAurora or connectCotextService loop.
+# - Launcher: the firmware reopens the last source at power-on. With key_filter false, power_on_home did not bring
+#   Home back on either of two restarts; power_on_home_always with HomeKeyService filtering does it every time,
+#   after a short glimpse of the last source. The trade: with HomeKeyService on, holding Volume + moved one step
+#   per press instead of ramping, as on the seventh unit (its volume_pauses_filter note applies); switching the
+#   service off gives the ramp back and boots to the last source again.
+# - The TV's clock: auto_time was 0 from the factory (the firmware sets the time itself). The TV's date was once
+#   found at 3 December 2025, cause unknown, and every HTTPS certificate was then refused: TF1+
+#   (fr.tf1.mytf1) stayed on "Il semblerait qu'une erreur soit survenue" and Private DNS resolved nothing. No
+#   disabled package was involved, and the app's log named no missing component.
+#   `settings put global auto_time 1` fixed it and has held since. If an app or DNS stops answering on this
+#   board, check `tools/tv.py date` before blaming the list.
 
 # TP Vision telemetry. org.droidtv.gel runs inside the candeebug process
 # (android:process="org.droidtv.candeebug"), so disabling candeebug alone leaves a process with
