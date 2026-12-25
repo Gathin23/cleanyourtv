@@ -62,7 +62,7 @@ have the app buttons mapped than the held volume key.
 Same build `RTM4.220307.164.8313`, Russian retail, one session. 32 packages disabled in all: 28 entries of
 the [MOOQ0 list](../../examples/xiaomi-mitv-mooq0/debloat.txt) in five batches with a screenshot after
 each, `com.xiaomi.amazon.alexa`, Netflix and Prime Video (those three were already off when the session
-began), and the stock launcher through the `launcher/build-and-install` script after the reference launcher was
+began), and the stock launcher through the `launcher/build-and-install.sh` script after the reference launcher was
 Home. Every one of them was still disabled after a reboot and a hard power-off. By the owner's choice the
 assistant (`com.google.android.katniss`) and Chromecast (`com.google.android.apps.mediashell`) went off on
 top of the mirroring/media set the 5135 unit took (header of the list); the firmware updater, the USB
