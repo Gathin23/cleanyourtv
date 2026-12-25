@@ -1,0 +1,40 @@
+# Snowa 55SSD-SMART TV-R2VM3 (device: m7332, product: m7332_eu), Android 11 (SDK 30)
+# Build: m7332_huma_snowa-userdebug 11 RP1A.200720.011 eng.nobody.20240607.113458 release-keys
+# Stock launcher: ir.huma.android.launcher | Huma ecosystem (ir.huma.*)
+# Apply: TV_HOST=<tv ip> tools/disable.sh examples/snowa-55ssd-r2vm3/debloat.txt
+# Undo:  TV_HOST=<tv ip> tools/restore.sh examples/snowa-55ssd-r2vm3/debloat.txt
+#
+# When done, turn off USB debugging in Developer options and verify the port is closed with tools/adb-closed.py.
+# Install and set the replacement launcher as Home BEFORE disabling ir.huma.android.launcher.
+# Quirk: com.android.provision/.DefaultActivity holds priority=1 for HOME even after
+# set-home-activity, so it must also be disabled for the new launcher (priority=0) to take over.
+
+# Huma ecosystem (stock UI & bloat)
+ir.huma.humastore
+ir.huma.humaplay
+ir.huma.voiceassistant
+ir.huma.taskmanager
+ir.huma.ssd.r2vm3.setup
+
+# Stock launcher (disable only after replacement launcher is installed)
+ir.huma.android.launcher
+
+# Required for Home takeover on r2vm3 (holds priority=1 for HOME)
+com.android.provision
+
+# Preinstalled bloat, demo & unused services
+by.game.binumbers
+fusion.android.tv.demo
+com.mediatek.android.leanbacklauncher.partnercustomizer
+com.android.dreams.basic
+com.android.printspooler
+com.seraphic.hbbtv.mtk
+
+# Optional (uncomment only if unused)
+# com.shatelland.namava.tv
+# ir.huma.humakeyboard        # Stock Persian keyboard - keep unless another keyboard is installed
+# com.ecloud.eairplay
+# com.ecloud.emedia
+# com.ecloud.eshare.server
+# com.kgzn.castplay
+# com.google.android.katniss
