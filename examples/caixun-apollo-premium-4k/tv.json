@@ -1,0 +1,6 @@
+{
+  "tv": "Caixun Apollo Premium 4K (Expressluck marina, MediaTek m7332)",
+  "os": "Google TV (Android 11)",
+  "brand": "Caixun",
+  "notes": "Older Android 11 firmware of the [Smarttech Apollo Premium 4K](smarttech-apollo-premium-4k/debloat.txt) board, sold as Catsun too: no ACR or ad services on it, so feedback, store demo, factory test and Play Games; streaming apps left as a commented checklist; debloat-launcher.txt disables setupwraith so the launcher can take Home; Chromecast, voice and Play Store kept"
+}
