@@ -2,6 +2,7 @@ package io.github.nickld.frigateglance;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -137,6 +138,13 @@ public class MqttClientTest {
         runAgainst(concat(CONNACK_OK, SUBACK), sent, "mqtt://us%40r:p%3Ass@broker");
         String s = new String(sent.toByteArray(), StandardCharsets.ISO_8859_1);
         assertTrue(s.contains("us@r") && s.contains("p:ss"));
+    }
+
+    @Test
+    public void backoffResetsOnlyAfterAFullPingInterval() {
+        assertFalse(MqttClient.resetsBackoff(1000, 1000 + MqttClient.PING_EVERY_MS - 1));
+        assertTrue(MqttClient.resetsBackoff(1000, 1000 + MqttClient.PING_EVERY_MS));
+        assertFalse(MqttClient.resetsBackoff(-1, 1_000_000));
     }
 
     @Test
