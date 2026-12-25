@@ -323,7 +323,7 @@ your own, and you decide you have the right to show them.
    ```
 
    Options: `--brightness 0.25` (0.1 to 1.0), `--gradient 0.6` (extra black toward the dock), `--size 1280x720`,
-   `--max-kb 300`.
+   `--max-kb 300`, `--quality 84` (starting JPEG quality, 30 to 95; lowered in steps until a picture fits).
 3. **Set the rotation** in `mytheme/config.json`:
 
    ```json
