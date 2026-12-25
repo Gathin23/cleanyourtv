@@ -45,7 +45,12 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   ([#4863](https://github.com/Gathin23/cleanyourtv/issues/4863)). Every switch-on restarted the box within
   seconds, after the boot Developer options read USB debugging off, and that firmware has no Wireless
   debugging entry either, so nothing else opens the port. A build that cannot hold the switch has no way
-  in, and this repo does not work around one.
+  in, and this repo does not work around one. A second owner reported the same restart in December 2026,
+  on a box that reads `UKG3.250826.001.V816.0.11.0.UZFAABX` too, with a 1 June 2026 security patch; seven
+  taps on Build number did nothing there, and after opening Developer options through a Play Store app
+  that opens hidden activities (as the next bullet describes) switching USB debugging on restarted the box.
+  That build string is therefore not a guarantee: the switch is worth trying after an update, and a box
+  that still restarts on it has no way in.
 - **Developer options is hidden, or Build number asks for a password**, seen on an ISP box (FPT Play
   650, Android TV 14): tapping Build seven times opens a password prompt instead of unlocking the menu.
   Often only the way in is locked, not the screen itself: TvSettings still has
