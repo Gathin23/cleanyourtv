@@ -54,6 +54,14 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private boolean attached, visible;
     private Session session;
     private Bitmap mapBitmap;
+    /** busy_places (null when off): which map to show, and the next one while it loads out of sight. */
+    private Roamer roamer;
+    private Session incoming;
+    private int incomingPlace;
+    private Bitmap incomingBitmap;
+    private double incomingAt;
+    /** A map that is not in after this long is given up for now. */
+    private static final double INCOMING_S = 90;
     private long lastFrameNs;
     private double sweepA;
     private String featured;
@@ -175,6 +183,10 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         style = Styles.get(id);
         styleShaders();
         if (session != null) session.requestPaint(style);
+        if (incoming != null) {
+            incomingBitmap = null;
+            incoming.requestPaint(style);
+        }
         invalidate();
     }
 
@@ -218,12 +230,11 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private void update() {
         boolean on = attached && visible && sizeW > 0 && sizeH > 0;
         if (on && session == null) {
-            Frame frame = new Frame(config.lat, config.lon, config.radiusKm, sizeW, sizeH);
-            session = new Session(getContext(), frame, config.trail,
-                    config.runwayInfoOn() ? config.runwayAirport : null, this);
-            session.start(style);
-            ringKm = ringKm(frame);
-            for (int i = 0; i < 5; i++) ringText[i].clear().append((long) (i + 1) * ringKm, (char) 0).append(" km");
+            session = newSession(Roamer.HOME);
+            session.start(style, false);
+            showFrame(session.frame);
+            roamer = config.busyPlacesOn()
+                    ? new Roamer(Places.AT.length, (int) (burnClock() / Roamer.VISIT_S)) : null;
             lastFrameNs = 0;
             Choreographer.getInstance().postFrameCallback(this);
         } else if (!on) {
@@ -235,7 +246,12 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         Choreographer.getInstance().removeFrameCallback(this);
         if (session != null) session.stop();
         session = null;
+        dropIncoming();
         mapBitmap = null;   // the GC frees it; the next start paints a new one
+        forgetFeatured();
+    }
+
+    private void forgetFeatured() {
         featured = null;
         route = null;
         airline = "";
@@ -243,8 +259,74 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         routeFor = null;
     }
 
+    private Frame homeFrame() {
+        return new Frame(config.lat, config.lon, config.radiusKm, sizeW, sizeH);
+    }
+
+    /** The session for the chosen centre or a busy place; the runway line belongs to the centre only. */
+    private Session newSession(int place) {
+        if (place == Roamer.HOME) {
+            return new Session(getContext(), homeFrame(), config.trail,
+                    config.runwayInfoOn() ? config.runwayAirport : null, this, null);
+        }
+        Frame frame = new Frame(Places.AT[place][0], Places.AT[place][1], Places.RADIUS_KM, sizeW, sizeH);
+        return new Session(getContext(), frame, config.trail, null, this, homeFrame());
+    }
+
+    private void showFrame(Frame frame) {
+        ringKm = ringKm(frame);
+        for (int i = 0; i < 5; i++) ringText[i].clear().append((long) (i + 1) * ringKm, (char) 0).append(" km");
+        countValue = -1;   // the line also names the place
+    }
+
+    /** Loads the next map behind the one on screen, and swaps once it and its aircraft are in. */
+    private void roam(double dt, double mono) {
+        Session s = session;
+        int planes = 0;
+        for (Track t : s.traffic.tracks()) {
+            if (!t.gone && t.x >= 0 && t.x <= sizeW && t.y >= 0 && t.y <= sizeH) planes++;
+        }
+        int want = roamer.step(mono, planes, s.polled && s.pollOk, s.homeBusy);
+        if (incoming != null) {
+            boolean notNeeded = roamer.shown() == Roamer.HOME && planes > 0;
+            boolean homeInstead = want == Roamer.HOME && incomingPlace != Roamer.HOME;
+            if (notNeeded || homeInstead) dropIncoming();
+        }
+        if (incoming == null && want != Roamer.STAY) {
+            incomingPlace = want;
+            incomingAt = mono;
+            incoming = newSession(want);
+            incoming.start(style, true);
+        }
+        if (incoming == null) return;
+        incoming.traffic.update(dt, mono);
+        if (incomingBitmap != null && incoming.pollOk) {
+            s.stop();
+            session = incoming;
+            mapBitmap = incomingBitmap;
+            incoming = null;
+            incomingBitmap = null;
+            forgetFeatured();
+            roamer.arrived(incomingPlace, mono);
+            showFrame(session.frame);
+        } else if (mono - incomingAt > INCOMING_S) {
+            roamer.skip(incomingPlace);
+            dropIncoming();
+        }
+    }
+
+    private void dropIncoming() {
+        if (incoming != null) incoming.stop();
+        incoming = null;
+        incomingBitmap = null;
+    }
+
     @Override
-    public void onMapBitmap(Session from, Bitmap bitmap, Styles.Style painted) {
+    public void onMapBitmap(Session from, Bitmap bitmap, Styles.Style painted, boolean withMap) {
+        if (from == incoming) {
+            if (withMap && painted == style) incomingBitmap = bitmap;
+            return;
+        }
         if (from != session) return;
         // Keep an older bitmap of the right style rather than show one of the wrong style... unless there is none.
         if (painted == style || mapBitmap == null) mapBitmap = bitmap;
@@ -261,6 +343,10 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         lastFrameNs = frameTimeNanos;
         double mono = SystemClock.elapsedRealtime() / 1000.0;
         s.traffic.update(dt, mono);
+        if (roamer != null) {
+            roam(dt, mono);
+            s = session;
+        }
         sweepA = (sweepA + dt * 60) % 360;
         if (mono - prefetchedAt >= 1) {
             prefetchedAt = mono;
@@ -836,7 +922,11 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         int airborne = ses.traffic.airborne();
         if (airborne != countValue) {
             countValue = airborne;
-            count.clear().append(getResources().getQuantityString(R.plurals.planes_in_air, airborne, airborne));
+            count.clear();
+            if (roamer != null && roamer.shown() != Roamer.HOME) {
+                count.append(getResources().getStringArray(R.array.busy_places)[roamer.shown()]).append(" · ");
+            }
+            count.append(getResources().getQuantityString(R.plurals.planes_in_air, airborne, airborne));
         }
         runwayText(ses.traffic.runways(), SystemClock.elapsedRealtime() / 1000.0);
         text.setTypeface(s.light ? s.thin : s.regular);
@@ -1041,7 +1131,9 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         text.setTypeface(s.regular);
         text.setTextSize(15 * kc);
         text.setColor(Styles.alpha(s.hud, a * .55f));
-        c.drawText(count.chars, 0, count.len, x, y + 72 * kc, text);
+        // With a place's name in front it can be wider than the clock too.
+        float nx = Math.min(x, sizeW - pad - text.measureText(count.chars, 0, count.len));
+        c.drawText(count.chars, 0, count.len, nx, y + 72 * kc, text);
         // Under the clock, as the count; moved left in a right corner when it is wider than the clock.
         if (runwayShown) {
             float rx = Math.min(x, sizeW - pad - runwayW);

@@ -59,4 +59,15 @@
     <string name="centre_invalid">La latitudine va da -85 a 85, la longitudine da -180 a 180, con il punto come separatore decimale.</string>
     <string name="preview">Anteprima</string>
     <string name="settings_info">Quando parte il salvaschermo si imposta nelle impostazioni della TV (Salvaschermo, oppure Risparmio energetico) o con setup.sh. I dati di volo arrivano da adsb.fi ogni 4 secondi, la mappa da OpenFreeMap (© OpenMapTiles, © OpenStreetMap), le rotte da hexdb.io, solo mentre Overhead è sullo schermo.</string>
+    <string name="setting_busy_places">Luoghi trafficati quando il cielo è vuoto: %1$s</string>
+    <string name="busy_places_on">Attivi</string>
+    <string name="busy_places_off">Disattivati</string>
+    <string-array name="busy_places">
+        <item>Londra</item>
+        <item>Francoforte</item>
+        <item>Dubai</item>
+        <item>Tokyo</item>
+        <item>Sydney</item>
+        <item>Los Angeles</item>
+    </string-array>
 </resources>

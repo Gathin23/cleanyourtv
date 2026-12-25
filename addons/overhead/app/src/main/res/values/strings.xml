@@ -58,4 +58,15 @@
     <string name="centre_invalid">Latitude takes -85 to 85, longitude -180 to 180, with a dot as the decimal mark.</string>
     <string name="preview">Preview</string>
     <string name="settings_info">When the screensaver starts is set in the TV\'s own settings (Screensaver, or Energy saving), or with setup.sh. Flight data comes from adsb.fi every 4 seconds, the map from OpenFreeMap (© OpenMapTiles, © OpenStreetMap), routes from hexdb.io, only while Overhead is on screen.</string>
+    <string name="setting_busy_places">Busy places when the sky is empty: %1$s</string>
+    <string name="busy_places_on">On</string>
+    <string name="busy_places_off">Off</string>
+    <string-array name="busy_places">
+        <item>London</item>
+        <item>Frankfurt</item>
+        <item>Dubai</item>
+        <item>Tokyo</item>
+        <item>Sydney</item>
+        <item>Los Angeles</item>
+    </string-array>
 </resources>
