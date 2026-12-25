@@ -1,0 +1,57 @@
+# TCL C1 projector (SDMC-built, product TCL_ProjectorC1, device himalaya, MediaTek m7332), 1.8 GB RAM,
+# Google TV 14 (API 34), firmware UKNV.260928.001.
+# Fingerprint: TCL/TCL_ProjectorC1/himalaya:14/UKNV.260928.001/16461313:user/release-keys
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-projectorc1/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-projectorc1/debloat.txt com.google.android.apps.tv.launcherx
+# Check:   TV_HOST=<tv ip> tools/venv/bin/python -I tools/check.py examples/tcl-projectorc1/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Reported by @Sillune, 25 December 2026: one unit, one session, applied with tools/disable.ps1 and
+# reboot-checked. It is a short list because the owner disabled little on purpose: this build carries no
+# com.tcl.* package at all, so there was no TCL ad package to turn off. Same SDMC himalaya board as
+# examples/benq-gv32 and examples/epson-ef21 (both Google TV 14), whose lists are the longer ones for
+# this board; the four packages below are the ones this owner actually disabled, and the rest of the
+# header records what was kept and why.
+#
+# KEEP, even though some names look like bloat:
+# - com.sdmc.kt: focus, auto focus, keystone, zoom and eye protection activities (GLOBAL_BUTTON).
+# - com.sdmc.service: global buttons and power events. com.sdmc.btservice: Bluetooth remote pairing.
+#   com.sdmc.remotecontrolservice: the remote's input method.
+# - fusion.android.tv.demo ("retail display"): handles the remote's Input key on the BenQ GV32 of the same
+#   board. Not checked on this unit, so it was left enabled.
+# - com.mediatek.tvinput, com.mediatek.tv.service, com.google.android.tv.inputplayer: the input framework.
+#   The Inputs menu lists HDMI 1. No tuner.
+# - com.google.android.tungsten.setupwraith: it owns the saved Wi-Fi network on this unit, so it stays
+#   enabled; see the launcher notes below.
+# - com.google.android.apps.tv.launcherx: the stock launcher, left enabled and redirected.
+# - Factory/test packages: com.dangs.factorytest, com.sdmc.sdmcfactory, com.sdmc.keyburn and
+#   mediatek.factorymenu.ui. Never launch them, not even to look.
+# - Streaming apps, the Assistant, Chromecast and updates were left alone as well.
+#
+# Launcher notes from this unit:
+# - HOME claimants on stock: launcherx, com.google.android.tungsten.setupwraith/.RecoveryActivity and
+#   com.android.tv.settings/.system.FallbackHome. Because setupwraith owns the saved Wi-Fi network, both it
+#   and launcherx stay enabled and Home is redirected instead, installed with
+#   `build-and-install.ps1 -StockLauncher none -HomeKeyService -RestoreKeyServices`. The config.json beside
+#   this list is that unit's: stock_home_redirect to launcherx, key_filter false (the Keys table says the
+#   redirect's Home-key half needs key_filter on, so with it off a stock home already on screen stays until
+#   another app opens), restore_key_services true and an empty live_tv_package (no tuner).
+# - After one reboot: Home came back to com.gathin.tvhome, HomeKeyService was still enabled, the four
+#   packages below stayed disabled and Wi-Fi reconnected. Focus, HDMI and the remote were confirmed by hand
+#   on the projector; Inputs lists HDMI 1 and Settings > Projector (focus, image correction) is still there.
+# - ADB: port 5555 was open with USB debugging on and answered again after the reboot. Switch USB debugging
+#   off again when done; tools/adb-closed.py <tv ip> reports the port closed.
+# - Not a gain: MemAvailable was about 635 MB before and 600 MB after the reboot, as launcherx still runs.
+#   Disabling setupwraith and launcherx was not tested on this unit.
+# - The owner also set the three animation scales to 0.5. That is a setting, not a line of this list.
+#
+# Not on this list, and not tested: the longer lists of examples/benq-gv32 and examples/epson-ef21 disable
+# packages this owner kept (Play Games, the disclaimer screen, setupwraith itself). Copying a line from
+# them is a choice of that owner, not something this unit's run checked.
+
+# Batch 1: ads, feedback and partner plumbing
+com.android.adservices.api              # Android ad services (Topics, attribution)
+com.google.android.partnersetup         # Google partner attribution pings
+com.google.android.feedback
+com.android.tv.feedbackconsent
