@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Village Sanctuary</string>
+    <string name="hint">OK  wind gust   ·   Left/Right  preview   ·   Up/Down  HUD   ·   Back  leave</string>
+</resources>

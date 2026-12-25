@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Square icon: warm village hut, tree canopy, distant shikhara temple at golden hour. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFF2BA78" android:pathData="M0,0h108v74h-108z" />
+    <path android:fillColor="#FF527D3D" android:pathData="M0,66h108v42h-108z" />
+    <path android:fillColor="#FF9AC3C9" android:pathData="M72,82q16,-6 36,-4v14h-36z" />
+    <path android:fillColor="#FFC89D6C" android:pathData="M79,66l5,-22l5,22z" />
+    <path android:fillColor="#FFE25224" android:pathData="M84,41l7,2l-7,2z" />
+    <path android:fillColor="#FFB78452" android:pathData="M24,62h32v22h-32z" />
+    <path android:fillColor="#FFD49A4A" android:pathData="M18,62l22,-18l22,18z" />
+    <path android:fillColor="#FFFFB338" android:pathData="M36,68h8v16h-8z" />
+    <path android:fillColor="#FF4B3321" android:pathData="M10,20h10v88h-10z" />
+    <path android:fillColor="#FF2E5C2A" android:pathData="M0,0h108v24q-24,10 -54,4q-30,8 -54,-2z" />
+</vector>
