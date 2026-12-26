@@ -111,6 +111,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** Tiles per row and dock slots (res/values/config.xml, columns). Set in onCreate. */
     static int COLUMNS = 4;
     private boolean rtlAppGrid;
+    /** The Arabic home screen's middle (layout-ar); null in every other language. */
+    private HomePanel islamic;
     private static final long MINUTE_MS = 60_000L;
     private static final long STATS_MS = 10_000L;
     /**
@@ -525,6 +527,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // the theme's background, so launch looks the same.
         getWindow().setBackgroundDrawable(null);
         wallpaperPlayer = new WallpaperPlayer(this, root, cfg);
+        islamic = findViewById(R.id.islamicPanel);
+        // A new Home screen starts at the dock. The last tile outlives the activity (it is static), and going down to
+        // one in the lower rows fights with parking the dock on its line, which left the screen scrolled halfway.
+        if (islamic != null) {
+            lastFocused = 0;
+            lastFocusedKey = null;
+        }
+        if (islamic != null) {
+            islamic.attach(findViewById(R.id.islamicPhoto), findViewById(R.id.islamicHijri),
+                    findViewById(R.id.islamicTemperature), findViewById(R.id.islamicCity), findViewById(R.id.islamicSample));
+            // The photo covers the screen: the plain colour under it would be drawn for nothing.
+            root.setBackground(null);
+        }
         sky = findViewById(R.id.sky);
         sky.setIntensity(cfg.skyIntensity);
         glass = findViewById(R.id.glass);
@@ -639,6 +654,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 return rtlAppGrid;
             }
 
+            /** Arabic home: the row under the dock lies off the screen; keep it laid out, so Down finds it at once. */
+            @Override
+            protected void calculateExtraLayoutSpace(@NonNull RecyclerView.State state, @NonNull int[] extra) {
+                super.calculateExtraLayoutSpace(state, extra);
+                if (islamic != null) extra[1] = Math.max(extra[1], Math.round(130 * density));
+            }
+
             /**
              * Every "bring this tile on screen" scroll lands here, both RecyclerView's own on focus and
              * onTileFocused's. The stock version treats the grid's top padding as the visible top, but that
@@ -702,7 +724,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             }
         });
         if (dockRow) grid.addItemDecoration(new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
-                singleRow, cfg.dockBandAll));
+                singleRow, cfg.dockBandAll, islamic != null ? 26 : 0));
         if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
         // Reduced motion: the tiles are simply there, with no entrance (reloadApps skips it there too).
         if (animations && !reducedMotion) {
@@ -741,6 +763,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (singleRow && !cfg.alwaysShowNames) want += (int) (29 * density);
             if (grid.getPaddingTop() != want) {
                 grid.setPadding(grid.getPaddingLeft(), want, grid.getPaddingRight(), grid.getPaddingBottom());
+                // Park the dock on its line even before a tile has focus: higher up it would cover the prayer cards.
+                if (islamic != null) grid.post(() ->
+                        ((GridLayoutManager) grid.getLayoutManager()).scrollToPositionWithOffset(0, 0));
                 // A vertical grid parks the dock on the new padding line by scrolling (onTileFocused); a sideways
                 // row cannot scroll vertically, and the layout request made from inside this layout pass is
                 // dropped, so lay the row out again on the next frame. The glass and the title were placed for the
@@ -866,6 +891,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             else if (buttonPanel) open(new Intent(this, QuickSettingsActivity.class));
             else open(systemIntent(Settings.ACTION_SETTINGS));
         });
+        View btnPrayer = findViewById(R.id.btnPrayer);
+        if (btnPrayer != null) btnPrayer.setOnClickListener(v -> showPrayerTimes(v));
         btnReorder = findViewById(R.id.btnReorder);
         btnReorder.setOnClickListener(v -> toggleReorder());
         btnReorder.setVisibility(cfg.reorderButton ? View.VISIBLE : View.GONE);
@@ -936,13 +963,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 focusTile(singleRow ? lastFocused : lastFocused % COLUMNS);
                 return true;
             }
-            int firstButton = btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
+            int firstButton = btnPrayer != null ? R.id.btnPrayer
+                    : btnInputs.getVisibility() == View.VISIBLE ? R.id.btnInputs : firstTopButton().getId();
             int leftButton = rtlMenuBar ? R.id.btnSettings : firstButton;
             int rightButton = rtlMenuBar ? firstButton : R.id.btnSettings;
             if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return v.getId() == leftButton;
             return keyCode == KeyEvent.KEYCODE_DPAD_RIGHT && v.getId() == rightButton;
         };
         btnInputs.setOnKeyListener(pillKeys);
+        if (btnPrayer != null) btnPrayer.setOnKeyListener(pillKeys);
         btnWifi.setOnKeyListener(pillKeys);
         btnVpn.setOnKeyListener(pillKeys);
         btnSettings.setOnKeyListener(pillKeys);
@@ -1096,7 +1125,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         if (openInputsIfAsked(intent)) return;
         if (intent == null || !intent.hasCategory(Intent.CATEGORY_HOME)) return;
         if (gameDay != null && !stopped) gameDay.read();
-        grid.scrollToPosition(0);
+        if (islamic != null) {
+            grid.stopScroll();
+            ((GridLayoutManager) grid.getLayoutManager()).scrollToPositionWithOffset(0, 0);
+        } else grid.scrollToPosition(0);
         lastFocused = 0;
         lastFocusedKey = adapter.getItemCount() > 0 ? adapter.keyAt(0) : null;
         if (stopped) {
@@ -1118,9 +1150,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else {
             registerReceiver(timeReceiver, timeFilter);
         }
+        LauncherLocale.keep(root);
         updateClockVisibility();
         clockRefresh.start();   // with timeReceiver: while Home is visible, paused or not
         tileRefresh.onStart();
+        if (islamic != null) islamic.start();
     }
 
     @Override
@@ -1379,6 +1413,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         handler.removeCallbacks(clockCheck);
         stopped = true;
         tileRefresh.onStop();
+        if (islamic != null) islamic.stop();
         // With a key helper on, the process stays in the foreground: Android sends RUNNING_LOW once, often while
         // Home is still in front (which keeps everything), and calls onTrimMemory again only when the level
         // changes. Read the level now that Home is gone, so the tiles go even when the callback came too early.
@@ -1954,8 +1989,22 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             showGlowOnly(position);
             // Scroll just enough so the whole glass (not only the tile) is visible.
             revealRect.set(0, -(int) pad * 2, item.getWidth(), item.getHeight() + (int) pad);
-            grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
+            if (islamic == null || !scrollDockToTop()) grid.requestChildRectangleOnScreen(item, revealRect, reducedMotion);
         }
+    }
+
+    /**
+     * Arabic home, focus below the dock: the prayer cards and the verse make way, and the dock moves up to their
+     * place so the rows of apps fill the screen. False once the dock is already up there or scrolled out.
+     */
+    private boolean scrollDockToTop() {
+        islamic.setShown(false);
+        RecyclerView.ViewHolder first = grid.findViewHolderForAdapterPosition(0);
+        int dy = first == null ? 0 : first.itemView.getTop() - Math.round(22 * density);
+        if (dy <= 8 * density || !grid.canScrollVertically(1)) return false;
+        if (!animations || reducedMotion) grid.scrollBy(0, dy);
+        else grid.smoothScrollBy(0, dy);
+        return true;
     }
 
     /** Refits the glass to the focused holder once the grid layout and tile dimensions settle. */
@@ -1983,6 +2032,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     // ---- top shelf -------------------------------------------------------------------------------
 
     private void showHero(int position, float dockTopInRoot) {
+        if (islamic != null) islamic.setApp(adapter.labelAt(position));
         String label = adapter.labelAt(position);
         int color = adapter.ambientColorAt(position);
         float y = dockTopInRoot - 14 * density - 26 * density - hero.getHeight();
@@ -2566,6 +2616,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         libraryFocusPending = false;
         hideGlass();
         hideHero();
+        if (islamic != null) islamic.setShown(false);
     }
 
     /**
@@ -2753,6 +2804,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     }
 
+    /** Lays the dock out on its line in one jump, then focuses its tile once that layout is done. */
+    private void parkDockAndFocus(int pos) {
+        grid.stopScroll();
+        grid.addOnLayoutChangeListener(new View.OnLayoutChangeListener() {
+            @Override
+            public void onLayoutChange(View v, int l, int t, int r, int b, int ol, int ot, int or, int ob) {
+                v.removeOnLayoutChangeListener(this);
+                v.post(() -> {
+                    RecyclerView.ViewHolder h = grid.findViewHolderForAdapterPosition(pos);
+                    if (h == null) return;
+                    View card = h.itemView.findViewById(R.id.card);
+                    if (card.isFocused()) onTileFocused(pos, card);
+                    else card.requestFocus();
+                });
+            }
+        });
+        ((GridLayoutManager) grid.getLayoutManager()).scrollToPositionWithOffset(0, 0);
+    }
+
     private void focusTile(int position) {
         libraryFocusPending = false;
         cancelPendingFocusScroll();
@@ -2763,6 +2833,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
         final int pos = adapter.focusablePosition(Math.max(0, Math.min(position, adapter.appCount() - 1)));
         RecyclerView.ViewHolder vh = grid.findViewHolderForAdapterPosition(pos);
+        // Arabic home, coming back to the dock from rows far below it: the dock is not laid out yet, or is about to
+        // move. A smooth scroll up can then end without a state change, which left the focus on a top button and the
+        // prayer cards hidden, or stop short of the dock's line.
+        if (islamic != null && pos < COLUMNS && (vh == null || grid.isLayoutRequested())) {
+            parkDockAndFocus(pos);
+            return;
+        }
         if (vh != null) {
             View card = vh.itemView.findViewById(R.id.card);
             // Already focused (e.g. back from an app): no focus change fires, so restore the glass by hand.
@@ -3116,7 +3193,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         } else {
             if (icon != wifiIcon) {
                 wifiIcon = icon;
-                btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+                // The Arabic header has no room for it beside the network name.
+                btnWifi.setCompoundDrawablesRelativeWithIntrinsicBounds(islamic != null ? 0 : icon, 0, 0, 0);
             }
             ColorStateList tint = online ? wifiOnlineTint : wifiPlainTint;
             // wifi_status_warnings: orange while connected but not validated (a captive portal), red while offline.
@@ -3806,6 +3884,56 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     // ---- launcher settings and module cards -------------------------------------------------------
+
+    /** Arabic home: today's times, and the correction in days for a Hijri month that began on another evening. */
+    private void showPrayerTimes(View anchor) {
+        View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
+        LinearLayout rows = panel.findViewById(R.id.rows);
+        PopupWindow popup = glassPopup(panel, (int) (250 * density));
+        Prayer prayer = islamic.prayer();
+        for (int i = 0; i < Prayer.NAMES.length; i++) {
+            View row = addPrayerRow(rows, Prayer.NAMES[i], Ar.time(prayer.shown(i, Prayer.nowMinutes())) + (prayer.demo ? "  تجريبي" : ""), null);
+            row.setFocusable(false);
+        }
+        addSeparator(rows);
+        View date = addPrayerRow(rows, "التاريخ الهجري", "", null);
+        date.setFocusable(false);
+        TextView today = date.findViewById(R.id.status);
+        today.setText(Ar.hijri(LocalDate.now(), HomePanel.hijriAdjust(this)));
+        View first = null;
+        for (int by : new int[]{1, -1}) {
+            View row = addPrayerRow(rows, by > 0 ? "تقديم التاريخ يومًا" : "تأخير التاريخ يومًا", "", () -> {
+                HomePanel.adjustHijri(this, by);
+                today.setText(Ar.hijri(LocalDate.now(), HomePanel.hijriAdjust(this)));
+                islamic.refresh();
+            });
+            if (first == null) first = row;
+        }
+        Intent settings = new Intent(Intent.ACTION_MAIN).setClassName("com.gathin.tvhome.prayer", "com.gathin.tvhome.prayer.SettingsActivity");
+        if (getPackageManager().resolveActivity(settings, 0) != null) {
+            first = addPrayerRow(rows, "إعدادات المواقيت والأذان", "", () -> {
+                popup.dismiss();
+                open(settings);
+            });
+        }
+        dropIn(popup, panel, anchor, Gravity.START);
+        first.requestFocus();
+    }
+
+    private View addPrayerRow(LinearLayout rows, String title, String value, Runnable action) {
+        View row = getLayoutInflater().inflate(R.layout.item_input, rows, false);
+        row.findViewById(R.id.icon).setVisibility(View.GONE);
+        row.findViewById(R.id.dot).setVisibility(View.GONE);
+        ((TextView) row.findViewById(R.id.title)).setText(title);
+        TextView status = row.findViewById(R.id.status);
+        status.setTextSize(13f);
+        status.setTextColor(0xE6FFFFFF);
+        status.setText(value);
+        if (action != null) row.setOnClickListener(v -> action.run());
+        row.getLayoutParams().height = Math.round(34 * density);
+        rows.addView(row);
+        return row;
+    }
 
     /** top_menu: the gear's dropdown, standing in for the Inputs, Wi-Fi and Settings pills. */
     private void showTopMenu() {

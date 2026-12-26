@@ -39,6 +39,7 @@ final class ClockRefresh implements Runnable, DisplayManager.DisplayListener {
     void start() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) return;
         displays.registerDisplayListener(this, null);
+        if (Zones.apply() != null) redraw(root);
         schedule();
     }
 
@@ -81,9 +82,12 @@ final class ClockRefresh implements Runnable, DisplayManager.DisplayListener {
      * setFormat12Hour chooses the format again and calls the clock's onTimeChanged (checked in AOSP 8, 9 and 11),
      * so setting the pattern it already has changes nothing but the text.
      */
-    private static void redraw(View v) {
+    static void redraw(View v) {
         if (v instanceof TextClock) {
             TextClock c = (TextClock) v;
+            String zone = Zones.apply();
+            // Only Egypt's missing summer hour sets a zone here, and only that one is taken off again.
+            if (zone != null ? !zone.equals(c.getTimeZone()) : "Etc/GMT-3".equals(c.getTimeZone())) c.setTimeZone(zone);
             c.setFormat12Hour(c.getFormat12Hour());
         } else if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ids that only layout-ar uses: the code is compiled against the default layouts, which do not have them. -->
+<resources>
+    <item type="id" name="islamicPanel" />
+    <item type="id" name="islamicPhoto" />
+    <item type="id" name="islamicHijri" />
+    <item type="id" name="islamicTemperature" />
+    <item type="id" name="islamicCity" />
+    <item type="id" name="islamicSample" />
+    <item type="id" name="btnPrayer" />
+    <item type="id" name="saverVerse" />
+    <item type="id" name="saverSource" />
+    <item type="id" name="saverHijri" />
+    <item type="id" name="saverPrayer" />
+    <item type="id" name="saverCredit" />
+</resources>

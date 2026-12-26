@@ -23,6 +23,22 @@ final class LauncherLocale {
         return Locale.forLanguageTag(tag.trim());
     }
 
+    /**
+     * Android sets the process's default locale back to the TV's when a system-made activity (the screensaver's)
+     * starts in it, and the TextClocks under root then follow that. Puts the root's own language back.
+     */
+    static void keep(android.view.View root) {
+        keep(root, root.getResources());
+    }
+
+    /** resources: those of a view with the launcher's language, where root may be the window's own. */
+    static void keep(android.view.View root, android.content.res.Resources resources) {
+        Locale own = resources.getConfiguration().getLocales().get(0);
+        if (own.equals(Locale.getDefault())) return;
+        Locale.setDefault(own);
+        ClockRefresh.redraw(root);
+    }
+
     /** base with the configured language, or base itself when locale is off. */
     static Context wrap(Context base) {
         Locale locale = parse(Config.load(base).locale);

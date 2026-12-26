@@ -45,6 +45,8 @@ final class ClockScene {
     private final View content;
     private final ClockRefresh clockRefresh;
     private final ImageView ambient;
+    /** The Arabic screensaver's verse and next prayer (layout-ar); null in every other language. */
+    private final SaverText saver;
     private final GradientDrawable glow;
     private int colorIndex;
     private int glowColor;
@@ -71,6 +73,7 @@ final class ClockScene {
     private final Runnable tick = new Runnable() {
         @Override
         public void run() {
+            if (saver != null) saver.minute();
             moveClock();
             shiftGlow();
             advanceWallpaper();
@@ -83,6 +86,7 @@ final class ClockScene {
         content = root.findViewById(R.id.dreamContent);
         clockRefresh = new ClockRefresh(content);
         ambient = root.findViewById(R.id.dreamAmbient);
+        saver = root.findViewById(R.id.saverVerse) == null ? null : new SaverText(root, ambient);
         glow = new GradientDrawable();
         glow.setGradientType(GradientDrawable.RADIAL_GRADIENT);
         ambient.setBackground(glow);
@@ -93,6 +97,7 @@ final class ClockScene {
     }
 
     void start() {
+        LauncherLocale.keep(content);
         content.setAlpha(0f);
         content.post(() -> {
             placeClock();
@@ -101,12 +106,14 @@ final class ClockScene {
         handler.removeCallbacks(tick);
         handler.postDelayed(tick, MOVE_MS);
         clockRefresh.start();
+        if (saver != null) saver.start();
         if (wallpaperFile != null && !wallpaperShown) loadWallpaper();
     }
 
     void stop() {
         handler.removeCallbacksAndMessages(null);   // the tick and any glow steps still queued
         clockRefresh.stop();
+        if (saver != null) saver.stop();
         content.animate().cancel();
         wallpaperGeneration++;   // a decode still running must not attach its picture to a stopped scene
     }
@@ -128,7 +135,7 @@ final class ClockScene {
         // clock_glow false: plain black behind the clock (OLED); the clock itself still moves every minute.
         glowOff = !cfg.clockGlow;
         if (glowOff) ambient.setBackground(null);
-        if (!cfg.clockWallpaper) return;
+        if (!cfg.clockWallpaper || saver != null) return;
         // What Home plays, and Config puts the single wallpaper in it when a theme has no collection.
         // Reading cfg.wallpaper first held the screensaver on wallpaper.jpg while Home rotated.
         if (cfg.wallpapers.isEmpty()) {
@@ -244,6 +251,14 @@ final class ClockScene {
 
     /** A random spot that keeps the whole clock on screen, with the glow centred behind it. */
     private void placeClock() {
+        if (saver != null) {
+            // The verse fills the width, so the whole scene moves by a few dp instead, enough against burn-in.
+            float reach = 14 * content.getResources().getDisplayMetrics().density;
+            content.setX((random.nextFloat() * 2 - 1) * reach);
+            content.setY((random.nextFloat() * 2 - 1) * reach);
+            saver.placed();
+            return;
+        }
         View parent = (View) content.getParent();
         int maxX = Math.max(0, parent.getWidth() - content.getWidth());
         int maxY = Math.max(0, parent.getHeight() - content.getHeight());
@@ -258,7 +273,7 @@ final class ClockScene {
     }
 
     private void shiftGlow() {
-        if (wallpaperShown || glowOff) return;
+        if (wallpaperShown || glowOff || saver != null) return;
         int from = glowColor;
         colorIndex = (colorIndex + 1) % PALETTE.length;
         int to = PALETTE[colorIndex];

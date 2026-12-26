@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outfit has no Arabic letters: the whole launcher uses IBM Plex Sans Arabic in Arabic. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ReferenceType">
+    <string name="font_body" translatable="false">@font/plex_regular</string>
+    <string name="font_regular" translatable="false">@font/plex_regular</string>
+    <string name="font_light" translatable="false">@font/plex_regular</string>
+    <string name="font_extralight" translatable="false">@font/plex_regular</string>
+    <string name="font_medium" translatable="false">@font/plex_medium</string>
+</resources>

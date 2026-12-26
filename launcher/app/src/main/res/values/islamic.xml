@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Arabic home screen (layout-ar, HomePanel). Arabic only: no other language shows it. -->
+<resources>
+    <string name="islamic_date_format" translatable="false">EEEE، d MMMM yyyy</string>
+    <string name="islamic_prayer_times" translatable="false">مواقيت الصلاة</string>
+    <string name="islamic_sample" translatable="false">بيانات تجريبية</string>
+
+    <!-- The dock band's opacity in percent when neither a theme nor Launcher settings chose one. -->
+    <integer name="dock_opacity">58</integer>
+
+    <style name="IslamicPill" parent="TopButtonBase">
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_marginStart">7dp</item>
+        <item name="android:paddingStart">14dp</item>
+        <item name="android:paddingEnd">14dp</item>
+        <item name="android:textSize">13.5sp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:includeFontPadding">false</item>
+        <item name="android:drawablePadding">0dp</item>
+    </style>
+</resources>
