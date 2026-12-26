@@ -137,6 +137,32 @@ class LoneSurrogateRuleTest(ThemeSetCase):
                 self.assertEqual(GRINNING, self.written()["festival"])
                 self.config.read_text(encoding="utf-8")   # the file is UTF-8, as the launcher reads it
 
+    def test_a_lone_surrogate_in_an_existing_config_is_refused(self):
+        # A valid edit can still leave an unencodable string from an earlier manual edit.
+        for original in (b'{"greeting_name":"\\ud800"}\n',
+                         b'{"app_labels":["com.example.app=\\udc00"]}\n',
+                         b'{"unknown":{"\\ud800":1}}\n'):
+            with self.subTest(original=original):
+                self.config.write_bytes(original)
+                refusal = self.set_key("dock_apps", '["com.example.player"]')
+                self.assertIn(str(self.config), refusal)
+                self.assertIn("lone surrogate", refusal)
+                self.assertIn("Nothing was written or pushed.", refusal)
+                self.assertEqual(original, self.config.read_bytes())
+                self.push.assert_not_called()
+
+    def test_a_valid_replacement_can_repair_the_existing_config(self):
+        self.config.write_bytes(b'{"greeting_name":"\\ud800","columns":4}\n')
+        self.assertIsNone(self.set_key("greeting_name", "Hello"))
+        self.assertEqual({"greeting_name": "Hello", "columns": 4}, self.written())
+        self.push.assert_called_once()
+
+    def test_an_existing_paired_escape_is_preserved(self):
+        self.config.write_bytes(b'{"greeting_name":"\\ud83d\\ude00"}\n')
+        self.assertIsNone(self.set_key("dock_apps", '["com.example.player"]'))
+        self.assertEqual({"greeting_name": GRINNING, "dock_apps": ["com.example.player"]}, self.written())
+        self.push.assert_called_once()
+
     def test_a_festival_name_of_forty_astral_characters_is_still_too_long(self):
         # 40 grinning faces are 80 UTF-16 units, the count Festival.parse()'s length() makes.
         refusal = self.set_key("festival", json.dumps(GRINNING * 40))

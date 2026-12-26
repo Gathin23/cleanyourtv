@@ -1600,9 +1600,15 @@ def cmd_set(key, value, theme_folder):
         problem = moods_problem(parsed, folder)
         if problem:
             sys.exit(f"{key} takes {item.get('type')}, and {problem}. Nothing was written or pushed.")
-    command = theme_command(folder)
     data[key] = parsed
     f = folder / "config.json"
+    # Check the complete config after replacing the key: a pre-existing escape in a different
+    # value or object key can still make UTF-8 encoding fail, even though the new value is valid.
+    bad = lone_surrogate(data)
+    if bad is not None:
+        sys.exit(f"{f} still holds the lone surrogate U+{ord(bad):04X}: a JSON \\uXXXX escape for half a pair. "
+                 f"Correct it before saving the theme as UTF-8. Nothing was written or pushed.")
+    command = theme_command(folder)
     text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     size = len(text.replace("\n", os.linesep).encode("utf-8"))
     # Config.read(File) ignores the whole overlay above this limit, not just the edited key.
