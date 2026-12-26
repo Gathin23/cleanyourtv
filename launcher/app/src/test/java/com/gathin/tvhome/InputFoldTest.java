@@ -26,4 +26,16 @@ public class InputFoldTest {
         assertTrue(InputFold.folds(false, -1));
         assertTrue(InputFold.folds(false, 0));
     }
+
+    @Test public void aPortComingOnSwitches() {
+        assertTrue(InputFold.comesOn(1, 0));
+        assertTrue(InputFold.comesOn(2, 0));
+    }
+
+    @Test public void anUnseenOrUnchangedPortDoesNotSwitch() {
+        assertFalse(InputFold.comesOn(-1, 0));
+        assertFalse(InputFold.comesOn(0, 0));
+        assertFalse(InputFold.comesOn(0, 1));
+        assertFalse(InputFold.comesOn(1, 2));
+    }
 }
