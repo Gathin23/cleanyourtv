@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="562 tévémodell · 152 márka · 36 nyelv · 609 KB-os launcher. Megjelent a TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris, TechPP oldalain és további 605 helyen: 621 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
+  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="562 tévémodell · 152 márka · 36 nyelv · 609 KB-os launcher. Megjelent a Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris oldalain és további 606 helyen: 622 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
 </p>
 
 ## Kezdd itt
@@ -512,8 +512,8 @@ Ebből a repóból nem. A beépített Chromecast megmarad az Androidos telefonok
 2026. október 17-én közzétettem [egy előtte-utána képet](https://x.com/gathint/status/2111379569030939102) a szüleim tévéjéről, amelyet a Claude Code tisztított meg Wi-Fi-n keresztül. 8,6 millió megtekintést ért el, az emberek elkezdték ugyanezt megcsinálni a saját tévéjükkel, és a válaszaikból lettek az itteni listák: több mint 170 tévémodell, több mint 200 közreműködőtől az első négy napban. A repót 19-éig tv-vibehacknek hívták; a régi linkek működnek.
 
 Két héttel később ez volt a GitHub 1. számú felkapott repója az október 19-25-i héten, több mint 46 ezer csillaggal és 5,7 ezer forkkal, valamint 1,4 millió megtekintéssel és 260 ezer klónozással 14 nap alatt. November 20-ára 59 ezer csillagja és 7,8 ezer forkja volt. A listák most 562 tévémodellt fednek le 152 márkától.
-A sajtómegjelenések: 621 cikk 59 országból és 944 videó a YouTube-on és a Bilibili-n, mindez a [docs/PRESS.md](docs/PRESS.md) fájlban
-(a számok 2026. december 6-i állapot szerint).
+A sajtómegjelenések: 622 cikk 59 országból és 944 videó a YouTube-on és a Bilibili-n, mindez a [docs/PRESS.md](docs/PRESS.md) fájlban
+(a számok 2026. december 26-i állapot szerint).
 
 ## Közreműködés
 

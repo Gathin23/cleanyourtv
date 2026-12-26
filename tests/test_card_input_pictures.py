@@ -174,11 +174,11 @@ class CardPicturesTest(unittest.TestCase):
     def test_a_folder_where_the_logos_go_is_named(self):
         (self.cwd / "docs" / "press").mkdir()
         done = self.featured()
-        self.assert_refused(done, "docs/press/techcrunch.png", "LOGOS")
+        self.assert_refused(done, "docs/press/bloomberg.png", "LOGOS")
 
     def test_a_missing_logo_is_named_with_the_repository_root(self):
         done = self.featured()
-        self.assert_refused(done, "docs/press/techcrunch.png", "repository root")
+        self.assert_refused(done, "docs/press/bloomberg.png", "repository root")
 
     def test_the_refusal_comes_before_the_pillow_message(self):
         """No Pillow, as in CI's tools/venv: the picture is judged first, so that is the answer given."""
@@ -203,7 +203,7 @@ class CardPicturesTest(unittest.TestCase):
         for name in read_paths(FEATURED):
             (self.cwd / name).write_bytes(b"not a picture")
         done = run_plain([str(FEATURED), str(LAUNCHER_FONT), str(Path(self._tmp.name) / "o.png")], self.cwd)
-        self.assert_refused(done, "docs/press/techcrunch.png")
+        self.assert_refused(done, "docs/press/bloomberg.png")
 
     @unittest.skipUnless(HAVE_PIL, "draws the card with Pillow, which tools/venv has not")
     def test_the_card_still_writes_with_its_pictures_there(self):
@@ -347,7 +347,7 @@ class SourceCollisionTest(unittest.TestCase):
     def test_logo_source_collisions(self):
         logos = read_paths(FEATURED)
         self.assertIn("docs/press/techcrunch.png", logos)
-        self.assertIn("docs/press/techpp.png", logos)
+        self.assertIn("docs/press/techaeris.png", logos)
         for image in logos:
             with self.subTest(image=image):
                 self.assert_collision(FEATURED, image)

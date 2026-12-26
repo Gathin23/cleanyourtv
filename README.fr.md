@@ -546,9 +546,9 @@ tv-vibehack jusqu'au 19 ; les anciens liens fonctionnent toujours.
 
 Deux semaines plus tard, c'était le dépôt n° 1 des tendances sur GitHub pour la semaine du 19 au 25 octobre, avec
 plus de 46 000 étoiles et 5 700 forks, ainsi que 1,4 million de vues et 260 000 clones en 14 jours. Au 18 décembre, il compte 65 000 étoiles et 8 700 forks. Les listes
-couvrent désormais 562 modèles de téléviseurs de 152 marques. La couverture médiatique : 621 articles de 59 pays et
+couvrent désormais 562 modèles de téléviseurs de 152 marques. La couverture médiatique : 622 articles de 59 pays et
 944 vidéos sur YouTube et Bilibili, tous recensés dans [docs/PRESS.md](docs/PRESS.md)
-(chiffres au 6 décembre 2026).
+(chiffres au 26 décembre 2026).
 
 ## Contribuer
 

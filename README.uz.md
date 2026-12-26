@@ -480,8 +480,8 @@ deb ataldi; eski havolalar ishlaydi.
 
 Ikki hafta oʻtib, 19–25 oktabr haftasida GitHub ning 1-oʻrindagi trend ombori boʻldi; 46 mingdan ortiq yulduz,
 5,7 ming fork, 14 kunda 1,4 million koʻrish va 260 ming klon. 18-dekabr holatiga 65 ming yulduz va 8,7 ming fork. Roʻyxatlar endi 562 TV modelini va 152 brendni
-qamrab oladi. Matbuotdagi aks: 621 maqola (59 mamlakatdan) va YouTube hamda Bilibili da 944 video, hammasi
-[docs/PRESS.md](docs/PRESS.md) da (raqamlar 2026-yil 6-dekabr holatiga).
+qamrab oladi. Matbuotdagi aks: 622 maqola (59 mamlakatdan) va YouTube hamda Bilibili da 944 video, hammasi
+[docs/PRESS.md](docs/PRESS.md) da (raqamlar 2026-yil 26-dekabr holatiga).
 
 ## Hissa qoʻshish
 
