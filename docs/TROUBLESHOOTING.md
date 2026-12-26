@@ -358,6 +358,20 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   launcherx's while it is enabled. Seen on a Sony XR-77A80L (`BRAVIA_VH22`, Google TV 12,
   `STT2.230505.001.S136`,
   [#2854](https://github.com/Gathin23/cleanyourtv/issues/2854)).
+- **Ambient mode's Google Photos page says "link your account to this TV", or "No albums found in your
+  Google Photos"**, with launcherx and setupwraith both on. The picker looks at the account the TV is using:
+  that account has to be in the Google Home the TV belongs to, and it lists that account's albums only.
+  On a set with two Google accounts the album was in the one that was not in the home, and "Request invite
+  to home" in the Google Home app, which the message suggests, only answered "Precondition check failed."
+  Switching the TV to the home owner's account got past the message, to an empty album list. What worked: in
+  the Google Home app, the home's owner adds the album's account as a home member, and that account accepts
+  the invitation; switch the TV to that account
+  (`tools/tv.py 'am start -n com.google.android.apps.tv.launcherx/.profile.chooser.ProfileChooserActivity'`
+  opens the account chooser); then pick the album under Settings > System > Ambient mode > Settings > Source >
+  Google Photos.
+  After a full restart the TV asks for the account again: choose the same one. Seen on a TCL 55" Smart TV Pro
+  (`G08_4K_US`, Google TV 14, `UTT2.250416.001 AU14`), with the new launcher on Home through
+  `stock_home_redirect`.
 - **Large pushes hang** through the Python client. Use `tools/b64push.py` for APKs.
 - **`tools/tv.py reboot` never comes back.** `reboot` is a shell command, and adbd stops before it
   sends the shell's last `CLSE`, so the client waits for a reply that cannot arrive: two minutes,
