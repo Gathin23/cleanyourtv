@@ -2292,6 +2292,12 @@ the same family as [a held button that stopped repeating](#a-key-helper-is-bound
 (#763, #944): a bound key-filtering service (`capabilities=8`) changes key or focus
 delivery on this firmware even for keys the helper returns `false` for.
 
+Not every set shows it: a Xiaomi TV Box S 3rd Gen (MiTV-AFMU0, Amlogic, Google TV 14, `V816.0.11.0.UZFAABX`,
+#3155) paired Bluetooth headphones with OK alone on the same Pair screen, `HomeKeyService` bound
+(`capabilities=8`) and launcherx and setupwraith disabled - `BluetoothPairingDialog` was displayed at 20:50:53.4
+and the bond went `BOND_BONDING` to bonded at 20:50:56.7, with no Right press. That points at the MediaTek /
+Android TV 11 firmware rather than at a bound key helper by itself.
+
 Workaround: press **Right** on the Pair screen first, then OK. Or switch the helper off while pairing and back on
 afterwards (note what `tools/tv.py 'settings get secure enabled_accessibility_services'` prints first, and put
 that value back with `settings put`).
