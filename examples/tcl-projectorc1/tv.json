@@ -1,0 +1,6 @@
+{
+  "tv": "TCL C1 projector (SDMC, TCL_ProjectorC1, himalaya, MediaTek m7332)",
+  "os": "Google TV 14",
+  "brand": "TCL",
+  "notes": "Short first TCL projector list on the SDMC himalaya board of `benq-gv32` and `epson-ef21`: Android ad services, Google feedback, partner setup and the feedback consent screen; this build carries no com.tcl.* package; focus, keystone and zoom (`com.sdmc.kt`), remote pairing and the MediaTek input services kept; setupwraith owns the saved Wi-Fi, so it and launcherx stay enabled and Home is redirected with stock_home_redirect; Inputs lists HDMI 1, no tuner; port 5555 with USB debugging; one session, reboot-checked"
+}
