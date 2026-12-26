@@ -109,6 +109,8 @@ public class RemoteKeysTest {
         assertEquals(1, parse(entries.toArray(new String[0])).size());
     }
     @Test public void inputTargets() {
+        String channels = "content://android.media.tv/channel";
+        assertEquals(channels, RemoteKeys.inputId(parse("170:input:" + channels).get(170)));
         String hdmi = "com.tcl.tvinput/.passthroughinput.TvPassThroughService/HW1413743104";
         Map<Integer, String> keys = parse("4062:input:" + hdmi);
         assertEquals(hdmi, RemoteKeys.inputId(keys.get(4062)));

@@ -486,11 +486,15 @@ final class RemoteKeys {
         }
         String inputId = inputId(pkg);
         if (inputId != null) {
-            // The same passthrough URI the Inputs menu opens, which the Live TV app handles.
-            Intent view = new Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(TvContract.buildChannelUriForPassthroughInput(inputId),
-                            "vnd.android.cursor.item/channel")
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            Intent view = new Intent(Intent.ACTION_VIEW).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            // Sony TVX can stay on HDMI with a tuner passthrough URI.
+            // The root channel URI needs no explicit channel item type.
+            if (TvContract.Channels.CONTENT_URI.toString().equals(inputId)) {
+                view.setData(TvContract.Channels.CONTENT_URI);
+            } else {
+                view.setDataAndType(TvContract.buildChannelUriForPassthroughInput(inputId),
+                        TvContract.Channels.CONTENT_ITEM_TYPE);
+            }
             // Aimed at the Live TV app first, as the Inputs menu does: an app that also claims the channel URI
             // (the Fluffy file manager on a TCL G03) turned the press into a chooser.
             String liveTv = Config.load(ctx).liveTvPackage;
