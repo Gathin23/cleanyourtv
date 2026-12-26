@@ -1,7 +1,7 @@
 """The Connecting page says which ADB keys `tools/tv.py` offers, and which one the prompt asks for.
 
 `tools/tv.py` keeps a key of its own in `tools/adbkey/`. While it has not made one it uses the stock
-`~/.android/adbkey` alone (`if not os.path.exists(KEY) and os.path.exists(ADB_KEY)`); once it has, it
+`~/.android/adbkey` alone (`if not _readable(KEY) and os.path.exists(ADB_KEY)`); once it has, it
 offers its own key first and the stock one after it. It used to offer only its own, so a set that already
 trusted the stock key was asked for one the stock `adb` never registered: #1526 is a TCL 55C61B whose
 `tv.py` had made its own key in `tools/adbkey` before the TV approved the stock adb key, and the set stayed
@@ -169,7 +169,8 @@ class PageTest(unittest.TestCase):
 class FallbackTest(unittest.TestCase):
     """What tv.py actually hands the TV, run against a copy of the script in a throwaway tree."""
 
-    def probe(self, own_key=False, stock_key=False, stock_pub=True, stock_priv="private", stock_mode=None):
+    def probe(self, own_key=False, stock_key=False, stock_pub=True, stock_priv="private", stock_mode=None,
+              own_mode=None):
         """Run `tv.py --probe` in a tree of its own; return (result, the public keys offered to the TV, in
         order). The stock key is left at self.stock_key."""
         tmp = Path(tempfile.mkdtemp())
@@ -200,6 +201,8 @@ class FallbackTest(unittest.TestCase):
             (tools / "adbkey").mkdir()
             (tools / "adbkey" / "adbkey").write_text("private")
             (tools / "adbkey" / "adbkey.pub").write_text(OWN_PUB)
+            if own_mode is not None:
+                os.chmod(tools / "adbkey" / "adbkey", own_mode)
 
         out = tmp / "key-out.txt"
         # Windows expands `~` from USERPROFILE, not HOME: without it tv.py reads the real
@@ -263,6 +266,17 @@ class FallbackTest(unittest.TestCase):
                          "tv.py made no key of its own, so the folder the page tells a reader to delete "
                          "would never exist")
 
+    @unittest.skipIf(os.name == "nt" or (hasattr(os, "geteuid") and os.geteuid() == 0),
+                     "needs POSIX permission bits that bind the caller (not root)")
+    def test_its_own_key_that_cannot_be_opened_falls_back_to_the_stock_key(self):
+        # Windows Controlled Folder Access leaves tools/adbkey/adbkey present but unopenable; a mode-000
+        # file is the same state on POSIX: exists() is true and open() raises PermissionError.
+        result, offered = self.probe(own_key=True, own_mode=0, stock_key=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(offered, [STOCK_PUB],
+                         "tv.py died on, or offered, a tools/adbkey/adbkey it cannot open instead of using "
+                         "~/.android/adbkey alone")
+
     def test_the_fallback_needs_the_public_half_too(self):
         result, offered = self.probe(stock_key=True, stock_pub=False)
         self.assertEqual(result.returncode, 0, result.stderr)
@@ -273,7 +287,7 @@ class FallbackTest(unittest.TestCase):
 class SourceTest(unittest.TestCase):
     def test_the_fallback_is_still_conditional_on_its_own_key(self):
         source = TVPY.read_text(encoding="utf-8")
-        self.assertIn("if not os.path.exists(KEY) and os.path.exists(ADB_KEY)", source,
+        self.assertIn("if not _readable(KEY) and os.path.exists(ADB_KEY)", source,
                       "tv.py's key choice changed: the Connecting bullet's rule has to follow it")
         self.assertIn("KEY = ADB_KEY", source)
 
