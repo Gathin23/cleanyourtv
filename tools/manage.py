@@ -859,7 +859,8 @@ def colour_value(key, text):
             return value
         if not value:
             sys.exit("background_color takes #RRGGBB or an Android colour name, so an empty string cannot be "
-                     "read by Color.parseColor() and would stop Config.load(). Nothing was written or pushed.")
+                     "read by Color.parseColor(). Config.color() would keep the colour the theme already had. "
+                     "Nothing was written or pushed.")
         sys.exit(f"background_color takes #RRGGBB or an Android colour name, so {text!r} is not one "
                  f"Color.parseColor() reads. Config.color() would keep the colour the theme already had. "
                  f"Nothing was written or pushed.")

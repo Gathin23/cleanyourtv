@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 
 /**
  * The launcher's settings: the values in res/values/config.xml, with an optional overlay read from
@@ -924,8 +925,19 @@ final class Config {
     private static int color(JSONObject o, String key, int fallback) {
         Object v = o.opt(key);
         if (!(v instanceof String)) return fallback;
+        return parseColor((String) v, fallback, Color::parseColor);
+    }
+
+    /**
+     * Parse an opaque colour from {@code raw}, returning {@code fallback} on blank or invalid input.
+     * Android's {@link Color#parseColor} reads {@code charAt(0)} without checking for an empty string,
+     * throwing {@link StringIndexOutOfBoundsException} instead of {@link IllegalArgumentException}.
+     */
+    static int parseColor(String raw, int fallback, ToIntFunction<String> parser) {
+        String s = raw == null ? "" : raw.trim();
+        if (s.isEmpty()) return fallback;
         try {
-            int c = Color.parseColor(((String) v).trim());
+            int c = parser.applyAsInt(s);
             return c | 0xFF000000;   // always opaque: the window behind is black anyway
         } catch (IllegalArgumentException e) {
             return fallback;
