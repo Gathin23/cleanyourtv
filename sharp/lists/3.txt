@@ -1,0 +1,12 @@
+﻿# SHARP 4T-C65DL6EX (Skyworth SW4H_FF, Android 11, RTM5.220609.106). Based on examples/tornado-65ua1400e.
+# Batch 3: background services nobody needs on a TV, plus TalkBack (owner's choice)
+com.android.htmlviewer
+com.android.backupconfirm
+com.android.sharedstoragebackup
+com.android.wallpaperbackup
+com.android.dynsystem
+com.android.cts.ctsshim
+com.android.cts.priv.ctsshim
+com.google.android.syncadapters.calendar
+com.android.providers.calendar
+com.google.android.marvin.talkback

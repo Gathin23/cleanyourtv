@@ -1,0 +1,4 @@
+﻿# SHARP 4T-C65DL6EX (Skyworth SW4H_FF, Android 11, RTM5.220609.106). Based on examples/tornado-65ua1400e.
+# Batch 4: only after com.gathin.tvhome owns Home
+com.google.android.tvrecommendations
+com.google.android.leanbacklauncher.partnercustomizer

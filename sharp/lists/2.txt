@@ -1,0 +1,9 @@
+﻿# SHARP 4T-C65DL6EX (Skyworth SW4H_FF, Android 11, RTM5.220609.106). Based on examples/tornado-65ua1400e.
+# Batch 2: Skyworth ads, ACR and auto-installs
+com.smartdevice.acr.recommendation
+android.autoinstalls.config.SW
+com.smartdevice.recommendation
+com.smartdevice.epopplayer
+com.Smartdevice.emanual
+com.mstar.android.tv.disclaimercustomization
+com.qjy.browser
