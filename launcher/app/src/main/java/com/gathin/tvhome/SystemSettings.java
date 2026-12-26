@@ -81,15 +81,13 @@ final class SystemSettings {
         ResolveInfo resolved = pm.resolveActivity(standard, PackageManager.MATCH_DEFAULT_ONLY);
         // Fire OS resolves the standard actions to a CTS compliance stub that opens nothing;
         // treat it as missing so the vendor fallback runs.
-        boolean standardUsable = resolved != null && !resolved.activityInfo.name.contains("CTSDummy");
-        // A vendor entry is preferred for the main Settings screen (and whenever the standard action
-        // has no usable handler). Sub-actions such as WIFI_SETTINGS still use the standard action first
-        // unless the user chose a vendor target explicitly.
-        if (preferVendor(context) && (Settings.ACTION_SETTINGS.equals(action) || !standardUsable)) {
-            Intent vendor = vendorIntent(context);
-            if (vendor != null) return vendor;
-        }
-        if (standardUsable) return standard;
+        // A vendor entry is preferred for the main Settings screen when the user chose the vendor
+        // target (the default), while sub-actions such as WIFI_SETTINGS use their own vendor list.
+        if (preferVendor(context) && Settings.ACTION_SETTINGS.equals(action)
+                && vendorIntent(context) != null) return vendorIntent(context);
+        // Fire OS resolves the standard actions to a CTS compliance stub that opens nothing;
+        // treat it as missing so the vendor fallback runs.
+        if (resolved != null && !resolved.activityInfo.name.contains("CTSDummy")) return standard;
         Intent vendor = vendorIntent(context);
         if (vendor != null) return vendor;
         // Some firmware ships the AOSP TV settings app with no filter for the standard actions (HY300 Pro+
@@ -131,6 +129,30 @@ final class SystemSettings {
             if (launchable(context, component)) return new Intent().setComponent(component);
         }
         return null;
+    }
+
+    /** Vendor Wi-Fi / network settings screen when available, else the standard Wi-Fi action. */
+    static Intent wifiIntent(Context context) {
+        if (preferVendor(context)) {
+            for (String value : context.getResources().getStringArray(R.array.wifi_fallback_components)) {
+                ComponentName cn = ComponentName.unflattenFromString(value);
+                if (cn != null && launchable(context, cn)) return new Intent().setComponent(cn);
+            }
+        }
+        return intent(context, Settings.ACTION_WIFI_SETTINGS);
+    }
+
+    /** True when target is one of this TV's installed vendor settings screens. */
+    static boolean isVendorIntent(Context context, Intent target) {
+        if (target == null || target.getComponent() == null) return false;
+        ComponentName cn = target.getComponent();
+        for (int arrayId : new int[]{R.array.settings_fallback_components, R.array.wifi_fallback_components}) {
+            for (String value : context.getResources().getStringArray(arrayId)) {
+                ComponentName candidate = ComponentName.unflattenFromString(value);
+                if (candidate != null && candidate.equals(cn)) return true;
+            }
+        }
+        return false;
     }
 
     /** The TV's App info page for pkg, or null where the firmware has none (CVTE's settings app, #1202). */

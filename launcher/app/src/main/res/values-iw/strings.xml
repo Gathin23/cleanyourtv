@@ -154,4 +154,23 @@
     <string name="clock_format_system">מערכת</string>
     <string name="clock_format_12">12 שעות</string>
     <string name="clock_format_24">24 שעות</string>
+    <string name="desktop_settings">הגדרות שולחן העבודה</string>
+    <string name="desktop_settings_section_entry">כפתור הגדרות</string>
+    <string name="desktop_settings_target">לאן נפתחות ההגדרות</string>
+    <string name="desktop_settings_vendor">הגדרות יצרן הטלוויזיה</string>
+    <string name="desktop_settings_native">הגדרות Android</string>
+    <string name="desktop_settings_panel">תפריט שולחן העבודה</string>
+    <string name="desktop_settings_vendor_component">רכיב הגדרות יצרן</string>
+    <string name="desktop_settings_vendor_auto">זיהוי אוטומטי (%1$s)</string>
+    <string name="desktop_settings_vendor_none">לא נמצאו הגדרות יצרן</string>
+    <string name="desktop_settings_vendor_custom">רכיב מותאם אישית…</string>
+    <string name="desktop_settings_vendor_hint">הזינו חבילה/פעילות, לדוגמה com.xiaomi.mitv.settings/.entry.MainActivity</string>
+    <string name="desktop_settings_section_layout">פריסת שולחן העבודה</string>
+    <string name="desktop_settings_clock_format">פורמט שעון</string>
+    <string name="desktop_settings_animations">אנימציות</string>
+    <string name="desktop_settings_open_launcher_settings">עוד הגדרות שולחן עבודה…</string>
+    <string name="desktop_settings_open_system">פתח את ההגדרות הנוכחיות</string>
+    <string name="desktop_settings_on">פעיל</string>
+    <string name="desktop_settings_off">כבוי</string>
+    <string name="desktop_settings_invalid_component">הרכיב לא נמצא או אינו מיוצא</string>
 </resources>

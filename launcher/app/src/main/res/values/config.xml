@@ -22,6 +22,13 @@
          standard Settings action when no vendor entry is installed. Can be changed in Desktop settings. -->
     <bool name="settings_prefer_vendor">true</bool>
 
+    <!-- Vendor Wi-Fi settings screens, tried before the standard ACTION_WIFI_SETTINGS when
+         settings_prefer_vendor is on. Each package must also be in <queries> in the manifest. -->
+    <string-array name="wifi_fallback_components" translatable="false">
+        <item>com.stv.globalsetting/com.stv.globalsetting.activity.NetworkActivity</item>
+        <item>com.xiaomi.mitv.settings/com.xiaomi.mitv.settings.wifi.MitvWifiActivity</item>
+    </string-array>
+
     <!-- Apps pinned to the dock row at the bottom, in this order. Missing apps are skipped. -->
     <string-array name="dock_apps">
         <item>com.netflix.ninja</item>
