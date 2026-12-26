@@ -20,7 +20,8 @@ final class Session {
 
     /** Called on the main thread with a finished map bitmap. */
     interface Listener {
-        void onMapBitmap(Session session, Bitmap bitmap, Styles.Style style);
+        /** withMap is false for the plain background drawn before the map is in. */
+        void onMapBitmap(Session session, Bitmap bitmap, Styles.Style style, boolean withMap);
     }
 
     final Frame frame;
@@ -31,8 +32,16 @@ final class Session {
     private final String runwayAirport;
     private final Handler main = new Handler(Looper.getMainLooper());
     private volatile boolean running;
+    private boolean afterMap;
     private Thread mapThread, pollThread, paintThread;
     private Routes routes;
+
+    /** Every this many requests, a session away from home looks at home instead: about every half minute. */
+    private static final int HOME_EVERY = 8;
+    /** The chosen centre's frame while this session shows a busy place, else null. */
+    private final Frame home;
+    /** Whether the last look at home found something in the air there. */
+    volatile boolean homeBusy;
 
     /** The map, once loaded. */
     volatile MapData map;
@@ -48,15 +57,19 @@ final class Session {
     private Styles.Style paintStyle;
     private int paintWanted, paintDone;
 
-    Session(Context context, Frame frame, String trail, String runwayAirport, Listener listener) {
+    Session(Context context, Frame frame, String trail, String runwayAirport, Listener listener,
+            Frame home) {
         this.frame = frame;
+        this.home = home;
         this.traffic = new Traffic(frame, trail);
         this.runwayAirport = runwayAirport;
         this.cacheDir = context.getCacheDir();
         this.listener = listener;
     }
 
-    void start(Styles.Style style) {
+    /** afterMap: a session loading behind the one on screen, which asks for aircraft only once its map is in. */
+    void start(Styles.Style style, boolean afterMap) {
+        this.afterMap = afterMap;
         running = true;
         routes = new Routes(cacheDir, USER_AGENT);
         requestPaint(style);   // the background and grid at once, the map when it is in
@@ -135,9 +148,10 @@ final class Session {
                 wanted = paintWanted;
             }
             try {
-                Bitmap bmp = MapPainter.paint(map, style, frame.w, frame.h);
+                MapData data = map;
+                Bitmap bmp = MapPainter.paint(data, style, frame.w, frame.h);
                 main.post(() -> {
-                    if (running) listener.onMapBitmap(this, bmp, style);
+                    if (running) listener.onMapBitmap(this, bmp, style, data != null);
                 });
             } catch (OutOfMemoryError | RuntimeException e) {
                 // No bitmap this time: the screen keeps the plain background and the planes.
@@ -153,7 +167,7 @@ final class Session {
         long wait = MAP_RETRY_MS;
         while (running) {
             try {
-                MapData data = tiles.load(frame, p -> mapPercent = p);
+                MapData data = tiles.load(frame, p -> mapPercent = p, home == null);
                 if (!running) return;
                 map = data;
                 mapRetryAt = 0;
@@ -176,13 +190,22 @@ final class Session {
 
     private void pollLoop() {
         Backoff backoff = new Backoff();
+        int polls = 0;
         while (running) {
+            // Away from the screen (busy_places), no requests until the map is in: adsb.fi allows one a second
+            // per address, and the session on screen is still asking.
+            if (afterMap && map == null) {
+                if (!sleep(200)) return;
+                continue;
+            }
             boolean ok = false;
             int code = 0;
             try {
-                Poll p = AdsbFi.fetch(frame, USER_AGENT);
+                boolean lookHome = home != null && ++polls % HOME_EVERY == 0;
+                Poll p = AdsbFi.fetch(lookHome ? home : frame, USER_AGENT);
                 if (!running) return;
-                traffic.ingest(p, SystemClock.elapsedRealtime() / 1000.0);
+                if (lookHome) homeBusy = p.airborneOn(home) > 0;
+                else traffic.ingest(p, SystemClock.elapsedRealtime() / 1000.0);
                 ok = true;
             } catch (HttpStatus e) {
                 code = e.code;

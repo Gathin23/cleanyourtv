@@ -43,6 +43,20 @@ public class TilesTest {
     }
 
     @Test
+    public void aVisitedPlaceKeepsItsMapAndNotItsTiles() throws Exception {
+        File dir = tmp.newFolder();
+        Frame f = new Frame(25.2532, 55.3657, 20, 1920, 1080);
+        Http.Getter fake = (url, accept, max) -> {
+            if (url.equals(Tiles.TILEJSON)) return ("{\"tiles\":[\"" + TPL + "\"]}").getBytes(StandardCharsets.UTF_8);
+            throw new HttpStatus(404);
+        };
+        new Tiles(dir, fake).load(f, null, false);
+        assertTrue(new File(dir, "map-" + f.key() + ".bin").isFile());
+        assertFalse(new File(dir, "visit").exists());
+        assertFalse(new File(dir, "tiles").exists());
+    }
+
+    @Test
     public void buildsCachesAndCleansUp() throws Exception {
         File dir = tmp.newFolder();
         File oldTiles = new File(dir, "tiles/20250101_000000_pt");
@@ -50,16 +64,18 @@ public class TilesTest {
         new FileOutputStream(new File(oldTiles, "1-0-0.pbf")).close();
         File newer = new File(dir, "tiles/20991231_000000_pt");
         assertTrue(newer.mkdirs());
-        // Three older maps: the two newest stay beside the new one (card and screensaver sizes), the oldest goes.
+        // One older map more than is kept beside the new one: the oldest goes.
         File oldMap = new File(dir, "map-0000000000000000.bin");
         new FileOutputStream(oldMap).close();
         oldMap.setLastModified(System.currentTimeMillis() - 3_000_000);
         File keptA = new File(dir, "map-000000000000000a.bin");
         new FileOutputStream(keptA).close();
         keptA.setLastModified(System.currentTimeMillis() - 2_000_000);
-        File keptB = new File(dir, "map-000000000000000b.bin");
-        new FileOutputStream(keptB).close();
-        keptB.setLastModified(System.currentTimeMillis() - 1_000_000);
+        for (int i = 1; i < Tiles.KEPT_MAPS; i++) {
+            File kept = new File(dir, "map-00000000000000" + (10 + i) + ".bin");
+            new FileOutputStream(kept).close();
+            kept.setLastModified(System.currentTimeMillis() - 1_000_000);
+        }
 
         Frame f = new Frame(51.4700, -0.4543, 20, 1920, 1080);
         int z = f.tileZoom();
@@ -88,7 +104,7 @@ public class TilesTest {
         assertTrue(new File(dir, "map-" + f.key() + ".bin").isFile());
         assertFalse(oldMap.exists());
         assertTrue(keptA.exists());
-        assertTrue(keptB.exists());
+        assertEquals(Tiles.KEPT_MAPS + 1, dir.listFiles((d, n) -> n.startsWith("map-")).length);
         assertFalse(oldTiles.exists());
         assertTrue(newer.exists());
         assertTrue(new File(dir, "tiles/20261122_124456_pt/" + z + "-" + c[0] + "-" + c[1] + ".pbf").isFile());

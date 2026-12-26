@@ -34,6 +34,7 @@ settings, Back goes back to Home.
 | Card text: the card about one plane, which grows with it | `100` (%) | `CARD_SIZE=` the same choices | OK steps |
 | Plane labels: the callsign and altitude next to each plane | `100` (%) | `LABEL_SIZE=` the same choices | OK steps |
 | Runway in use: a line under "planes in the air", such as "BUD · landing 13R · taking off 13L" | `off` | `RUNWAY_INFO=` `off` or `on` | OK steps |
+| Busy places while nothing is in the air | `off` | `BUSY_PLACES=` `off` or `on` | OK steps |
 | Which airport the runway line is about | `auto` (the airport nearest the centre that has runways on the map) | `RUNWAY_AIRPORT=` `auto`, or an IATA (`BUD`) or ICAO (`LHBP`) code | `setup.sh` only |
 | When the screensaver starts: minutes without a key press | the TV's own | `IDLE_MINUTES=` | the TV's own screensaver or energy settings |
 
@@ -58,6 +59,7 @@ card_size=100
 label_size=100
 runway_info=off
 runway_airport=auto
+busy_places=off
 ```
 
 A missing key or a value out of range gives that key's default; `lat` and `lon` only count together.
@@ -72,6 +74,15 @@ the whole path while the plane is on screen and fades only its oldest 30%, down 
 so where it came from stays readable. When the plane leaves, its trail fades out with it. The text sizes multiply
 the style's own (Retro CRT's text is already larger); at 200% the clock and the card still fit inside the screen's
 margins, and the plane icons keep their size.
+
+### Busy places
+
+With `busy_places=on` the map does not stay on an empty sky. When nothing has been in the air on your screen for two
+minutes, it moves to a busy airport, 20 km around it: London Heathrow, Frankfurt, Dubai, Tokyo Haneda, Sydney or Los
+Angeles. The line under the clock then names the place. It stays up to three minutes, and moves on after 30 seconds
+when that place is empty too. Every eighth request asks about your own centre instead, so about every half minute; as
+soon as something is in the air there, the map comes home. The next map loads before the screen changes. The runway
+line shows on your own centre only. When adsb.fi does not answer, the map stays where it is.
 
 ### Runway in use
 
@@ -171,7 +182,7 @@ you share, and out of commits.
 | What | From | How often | Terms |
 |---|---|---|---|
 | Aircraft positions, callsigns, types, registrations | [adsb.fi](https://adsb.fi) open data API (`opendata.adsb.fi/api/v3/lat/…/lon/…/dist/…`), no key | every 4 s while on screen; after an error 8 s doubling to 2 min (server or network) or 60 s doubling to 15 min (a refused request), so a TV never hammers it | personal, non-commercial use, at most 1 request per second, and adsb.fi must be credited: the screen always shows "adsb.fi" |
-| The map | [OpenFreeMap](https://openfreemap.org) vector tiles (OpenMapTiles schema) | once per place: the tiles and the built map are cached on the TV for 30 days | © OpenMapTiles, © OpenStreetMap contributors (ODbL), always shown on screen |
+| The map | [OpenFreeMap](https://openfreemap.org) vector tiles (OpenMapTiles schema) | once per place: the tiles and the built map are cached on the TV for 30 days (for a busy place only the built map) | © OpenMapTiles, © OpenStreetMap contributors (ODbL), always shown on screen |
 | Routes and airlines on the card | [adsbdb.com](https://www.adsbdb.com) first, then [hexdb.io](https://hexdb.io), by callsign; adsbdb's airline list by the callsign's three-letter prefix | for the aircraft on screen, the card's first; at most one request every 2 s across both, each callsign cached for 7 days | free APIs, no key (adsbdb allows 512 requests a minute per address); the route lists are the work of David J Taylor and Jim Mason and are only looked up and shown, never shipped with the app |
 
 The attribution line "adsb.fi · © OpenMapTiles · © OpenStreetMap" is always on screen and moves with the clock and the
@@ -214,13 +225,15 @@ anyway. The dark styles keep the map dim: the brightest element that stays put i
 
 ## Memory
 
-One map bitmap the size of the screen plus a 48 px margin, RGB_565 (about 4.7 MB at 1080p), drawn once per place
-and style on a background thread; everything per frame is lines, circles and short text, drawn about 30 times a
-second with almost no allocations. A `short` trail is 1.4 KB per plane; the longer ones start at 0.8 KB and double as
-needed, skip points closer than 2 px (a hovering helicopter adds none) and stop at 4,096 points (48 KB): there the
-older half is thinned to every other point, so a long `full` trail keeps its tail. The map's data is simplified to the screen's resolution and kept on disk, so a start
-with a cached map needs no tile downloads. A few background threads (map download, map drawing, aircraft, routes), and only
-while the picture is on screen: when the screensaver or the card closes, they stop. Made for TVs with 1 GB of RAM.
+The app keeps one map bitmap: the size of the screen plus a 48 px margin, RGB_565 (about 4.7 MB at 1080p). A
+background thread draws it once per place and style. With `busy_places=on`, the app keeps a second bitmap while the
+next map loads. Everything per frame is lines, circles and short text. The app draws these about 30 times a second
+with almost no allocations. A `short` trail is 1.4 KB per plane; the longer ones start at 0.8 KB and double as needed,
+skip points closer than 2 px (a hovering helicopter adds none) and stop at 4,096 points (48 KB): there the older half
+is thinned to every other point, so a long `full` trail keeps its tail. The map's data is simplified to the screen's
+resolution and kept on disk, so a start with a cached map needs no tile downloads. A few background threads (map
+download, map drawing, aircraft, routes), and only while the picture is on screen: when the screensaver or the card
+closes, they stop. Made for TVs with 1 GB of RAM.
 
 ## Permissions
 
@@ -228,7 +241,7 @@ while the picture is on screen: when the screensaver or the card closes, they st
 |---|---|
 | `INTERNET` | To fetch the aircraft from adsb.fi, the map tiles from OpenFreeMap and the routes and airlines from adsbdb.com and hexdb.io, over HTTPS, while the screensaver or the card is on screen. |
 
-That is all. What goes out: the map's centre and radius to adsb.fi (that is the question it answers), tile requests
+That is all. What goes out: the map's centre and radius to adsb.fi (that is the question it answers; with `busy_places=on` also those of the busy places), tile requests
 to OpenFreeMap (which reveal the area), and the callsign of the plane on the card to adsbdb.com and hexdb.io, each with the user
 agent `cleanyourtv-overhead/1.0`; each service sees the TV's IP address, as with any visit. No account, no key, no
 telemetry, no ads, no background service, no location permission: the place is the one you typed. Settings and the

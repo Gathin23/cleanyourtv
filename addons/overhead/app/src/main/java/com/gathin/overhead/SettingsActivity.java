@@ -25,6 +25,7 @@ public class SettingsActivity extends Activity {
     private File dir;
     private Button styleButton, radiusButton, unitsButton, hudButton, centreMarkButton, trailButton;
     private Button clockSizeButton, cardSizeButton, labelSizeButton, runwayInfoButton;
+    private Button busyPlacesButton;
     private EditText lat, lon;
 
     @Override
@@ -53,6 +54,7 @@ public class SettingsActivity extends Activity {
         labelSizeButton = button(list, v -> change(c -> c.labelSize = Config.nextSize(c.labelSize)));
         // Which airport (runway_airport) is set with setup.sh only; auto takes the one nearest the centre.
         runwayInfoButton = button(list, v -> change(c -> c.runwayInfo = Config.nextRunwayInfo(c.runwayInfo)));
+        busyPlacesButton = button(list, v -> change(c -> c.busyPlaces = Config.nextBusyPlaces(c.busyPlaces)));
 
         TextView heading = new TextView(this);
         heading.setText(R.string.centre_heading);
@@ -122,6 +124,8 @@ public class SettingsActivity extends Activity {
                 ? getString(R.string.runway_info_on, Config.AUTO_AIRPORT.equals(c.runwayAirport)
                         ? getString(R.string.runway_airport_auto) : c.runwayAirport)
                 : getString(R.string.runway_info_off)));
+        busyPlacesButton.setText(getString(R.string.setting_busy_places,
+                getString(c.busyPlacesOn() ? R.string.busy_places_on : R.string.busy_places_off)));
         if (!lat.hasFocus() && !lon.hasFocus()) {
             lat.setText(Config.degrees(c.lat));
             lon.setText(Config.degrees(c.lon));

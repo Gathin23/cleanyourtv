@@ -58,4 +58,15 @@
     <string name="centre_invalid">A szélesség -85 és 85, a hosszúság -180 és 180 közötti szám lehet, ponttal a tizedesjel helyén.</string>
     <string name="preview">Előnézet</string>
     <string name="settings_info">Hogy mikor induljon a képernyővédő, a TV saját beállításaiban (Képernyővédő vagy Energiatakarékosság) vagy a setup.sh-val adható meg. A repülési adatok 4 másodpercenként az adsb.fi-ről, a térkép az OpenFreeMapről (© OpenMapTiles, © OpenStreetMap), az útvonalak a hexdb.io-ról jönnek, csak amíg az Overhead a képernyőn van.</string>
+    <string name="setting_busy_places">Üres légtér esetén mutasson forgalmas reptereket: %1$s</string>
+    <string name="busy_places_on">Igen</string>
+    <string name="busy_places_off">Nem</string>
+    <string-array name="busy_places">
+        <item>London</item>
+        <item>Frankfurt</item>
+        <item>Dubaj</item>
+        <item>Tokió</item>
+        <item>Sydney</item>
+        <item>Los Angeles</item>
+    </string-array>
 </resources>

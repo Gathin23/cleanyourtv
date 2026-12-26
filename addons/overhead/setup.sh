@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Make Overhead the TV's screensaver, and set where it looks (LAT, LON), how far (RADIUS_KM), its style, units, HUD corners, centre mark,
-# trails, text sizes and the runway-in-use line,
+# trails, text sizes, the runway-in-use line and the busy places,
 # and how long the TV waits before it starts. Only what you pass is changed; the rest of settings.txt on the TV
 # stays as it is. Install the app first with build-and-install.sh.
 #
@@ -11,6 +11,7 @@
 #        TV_HOST=192.168.1.50 TRAIL=full addons/overhead/setup.sh                    # each plane's whole path
 #        TV_HOST=192.168.1.50 CLOCK_SIZE=150 CARD_SIZE=130 LABEL_SIZE=115 addons/overhead/setup.sh   # bigger text
 #        TV_HOST=192.168.1.50 RUNWAY_INFO=on RUNWAY_AIRPORT=BUD addons/overhead/setup.sh   # Budapest's runway in use
+#        TV_HOST=192.168.1.50 BUSY_PLACES=on addons/overhead/setup.sh                # busy airports while your sky is empty
 #        TV_HOST=192.168.1.50 IDLE_MINUTES=10 addons/overhead/setup.sh               # start it after 10 idle minutes
 #        TV_HOST=192.168.1.50 START=1 addons/overhead/setup.sh                       # and show it now
 #        TV_HOST=192.168.1.50 LAT=51.4700 LON=-0.4543 addons/overhead/setup.sh --settings-only
@@ -22,7 +23,7 @@
 # the distance from the centre to the left and right edge of the screen. TRAIL: short (about 90 s), 30s, 60s, 120s, 300s, 2km,
 # 5km, 10km, 20km, 40km or full (the whole path). CLOCK_SIZE, CARD_SIZE, LABEL_SIZE: 100, 115, 130, 150, 175 or 200 (percent).
 # RUNWAY_INFO: off or on (the runway in use, under the plane count). RUNWAY_AIRPORT: auto (the airport nearest the centre)
-# or an IATA (BUD) or ICAO (LHBP) code.
+# or an IATA (BUD) or ICAO (LHBP) code. BUSY_PLACES: off or on (visit busy airports while nothing is in the air at home).
 set -euo pipefail
 # RUNWAY_AIRPORT is checked with an ASCII range, `^[A-Za-z]{3,4}$`, and in a Turkish locale bash leaves i and I out
 # of [A-Za-z] (glibc's collation, the same reason tools/disable.sh pins it, #3286), so a code such as LIRF would be
@@ -59,6 +60,7 @@ CARD_SIZE="${CARD_SIZE:-}"
 LABEL_SIZE="${LABEL_SIZE:-}"
 RUNWAY_INFO="${RUNWAY_INFO:-}"
 RUNWAY_AIRPORT="${RUNWAY_AIRPORT:-}"
+BUSY_PLACES="${BUSY_PLACES:-}"
 tv() { "$PY" -I tv.py "$@"; }
 
 # Checked before anything reaches the TV.
@@ -85,10 +87,11 @@ case "$TRAIL" in ""|short|30s|60s|120s|300s|2km|5km|10km|20km|40km|full) ;;
 case "$RUNWAY_INFO" in ""|off|on) ;; *) echo "RUNWAY_INFO takes off or on" >&2; exit 1 ;; esac
 [ -z "$RUNWAY_AIRPORT" ] || [[ "$RUNWAY_AIRPORT" =~ ^[A-Za-z]{3,4}$ ]] \
   || { echo "RUNWAY_AIRPORT takes auto, or an IATA (BUD) or ICAO (LHBP) code" >&2; exit 1; }
+case "$BUSY_PLACES" in ""|off|on) ;; *) echo "BUSY_PLACES takes off or on" >&2; exit 1 ;; esac
 for SIZE in "CLOCK_SIZE=$CLOCK_SIZE" "CARD_SIZE=$CARD_SIZE" "LABEL_SIZE=$LABEL_SIZE"; do
   case "${SIZE#*=}" in ""|100|115|130|150|175|200) ;; *) echo "${SIZE%%=*} takes 100, 115, 130, 150, 175 or 200" >&2; exit 1 ;; esac
 done
-[ "$ARG" != --off ] || [ -z "$LAT$LON$RADIUS_KM$STYLE$UNITS$HUD$CENTRE_MARK$TRAIL$CLOCK_SIZE$CARD_SIZE$LABEL_SIZE$RUNWAY_INFO$RUNWAY_AIRPORT" ] || { echo "--off changes no settings; run without it" >&2; exit 1; }
+[ "$ARG" != --off ] || [ -z "$LAT$LON$RADIUS_KM$STYLE$UNITS$HUD$CENTRE_MARK$TRAIL$CLOCK_SIZE$CARD_SIZE$LABEL_SIZE$RUNWAY_INFO$RUNWAY_AIRPORT$BUSY_PLACES" ] || { echo "--off changes no settings; run without it" >&2; exit 1; }
 
 tv "pm path $PKG; true" | grep -q package: \
   || { echo "Overhead is not on the TV: run addons/overhead/build-and-install.sh first" >&2; exit 1; }
@@ -103,16 +106,17 @@ if [ "$ARG" = --defaults ]; then
   echo "settings: the built-in defaults"
 fi
 
-if [ -n "$LAT$LON$RADIUS_KM$STYLE$UNITS$HUD$CENTRE_MARK$TRAIL$CLOCK_SIZE$CARD_SIZE$LABEL_SIZE$RUNWAY_INFO$RUNWAY_AIRPORT" ]; then
+if [ -n "$LAT$LON$RADIUS_KM$STYLE$UNITS$HUD$CENTRE_MARK$TRAIL$CLOCK_SIZE$CARD_SIZE$LABEL_SIZE$RUNWAY_INFO$RUNWAY_AIRPORT$BUSY_PLACES" ]; then
   # Merge with what the TV has: keep every key that was not passed.
   CURRENT="$(tv "content read --uri $URI/settings.txt 2>/dev/null; true" | tr -d '\r' || true)"
   get() { printf '%s\n' "$CURRENT" | sed -n "s/^$1=//p" | tail -n 1 | tr -cd 'A-Za-z0-9.+-'; }
   NEW=""
-  for KEY in lat lon radius_km style units hud centre_mark trail clock_size card_size label_size runway_info runway_airport; do
+  for KEY in lat lon radius_km style units hud centre_mark trail clock_size card_size label_size runway_info runway_airport busy_places; do
     case "$KEY" in
       lat) V="$LAT" ;; lon) V="$LON" ;; radius_km) V="$RADIUS_KM" ;; style) V="$STYLE" ;; units) V="$UNITS" ;; hud) V="$HUD" ;; centre_mark) V="$CENTRE_MARK" ;;
       trail) V="$TRAIL" ;; clock_size) V="$CLOCK_SIZE" ;; card_size) V="$CARD_SIZE" ;; label_size) V="$LABEL_SIZE" ;;
       runway_info) V="$RUNWAY_INFO" ;; runway_airport) V="$RUNWAY_AIRPORT" ;;
+      busy_places) V="$BUSY_PLACES" ;;
     esac
     [ -n "$V" ] || V="$(get "$KEY")"
     [ -z "$V" ] || NEW="$NEW$KEY=$V\\n"
