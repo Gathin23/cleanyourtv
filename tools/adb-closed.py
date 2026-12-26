@@ -94,7 +94,10 @@ def ask_adb(sock):
         sock.settimeout(HANDSHAKE_S)
         sock.sendall(greeting())
         while len(header) < 24:
-            chunk = sock.recv(24 - len(header))
+            try:
+                chunk = sock.recv(24 - len(header))
+            except ConnectionResetError:
+                break   # closed with the greeting still unread: the same hang-up as an end of file
             if not chunk:
                 break
             header += chunk

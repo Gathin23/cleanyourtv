@@ -10,7 +10,8 @@ So the tool now sends that greeting and reads one header back:
 
 - an ADB answer is network ADB, on any port, and exits 1;
 - an answer that is not ADB, or a hang-up, is named as a port that is open but not ADB, with the check for
-  5555; it still exits 1, because only the TV's own refusal shows a port closed;
+  5555; it still exits 1, because only the TV's own refusal shows a port closed. A service that closes the
+  connection with the greeting still unread hangs up with a reset instead of an end of file: the same answer;
 - silence, or a greeting that cannot be sent, proves nothing, so the port is judged by its number as before.
 
 The greeting is only the CNXN: the tool never sends a key, so it cannot bring up the TV's "Allow USB
@@ -46,6 +47,7 @@ ADB_CLOSED = load_script()
 #   adb-cnxn / adb-auth / adb-stls  answers with that ADB command's header
 #   http                            answers with an HTTP error, as a web API would
 #   hangup                          closes the connection without a word
+#   reset                           closes it with the greeting unread, so the read fails with ECONNRESET
 #   quiet                           keeps the connection open and says nothing
 #   cut-<name>                      sends part of a reply, then times out or hangs up (see CUT_REPLIES)
 STAND_IN = r"""
@@ -56,6 +58,7 @@ COMMANDS = {"adb-cnxn": 0x4E584E43, "adb-auth": 0x48545541, "adb-stls": 0x534C54
 AUTH = struct.pack("<6I", 0x48545541, 1, 0, 0, 0, 0x48545541 ^ 0xFFFFFFFF)
 CNXN = struct.pack("<6I", 0x4E584E43, 1, 0, 0, 0, 0x4E584E43 ^ 0xFFFFFFFF)
 CUT_REPLIES = {"cut-auth8-timeout": (AUTH[:8], "timeout"), "cut-cnxn4-eof": (CNXN[:4], "eof"),
+               "reset": (b"", "reset"), "cut-auth8-reset": (AUTH[:8], "reset"),
                "cut-auth3-timeout": (AUTH[:3], "timeout"), "cut-http-timeout": (b"HTTP/1.1 ", "timeout")}
 
 class Connection:
@@ -83,6 +86,8 @@ class Connection:
         chunk, self.reply = self.reply[:size], self.reply[size:]
         if not chunk and self.ends == "timeout":
             raise socket.timeout("timed out")
+        if not chunk and self.ends == "reset":
+            raise ConnectionResetError(54, "Connection reset by peer")
         return chunk
     def close(self):
         sys.stderr.write("[stand-in] closed\n")
@@ -150,6 +155,12 @@ class AnAnswerThatIsNotAdbTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("it hung up on ADB's greeting", result.stderr)
 
+    def test_a_reset_is_a_hangup_too(self):
+        result = check_tv(TV, "8008", tv="8008=reset")
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"{TV}:8008 is still open, but it is not ADB", result.stderr)
+        self.assertIn("it hung up on ADB's greeting", result.stderr)
+
     def test_5555_answering_as_something_else_is_not_adb_and_names_no_second_check(self):
         result = check_tv(TV, tv="5555=http")
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
@@ -165,7 +176,7 @@ class ACutOffReplyIsUnknownTest(unittest.TestCase):
         self.assertIn(f"{TV}:5555 is still open: network ADB is on", result.stderr)
 
     def test_ask_adb_says_unknown_for_a_cut_off_adb_answer(self):
-        for answer in ("cut-auth8-timeout", "cut-cnxn4-eof"):
+        for answer in ("cut-auth8-timeout", "cut-cnxn4-eof", "cut-auth8-reset"):
             with self.subTest(answer=answer):
                 result = check_tv(TV, "1925", tv=f"1925={answer},5555=refused")
                 self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
