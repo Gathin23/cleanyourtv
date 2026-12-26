@@ -1,6 +1,6 @@
 {
-  "tv": "Sony XR-65A80J / XR-55A80J (OLED, 2021, BRAVIA_VH2), EU",
+  "tv": "Sony XR-65A80J / XR-55A80J / XR-77A80J (OLED, 2021, BRAVIA_VH2), EU and UC",
   "os": "Google TV 12",
   "brand": "Sony",
-  "notes": "Samba TV ACR, Sony/Google telemetry, Sony promos, hotel mode and unused AirPlay/DLNA/HbbTV/BRAVIA CAM; voice, Chromecast, Miracast, updates and Ambient mode kept; custom Cosy Home-based launcher on Ethernet; used for a few days on Ethernet; second unit (XR-55A80J, Wi-Fi) kept the stock Google TV launcher, AirPlay and DLNA, used it in Apps-only mode"
+  "notes": "Samba TV ACR, Sony/Google telemetry, Sony promos, hotel mode and unused AirPlay/DLNA/HbbTV/BRAVIA CAM; voice, Chromecast, Miracast, updates and Ambient mode kept; custom Cosy Home-based launcher on Ethernet; used for a few days on Ethernet; second unit (XR-55A80J, Wi-Fi) kept the stock Google TV launcher, AirPlay and DLNA, used it in Apps-only mode; third unit (XR-77A80J, UC S158 then S176, Wi-Fi) kept the stock Google TV launcher, AirPlay and DLNA, and stayed debloated through the firmware update"
 }
