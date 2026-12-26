@@ -153,4 +153,23 @@
     <string name="clock_format_system">系统</string>
     <string name="clock_format_12">12 小时制</string>
     <string name="clock_format_24">24 小时制</string>
+    <string name="desktop_settings">桌面设置</string>
+    <string name="desktop_settings_section_entry">设置按钮</string>
+    <string name="desktop_settings_target">顶部「设置」打开</string>
+    <string name="desktop_settings_vendor">电视厂商设置</string>
+    <string name="desktop_settings_native">安卓原生设置</string>
+    <string name="desktop_settings_panel">桌面快捷菜单</string>
+    <string name="desktop_settings_vendor_component">厂商设置组件</string>
+    <string name="desktop_settings_vendor_auto">自动检测（%1$s）</string>
+    <string name="desktop_settings_vendor_none">未检测到厂商设置</string>
+    <string name="desktop_settings_vendor_custom">自定义组件…</string>
+    <string name="desktop_settings_vendor_hint">输入 包名/Activity，例如 com.xiaomi.mitv.settings/.entry.MainActivity</string>
+    <string name="desktop_settings_section_layout">桌面布局</string>
+    <string name="desktop_settings_clock_format">时钟格式</string>
+    <string name="desktop_settings_animations">动画效果</string>
+    <string name="desktop_settings_open_launcher_settings">更多简洁桌面设置…</string>
+    <string name="desktop_settings_open_system">打开当前设置的界面</string>
+    <string name="desktop_settings_on">开</string>
+    <string name="desktop_settings_off">关</string>
+    <string name="desktop_settings_invalid_component">组件不存在或未导出</string>
 </resources>
