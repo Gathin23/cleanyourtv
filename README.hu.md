@@ -346,7 +346,8 @@ sajátjaidat, és te döntöd el, hogy jogod van-e megjeleníteni őket.
 5. **Vedd le** a `tools/theme.sh --reset` paranccsal.
 
 Amit nem tud: nincs áttűnés (a kép vágással vált), nincs egy percnél gyorsabb forgatás, és az
-Óra képernyővédő csak az időt és a dátumot mutatja, fotókat soha. `wallpapers/` mappa nélkül a téma továbbra is
+Óra képernyővédő csak az időt és a dátumot mutatja, hacsak a téma be nem kapcsolja a `clock_wallpaper` kulcsot,
+amely a Home képeit az óra mögé teszi. `wallpapers/` mappa nélkül a téma továbbra is
 működik, és a Home megtartja a sima színét. Egy kép a memóriába dekódolódik, amíg a Home mutatja: körülbelül 4 MB 1080p-ben
 az alapértelmezett 16 bites színben, 8 MB a `wallpaper_true_color` beállítással (lásd a [themes/README.md](themes/README.md) fájlt), ezért tartsd
 kicsiben a képeket egy 1 GB-os tévén.
