@@ -1275,9 +1275,19 @@ def theme_config(folder):
     pushed, rather than a JSONDecodeError traceback from halfway through the command.
     """
     path = folder / "config.json"
-    if not path.is_file():
-        return {}, None            # a folder of their own with no config.json yet: set starts the file
     try:
+        # On Python 3.14 is_file() also returns False on I/O errors. Starting from an empty
+        # object then loses every other setting if the subsequent write succeeds.
+        try:
+            mode = path.stat().st_mode
+        except FileNotFoundError:
+            return {}, None  # a new theme or a dangling config link
+        except OSError as e:
+            if e.errno == errno.ELOOP:
+                return {}, f"cannot write {path}: {reason(e)}. Nothing was pushed."
+            raise
+        if not stat.S_ISREG(mode):
+            return {}, f"{path} is not a file. Nothing was written or pushed."
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as e:
         return {}, f"cannot read {path}: {reason(e)}. Nothing was written or pushed."
