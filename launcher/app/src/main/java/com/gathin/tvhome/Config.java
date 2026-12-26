@@ -227,6 +227,8 @@ final class Config {
     final String wallpaperOrder;
     /** Whether the overlay file was present and parsed. */
     final boolean overlayApplied;
+    /** Whether external theme files were unavailable when this configuration was loaded. */
+    final boolean themeReadPending;
     /** Festive skin from a theme (festival, festival_until, greeting, accent_color); {@link Festival#NONE} if none. */
     final Festival festival;
     /** F1 weekends from a theme's race_calendar (see RaceWeekend); empty when the theme has none. */
@@ -299,7 +301,7 @@ final class Config {
                    boolean shamsiDate, String greetingName, boolean moduleCards, boolean reducedMotion, boolean bootToLiveTv, boolean openOnStartChoice, boolean dockTitle, boolean dockRow, boolean topMenu, boolean launcherSettingsButton, boolean reorderButton, boolean showNetworkPill, boolean showInputsPill, boolean iconOnlyButtons, boolean iconOnlyInputs, boolean libraryButton, boolean showLibraryPill, int wifiLabelWidth, boolean alwaysShowNames, boolean wallpaperTrueColor, boolean focusOvershoot, String vpnApp,
                    boolean showHomeSettingsShortcut, boolean showStats, String gameDay, boolean appLibrary, boolean appLibrarySelection, boolean libraryOkOpens, boolean uniformTiles, int backgroundColor, int skyIntensity,
                    int[] settingsKeycodes, boolean settingsKeyPanel, boolean restoreKeyServices, boolean wallpaperEnabled, File wallpaper, List<File> wallpapers,
-                   int wallpaperRotationMinutes, int wallpaperDim, int dockOpacity, String wallpaperOrder, boolean overlayApplied,
+                   int wallpaperRotationMinutes, int wallpaperDim, int dockOpacity, String wallpaperOrder, boolean overlayApplied, boolean themeReadPending,
                    Festival festival, int[] inputKeycodes, List<String> appKeys, String stockHomeRedirect,
                    List<RaceWeekend.Race> raceCalendar, boolean cinematicHome, boolean ambientGlow, boolean appGlow, boolean fadeRows, int homeIdleClockMinutes,
                    boolean keyFilter, boolean dockGlass, String glowStyle, boolean wallpaperCaptions,
@@ -388,6 +390,7 @@ final class Config {
         this.dockOpacity = dockOpacity;
         this.wallpaperOrder = wallpaperOrder;
         this.overlayApplied = overlayApplied;
+        this.themeReadPending = themeReadPending;
         this.festival = festival;
         this.raceCalendar = Collections.unmodifiableList(raceCalendar);
         this.cinematicHome = cinematicHome;
@@ -577,8 +580,14 @@ final class Config {
 
         File dir = dir(ctx);
         File file = dir != null ? new File(dir, FILE_NAME) : null;
-        boolean mounted = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
-        JSONObject json = readOverlay(ctx, file, mounted);
+        File internalDir = ctx.getFilesDir();
+        boolean themeReadPending = !Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
+        String text = null;
+        if (!themeReadPending) {
+            try { text = ThemeRead.read(file); }
+            catch (IOException e) { themeReadPending = true; }
+        }
+        JSONObject json = readOverlay(new File(internalDir, FILE_NAME), text, themeReadPending);
         if (json != null) {
             applied = true;
             dock = stringList(json, "dock_apps", dock);
@@ -701,18 +710,25 @@ final class Config {
         // current theme without clearing choices from an older launcher version.
         SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
         // Unmounted storage looks like a theme reset; compare only once the file is readable.
-        if (mounted) syncThemeChoices(choices, dir, file);
+        if (!themeReadPending) syncThemeChoices(choices, dir, file);
         int chosenColumns = choices.getInt("columns", columns);
         if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
         int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);
         if (chosenRows >= 0 && chosenRows <= 3) rowsBelow = chosenRows;
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
-        File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
-        if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.
         boolean wallpaperEnabled = json == null || bool(json, "wallpaper", true);
-        if (!wallpaperEnabled) wallpaper = null;
+        File wallpaper = (dir != null && wallpaperEnabled) ? new File(dir, WALLPAPER_NAME) : null;
+        if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
+        File internalWallpaper = new File(internalDir, WALLPAPER_NAME);
+        if (wallpaper != null) {
+            syncFile(wallpaper, internalWallpaper);
+        } else if (themeReadPending && internalWallpaper.isFile() && internalWallpaper.length() > 0 && wallpaperEnabled) {
+            wallpaper = internalWallpaper;
+        } else if (!themeReadPending || !wallpaperEnabled) {
+            internalWallpaper.delete();
+        }
         int rotationMinutes = json == null ? 0 : integer(json, "wallpaper_rotation_minutes", 0, 0, 1440);
         int wallpaperDim = json == null ? 0 : integer(json, "wallpaper_dim", 0, 0, 90);
         int dockOpacity = json == null ? 100 : integer(json, "dock_opacity", 100, 30, 100);
@@ -750,7 +766,7 @@ final class Config {
                 iconOnlyButtons, iconOnlyInputs, libraryButton, showLibraryPill, wifiLabelWidth, alwaysShowNames, wallpaperTrueColor, focusOvershoot,
                 vpn, homeSettings, showStats, gameDay, library, librarySelection, libraryOkOpens, uniformTiles, background,
                 Math.max(0, Math.min(100, skyIntensity)), settingsKeycodes, settingsKeyPanel, restoreKeyServices, wallpaperEnabled, wallpaper,
-                wallpapers, rotationMinutes, wallpaperDim, dockOpacity, wallpaperOrder, applied, festival, inputKeycodes, appKeys, stockHomeRedirect,
+                wallpapers, rotationMinutes, wallpaperDim, dockOpacity, wallpaperOrder, applied, themeReadPending, festival, inputKeycodes, appKeys, stockHomeRedirect,
                 json == null ? Collections.emptyList() : raceCalendar(json), cinematic, ambientGlow, appGlow, fadeRows,
                 Math.max(0, idleClockMinutes), keyFilter, dockGlass, glowStyle, wallpaperCaptions, handleViewInputs, tileMenu, dockEvenPadding,
                 dockBand, cinematicDots, cinematicWhiteFocus, wifiStatusColor, cinematicScrim, cinematicArt, wallpaperMoods, gamepadPassthrough,
@@ -794,6 +810,7 @@ final class Config {
     private static void syncThemeChoices(SharedPreferences choices, File dir, File config) {
         File revision = dir == null ? null : new File(dir, THEME_REVISION_NAME);
         String token = revisionToken(revision);
+        if (token == null) return;   // I/O failure or short read: skip sync, retry next load
         String signature = fileStamp(config) + ":" + token;
         String seen = choices.getString(THEME_SIGNATURE_KEY, null);
         if (seen == null) {
@@ -821,53 +838,112 @@ final class Config {
     }
 
     private static String revisionToken(File file) {
-        if (file == null || !file.isFile() || file.length() > 64) return "absent";
-        try (InputStream in = new FileInputStream(file)) {
-            byte[] bytes = new byte[(int) file.length()];
-            int n = in.read(bytes);
-            return n > 0 ? new String(bytes, 0, n, StandardCharsets.US_ASCII) : "absent";
-        } catch (Exception ignored) {
-            return "absent";
+        if (file == null || file.length() > 64) return "absent";
+        try {
+            String s = ThemeRead.read(file);
+            return s == null || s.isEmpty() ? "absent" : s;
+        } catch (IOException e) {
+            return null;
         }
     }
 
-    /** Reads and parses the overlay; any problem means "no overlay", never a crash on the home screen. */
     /**
-     * The overlay, or before external storage is mounted, the copy kept from the last time it was read. Home can
-     * start before the card is mounted (seen at every boot on a Xiaomi MiTV-MTEQ0), and without the copy it comes
-     * up with the built-in dock order. A missing file on mounted storage still means no overlay.
+     * Keep the last good overlay while storage or a theme read is unavailable. A confirmed missing file on
+     * accessible mounted storage, or explicitly invalid JSON, still clears the copy for theme resets.
      */
-    private static JSONObject readOverlay(Context ctx, File file, boolean mounted) {
-        File copy = new File(ctx.getFilesDir(), FILE_NAME);
-        if (!mounted) return read(copy);
-        JSONObject json = read(file);
+    private static JSONObject readOverlay(File copy, String text, boolean pending) {
+        if (pending) return read(copy);
+        JSONObject json = parse(text);
         if (json == null) {
-            copy.delete();
-        } else {
-            try (FileOutputStream out = new FileOutputStream(copy)) {
-                out.write(json.toString().getBytes(StandardCharsets.UTF_8));
-            } catch (IOException e) {
-                Log.w(TAG, "could not keep a copy of " + file + ": " + e.getMessage());
+            copy.delete();   // confirmed removal or invalid JSON retains the reset policy
+            return null;
+        }
+        String out = json.toString();
+        String cached = null;
+        try { cached = ThemeRead.read(copy); }
+        catch (IOException ignored) { }
+        if (!out.equals(cached)) writeAtomically(copy, out.getBytes(StandardCharsets.UTF_8), null, null);
+        return json;
+    }
+
+    static boolean themeReady(Context ctx) {
+        if (!Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())) return false;
+        File dir = dir(ctx);
+        if (dir == null) return false;
+        try { ThemeRead.read(new File(dir, FILE_NAME)); return true; }
+        catch (IOException e) { return false; }
+    }
+
+    private static final Object SYNC_LOCK = new Object();
+
+    static void syncFile(File src, File dst) {
+        syncFile(src, dst, null);
+    }
+
+    static void syncFile(File src, File dst, Runnable onOpen) {
+        if (src == null || !src.isFile()) return;
+        if (dst.isFile() && dst.length() == src.length() && dst.lastModified() == src.lastModified()) return;
+        writeAtomically(dst, null, src, onOpen);
+    }
+
+    private static void writeAtomically(File dst, byte[] bytes, File src, Runnable onOpen) {
+        synchronized (SYNC_LOCK) {
+            if (src != null && !src.isFile()) return;
+            // Snapshot length and mtime before opening so concurrent truncation or atomic replacement cannot publish stale or partial bytes.
+            long expectedLength = src != null ? src.length() : 0;
+            long expectedModified = src != null ? src.lastModified() : 0;
+            File parent = dst.getParentFile();
+            if (parent == null) return;
+            File tmp = new File(parent, dst.getName() + ".tmp");
+            long copied = 0;
+            try (FileOutputStream out = new FileOutputStream(tmp)) {
+                if (bytes != null) {
+                    out.write(bytes);
+                } else {
+                    try (InputStream in = new FileInputStream(src)) {
+                        if (onOpen != null) onOpen.run();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) > 0) {
+                            out.write(buf, 0, n);
+                            copied += n;
+                        }
+                    }
+                }
+                out.flush();
+            } catch (IOException ignored) {
+                tmp.delete();
+                return;
+            }
+            if (src != null) {
+                if (!src.isFile() || copied != expectedLength
+                        || src.length() != expectedLength || src.lastModified() != expectedModified) {
+                    tmp.delete();
+                    return;
+                }
+                tmp.setLastModified(expectedModified);
+            }
+            if (!tmp.renameTo(dst)) {
+                tmp.delete();
             }
         }
-        return json;
     }
 
     private static JSONObject read(File file) {
         if (file == null || !file.isFile()) return null;
         if (file.length() > 64 * 1024) {
-            Log.w(TAG, "ignoring " + file + ": larger than 64 KB");
             return null;
         }
-        try (InputStream in = new FileInputStream(file)) {
-            byte[] buf = new byte[(int) file.length()];
-            int n = 0, r;
-            while (n < buf.length && (r = in.read(buf, n, buf.length - n)) > 0) n += r;
-            String text = new String(buf, 0, n, StandardCharsets.UTF_8);
-            if (text.startsWith("\uFEFF")) text = text.substring(1);   // Windows editors add a BOM
+        try { return parse(ThemeRead.read(file)); }
+        catch (IOException e) { return null; }
+    }
+
+    private static JSONObject parse(String text) {
+        if (text == null) return null;
+        try {
             return new JSONObject(text);
-        } catch (Exception e) {
-            Log.w(TAG, "ignoring " + file + ": " + e.getMessage());
+        } catch (JSONException e) {
+            Log.w(TAG, "bad theme JSON", e);
             return null;
         }
     }
