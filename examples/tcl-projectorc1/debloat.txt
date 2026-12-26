@@ -33,10 +33,11 @@
 # - HOME claimants on stock: launcherx, com.google.android.tungsten.setupwraith/.RecoveryActivity and
 #   com.android.tv.settings/.system.FallbackHome. Because setupwraith owns the saved Wi-Fi network, both it
 #   and launcherx stay enabled and Home is redirected instead, installed with
-#   `build-and-install.ps1 -StockLauncher none -HomeKeyService -RestoreKeyServices`. The config.json beside
-#   this list is that unit's: stock_home_redirect to launcherx, key_filter false (the Keys table says the
-#   redirect's Home-key half needs key_filter on, so with it off a stock home already on screen stays until
-#   another app opens), restore_key_services true and an empty live_tv_package (no tuner).
+#   `build-and-install.ps1 -StockLauncher none -HomeKeyService -RestoreKeyServices`. The launcher keys
+#   this unit was set up with, for a theme folder's config.json (the Keys table in themes/README.md):
+#   stock_home_redirect com.google.android.apps.tv.launcherx, key_filter false (the redirect's Home-key
+#   half needs key_filter on, so with it off a stock home already on screen stays until another app
+#   opens), restore_key_services true and an empty live_tv_package (no tuner).
 # - After one reboot: Home came back to com.gathin.tvhome, HomeKeyService was still enabled, the four
 #   packages below stayed disabled and Wi-Fi reconnected. Focus, HDMI and the remote were confirmed by hand
 #   on the projector; Inputs lists HDMI 1 and Settings > Projector (focus, image correction) is still there.
