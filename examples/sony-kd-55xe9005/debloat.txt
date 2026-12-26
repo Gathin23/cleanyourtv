@@ -1,0 +1,49 @@
+# Sony BRAVIA KD-55XE9005 (BRAVIA 4K GB, BRAVIA_ATV2_EU), Android TV 9, firmware PTT1.190515.001.S54 672201
+# YouView-era Bravia: the broadcaster catch-up apps live in the firmware's HbbTV / YouView portal, not in
+# store apps - see the catch-up tiles in addons/sony-bravia-catchup/ for the one-press route back.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sony-kd-55xe9005/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sony-kd-55xe9005/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# The stock launcher com.google.android.tvlauncher is taken over by the launcher in launcher/: disable it
+# only after the new launcher is installed and confirmed as Home, which tools/disable.sh enforces.
+# The Live TV / tuner app on this set is com.sony.dtv.tvx.
+# Rebooted with this list applied on 2026-12-19: everything below stayed disabled, Home came back on the
+# installed launcher and Wi-Fi reconnected on its own.
+# The firmware updater com.sony.dtv.systemupdate is kept enabled on purpose.
+# com.sony.dtv.sonyselect is disabled here: it carries the store and the recommendation tiles. The catch-up
+# tiles do not need it - they fire the portal intent directly.
+# Close ADB when done: switch Network and USB debugging off in settings, then check the port is shut with
+# TV_HOST=<tv ip> tools/venv/bin/python tools/adb-closed.py <tv ip>
+#
+# Sony demo, hotel and support services
+android.autoinstalls.config.sony.bravia
+com.qterics.da.product
+com.sony.dtv.b2b.vendorprotocol
+com.sony.dtv.bivlinfo
+com.sony.dtv.customersupport
+com.sony.dtv.da.service
+com.sony.dtv.demomode
+com.sony.dtv.demosupport
+com.sony.dtv.discovery
+com.sony.dtv.imanual
+com.sony.dtv.multiscreendemo
+com.sony.dtv.smarthelp
+com.sony.dtv.sonybugreportsys
+com.sony.dtv.tvlaunchercustomizer
+tv.samba.ssm
+# Sony promos and data collection
+com.sony.dtv.promos
+com.sony.dtv.sonyselect
+# Google junk, bug reporters and recommendations
+com.google.android.feedback
+com.google.android.katniss
+com.google.android.play.games
+com.google.android.tv.bugreportsender
+com.google.android.tvrecommendations
+com.google.android.videos
+# Streaming apps: each owner's choice. This unit did not use them, so the lines sit here commented out;
+# uncomment the ones you don't use.
+# com.amazon.amazonvideo.livingroom
+# com.disney.disneyplus
