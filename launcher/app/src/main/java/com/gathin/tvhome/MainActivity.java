@@ -850,7 +850,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         btnWifi.setOnClickListener(v -> openNetworkPill());
         btnVpn.setOnClickListener(v -> openVpnPill());
         btnWifi.setOnLongClickListener(v -> {
-            open(systemIntent(Settings.ACTION_WIFI_SETTINGS));
+            open(SystemSettings.wifiIntent(this));
             return true;
         });
         launcherSettingsButton = cfg.launcherSettingsButton;
@@ -864,6 +864,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
             // settings_button_panel: the on-screen button opens the same quick panel as settings_key_panel's keys.
             else if (buttonPanel) open(new Intent(this, QuickSettingsActivity.class));
+            else if (SystemSettings.TARGET_PANEL.equals(SystemSettings.target(this))) showTopMenu();
             else open(systemIntent(Settings.ACTION_SETTINGS));
         });
         btnReorder = findViewById(R.id.btnReorder);
@@ -3265,7 +3266,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     private void openNetworkPill() {
         Intent i = vpnPill ? null : vpnAppIntent();
-        open(i != null ? i : systemIntent(Settings.ACTION_WIFI_SETTINGS));
+        open(i != null ? i : SystemSettings.wifiIntent(this));
     }
 
     /** vpn_app's launch intent, or null when none is set or it is not installed. */
@@ -3439,7 +3440,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     private void open(Intent i) {
-        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        // Vendor settings launched in Home's own task so Back returns straight here instead of
+        // dropping to the stock desktop (LeTV AppDaemon force-stops Home when a separate task exits).
+        if (!SystemSettings.isVendorIntent(this, i)) i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         try {
             startActivity(i);
         } catch (ActivityNotFoundException | SecurityException e) {
@@ -3823,6 +3826,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             status.setVisibility(View.VISIBLE);
         }
         addInputRow(rows, popup, R.drawable.ic_swap_vert, getString(R.string.reorder), -1, this::toggleReorder);
+        addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.desktop_settings), -1,
+                () -> startActivity(new Intent(this, DesktopSettingsActivity.class)));
         if (launcherSettingsButton) {
             addInputRow(rows, popup, R.drawable.ic_home_settings_pill, getString(R.string.launcher_settings), -1,
                     () -> startActivityForResult(new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST));

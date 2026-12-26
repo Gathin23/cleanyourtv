@@ -425,7 +425,7 @@ final class RemoteKeys {
                 start(ctx, SystemSettings.intent(ctx, Settings.ACTION_SETTINGS));
                 break;
             case "wifi":
-                start(ctx, SystemSettings.intent(ctx, Settings.ACTION_WIFI_SETTINGS));
+                start(ctx, SystemSettings.wifiIntent(ctx));
                 break;
             case "library":
                 // Home with the App library open on top; Home does nothing when app_library is off.

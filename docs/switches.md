@@ -72,6 +72,10 @@ rule sit on its wanted list until a screenshot arrives.
 | `glow_snap` | <img src="switches/glow_snap.jpg" width="320" alt="glow_snap on a TV: the glow in Netflix red behind the dock"> |
 | `settings_key_clear_task` | <img src="switches/settings_key_clear_task.jpg" width="320" alt="settings_key_clear_task on a TV: the TV Settings screen the gear opens"> |
 | `settings_button_panel` | <img src="switches/settings_button_panel.jpg" width="320" alt="settings_button_panel on a TV: the quick settings panel opened from the on-screen Settings button"> |
+| `settings_prefer_vendor` | <img src="switches/settings_prefer_vendor.jpg" width="320" alt="settings_prefer_vendor on a TV: the TV maker's own settings screen opened from the top Settings button"> |
+| `wifi_fallback_components` | <img src="switches/wifi_fallback_components.jpg" width="320" alt="wifi_fallback_components on a TV: the TV maker's own network settings screen opened from the Wi-Fi pill"> |
+| `settings_prefer_vendor` | <img src="switches/settings_prefer_vendor.jpg" width="320" alt="settings_prefer_vendor on a LeTV X3-40S: the top Settings button opens the maker's own settings screen"> |
+| `wifi_fallback_components` | <img src="switches/wifi_fallback_components.jpg" width="320" alt="wifi_fallback_components on a LeTV X3-40S: the Wi-Fi pill opens the maker's Network / Wi-Fi settings screen"> |
 
 `icon_tiles` is a `config.xml` key rather than a theme key, as its type cell in the Keys table says: the
 launcher reads its package list from the built-in array (`AppAdapter.java` reads

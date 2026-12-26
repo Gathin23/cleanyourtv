@@ -7,13 +7,26 @@
 -->
 <resources>
 
-    <!-- Tried in order when no standard settings handler is usable; each package must also be visible
-         through <queries> in the manifest. -->
+    <!-- Tried in order when preferring vendor settings, and when no standard settings handler is usable;
+         each package must also be visible through <queries> in the manifest. -->
     <string-array name="settings_fallback_components" translatable="false">
         <item>com.xiaomi.mitv.settings/com.xiaomi.mitv.settings.entry.MainActivity</item>
+        <item>com.stv.globalsetting/com.stv.globalsetting.activity.SettingActivity</item>
         <item>com.tcl.settings/com.tcl.settings.ui.MainActivity</item>
         <item>com.tcl.settings/com.tcl.settings.MainActivity</item>
         <item>com.amazon.tv.launcher/com.amazon.tv.launcher.ui.MainSettingsActivity</item>
+    </string-array>
+
+    <!-- true: the top Settings button and the Settings menu open the TV maker's own settings screen from
+         settings_fallback_components first, instead of the AOSP/Android Settings app. Falls back to the
+         standard Settings action when no vendor entry is installed. Can be changed in Desktop settings. -->
+    <bool name="settings_prefer_vendor">true</bool>
+
+    <!-- Vendor Wi-Fi settings screens, tried before the standard ACTION_WIFI_SETTINGS when
+         settings_prefer_vendor is on. Each package must also be in <queries> in the manifest. -->
+    <string-array name="wifi_fallback_components" translatable="false">
+        <item>com.stv.globalsetting/com.stv.globalsetting.activity.NetworkActivity</item>
+        <item>com.xiaomi.mitv.settings/com.xiaomi.mitv.settings.wifi.MitvWifiActivity</item>
     </string-array>
 
     <!-- Apps pinned to the dock row at the bottom, in this order. Missing apps are skipped. -->
