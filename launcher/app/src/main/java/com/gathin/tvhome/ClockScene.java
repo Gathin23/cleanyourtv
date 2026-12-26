@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.Build;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -203,7 +204,8 @@ final class ClockScene {
             }
             options.inPreferredConfig = trueColor ? Bitmap.Config.ARGB_8888 : Bitmap.Config.RGB_565;
             // sRGB at decode time, as WallpaperPlayer: a colour-profiled photo would be converted every frame.
-            options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
+            // ColorSpace is Android 8.0+; on Android 7 the decoder keeps the photo's own colour space.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Api26.preferSrgb(options);
             // Turned upright by the photo's EXIF orientation, which BitmapFactory ignores (WallpaperOrientation).
             return WallpaperOrientation.apply(BitmapFactory.decodeFile(file.getPath(), options), degrees);
         } catch (Exception | OutOfMemoryError failure) {

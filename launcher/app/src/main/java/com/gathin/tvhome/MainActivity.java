@@ -14,7 +14,6 @@ import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.ResolveInfo;
-import android.content.pm.ChangedPackages;
 import android.content.res.ColorStateList;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
@@ -1276,13 +1275,15 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
 
     /** True when PackageManager reports apps changed since the last rebuild (one binder call). */
     private boolean packagesChangedSinceRebuild() {
-        ChangedPackages changed = getPackageManager().getChangedPackages(packageSequence);
-        return changed != null && !changed.getPackageNames().isEmpty();
+        // getChangedPackages is Android 8.0+. On Android 7 say "changed": the package broadcasts only mark the
+        // tiles stale while this process lives, so this rebuilds on return, as Home did before that call.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return true;
+        return Api26.packagesChangedSince(getPackageManager(), packageSequence);
     }
 
     private int currentPackageSequence(int since) {
-        ChangedPackages changed = getPackageManager().getChangedPackages(since);
-        return changed != null ? changed.getSequenceNumber() : since;
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return since;
+        return Api26.packageSequence(getPackageManager(), since);
     }
 
     /**

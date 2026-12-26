@@ -17,7 +17,8 @@ final class UiFont {
         TypedValue value = new TypedValue();
         res.getValue(fontString, value, true);
         String name = String.valueOf(value.string);
-        if (name.startsWith("res/")) return res.getFont(value.resourceId);
+        // Resources.getFont is Android 8.0+; ResourcesCompat reads res/font on Android 7 too.
+        if (name.startsWith("res/")) return androidx.core.content.res.ResourcesCompat.getFont(context, value.resourceId);
         return Typeface.create(name, Typeface.NORMAL);
     }
 }
