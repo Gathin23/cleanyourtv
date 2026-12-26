@@ -288,14 +288,17 @@ HOME_NOW=$(query_home)
 # by a set-home-activity that did not take. Keep the handover only when set-home-activity answered
 # Success (SET_HOME_OK above) and our launcher is among the claimants; otherwise fall through to the
 # rollback below.
-if [ "$HOME_NOW" = android ] && [ "$SET_HOME_OK" = yes ]; then
-  CLAIMANTS=$("$PY" -I ../tools/tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME' \
-    | tr -d '\r' | grep -o '[A-Za-z0-9_.]*/' | tr -d / | sort -u)
-  if printf '%s\n' "$CLAIMANTS" | grep -qx "$APP_ID"; then
-    HOME_NOW=$APP_ID/chooser
-    echo "Home is Android's chooser; set-home-activity reported Success and $APP_ID is a registered HOME candidate (a second launcher also claims Home), so the handover is kept."
-  fi
-fi
+case "$HOME_NOW" in
+  android|android/*)
+    if [ "$SET_HOME_OK" = yes ]; then
+      CLAIMANTS=$("$PY" -I ../tools/tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME' \
+        | tr -d '\r' | grep -o '[A-Za-z0-9_.]*/' | tr -d / | sort -u)
+      if printf '%s\n' "$CLAIMANTS" | grep -qx "$APP_ID"; then
+        HOME_NOW=$APP_ID/chooser
+        echo "Home is Android's chooser; set-home-activity reported Success and $APP_ID is a registered HOME candidate (a second launcher also claims Home), so the handover is kept."
+      fi
+    fi ;;
+esac
 case "$HOME_NOW" in
   "$APP_ID"/*) echo "Home now resolves to $HOME_NOW" ;;
   *)
