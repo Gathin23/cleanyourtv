@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.os.Build;
 import android.graphics.Canvas;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
@@ -321,7 +322,8 @@ final class WallpaperPlayer {
             // Into sRGB once, here. A photo with an Adobe RGB or Display P3 profile otherwise keeps that colour space
             // and the GPU converts the full-screen picture on every frame: ~90% late frames on a MiTV-MOOQ1 (Mali,
             // Android 10) against 0% for the same picture without the profile.
-            options.inPreferredColorSpace = android.graphics.ColorSpace.get(android.graphics.ColorSpace.Named.SRGB);
+            // ColorSpace is Android 8.0+; on Android 7 the decoder keeps the photo's own colour space.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Api26.preferSrgb(options);
             options.inMutable = dimColor != 0;
             Bitmap decoded = BitmapFactory.decodeFile(file.getPath(), options);
             if (decoded == null) return null;
@@ -336,7 +338,9 @@ final class WallpaperPlayer {
             if (dimColor != 0) new Canvas(decoded).drawColor(dimColor);
             // One copy in GPU memory instead of a software bitmap plus its texture; the decode stays off the UI
             // thread for rotations, and Home's return no longer uploads 4-8 MB to the GPU.
-            Bitmap gpu = decoded.copy(Bitmap.Config.HARDWARE, false);
+            // Hardware bitmaps are Android 8.0+; on Android 7 keep the software bitmap.
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return decoded;
+            Bitmap gpu = Api26.hardwareCopy(decoded);
             if (gpu == null) return decoded;
             decoded.recycle();
             return gpu;

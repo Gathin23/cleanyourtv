@@ -19,6 +19,7 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.DisplayMetrics;
@@ -395,7 +396,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         int[] size;
         if (banner instanceof BitmapDrawable) {
             bitmap = ((BitmapDrawable) banner).getBitmap();
-            if (bitmap == null || bitmap.getConfig() == Bitmap.Config.HARDWARE) return banner;
+            // HARDWARE bitmaps only exist from Android 8.0; Api26 is not loaded on Android 7.
+            if (bitmap == null || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && Api26.isHardware(bitmap))) return banner;
             size = bannerFit(bitmap.getWidth(), bitmap.getHeight(), density);
             if (size == null) return banner;
         } else if (banner instanceof LayerDrawable) {
