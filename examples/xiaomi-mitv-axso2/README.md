@@ -40,9 +40,9 @@ in the panel maps onto those keys was not worked out here.
 
 ## Another Android 9 unit (PI.6432)
 
-Another `dangalUHD` on the same Android 9 firmware, set up on 17 December 2026. Same-day test, so these are notes
-and the list is unchanged. 31 packages were disabled, counting the stock launcher; all 31 stayed disabled after a
-reboot and the TV started on the new Home.
+Another `dangalUHD` on the same Android 9 firmware, set up on 17 December 2026. Same-day test, plus the next
+day's follow-up below, so these are notes and the list is unchanged. 31 packages were disabled, counting the
+stock launcher; all 31 stayed disabled after a reboot and the TV started on the new Home.
 
 - **The system owns the saved Wi-Fi network here**, not setupwraith as on the unit above: `dumpsys wifi` printed
   `cname=android.uid.system:1000`. Run that check on your own set; setupwraith was left enabled here too.
@@ -56,6 +56,11 @@ reboot and the TV started on the new Home.
 - **A Home tile for a set-top box on HDMI 1:** in `config.xml`, take `com.android.tv` out of `hidden_apps`, add it to
   `dock_apps`, and add `com.android.tv=input:com.droidlogic.tvinput/.services.Hdmi1InputService/HW5` to
   `launch_actions`. Checked by the input the TV selected, not by the picture.
+- **The next day the updater was disabled as the list does.** `com.xiaomi.mitv.updateservice`, left enabled on the
+  first day above, was disabled; Home and the remote were fine, and a restart opened the new Home.
+- **Three list entries exist only in `/data/app` on this firmware:** `co.sensara.tv.mitv`,
+  `com.mitv.tvhome.mitvplus` and `android.autoinstalls.config.xiaomi.amelie`. They are not system apps there and
+  were left disabled like the rest.
 
 ## Android 11 firmware (`RTT0.211201.001.1150`)
 
