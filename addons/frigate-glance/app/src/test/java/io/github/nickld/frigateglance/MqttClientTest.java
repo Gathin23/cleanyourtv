@@ -109,6 +109,19 @@ public class MqttClientTest {
     }
 
     @Test
+    public void refusedSubscriptionNamesTheTopic() {
+        byte[] refused = {(byte) 0x90, 0x05, 0x00, 0x01, 0x00, (byte) 0x80, 0x00};
+        Recorder r = runAgainst(concat(CONNACK_OK, refused), new ByteArrayOutputStream(), "mqtt://broker");
+        assertTrue(!r.connected);
+        assertTrue(r.cause.getMessage(), r.cause.getMessage().contains("subscription to frigate/events"));
+    }
+
+    @Test
+    public void notConnectedUntilTheBrokerAnswersTheSubscription() {
+        assertTrue(!runAgainst(CONNACK_OK, new ByteArrayOutputStream(), "mqtt://broker").connected);
+    }
+
+    @Test
     public void decodesMultiByteRemainingLength() {
         byte[] payload = new byte[300];
         for (int i = 0; i < payload.length; i++) payload[i] = (byte) ('a' + i % 26);
