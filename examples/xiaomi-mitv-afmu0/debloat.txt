@@ -63,6 +63,16 @@
 # - A held D-pad key still repeated with HomeKeyService filtering keys (held Down ran to the end of a Settings list).
 # - Re-joining Wi-Fi switched Wireless debugging off (adb_wifi_enabled 1 -> 0), yet port 5555 kept answering,
 #   across a reboot too, while USB debugging stayed on: switch USB debugging off as well when you are done.
+#
+# A fourth unit, same firmware (V816.0.11.0.UZFAABX), used for three days with com.xiaomi.mi_connect_service,
+# YouTube Music and Play Games kept:
+# - HBO Max is com.wbd.stream here; com.wbd.hbomax (Preloaded apps below) is not installed, so that line did
+#   nothing. com.wbd.stream is listed commented out with the streaming apps.
+# - setupwraith owned the only saved Wi-Fi network, as on the third unit; forgetting and re-joining it first kept
+#   Wi-Fi and ADB up.
+# - `pm list packages -d` matched what was disabled after each of three reboots.
+# - Remote: as on the third unit, YouTube and Apps did nothing until HomeKeyService and app_keys mapped them.
+# - Switching USB debugging off and revoking its authorisations closed 5555 after a reboot (tools/adb-closed.py).
 
 # Telemetry and feedback
 com.miui.tv.analytics
@@ -114,6 +124,7 @@ com.mitv.gallery
 # com.netflix.ninja                    # Netflix
 # com.google.android.youtube.tv        # YouTube
 # com.amazon.amazonvideo.livingroom    # Prime Video
+# com.wbd.stream                       # HBO Max on the fourth unit (com.wbd.hbomax is not installed there)
 
 # Optional, uncomment if unused
 # com.google.android.apps.tv.dreamx    # Google ambient screensaver (switch to the Clock dream first)
