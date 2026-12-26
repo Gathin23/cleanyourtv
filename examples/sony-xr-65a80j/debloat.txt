@@ -53,6 +53,27 @@
 #  - Google TV "Apps only" mode works with this list. A network ad-blocker that blocks
 #    androidtvlauncherxfe-pa.googleapis.com makes Apps-only Home show a "Network error" banner; that
 #    host is the Google TV home's own backend, so allow it if you keep the stock launcher.
+#
+# Third unit: XR-77A80J (77-inch), North American-style firmware BRAVIA_VH2_UC-user 12
+# STT2.230505.001.S158 682461, ro.adb.secure=1, on 5 GHz Wi-Fi; applied 2026-12-13 from Windows with
+# tools\disable.ps1. Lived with for 12 days, through a firmware update (OTA, boot reason reboot,ota)
+# to STT2.230505.001.S176 682491 (security patch 2026-10-01) on 2026-12-25: `tools/check.py` afterwards
+# reported nothing drifted, all 31 installed packages still disabled and Home still on launcherx.
+#
+#  - Kept launcherx and setupwraith (no replacement launcher). As on the second unit, setupwraith owns a
+#    stale saved Wi-Fi network (cname=com.google.android.tungsten.setupwraith beside android.uid.system).
+#  - Batch 6: HbbTV not installed on this firmware; AirPlay and the DLNA renderer kept by owner's choice.
+#  - Not installed on this unit, skipped by disable.ps1: fi.mtv.svod, com.google.android.onetimeinitializer,
+#    com.sony.dtv.hbbtvplayer.
+#  - Already disabled at the factory: com.sonypicturescore, com.sony.dtv.b2b.vendorprotocol,
+#    com.sony.dtv.b2b.softap.
+#  - Sound bar on eARC (HDMI 3): the sound bar reports Dolby Atmos from Netflix although
+#    `dumpsys media.audio_flinger` shows the DIRECT output as AUDIO_FORMAT_E_AC3 5.1 and
+#    avr_capability_ddp_atmos=0, so those two do not show whether Atmos reaches the bar.
+#  - After the S176 update the TV felt slow: logcat showed "Dex checksum does not match" for Sony system
+#    apps (SonySystemUI, SonyTvSettings, SonySystemService), i.e. their compiled code was discarded until
+#    background dexopt runs. `pm trim-caches 4G` freed about 400 MB and `cmd package bg-dexopt-job`
+#    recompiles now instead of waiting for idle maintenance.
 
 # Batch 1: tracking and telemetry
 tv.samba.ssm                                   # Samba TV, fingerprints what's on screen (ACR)
