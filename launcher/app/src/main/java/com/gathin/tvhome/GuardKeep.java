@@ -35,7 +35,7 @@ final class GuardKeep {
     }
 
     static boolean offInStandby(Context context) {
-        UserManager users = context.getSystemService(UserManager.class);
+        UserManager users = (UserManager) context.getSystemService(Context.USER_SERVICE);
         if (users != null && !users.isUserUnlocked()) return false;
         return context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean(KEY_OFF, false);
     }
@@ -52,7 +52,7 @@ final class GuardKeep {
         if (!offInStandby(context)) return;
         if (context.checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS)
                 != PackageManager.PERMISSION_GRANTED) return;
-        PowerManager power = context.getSystemService(PowerManager.class);
+        PowerManager power = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         // Still off: binding the helper again would sit on the power key. Wait for the screen.
         if (power != null && !power.isInteractive()) {
             watchScreenOn(context.getApplicationContext());

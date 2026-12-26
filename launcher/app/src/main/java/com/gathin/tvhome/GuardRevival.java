@@ -19,7 +19,7 @@ public class GuardRevival extends NotificationListenerService {
 
     @Override
     public void onListenerConnected() {
-        UserManager users = getSystemService(UserManager.class);
+        UserManager users = (UserManager) getSystemService(Context.USER_SERVICE);
         if (users != null && !users.isUserUnlocked()) {
             if (unlocked != null) return;
             unlocked = new BroadcastReceiver() {
