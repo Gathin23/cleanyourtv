@@ -43,7 +43,22 @@
 #
 # Applied 2026-10-20 and lived with for over two months (re-checked 2026-12-26 after upgrade to launcher
 # v3.8.0): every package below stayed disabled across reboots, Home stayed on com.gathin.tvhome, and
-# Wi-Fi reconnected automatically. No key helper was enabled so held volume keeps ramping.
+# Wi-Fi reconnected automatically.
+#
+# Remote hotkeys (verified on the real remote 2026-12-26 with HOME_KEY_SERVICE=1, RESTORE_KEY_SERVICES=1
+# and BOOT_LISTING=1; InputKeyService left off):
+#   YouTube:      keycode 293 (KEYCODE_MIRSET2), scancode 469  -> scan:469:com.google.android.youtube.tv
+#   Prime Video:  keycode 295 (KEYCODE_MIRSET4), scancode 468  -> scan:468:com.amazon.amazonvideo.livingroom
+#   Google Play:  keycode 303, scancode 466                    -> scan:466:com.android.vending
+#   Netflix:      keycode 265, scancode 470                    -> handled natively by firmware
+#   Info / Stats: keycode 165 (KEYCODE_INFO), scancode 381     -> passed through to foreground app
+#   Gear:         keycode 83 (KEYCODE_NOTIFICATION)            -> settings_key_keycodes
+# All four app buttons (YouTube, Prime Video, Google Play, Netflix) worked on the real remote with
+# HomeKeyService bound and restore_key_services enabled.
+#
+# Dolby Vision / Atmos: DolbyVisionService (com.mediatek.tv.service), DolbyAudioService
+# (com.dolby.android.audio.service), and HISMW@video picture-mode switching (including backlight PWM
+# ramp and 4K HDR/Dolby modes) remain active after debloating and replacing the stock launcher.
 # Note: com.hisense.tv.protector, com.hisense.tv.customerlauncher and com.hisense.uifac are kept on the
 # related toshiba-55m550lp list out of caution; all three stayed disabled here for 2+ months with no
 # issues (comment them out if you use Device Assistant cleaner or want to keep them untouched).
