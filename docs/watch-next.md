@@ -77,3 +77,26 @@ and preview channels. They live in the TV provider, behind `TvContract.WatchNext
 Source: `createSqlParams()` in `packages/providers/TvProvider/src/com/android/providers/tv/TvProvider.java`
 (AOSP) holds the `READ_TV_LISTINGS` and `searchable` logic; both permissions are defined in that
 module's `AndroidManifest.xml`.
+
+## Opening a row and showing its poster
+
+`intent_uri` and `poster_art_uri` hold whatever the publishing app wrote, so a launcher or add-on that opens a row
+or draws its poster treats both as untrusted input.
+
+- **Catch `RuntimeException` around `Intent.parseUri` and `startActivity`.** `parseUri` reads `launchFlags=` with
+  `Integer.decode`, so a malformed value is a `NumberFormatException`, not a `URISyntaxException`. The start throws
+  when the activity is gone or not exported, and `FileUriExposedException` for a `file:` link from a caller that
+  targets Android 7.0 or later. Fall back to the app's own launch intent.
+- **Aim the intent at the row's app.** `setSelector(null)` first: a `SEL` part in the URI sets a selector, Android
+  resolves that instead of the intent, and `setPackage` throws while one is set. Then `setPackage(package_name)`.
+  A named component wins over the package, so start one only when `getComponent()` is in the row's package.
+- **Leave `URI_ALLOW_UNSAFE` out,** so that `parseUri` drops the `FLAG_GRANT_*_URI_PERMISSION` flags a row asks for.
+- **Sample a poster by height as well as width** (`inJustDecodeBounds`, then `inSampleSize` from the larger ratio):
+  a picture no wider than the card but 60,000 px tall decodes whole when only widths are compared, about 115 MB
+  at 960 px wide in `RGB_565`.
+- **A poster that fails is a card without one.** Catch `OutOfMemoryError` too and go on to the next row.
+  `Bitmap.createScaledBitmap` returns the source itself when the size already matches, so recycle the source only
+  when the copy is a different object.
+
+Source: `parseUriInternal()`, `setSelector()` and `setPackage()` in AOSP's `Intent.java` (`android-14.0.0_r1`), and
+the Javadoc of `FileUriExposedException` and `Bitmap.createScaledBitmap`. None of it was run on a TV.
