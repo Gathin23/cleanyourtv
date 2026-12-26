@@ -351,10 +351,10 @@ your own, and you decide you have the right to show them.
 5. **Take it off** with `tools/theme.sh --reset`.
 
 What it cannot do: there is no crossfade (the picture changes with a cut), no rotation faster than a minute, and
-the Clock screensaver shows time and date only, never photos. Without a `wallpapers/` folder the theme still
-works and Home keeps its plain colour. A picture is decoded into memory while Home shows it: about 4 MB at 1080p
-in the default 16-bit colour, 8 MB with `wallpaper_true_color` (see [themes/README.md](themes/README.md)), so keep
-the pictures small on a 1 GB TV.
+the Clock screensaver shows time and date only, unless the theme sets `clock_wallpaper`, which puts Home's
+pictures behind the clock. Without a `wallpapers/` folder the theme still works and Home keeps its plain colour.
+A picture is decoded into memory while Home shows it: about 4 MB at 1080p in the default 16-bit colour, 8 MB
+with `wallpaper_true_color` (see [themes/README.md](themes/README.md)), so keep the pictures small on a 1 GB TV.
 
 </details>
 
