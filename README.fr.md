@@ -593,9 +593,9 @@ Les personnes dont le travail figure dans ce dépôt :
 - Rien n'est désinstallé, et `tools/restore.sh` remet tout en place. Vous l'utilisez sur un téléviseur qui vous
   appartient, à vos propres risques, et modifier le logiciel d'un téléviseur peut avoir des conséquences sur sa
   garantie ou son assistance.
-- Tout ce qui se trouve ici est fourni en l'état, sans garantie d'aucune sorte, sous la licence MIT ci-dessous.
+- Tout ce qui se trouve ici est fourni en l'état, sans garantie d'aucune sorte, sous la licence MITNC-1.0 / MIT ci-dessous.
 
 ## Licence
 
-MIT, voir [`LICENSE`](LICENSE). La police Outfit est sous licence SIL Open Font License, voir
+MITNC-1.0 (nouvelles contributions) / MIT (contributions antérieures), voir [`LICENSE`](LICENSE). La police Outfit est sous licence SIL Open Font License, voir
 `launcher/FONT-LICENSE-OFL.txt`.

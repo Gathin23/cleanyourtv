@@ -588,9 +588,9 @@ Bir kodlama asistanı aracılığıyla mı katkıda bulunuyorsunuz? [AGENTS.md](
   yazılımı, bellenimi veya APK'sı içermez.
 - Hiçbir şey kaldırılmaz ve `tools/restore.sh` her şeyi geri koyar. Bunu sahibi olduğunuz bir TV'de, riski size ait
   olmak üzere çalıştırırsınız; bir TV'nin yazılımını değiştirmek garantisini veya destek hakkını etkileyebilir.
-- Buradaki her şey, aşağıdaki MIT lisansı kapsamında, hiçbir garanti olmaksızın "olduğu gibi" sunulur.
+- Buradaki her şey, aşağıdaki MITNC-1.0 / MIT lisansı kapsamında, hiçbir garanti olmaksızın "olduğu gibi" sunulur.
 
 ## Lisans
 
-MIT, bkz. [`LICENSE`](LICENSE). Outfit yazı tipi SIL Open Font License kapsamındadır, bkz.
+MITNC-1.0 (yeni katkılar) / MIT (önceki katkılar), bkz. [`LICENSE`](LICENSE). Outfit yazı tipi SIL Open Font License kapsamındadır, bkz.
 `launcher/FONT-LICENSE-OFL.txt`.

@@ -180,4 +180,6 @@ restyle, a platform port, anything with its own background services or network a
 - No new dependencies in the launcher without discussing it in an issue.
 - Be kind in reviews. Most contributors here are doing this for their parents.
 
-By contributing you agree your work is released under the repo's MIT licence.
+By submitting a new contribution, you agree to release your original work under
+[MIT + NO CLAUDE (MITNC-1.0)](LICENSE). Earlier MIT contributions remain under MIT.
+Keep the original notices on third-party material.
