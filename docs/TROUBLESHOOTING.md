@@ -237,7 +237,12 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   `rmdir /s /q tools\adbkey` in Command Prompt), then `tools/tv.py --probe`
   (`tools\venv\Scripts\python.exe -I tools\tv.py --probe` on Windows) and accept that one prompt. Every
   attempt with an unaccepted key queues one more prompt on the TV, so dismiss them all (Back) before
-  testing with key presses.
+  testing with key presses. On Windows, Controlled Folder Access (Windows Security, Ransomware protection)
+  can guard a checkout under `Documents`: `python.exe` then sees `tools/adbkey`'s key but cannot open it,
+  `could not restrict permissions` warnings come first and the folder will not delete either. `tv.py` uses
+  the stock `~/.android/adbkey` alone when it cannot open its own key, so make the stock key once
+  (`tools\venv\Scripts\python.exe -I -c "import os; from adb_shell.auth.keygen import keygen; d = os.path.expanduser('~/.android'); os.makedirs(d, exist_ok=True); keygen(os.path.join(d, 'adbkey'))"`)
+  and accept its prompt, or allow `python.exe` there, or keep the checkout outside `Documents`.
 - **Git Bash rewrites paths** like `/data/local/tmp` into Windows paths. The scripts set
   `MSYS_NO_PATHCONV=1` for you. Set `JAVA_HOME` and `ANDROID_HOME` before building there.
 - **`pip install -r tools/requirements.txt` fails on Windows on ARM** with `Failed building wheel for
