@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV banner (320x180): warm Indian village courtyard, thatch hut, banyan trees, shikhara spire and pond. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp" android:height="180dp"
+    android:viewportWidth="320" android:viewportHeight="180">
+    <path android:fillColor="#FFEEC78E" android:pathData="M0,0h320v120h-320z" />
+    <path android:fillColor="#FFB8D4DA" android:pathData="M0,0h320v54h-320z" />
+    <path android:fillColor="#FF7AA162" android:pathData="M0,104q80,-6 160,0t160,0v76h-320z" />
+    <path android:fillColor="#FF618E4A" android:pathData="M0,124h320v56h-320z" />
+    <path android:fillColor="#FFC8DBCC" android:pathData="M238,132q41,-8 82,0v18q-41,8 -82,0z" />
+    <path android:fillColor="#FFD4A876" android:pathData="M271,115l8,-31l8,31zM260,115l6,-14l6,14z" />
+    <path android:fillColor="#FFE85226" android:pathData="M279,78l10,3l-10,3z" />
+    <path android:fillColor="#FFBC8958" android:pathData="M74,98h82v34h-82z" />
+    <path android:fillColor="#FFD59E4E" android:pathData="M62,98l44,-22l58,26z" />
+    <path android:fillColor="#FFFFB33A" android:pathData="M104,104h12v26h-12zM137,106h9v8h-9z" />
+    <path android:fillColor="#FF4F3420" android:pathData="M42,20h26v136h-26zM186,26h18v126h-18z" />
+    <path android:fillColor="#FF2E5D28" android:pathData="M0,0h320v38q-60,18 -130,6q-90,18 -190,-2z" />
+    <path android:fillColor="#FF254B22" android:pathData="M0,148q70,-12 140,8q90,-14 180,0v24h-320z" />
+</vector>
