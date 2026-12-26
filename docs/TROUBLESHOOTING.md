@@ -293,6 +293,18 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   which the lists disable as reporting; without it the check stops with `dnum is null!` in logcat. Enable
   it, reboot once (it starts at boot), run Settings > About > Software Update > Network Update, then disable
   it again. Seen on a TCL Smart TV Pro (`G03_4K_US`, Google TV 11, GTV93).
+- **The Live TV channel banner clock runs on UTC after the debloat**, while the TV's other clocks and the
+  launcher show the right time. `com.mediatek.agent` does more than report: its `TimeActionReceiver` passes
+  Android's time zone to the native MediaTek TV stack (`syncTimeZoneFromAndroidToLinux`), which keeps its
+  own offset and draws the banner, at boot, every minute, and when the time or zone changes. That stack
+  starts at offset 0 on every boot, so with the package disabled the banner stays on UTC; the reporter saw
+  the agent set it to 7200 about 55 seconds after boot started, 13 seconds after Live TV opened, and until
+  then the banner showed UTC. Enable it again (`pm enable com.mediatek.agent`) and change the time zone
+  once to trigger a sync: that fixed the banner in the report, and it survived a reboot. A set in a
+  UTC+0 zone shows nothing wrong, so a list tested there can still disable it: leave
+  `com.mediatek.agent` enabled if the banner clock matters. Seen on a Sony BRAVIA KD-49XD7005
+  (`BRAVIA_ATV3_4K`, Android TV 9, `PTT1.190515.001.S54 672201`,
+  [#5208](https://github.com/Gathin23/cleanyourtv/issues/5208)).
 - **The Google Home panel (lights) is gone from the quick settings** on Google TV. It lives in
   `com.google.android.apps.tv.dreamx`, the same package as the promo screensaver, and Apps only mode hides it
   too. Re-enable dreamx and switch Apps only mode off to bring it back; the screensaver can stay on the
