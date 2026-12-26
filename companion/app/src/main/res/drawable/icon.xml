@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="#14704A" /><size android:width="96dp" android:height="96dp" /></shape></item>
+    <item android:drawable="@drawable/moon" android:left="18dp" android:right="18dp" android:top="18dp" android:bottom="18dp" />
+</layer-list>

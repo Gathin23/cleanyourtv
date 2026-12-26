@@ -1,0 +1,4 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><gradient android:startColor="#0E5A3B" android:endColor="#1C8F60" android:angle="0" /><size android:width="320dp" android:height="180dp" /></shape></item>
+    <item android:drawable="@drawable/moon" android:width="104dp" android:height="104dp" android:gravity="center" />
+</layer-list>
