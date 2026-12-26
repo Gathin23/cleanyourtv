@@ -160,4 +160,24 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
+    <!-- Standalone desktop settings page -->
+    <string name="desktop_settings">Desktop settings</string>
+    <string name="desktop_settings_section_entry">Settings button</string>
+    <string name="desktop_settings_target">Where Settings opens</string>
+    <string name="desktop_settings_vendor">TV maker settings</string>
+    <string name="desktop_settings_native">Android settings</string>
+    <string name="desktop_settings_panel">Desktop quick menu</string>
+    <string name="desktop_settings_vendor_component">Vendor settings component</string>
+    <string name="desktop_settings_vendor_auto">Auto detect (%1$s)</string>
+    <string name="desktop_settings_vendor_none">No vendor settings detected</string>
+    <string name="desktop_settings_vendor_custom">Custom component…</string>
+    <string name="desktop_settings_vendor_hint">Enter package/activity, e.g. com.xiaomi.mitv.settings/.entry.MainActivity</string>
+    <string name="desktop_settings_section_layout">Desktop layout</string>
+    <string name="desktop_settings_clock_format">Clock format</string>
+    <string name="desktop_settings_animations">Animations</string>
+    <string name="desktop_settings_open_launcher_settings">More launcher settings…</string>
+    <string name="desktop_settings_open_system">Open current settings</string>
+    <string name="desktop_settings_on">On</string>
+    <string name="desktop_settings_off">Off</string>
+    <string name="desktop_settings_invalid_component">Component not found or not exported</string>
 </resources>

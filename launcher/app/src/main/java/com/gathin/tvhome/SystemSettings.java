@@ -3,17 +3,77 @@ package com.gathin.tvhome;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.provider.Settings;
 
-/** The standard settings intent, or, when nothing usable answers it, the first vendor settings entry
- *  from settings_fallback_components whose activity is installed (Xiaomi China, TCL / FFALCON, Fire OS), else the
- *  AOSP TV settings app's main screen where it is installed. */
+import java.util.ArrayList;
+import java.util.List;
+
+/** Settings entry points. By default the TV maker's own settings screen is preferred over the
+ *  AOSP/Android Settings app, since vendor panels expose picture, sound, account and ADB switches
+ *  the standard actions do not. The target can be switched in Desktop settings. */
 final class SystemSettings {
     private SystemSettings() {}
+
+    static final String TARGET_VENDOR = "vendor";
+    static final String TARGET_NATIVE = "native";
+    static final String TARGET_PANEL = "panel";
+    static final String TARGET_KEY = "settings_target";
+    static final String CUSTOM_VENDOR_KEY = "settings_vendor_component";
+
+    private static SharedPreferences prefs(Context context) {
+        return context.getSharedPreferences(Config.SETTINGS_NAME, Context.MODE_PRIVATE);
+    }
+
+    /** vendor, native or panel; defaults to settings_prefer_vendor in config.xml. */
+    static String target(Context context) {
+        String saved = prefs(context).getString(TARGET_KEY, null);
+        if (TARGET_VENDOR.equals(saved) || TARGET_NATIVE.equals(saved) || TARGET_PANEL.equals(saved)) {
+            return saved;
+        }
+        return context.getResources().getBoolean(R.bool.settings_prefer_vendor)
+                ? TARGET_VENDOR : TARGET_NATIVE;
+    }
+
+    static void setTarget(Context context, String target) {
+        prefs(context).edit().putString(TARGET_KEY, target).apply();
+    }
+
+    static boolean preferVendor(Context context) {
+        return !TARGET_NATIVE.equals(target(context));
+    }
+
+    static String customVendorComponent(Context context) {
+        String value = prefs(context).getString(CUSTOM_VENDOR_KEY, null);
+        return value == null ? "" : value.trim();
+    }
+
+    static void setCustomVendorComponent(Context context, String component) {
+        prefs(context).edit().putString(CUSTOM_VENDOR_KEY, component == null ? "" : component.trim()).apply();
+    }
+
+    /** Installed vendor settings components, in priority order: custom entry first, then the
+     *  settings_fallback_components array. Used by Desktop settings to show what the TV offers. */
+    static List<String> availableVendorComponents(Context context) {
+        List<String> found = new ArrayList<>();
+        String custom = customVendorComponent(context);
+        if (!custom.isEmpty()) {
+            ComponentName cn = ComponentName.unflattenFromString(custom);
+            if (cn != null && launchable(context, cn)) found.add(cn.flattenToString());
+        }
+        for (String value : context.getResources().getStringArray(R.array.settings_fallback_components)) {
+            ComponentName cn = ComponentName.unflattenFromString(value);
+            if (cn != null && launchable(context, cn)) {
+                String flat = cn.flattenToString();
+                if (!found.contains(flat)) found.add(flat);
+            }
+        }
+        return found;
+    }
 
     static Intent intent(Context context, String action) {
         PackageManager pm = context.getPackageManager();
@@ -21,7 +81,15 @@ final class SystemSettings {
         ResolveInfo resolved = pm.resolveActivity(standard, PackageManager.MATCH_DEFAULT_ONLY);
         // Fire OS resolves the standard actions to a CTS compliance stub that opens nothing;
         // treat it as missing so the vendor fallback runs.
-        if (resolved != null && !resolved.activityInfo.name.contains("CTSDummy")) return standard;
+        boolean standardUsable = resolved != null && !resolved.activityInfo.name.contains("CTSDummy");
+        // A vendor entry is preferred for the main Settings screen (and whenever the standard action
+        // has no usable handler). Sub-actions such as WIFI_SETTINGS still use the standard action first
+        // unless the user chose a vendor target explicitly.
+        if (preferVendor(context) && (Settings.ACTION_SETTINGS.equals(action) || !standardUsable)) {
+            Intent vendor = vendorIntent(context);
+            if (vendor != null) return vendor;
+        }
+        if (standardUsable) return standard;
         Intent vendor = vendorIntent(context);
         if (vendor != null) return vendor;
         // Some firmware ships the AOSP TV settings app with no filter for the standard actions (HY300 Pro+
@@ -39,24 +107,28 @@ final class SystemSettings {
     private static final ComponentName AOSP_TV_SETTINGS =
             new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings");
 
-    /** The first vendor settings entry from settings_fallback_components whose activity is installed, or null
-     *  when none is. China-market firmware keeps pages the AOSP TV settings has no row for -
-     *  Xiaomi's Account & Security, where the ADB switch lives - in the vendor's own settings app;
-     *  MainActivity's Settings menu offers it as "Native settings" while one is installed. */
+    private static boolean launchable(Context context, ComponentName component) {
+        try {
+            ActivityInfo info = context.getPackageManager().getActivityInfo(component, 0);
+            return info.exported;
+        } catch (PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
+    /** The first installed vendor settings entry: a custom component from Desktop settings, then
+     *  settings_fallback_components in order (Xiaomi, LeTV, TCL / FFALCON, Fire OS), or null. */
     static Intent vendorIntent(Context context) {
-        PackageManager pm = context.getPackageManager();
+        String custom = customVendorComponent(context);
+        if (!custom.isEmpty()) {
+            ComponentName cn = ComponentName.unflattenFromString(custom);
+            if (cn != null && launchable(context, cn)) return new Intent().setComponent(cn);
+        }
         for (String value : context.getResources().getStringArray(R.array.settings_fallback_components)) {
             ComponentName component = ComponentName.unflattenFromString(value);
             if (component == null) continue;
             // Check the activity, not only its package: two TCL entries share com.tcl.settings.
-            ActivityInfo info;
-            try {
-                info = pm.getActivityInfo(component, 0);
-            } catch (PackageManager.NameNotFoundException e) {
-                continue;
-            }
-            if (!info.exported) continue;
-            return new Intent().setComponent(component);
+            if (launchable(context, component)) return new Intent().setComponent(component);
         }
         return null;
     }

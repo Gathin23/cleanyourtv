@@ -395,7 +395,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         int[] size;
         if (banner instanceof BitmapDrawable) {
             bitmap = ((BitmapDrawable) banner).getBitmap();
-            if (bitmap == null || bitmap.getConfig() == Bitmap.Config.HARDWARE) return banner;
+            if (bitmap == null || (android.os.Build.VERSION.SDK_INT >= 26
+                    && bitmap.getConfig() == Bitmap.Config.HARDWARE)) return banner;
             size = bannerFit(bitmap.getWidth(), bitmap.getHeight(), density);
             if (size == null) return banner;
         } else if (banner instanceof LayerDrawable) {
