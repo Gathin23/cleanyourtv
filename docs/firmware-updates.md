@@ -74,7 +74,11 @@ because only the first run's record holds the state from before cleanup. When th
 first adds to it what a second `tools/disable.sh` run would (names the list gained, and a package that
 was not installed then and is installed and enabled now), so `tools/restore.sh` still returns the TV
 to stock afterwards. Home is fixed first; if no launcher is left to take it, `--fix` changes nothing
-and says so.
+and says so. It says so too when the launcher it expects on Home is installed but answers no HOME
+activity, which is what a disabled launcher looks like: switching Home to whichever other launcher
+still answers would only leave the next check reporting the same drift, so `--fix` prints the package
+to turn back on (`pm enable --user 0 com.gathin.tvhome`) or points at `launcher/build-and-install.sh`,
+and disables nothing.
 
 It runs the same safety checks as `tools/disable.sh` before it disables anything, since an update is
 the moment they matter again: it leaves setupwraith on while the saved Wi-Fi network belongs to it
