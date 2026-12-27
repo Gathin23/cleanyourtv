@@ -30,6 +30,19 @@
 # com.tcl.sticker, com.example.user.myapplication (FallbackHome). Hide them in the launcher's hidden_apps instead.
 #
 # The channel list was lost once during a boot that hung; Auto search in the TV's own menu restored it.
+#
+# Notes from a second unit (#5213, 25 December 2026): an Artel AH90G / AF90G / AU90G, the retail names of
+# this board - the same cvt_mt5863_eu board, the same NRD90M 20190423 build, ~822 MB RAM, armeabi-v7a.
+# - Nine packages were disabled on it and all nine were still disabled after a reboot: net.megogo.tv,
+#   uz.i_tv.player, uz.yangi.smart, cn.tcl.odm.android.vstoresubclient, com.creative.fastscreen.tv,
+#   com.tcl.sticker, com.apps.timeclock, com.google.android.marvin.talkback and com.svox.pico.
+# - cn.tcl.odm.android.vstoresubclient and com.tcl.sticker stayed disabled there, where the unit behind
+#   this list had the firmware turn both back on at every boot. Neither is a line above; read
+#   ro.build.fingerprint before promising either outcome.
+# - uz.yangi.smart, com.creative.fastscreen.tv and com.apps.timeclock are lines below, from that run.
+# - The owner also disabled com.google.android.gms, gsf, vending and com.google.android.youtube.tv for
+#   RAM (YouTube replaced with SmartTube) and does not propose it for this list: it is more aggressive
+#   than the project recommends.
 
 # Preinstalled streaming and video apps
 com.netflix.ninja
@@ -46,3 +59,8 @@ com.fgol.HungrySharkEvolution
 com.google.android.marvin.talkback     # TalkBack, re-enable if you need a screen reader
 com.svox.pico                          # Pico text-to-speech
 com.google.android.voicesearch
+
+# From the AH90G / AF90G / AU90G run (#5213), still off after its reboot
+uz.yangi.smart                         # Yangi Smart
+com.creative.fastscreen.tv             # Fast Screen
+com.apps.timeclock                     # Clock app
