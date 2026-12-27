@@ -1,0 +1,10 @@
+{
+  "background_color": "#04030A",
+  "wallpaper": true,
+  "wallpaper_rotation_minutes": 60,
+  "columns": 5,
+  "rows_below_dock": 1,
+  "dock_band": false,
+  "ambient_glow": false,
+  "app_glow": true
+}
