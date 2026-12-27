@@ -28,6 +28,11 @@
 #   upgrade), org.droidtv.xtv (purpose unclear), org.droidtv.sam (service mode: not touched).
 # - Remote buttons and the eARC "Switching to audio system" toast: see README.md in this folder.
 #
+# Keep org.droidtv.eum (Philips Help) enabled: the Source button's panel (org.droidtv.channels/.sources.SourcesActivity)
+# binds to its service. On a TA1 with build UKN2.241117.001/3000281 it was off from 2026-11-22 to 2026-12-27, and the
+# panel crashed as it opened (NullPointerException in bindToEumService), so the Source button did nothing.
+# `pm enable --user 0 org.droidtv.eum` brought it back. To lose only its tile, put it in the launcher's hidden_apps.
+#
 # Batch 1: vendor analytics, retail demo, auto-installs and apps the owner does not use.
 org.droidtv.candeebug
 org.droidtv.gel
