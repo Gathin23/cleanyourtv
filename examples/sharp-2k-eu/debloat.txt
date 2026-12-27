@@ -7,6 +7,12 @@
 # Applied and reboot-checked the same day (2026-10-28), not a multi-day soak: Home stayed with the
 # replacement launcher, Ethernet ADB came back, and the disabled list matched after reboot.
 #
+# Second unit (2026-12-27), same build UKNV.260324.001: debloat only, stock tvlauncher kept as Home, so
+# setupwraith and tvlauncher (group 5) stayed enabled. Groups 1-4 applied minus partnercustomizer (see
+# group 2), then rebooted: every package stayed disabled, Home and Live TV (tvcenter) still opened.
+# Same day only, not a multi-day soak. com.mediatek.androidbox declares a MiracastService here; this
+# unit kept it for screen mirroring.
+#
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sharp-2k-eu/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sharp-2k-eu/debloat.txt
 # Stock launcher: com.google.android.tvlauncher
@@ -37,7 +43,9 @@ com.google.android.partnersetup
 
 # 2. Recommendation rows, partner customizer, retail demo
 com.google.android.tvrecommendations
-com.mediatek.android.leanbacklauncher.partnercustomizer
+# com.mediatek.android.leanbacklauncher.partnercustomizer  # keep while tvlauncher is Home: with it off, the
+#   stock home lost its Live TV favourite and the Inputs and Wi-Fi icons; re-enabled, they came back.
+#   Harmless to disable once the replacement launcher is Home.
 fusion.android.tv.demo                      # retail demo mode
 com.mediatek.androidbox                     # WFDSinkTest / Wi-Fi Display test
 
