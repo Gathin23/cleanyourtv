@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="562 TV modeli · 152 marka · 36 dil · 609 KB başlatıcı. Yer aldığı yayınlar: Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris ve 606 yayın daha: 59 ülkeden 622 makale. Önce: sponsorlu reklam içeren standart Google TV ana ekranı. Sonra: Clean Your TV başlatıcısı. Haftanın 1 numaralı trend deposu, 19–25 Ekim 2026, trendshift.io'ya göre." width="800"></a>
+  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="565 TV modeli · 153 marka · 36 dil · 609 KB başlatıcı. Yer aldığı yayınlar: Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris ve 606 yayın daha: 59 ülkeden 622 makale. Önce: sponsorlu reklam içeren standart Google TV ana ekranı. Sonra: Clean Your TV başlatıcısı. Haftanın 1 numaralı trend deposu, 19–25 Ekim 2026, trendshift.io'ya göre." width="800"></a>
 </p>
 
 ## Buradan başlayın
@@ -129,14 +129,14 @@ içindedir. En çok listesi olan markalar, her biri web sitesindeki modellerine 
 
 | | | | | | |
 |---|---|---|---|---|---|
-| [TCL](https://cleanyour.tv/tvs?q=TCL) · 97 | [Sony](https://cleanyour.tv/tvs?q=Sony) · 54 | [Xiaomi](https://cleanyour.tv/tvs?q=Xiaomi) · 47 | [Philips](https://cleanyour.tv/tvs?q=Philips) · 29 | [Hisense](https://cleanyour.tv/tvs?q=Hisense) · 22 | [Skyworth](https://cleanyour.tv/tvs?q=Skyworth) · 20 |
+| [TCL](https://cleanyour.tv/tvs?q=TCL) · 98 | [Sony](https://cleanyour.tv/tvs?q=Sony) · 54 | [Xiaomi](https://cleanyour.tv/tvs?q=Xiaomi) · 47 | [Philips](https://cleanyour.tv/tvs?q=Philips) · 29 | [Hisense](https://cleanyour.tv/tvs?q=Hisense) · 22 | [Skyworth](https://cleanyour.tv/tvs?q=Skyworth) · 20 |
 | [SHARP](https://cleanyour.tv/tvs?q=SHARP) · 13 | [Haier](https://cleanyour.tv/tvs?q=Haier) · 11 | [Amazon Fire TV](https://cleanyour.tv/tvs?q=Amazon%20Fire%20TV) · 9 | [BenQ](https://cleanyour.tv/tvs?q=BenQ) · 8 | [JVC](https://cleanyour.tv/tvs?q=JVC) · 8 | [Panasonic](https://cleanyour.tv/tvs?q=Panasonic) · 8 |
-| [Thomson](https://cleanyour.tv/tvs?q=Thomson) · 6 | [Toshiba](https://cleanyour.tv/tvs?q=Toshiba) · 6 | [Acer](https://cleanyour.tv/tvs?q=Acer) · 4 | [CHiQ](https://cleanyour.tv/tvs?q=CHiQ) · 4 | [Formovie](https://cleanyour.tv/tvs?q=Formovie) · 4 | [Nokia](https://cleanyour.tv/tvs?q=Nokia) · 4 |
+| [Toshiba](https://cleanyour.tv/tvs?q=Toshiba) · 7 | [Thomson](https://cleanyour.tv/tvs?q=Thomson) · 6 | [Acer](https://cleanyour.tv/tvs?q=Acer) · 4 | [CHiQ](https://cleanyour.tv/tvs?q=CHiQ) · 4 | [Formovie](https://cleanyour.tv/tvs?q=Formovie) · 4 | [Nokia](https://cleanyour.tv/tvs?q=Nokia) · 4 |
 | [NVIDIA Shield](https://cleanyour.tv/tvs?q=NVIDIA%20Shield) · 4 | [OnePlus](https://cleanyour.tv/tvs?q=OnePlus) · 4 | [RockTek](https://cleanyour.tv/tvs?q=RockTek) · 4 | [Artel](https://cleanyour.tv/tvs?q=Artel) · 3 | [Challenger](https://cleanyour.tv/tvs?q=Challenger) · 3 | [FFalcon](https://cleanyour.tv/tvs?q=FFalcon) · 3 |
 | [Google](https://cleanyour.tv/tvs?q=Google) · 3 | [Grundig](https://cleanyour.tv/tvs?q=Grundig) · 3 | [Homatics](https://cleanyour.tv/tvs?q=Homatics) · 3 | [Master-G](https://cleanyour.tv/tvs?q=Master-G) · 3 | [Motorola](https://cleanyour.tv/tvs?q=Motorola) · 3 | [Noblex](https://cleanyour.tv/tvs?q=Noblex) · 3 |
 
 <details>
-<summary>+104 more brands and 18 projector brands</summary>
+<summary>+105 more brands and 18 projector brands</summary>
 
 **onn** 3 · **RCA** 3 · **Redmi** 3 · **Sber** 3 · **Vidda** 3 · **Vu** 3 · **BTV** 2 · **Continental Edison** 2 ·
 **DEXP** 2 · **EKO** 2 · **Hitachi** 2 · **Insignia Fire TV** 2 · **Kalley** 2 · **KIVI** 2 · **Kogan** 2 ·
@@ -147,8 +147,8 @@ Dcolor · Dialog · Durabrand · DYON · Element · ENGY · Essentiel b · Formu
 Home+ · Impex · INCLO · Indurama · Jio · KAGIS · Karbonn · Kodak · Koryo · KTC · KUNFT · Liberton · LYNCAST ·
 Magyar Telekom · MarQ · MediaTek · MTC · OK. · OPPO · Panavox · PEAQ · Philco · Polytron · PPTV · Prosonic · Rockchip ·
 Salora · SAMPO · SANYO · Seleco · Smarttech · Snowa · STRONG · SunWind · Super General · Supersonic · T-Mobile · Tanix ·
-TD Systems · Tele System · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio · VISIO · Vision · Vityas · Vivensis ·
-VSTV · Walton · X.Vision ·
+TD Systems · Tele System · Telia · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio · VISIO · Vision · Vityas ·
+Vivensis · VSTV · Walton · X.Vision ·
 Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, HY320, JMGO, Magcubic, Nonete, Portronics, Stellamore, Wanbo, WiMiUS and XGIMI projectors
 
 </details>
@@ -543,7 +543,7 @@ ulaştı, insanlar aynısını kendi TV'lerine yapmaya başladı ve yanıtları 
 bağlantılar çalışır.
 
 İki hafta sonra, 19–25 Ekim haftasında GitHub'ın 1 numaralı trend deposu oldu; 46 binden fazla yıldız, 5,7 bin
-fork, 14 günde 1,4 milyon görüntülenme ve 260 bin klon. 20 Kasım itibarıyla 59 bin yıldız ve 7,8 bin fork. Listeler artık 562 TV modelini ve 152 markayı kapsıyor.
+fork, 14 günde 1,4 milyon görüntülenme ve 260 bin klon. 20 Kasım itibarıyla 59 bin yıldız ve 7,8 bin fork. Listeler artık 565 TV modelini ve 153 markayı kapsıyor.
 Basındaki karşılığı: 622 makale (59 ülkeden) ve YouTube ile Bilibili'de 944 video, hepsi [docs/PRESS.md](docs/PRESS.md)
 içinde (rakamlar 26 Aralık 2026 itibarıyla).
 

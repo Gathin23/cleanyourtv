@@ -88,7 +88,7 @@ com.hisense.tv.customerlauncher              # secondary / customer launcher
 # for the launcher swap (after the new launcher is installed, and while keeping launcherx until then).
 # Check `dumpsys wifi | grep -o 'cname=[^ ]*'` first: on this set the active Wi-Fi network belonged to
 # setupwraith; forgetting and re-joining it in Settings moved ownership to com.android.tv.settings before
-# disabling, so Wi-Fi and ADB stayed connected.
+# disabling, so Wi-Fi and ADB stayed connected. Disabling it also costs casting (Cast from the phone).
 com.google.android.tungsten.setupwraith
 
 # --- Owner's checklist choices: this set had these off; uncomment only what you don't use ---

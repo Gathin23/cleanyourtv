@@ -33,11 +33,6 @@
 # - Reboot notes: the boot log went FallbackHome -> com.gathin.tvhome -> lt.telia.tv (autorunapp) -> Home;
 #   crash buffer empty. Play Store updated com.google.android.play.games during the session and re-enabled it
 #   once; disabling it again held across the reboot. Commented-out choices were off on this unit too.
-# - Private DNS: AdGuard dns.adguard-dns.com did NOT validate here: PrivateDnsBroken, fresh domains unknown
-#   host, repeated DnsManager/resolv Validation failed (tried twice, including a mode toggle). The Mullvad
-#   adblock hostname failed the same way. Port 853 to AdGuard was open from the TV and its certificate chain
-#   checked out from a laptop. Cloudflare one.one.one.one validates and resolves fine. (AdGuard works on
-#   some other SDMC boxes, e.g. telekom-tv-sdmc-dv8519b; not on this one.)
 # - Remote: com.google.android.tv.remote.service is the physical remote/microphone/IME bridge on Google TV
 #   14 and is KEPT (disabling it kills the physical remote). App buttons go through com.sdmc.GlobalKey; with
 #   com.google.android.youtube.tv disabled GlobalKey can throw and kill every app button until a reboot on

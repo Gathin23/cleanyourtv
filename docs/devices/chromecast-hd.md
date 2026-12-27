@@ -31,6 +31,7 @@ TV_HOST=<tv ip> TV_PORT=<adb port> TV_ADB_BINARY=<path to adb> \
 ```
 
 ```sh
+ADB="adb -s <tv ip>:<adb port>"
 $ADB shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
 $ADB shell pm disable-user --user 0 com.google.android.tvlauncher || true
 $ADB shell pm disable-user --user 0 com.google.android.tungsten.setupwraith

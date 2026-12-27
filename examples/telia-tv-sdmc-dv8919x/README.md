@@ -67,11 +67,6 @@ priority quirk noted for other sets in `docs/TROUBLESHOOTING.md`; worth an issue
   DTV update, GLOBAL_BUTTON receiver), every `com.sdmc.*` / `com.ref.*` hardware and remote service, and
   `com.droidlogic.*`. `com.sdmc.autorunapp` stays so Telia TV opens at power-on. `com.sdmc.hwinfo` (a
   `.FactoryReceiver`) is a commented choice and was never launched.
-- **Private DNS**: AdGuard `dns.adguard-dns.com` did not validate on this box (`PrivateDnsBroken`, fresh
-  domains answered `unknown host`, repeated resolver validation failures; tried twice with a mode toggle).
-  The Mullvad adblock hostname failed the same way. Port 853 to AdGuard was open from the TV and the
-  certificate chain checked out from a laptop. Cloudflare `one.one.one.one` validates and resolves fine;
-  no ad-blocking Private DNS hostname was found to work on this unit.
 - `wm size` showed an override of 1920x1080 on a 3840x2160 panel; left as found.
 - `com.ref.devicedataexport` and `com.sdmc.bugtracker` had no precedent in the other lists here; both were
   disabled on this unit as data collection. `com.sdmc.leakbackcustomer` already appears on other SDMC
