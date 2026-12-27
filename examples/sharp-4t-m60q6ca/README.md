@@ -31,6 +31,16 @@ the switch lives. When you are done, switch the same toggle back off: on this fi
 keeps listening across a reboot until the toggle goes off, so leaving it on means an open network
 ADB port on the LAN.
 
+## This repository's launcher cannot be installed here
+
+The published launcher is minSdk 26 (Android 8), so `pm install` answers INSTALL_FAILED_OLDER_SDK on
+this Android 6.0 (SDK 23) build ([#576](https://github.com/Gathin23/cleanyourtv/issues/576),
+docs/TROUBLESHOOTING.md). Nothing in this folder puts a launcher on the set: it is the debloat half
+only, applied from the stock home screen, and Home stays where the owner already has it. A fork that
+lowers minSdk would need the four changes
+[docs/devices/mtek-mk32cs1nb.md](../../docs/devices/mtek-mk32cs1nb.md) records for a lower-minSdk
+build.
+
 ## Checked after applying
 
 Rebooted on 2026-12-13 with the list applied. Every package stayed disabled, Home still opened
