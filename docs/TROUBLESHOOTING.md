@@ -1156,7 +1156,15 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   43T6C (G10, Realtek, build `STT2.230203.001`) a mic press with `com.google.android.tv.remote.service`
   disabled logs `Unable to start service Intent { act=...AtvSearchAssistantService ... } U=0: not found`
   — that service lives in the package — and re-enabling only it, with every other line applied, brought
-  the button back, so `tcl-g10-google-tv` keeps it now.
+  the button back, so `tcl-g10-google-tv` keeps it now. A Mi Box S 2nd Gen (`MiTV-AFKR0`, `jaws`,
+  Android 11, `RTT0.211222.001.774`) reported the same failure from the other side
+  ([#1441](https://github.com/Gathin23/cleanyourtv/issues/1441)): with
+  `com.google.android.tv.remote.service` disabled and `katniss` re-enabled the Assistant opened but the
+  physical remote's mic and YouTube voice search got no audio, logcat showed `AtvSearchAssistantService`
+  and `IAtvAudioProviderService` could not start and AudioFlinger `framesRead=0`, and
+  `pm enable --user 0 com.google.android.tv.remote.service` started both, after which voice input worked
+  in Assistant and YouTube. That box's own list keeps the package; the list that had disabled it was the
+  reporter's own.
 - **The remote's voice button stops working after the package that owns Home is installed or updated,
   and comes back after one reboot** ([#1869](https://github.com/Gathin23/cleanyourtv/issues/1869), a TCL
   BeyondTV2, board `rtd285o`, Android TV 11, `PPR1.180610.011`/`AR05`, the same model and build as
