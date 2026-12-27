@@ -232,9 +232,9 @@ What differed from the other three:
 With launcherx disabled the app buttons are dead, as on the 65U88QG. Two ways bring them back, and only one held
 on this board.
 
-**The log reader was tried first.** [Remote buttons](https://github.com/Abner97/remote-buttons) (listed in
-[SHOWCASE.md](../../SHOWCASE.md)) reads the window manager's key lines and filters no keys, so held volume keeps
-ramping. Two things stopped it here:
+**The log reader was tried first.** Remote buttons, a project whose repository has since been removed
+from GitHub, reads the window manager's key lines and filters no keys, so held volume keeps ramping. Two
+things stopped it here:
 
 - On Android 14 every start of its `logcat` needs a one-time "Allow access to all device logs" on the TV.
 - Something on the firmware kills it, and the Live TV player (`com.vt.tv.tvcenter`) in the same second, about a
