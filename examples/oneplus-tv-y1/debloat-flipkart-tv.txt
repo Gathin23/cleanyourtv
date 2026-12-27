@@ -1,0 +1,36 @@
+# Flipkart TV 43SAFHDM (FlipkartTV, Motorola-badged, Skyworth-built, codename shibuya),
+# Android TV 11 (API 30), firmware RTO9.231122.002
+# Same shibuya board and same firmware as the OnePlus TV Y1 43" in debloat.txt, which is why this
+# unit is a second list here rather than a folder of its own.
+# Stock launcher:  com.google.android.tvlauncher
+# Live TV app:     com.mediatek.wwtv.tvcenter  (Live TV tuner and HDMI input panel; keep it)
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/oneplus-tv-y1/debloat-flipkart-tv.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/oneplus-tv-y1/debloat-flipkart-tv.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# The set's owner sent this narrower list in for #5198 and reports both the list and launcher/
+# working on that unit. All nine lines are active lines of debloat.txt too; the difference is what
+# is kept. Play Games and Google TV (Play Movies & TV), YouTube, Netflix, Prime Video, Hotstar and
+# the other streaming apps stay on here, where debloat.txt turns Play Games and Google TV off.
+# Assistant (com.google.android.katniss), Chromecast (com.google.android.apps.mediashell) and the
+# USB media player (com.mediatek.wwtv.mediaplayer) stay on as well, and the stock launcher was
+# replaced by launcher/.
+# His attached file is still headed "Starter list. Not yet tested on this model" and the report
+# names no reboot or days lived with, so this is one owner's same-day report: debloat.txt is the
+# list with the multi-day record on this board.
+
+# Skyworth auto-installs, retail demos, setup disclaimer and manual
+android.autoinstalls.config.skyworth          # Skyworth OEM partner configuration
+fusion.android.tv.demo                        # Retail display demo, starts at boot
+com.smartdevice.common.demonow                # In-store retail demo
+com.mstar.android.tv.disclaimercustomization  # MStar disclaimer splash screen
+com.Smartdevice.emanual                       # Built-in electronic user manual
+
+# Telemetry, calendar sync and recommendation rows
+com.google.android.feedback                   # User feedback agent
+com.google.android.syncadapters.calendar      # Background calendar synchronization
+com.google.android.tvrecommendations          # Home screen recommendation ad service
+
+# Factory testing tool (never launch it)
+com.mediatek.testpq                           # MediaTek picture quality test tool
