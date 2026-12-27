@@ -1,0 +1,54 @@
+# NOBEL+ TV (CVTE board, MediaTek m7332), Android 9 (SDK 28)
+# Build m7332_eu-userdebug 9 PPR2.180905.006.A1 TVOS-04.16.031.01.12 dev-keys (userdebug, test-keys).
+# ro.product.model is "SMART_TV", brand and manufacturer "MediaTek", device "m7332_eu" -- nothing in getprop
+# says the retail name "NOBEL+". 1920x1080 @ 240 dpi, ~1.3 GB RAM, DVB-C. A CVTE board (the com.cvte.* family),
+# the same software family as examples/xvision-50xyu765; stock launcher com.cvte.tv.launcher.drift.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/nobel-plus-cvte-m7332/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/nobel-plus-cvte-m7332/debloat.txt
+# Everything is DISABLED with `pm disable-user --user 0`, never uninstalled.
+#
+# ADB on this set: network ADB answers on port 5555, and ro.adb.secure is UNSET on this userdebug build, so any
+# device on the LAN gets a shell with no "Allow USB debugging?" prompt while debugging is on. Switch USB debugging
+# off when done and check it with tools/adb-closed.py <tv ip>.
+#
+# Home: the new launcher becomes Home with set-home-activity; the stock launcher (com.cvte.tv.launcher.drift)
+# stays ENABLED (the CVTE rule) and stock_home_redirect + HOME_KEY_SERVICE=1 hand boot back. Live TV is
+# com.cvte.tv.setting and the source picker com.cvte.tv.globalui. See README.md for the handover and config.json.
+# Rebooted after applying: everything below stayed disabled, Home and ADB came back.
+#
+# KEEP even though the names look like bloat:
+# - com.cvte.tv.launcher.drift (+ .skin) -- the stock launcher, kept enabled on a CVTE board.
+# - com.mediatek.tvinput, com.mediatek.tvinputservice.arbitratorservice, com.mediatek.tv.agent,
+#   com.mediatek.network, com.mediatek.hotkey.dispatcher, com.mediatek.loadingequalizer -- inputs, tuner, remote.
+# - com.cvte.tvservice, com.cvte.tv.api.impl (the TIF player), com.cvte.tv.globalui (source/input menu),
+#   com.cvte.settings, com.cvte.tv.setting (live TV), com.cvte.tv.media, com.cvte.tv.ucservice, com.cvte.tv.provision.
+# - Factory/self-test packages, never opened and never disabled: com.cvte.fac.menu, com.cvte.factory.at,
+#   com.cvte.factory.service, com.cvte.license.at, com.cvte.tv.burn, com.cvte.tv.tools.
+# - com.android.inputmethod.latin (on-screen keyboard), every com.android.providers.*, com.android.vending
+#   (Play Store), com.android.tv.settings and every com.android.* core package. Play Services
+#   (com.google.android.gms) was already disabled when the set was first read and is left alone.
+#
+# Tested on one set for one session, not a several-day soak.
+
+# CVTE ads, cleaner, retail demo and telemetry
+com.cvte.tv.pictorial                       # screensaver that plays ads
+com.cvte.tv.steward                         # "TV Assistant" cleaner/optimiser
+fusion.android.tv.demo                      # retail store demo loop
+com.google.android.feedback                 # feedback/telemetry
+com.mediatek.TimeMeasurementAgent           # timing/telemetry agent
+com.cvte.tv.remotedebug                     # background customer-service tool with a screen recorder
+
+# Off on this set by the owner's choice; uncomment the ones you don't use.
+# com.cvte.dssshare.dlna                    # DLNA share
+# com.mediatek.androidbox                   # Miracast receiver (WFDSinkTest)
+# com.maxhub.screenshare.server.tv          # Maxhub wireless screen share
+# com.screenshare.platform                  # screen-share platform service
+# com.netflix.mediaclient
+# com.tencent.qqlivei18n                    # WeTV / Tencent Video
+# com.seraphic.openinet.cvte                # preloaded web browser
+# com.stark.store                           # CVTE app store (hosts the stock Apps grid)
+# com.esaba.downloader                      # Downloader sideload helper
+# com.gannicus.android.filemanager          # third-party file manager
+# com.google.android.googlequicksearchbox   # Google / voice search
+# com.cvte.tv.systemupgrade                 # firmware updater (keeping it enabled is preferred)
