@@ -411,6 +411,35 @@ class SetThemeFolderTest(unittest.TestCase):
         self.assertIn("Nothing was pushed", refusal)
         self.push.assert_not_called()
 
+    def test_a_failed_config_stat_does_not_start_a_fresh_theme(self):
+        # A transient I/O error on the first lookup only. A later write would succeed.
+        original = b'{"columns": 6, "greeting_name": "Keep me"}\n'
+        self.config.write_bytes(original)
+        config = self.config.resolve()
+        real_stat = os.stat
+        failed = False
+
+        def fail_once(path, *args, **kwargs):
+            nonlocal failed
+            if not failed and path == config:
+                failed = True
+                raise OSError(errno.EIO, os.strerror(errno.EIO))
+            return real_stat(path, *args, **kwargs)
+
+        with mock.patch.object(manage.os, "stat", fail_once):
+            refusal = self.set_key()
+        self.assertEqual(self.config.read_bytes(), original)
+        self.assertIn("cannot read", refusal)
+        self.assertIn(str(config), refusal)
+        self.push.assert_not_called()
+
+    def test_a_config_directory_is_not_an_empty_theme(self):
+        self.config.mkdir()
+        refusal = self.set_key()
+        self.assertIn("is not a file", refusal)
+        self.assertTrue(self.config.is_dir())
+        self.push.assert_not_called()
+
     def test_a_partial_write_preserves_the_existing_config(self):
         self.config.write_text('{"greeting_name": "Keep me", "dock_band": false}\n', encoding="utf-8")
         original = self.config.read_bytes()
