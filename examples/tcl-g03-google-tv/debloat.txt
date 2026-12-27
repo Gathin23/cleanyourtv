@@ -141,11 +141,11 @@
 # V8-R51MT05-LF1V652, client TCL-EU-RTD51M-S1), Google TV 11, build RP1A.200622.001 AR11, security patch 2024-12-05:
 # the same build as the 50C641 above. A subset of this list was applied in three batches with a screenshot after
 # each: TCL analytics, tracking and promo (overseasappshow, bi, guard, tclhome_passive, waterfall.overseas,
-# messagebox, esticker, channelplus, smartalexa, t_solo, keyhelp), Google telemetry and unused media apps
+# messagebox, esticker, channelplus, smartalexa, t_solo), Google telemetry and unused media apps
 # (feedback, partnersetup, SmartConnect, YouTube Music, Google TV, Play Games), then setupwraith and launcherx.
 # Voice, Chromecast, the phone remote, Miracast and firmware updates were kept by choice. Rebooted once: every
-# package stayed disabled, Home came up on the new launcher with no RecoveryActivity, Wi-Fi stayed up. Tested the
-# same day, not yet lived with for days. Differences on this unit:
+# package stayed disabled, Home came up on the new launcher with no RecoveryActivity, Wi-Fi stayed up. Lived with
+# for eight weeks (status 2026-12-26): only com.tcl.keyhelp was turned back on, see below. Differences on this unit:
 # - setupwraith owned a hidden saved network that was not in use, while the network in use belonged to
 #   com.android.tv.settings after a forget and re-join. disable.sh still skipped it; FORCE_SETUPWRAITH=1 let it
 #   through, and only that unused network was deleted.
@@ -157,6 +157,12 @@
 #   five did nothing with launcherx off. HOME_KEY_SERVICE=1 with "scan:242:com.netflix.ninja",
 #   "scan:245:com.google.android.youtube.tv", "scan:752:com.amazon.amazonvideo.livingroom" and "scan:365:com.tcl.tv"
 #   in app_keys, plus 233 in settings_key_scancodes (config.xml only), brought them back (real remote).
+# - With only "scan:365:com.tcl.tv", the Live TV button did nothing while Live TV was already in front, where it used to
+#   open the program guide. Adding "front:scan:365:guide:com.tcl.tv" opens the guide (EpgProActivity) from there
+#   (launcher 3.2 and 3.8, real remote, 2026-12-26).
+# - com.tcl.keyhelp was off at first, and the keypad / color button (HID usage 0x0c0052, scancode 235) did nothing: the
+#   firmware starts com.tcl.keyhelp/.virtualkey.KeysService for the on-screen number pad and color keys. Enabling the
+#   package brought it back with no app_keys entry (real remote).
 # - With HomeKeyService bound, one tap of volume moved two steps; "consume_volume_keys": true made it one step and a
 #   held button kept ramping (real remote).
 # - "tile_menu": true makes holding OK on a tile open Move, instead of the app's App info page.
