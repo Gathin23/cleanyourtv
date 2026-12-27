@@ -175,7 +175,7 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
 - With `settings_key_panel` the gear opens a [small quick settings panel](quick-settings-panel.jpg)
   over Home or any app: TV settings, Display, Network, Apps and Launcher settings.
 
-The full `app_keys` format is in the [`themes/README.md` keys table](../themes/README.md#keys).
+The full `app_keys` format is in the [`themes/README.md` keys table](../themes/README.md#keys), and the step-by-step capture and setup walkthrough is in [Remote hotkeys guide](remote-keys.md).
 
 ## Navigation and artwork
 
