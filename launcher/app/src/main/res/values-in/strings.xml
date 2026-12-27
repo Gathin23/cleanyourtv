@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">Selamat Natal</string>
+    <string name="festival_new_year_greeting">Selamat Tahun Baru</string>
     <string name="app_name">Beranda</string>
     <string name="inputs">Input</string>
     <string name="wifi">Wi-Fi</string>

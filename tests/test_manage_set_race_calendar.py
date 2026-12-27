@@ -133,7 +133,11 @@ class SetRaceCalendarTest(unittest.TestCase):
     def test_a_start_instant_parse_throws_on_is_refused(self):
         for start in ("2026-10-23 17:30:00", "", "2026-10-23T17:30:00", "tomorrow", "20261023T173000Z",
                       " 2026-10-23T17:30:00Z", "2026-13-02T00:00:00Z", "2026-02-30T00:00:00Z",
-                      "2026-10-23T25:00:00Z", "2026-10-23T17:60:00Z", 20261023):
+                      "2026-10-23T25:00:00Z", "2026-10-23T17:60:00Z", 20261023,
+                      "2026-10-23T17:30Z", "2026-10-23T17:30+02:00", "2026-10-23T17:30.500Z",
+                      "2026-10-23T17:30:00+25:99", "2026-10-23T17:30:00+18:01",
+                      "2026-10-23T17:30:00-18:30", "2026-10-23T17:30:00+02:60",
+                      "2026-10-23T\u0661\u0667:\u0663\u0660:\u0660\u0660Z"):
             with self.subTest(start=start):
                 session = {"name": "RACE", "start": start}
                 refusal = self.refused([{"round": 1, "name": "Example Grand Prix", "sessions": [session]}])
@@ -148,7 +152,7 @@ class SetRaceCalendarTest(unittest.TestCase):
         self.assertIn("session 2", refusal)
         self.assertIn(repr("RACE"), refusal)
 
-    def test_the_rule_is_the_one_config_race_calendar_reads(self):
+    def test_a_race_without_sessions_is_refused(self):
         self.assertIsNone(manage.race_calendar_problem(GOOD))
         self.assertIsNotNone(manage.race_calendar_problem([{"round": 1}]))
 

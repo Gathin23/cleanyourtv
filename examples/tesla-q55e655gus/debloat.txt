@@ -1,6 +1,8 @@
 # Tesla Smart TV Q55E655GUS (maker Expressluck, brand Tesla, product Tesla_4K_ATV5, device sepolia)
 # Google TV 14 (API 34), firmware UKN6.260116.046, security patch 2026-04-01,
 # MediaTek mt5896 (SoC model MT9676). About 1.8 GB RAM (MemTotal 1840784 kB).
+# Another Tesla, the 55S905BUS (Skyworth SW3H board, Android TV 9), is a different set: its list is
+# examples/metz-43mub8000 (Unit 2), the same board and firmware.
 #
 # Apply:   TV_HOST=<tv ip>:<port> tools/disable.sh examples/tesla-q55e655gus/debloat.txt
 # Undo:    TV_HOST=<tv ip>:<port> tools/restore.sh examples/tesla-q55e655gus/debloat.txt com.google.android.apps.tv.launcherx

@@ -1,0 +1,41 @@
+# Xiaomi MiTV-MOSR4 (codename irobot, product bigbang), Google TV / Android 14,
+# firmware UKN3.250415.088.V816.0.26.11.16.UOSMATV (ro.build.display.id).
+#
+# Second firmware profile for this folder: the list beside it is the Android 11 build
+# (RTM5.220609.003.1585). This one is the owner's first-use session on the Android 14 build, filed as
+# issue #5165. The packages below are what he disabled for user 0 with `pm disable-user` (nothing was
+# uninstalled), and they were still off at the restart he did during the session. The final set has not
+# been lived with for several days or reboot-checked separately, so treat this list as provisional, the
+# same way the Android 11 one says it is.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/xiaomi-mitv-mosr4/debloat-android14.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/xiaomi-mitv-mosr4/debloat-android14.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED for user 0, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx. No third-party launcher was installed, so the
+# setupwraith order and remote-key helper notes in debloat.txt do not apply here; the setup wizard and
+# the firmware updater were left enabled.
+# Kept on purpose: Netflix, YouTube, Prime Video, Disney+, Max, RTVE, Atresplayer, Movistar Plus+, the
+# live TV tuner, HDMI inputs, Chromecast built-in, Gallery and the local media player.
+# Observed: the remote's MI button still opened the TV tuner after PatchWall was disabled; Xiaomi's
+# promotional suggestions disappeared, Google TV recommendations stayed in the standard Home view until
+# Apps-only mode was turned on in the UI, and voice control and preview-video autoplay were switched
+# off in settings. The owner reported Home and the interface felt quicker after the first batch and
+# reboot.
+
+# Xiaomi telemetry / reporting
+com.miui.tv.analytics
+com.xiaomi.statistic
+com.xiaomi.tvqs.overseas
+com.google.android.feedback
+
+# Xiaomi home promotions / content (PatchWall included)
+com.mitv.tvhome.oemtab
+com.mitv.tvhome.michannel
+com.xm.webcontent
+com.mitv.tvhome.mitvplus
+com.mitv.tvhome.atv                     # PatchWall; MI button still opened the tuner without it
+
+# Unused preloads, off by choice
+com.google.android.play.games
+com.xiaomi.mimusic2

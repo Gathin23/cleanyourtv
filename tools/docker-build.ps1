@@ -4,7 +4,7 @@
 #   tools\docker-build.ps1 -Project addons\weather
 #   tools\docker-build.ps1 -Project launcher -Tasks testReleaseUnitTest,lintRelease,assembleRelease
 # The APK lands where a native build puts it (<project>\app\build\outputs\apk\release\).
-# Install the launcher with: $env:SKIP_BUILD = '1'; launcher\build-and-install.ps1
+# Install the launcher with: $env:SKIP_BUILD = '1'; launcher\build-and-install.ps1 -TvHost <tv ip>
 # Guide, signing key included: tools/docker-build.md
 param(
     [string]$Project = 'launcher',

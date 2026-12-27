@@ -58,7 +58,7 @@ function Tv([string]$cmd) { & $py -I tv.py $cmd; if ($LASTEXITCODE) { throw "tv.
 $inv = [System.Globalization.CultureInfo]::InvariantCulture
 
 # Checked before anything reaches the TV.
-if ($IdleMinutes -lt 0 -or $IdleMinutes -gt 1440) { throw '-IdleMinutes takes 1 to 1440' }
+if ($IdleMinutes -lt 0 -or $IdleMinutes -gt 1440) { throw "-IdleMinutes takes 0 to 1440 (0 keeps the TV's own idle timeout)" }
 $num = '^[-+]?[0-9]{1,3}(\.[0-9]{1,8})?$'
 if ($Lat -or $Lon) {
     if (-not ($Lat -and $Lon)) { throw 'give -Lat and -Lon together' }

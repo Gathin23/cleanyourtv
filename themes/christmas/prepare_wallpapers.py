@@ -1,12 +1,11 @@
 #!/usr/bin/env python3
-"""Builds wallpapers/ from six Christmas photos on Wikimedia Commons (credited in CREDITS.md and in captions.txt).
+"""Builds wallpapers/ from eight Christmas photos on Wikimedia Commons (credited in CREDITS.md and in captions.txt).
 
 Each original is fetched from Commons (or read from ORIGINALS if it is already there, under its Commons name),
-checked against the SHA-256 below, converted to sRGB if it carries another colour profile (two are Adobe RGB and
-one Display P3; read as sRGB they come out dull), cropped to 16:9 with the box given, resized to 1920x1080,
+checked against the SHA-256 below, converted to sRGB if it carries another colour profile (some carry Adobe RGB or
+Display P3; read as sRGB they come out dull), cropped to 16:9 with the box given, resized to 1920x1080,
 darkened toward the bottom (the dock), the top-left corner (the clock) and a little under the top-right buttons,
 and saved as a JPEG with no EXIF or other metadata.
-The first picture, 01-sleigh-night.jpg, is our own CC0 illustration, drawn by make_wallpaper.py beside this file.
 
 Usage: python3 prepare_wallpapers.py ORIGINALS   (needs Pillow; ORIGINALS is a folder for the downloads)
 """
@@ -27,19 +26,22 @@ COMMONS = "https://upload.wikimedia.org/wikipedia/commons/"
 
 # (output name, Commons path, SHA-256 of the original, crop box (left, top, right, bottom) on the original)
 SOURCES = [
-    ("02-fireplace.jpg", "d/d9/Christmas_Fireplace.jpg",
-     "d873bedd0bd2f5fb70c8447136159ea7805e098ecd77684ae4f118e04201fc60", (0, 163, 3317, 2029)),
-    ("03-tree-and-presents.jpg", "f/fc/Christmas_Tree_and_Presents.jpg",
+    ("01-lit-trees.jpg", "5/52/Maison_Maizerets_with_lit_Christmas_trees_at_dusk%2C_Quebec_City.jpg",
+     "8776323df261c2b103d3e78da971e29cf783ebd0bfc633a02654df1c5760644a", (0, 122, 4000, 2372)),
+    ("02-tree-and-presents.jpg", "f/fc/Christmas_Tree_and_Presents.jpg",
      "3148a910acaf9a1ab441e2643a3bb29402bdb431bcb45b2532c291e40a24e892", (0, 202, 3888, 2389)),
+    ("03-baubles.jpg", "b/b2/Weihnachtsbaumkugeln_--_2021_--_9190.jpg",
+     "8bd4dc2de2b86e9835f99f5c79eb9ef24ff98100d62713e22a9ba3c8ae51126c", (0, 208, 6637, 3941)),
     ("04-christmas-market.jpg", "c/cb/Tallinn_Christmas_Market_at_night_in_snow_-_panoramio.jpg",
      "7bbcdd2a086309068bc0dbd29cc22065c21321b048d5ffce7ac8d736d4e46339", (0, 258, 4304, 2679)),
-    ("05-house-in-lights.jpg", "5/52/Christmas_decorations_on_Burke_Drive%2C_Buffalo%2C_New_York_-_20221220.jpg",
+    ("05-snowy-town.jpg", "d/db/Schw%C3%A4bisch_Hall_in_winter.jpg",
+     "b4f796c0e93f1065491a6f055d91a6c8d7a9a684c4726eee1eb090accc79f135", (0, 503, 4522, 3047)),
+    ("06-red-ribbon.jpg", "b/b7/D%C3%BClmen%2C_K%C3%B6nigsplatz%2C_Weihnachtsschmuck_--_2022_--_9531.jpg",
+     "422c094931f7ec87f44c1a363406a7c23e1428afaccf6514e51e420477d78204", (0, 616, 5973, 3976)),
+    ("07-striezelmarkt.jpg", "0/01/Dresden%2C_Striezelmarkt_--_2023_--_9306.jpg",
+     "76f028d8fb8e59d618863063f55341dd3d6daaaedd1021b00eea35f0e6ba259c", (0, 630, 6720, 4410)),
+    ("08-house-in-lights.jpg", "5/52/Christmas_decorations_on_Burke_Drive%2C_Buffalo%2C_New_York_-_20221220.jpg",
      "5a50fc804fabe45e554b6c2428e3c85b0ff5d05c839af84e2987aa41b50abbd9", (0, 53, 2892, 1680)),
-    ("06-advent-candles.jpg",
-     "0/0d/Bad_Rappenau_-_Bonfeld_-_Wichern-Adventskranz_Herbststra%C3%9Fe_2017-12-15_%28AdobeRGB%29.jpg",
-     "6de59650d17fa77e64cdf0311fb55142b97fc5595dcd2afdc7274149642c595f", (0, 423, 4064, 2709)),
-    ("07-snowy-street.jpg", "6/6f/Mannerheimintie_on_a_snowy_December_evening.jpg",
-     "53e073855f56b63129264a9007655102b290385f53d7f1e69be0f90acb5409b8", (0, 475, 4608, 3067)),
 ]
 
 

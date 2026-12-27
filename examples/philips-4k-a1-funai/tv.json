@@ -1,0 +1,6 @@
+{
+  "tv": "Philips 4K A1 (Funai, queenstown, MediaTek), US",
+  "os": "Android TV 11",
+  "brand": "Philips",
+  "notes": "Anoki ACR (PERSISTENT: disabled but still started at boot, no sockets seen), partner setup and auto-installs, Google feedback, store demo; ambient screensaver and setupwraith off for the launcher after the setup Wi-Fi was re-saved; `com.cltv.cltv` kept (opens the inputs); voice, Chromecast, Tubi, YouTube Music and Play Games off by choice; Usage & diagnostics crashes Settings while setupwraith is off"
+}

@@ -1,7 +1,7 @@
 # Coocaa P9 Projector (MediaTek mt5862, Android 9 / Coocaa OS)
 
 Notes for the Coocaa P9 (酷开 P9) LCD smart projector running Coocaa OS on Android 9 (MediaTek mt5862 platform).
-Verified across cold reboots with 16 packages disabled.
+Verified across cold reboots with 28 packages disabled.
 
 ## Device Information
 

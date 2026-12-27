@@ -130,6 +130,15 @@ public class WallpaperRotationTest {
         assertTrue(WallpaperRotation.due(20 * minute, 10 * minute, 5 * minute));   // clock went back
     }
 
+    @Test
+    public void clockSetIgnoresTheEpochBootClock() {
+        assertFalse(WallpaperRotation.clockSet(0));
+        assertFalse(WallpaperRotation.clockSet(5L * 60 * 60 * 1000));             // 1970-01-01 05:30 IST at boot
+        assertFalse(WallpaperRotation.clockSet(MainActivity.TIME_VALID_AFTER_MS - 1));
+        assertTrue(WallpaperRotation.clockSet(MainActivity.TIME_VALID_AFTER_MS));
+        assertTrue(WallpaperRotation.clockSet(1_797_465_600_000L));                // 2026-12-17
+    }
+
     private static List<String> names(List<File> files) {
         String[] out = new String[files.size()];
         for (int i = 0; i < out.length; i++) out[i] = files.get(i).getName();

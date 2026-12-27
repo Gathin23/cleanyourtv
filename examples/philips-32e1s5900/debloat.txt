@@ -1,0 +1,116 @@
+# Philips 32E1S5900 — China-market set, TPV EBONY_V560 board, Hisilicon Hi3751V560 platform
+# Android TV 9 (API 28), build PPR1.180610.011, 2 GB RAM, 32 GB storage (11 GB /data).
+# ro.product.model=V560V2_CPDP1_0_5900  ro.product.device=EBONY_V560  ro.product.manufacturer=TPV
+# ro.build.fingerprint=PHILIPS/Hi3751V560_TPV_EBONY/EBONY_V560:9/PPR1.180610.011/10230833:userdebug/dev-keys
+# No Google services at all on this unit: no com.google.* package is installed.
+# Stock home is com.bestv.ott (BestV / 百视通). It is NOT in the repo's KNOWN_STOCK_LAUNCHERS,
+# so the launcher install needs it passed explicitly: STOCK_LAUNCHER=com.bestv.ott
+# (-StockLauncher com.bestv.ott on the PowerShell twin).
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/philips-32e1s5900/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/philips-32e1s5900/debloat.txt com.bestv.ott
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# ORDER MATTERS ON THIS SET. com.bestv.ott is the line that sends the stock launcher: install the
+# launcher and make it Home FIRST, then apply this list. tools/disable.sh keeps the package the TV
+# answers Home with while nothing else can take Home, so a list applied in the other order leaves
+# that line enabled and disables a set smaller than this file says.
+#
+# Live TV / inputs: com.tpv.tvinput is the only TvInputService here (tuner, HDMI, VGA, composite,
+# component, SCART). Keep it, or the inputs go black.
+#
+# com.estrongs.android.pop (ES File Explorer) is NOT on this list even though it is preloaded and
+# shows a splash ad: tools/disable.ps1 refuses it by default with
+#   "the TV opens its HDMI/AV inputs and channels with it, so with it disabled the launcher's
+#    input tiles do nothing"
+# and on this unit the reason holds - the launcher's Inputs pill lists HDMI 1/2/3 through that path.
+# HANDLERS_ALLOW=1 disables it anyway; expect a dead Inputs pill.
+#
+# ADB: ro.adb.secure is empty (the same as 0) on a userdebug build, so port 5555 gives a shell to
+# anything on the network with no "Allow" prompt. Turn network ADB off again when you are done.
+#
+# TESTED ON THIS UNIT (2026-12-22): the launcher was built from source, installed, set as Home, and
+# the TV was rebooted once with this list applied except the three store/grid lines below: Home came
+# up on the new launcher, no crash in logcat -b crash, Wi-Fi reconnected on its own, and the Inputs
+# pill still listed HDMI 1, HDMI 2 and HDMI 3. The owner then pressed the real remote's Home,
+# Settings, Back and Inputs keys and all four worked. The three lines in the "store and grid"
+# group were applied after that reboot and are screenshot-checked but NOT yet reboot-checked.
+#
+# 2026-12-22, LATER THE SAME EVENING - why com.dangbeimarket below carries a warning: while this list
+# was applied, 当贝市场's own app manager sent ACTION_DELETE for com.gathin.tvhome (uid 10050). The set
+# was left with no Home at all: FallbackHome, black screen, "User unlocked but no home", and every
+# `adb install` / `pm install` hung on the commit step until the TV was rebooted. Recovery that worked:
+#   pm enable --user 0 com.bestv.ott ; adb reboot ; adb install -r <launcher.apk> ;
+#   cmd package set-home-activity com.gathin.tvhome/.MainActivity ; pm disable-user --user 0 com.bestv.ott
+# The theme files under /sdcard/Android/data/com.gathin.tvhome/ go with the uninstall, so the theme has
+# to be pushed again afterwards.
+
+# Telemetry, promotion and BestV background services
+com.funshion.publicity           # 欢视 promotional content
+tv.fun.master                    # BestV master service
+tv.fun.ottsecurity               # BestV security module; SYSTEM_ALERT_WINDOW + BOOT_COMPLETED
+com.tpv.collectmac               # TPV MAC/report service; BootCompleteReceiver + ReportDataService,
+                                 #   INTERNET + READ_PHONE_STATE
+
+# The upgraders
+# Disabling both gives up system OTA, and with it the automatic re-install of the BestV launcher
+# that would wipe this list. tv.fun.tvupgrade is the installerPackageName of com.bestv.ott itself.
+# Both were off on the tested unit by the owner's choice; comment them out to keep firmware updates.
+tv.fun.tvupgrade                 # BestV upgrader; can re-install com.bestv.ott
+com.tpv.xmic.ota                 # TPV board OTA; INSTALL_PACKAGES + WRITE_SECURE_SETTINGS
+
+# The store and the preloaded grid apps the owner did not want
+# Not yet reboot-checked (applied after the reboot): uncomment once they hold across one.
+# tv.fun.appstore                  # 电视应用商店 / app store; INSTALL_PACKAGES + DELETE_PACKAGES
+# tv.fun.children                  # 儿童乐园 / children's zone
+# com.shafa.market                 # 沙发管家, a third-party TV app store
+
+# Stock launcher - apply this line only after the new launcher is installed and is Home
+com.bestv.ott                    # 百视通 / BestV home
+
+# Not present on this 32" unit (they are on the 50PUF7099/T3 sibling, same board family):
+# tv.fun.bugreporter, org.droidtv.usagelogger, com.tpv.asc.taadserver, com.tianci.ad,
+# com.tpv.app.recommendation, tv.newtv.loginservice, com.tpv.asc.aiot, org.droidtv.camera.cn,
+# com.tpv.asc.videocall.cn
+# Present but left alone, not verified by anyone yet:
+# tv.fun.sdkmanager              # the SDK manager that installed the preloaded content apps
+# com.dfm                        # /system/app/DFM, v2.04: claims HOME and asks ACCESS_SUPERUSER,
+#                                #   CAMERA, RECORD_AUDIO. A factory-class app - never launched here.
+#                                #   It did not take Home away from the new launcher. See the device
+#                                #   note before touching it.
+
+# Kept on purpose (the owner uses these):
+# com.qiyivideo.fengxing.tvapi    银河奇异果 / iQIYI
+# com.ktcp.video                  云视听极光 / Tencent
+# com.xiaodianshi.tv.yst          云视听小电视 / Bilibili
+# com.cibn.tv                     酷喵 / CIBN-Youku
+# com.cctv.tv                     央视频投屏助手
+# com.dangbeimarket               当贝市场 - kept for installing apps. Warning: its app manager
+#                                 uninstalled this launcher (see the 2026-12-22 note above), so
+#                                 stay out of its "应用管理 / 卸载 / 一键清理" pages on this set.
+# com.dangbei.screencast          当贝投屏
+# com.hpplay.happyplay.aw         乐播投屏 / LeboCast
+# com.hisilicon.miracast          Miracast
+# com.bestv.voiceAssist           BestV voice assistant, and the iFlytek one
+# tv.fun.orangechildren           children's mode service (separate from tv.fun.children)
+# com.estrongs.android.pop        ES File Explorer - see the note above, it opens the inputs
+# com.phlox.tvwebbrowser          TV Bro
+# com.ziison.tplayer              TPlayer
+# systems.sieber.fsclock          Analog & Digital Clock
+# com.tpv.xmic.help.ebony2k15     帮助 / help page
+
+# NOT disabled, ever:
+# com.tpv.tvinput             the only TvInputService on this set: tuner, HDMI, VGA,
+#                             composite, component, SCART. Without it the inputs go black.
+# com.tpv.cecframework        HDMI-CEC
+# com.hisilicon.tv.service    Hisilicon system service, not an app: without it the set
+# com.hisilicon.tv.menu       has no menu and no picture
+# com.hisilicon.rmservice      resource manager
+# org.droidtv.*               the platform's own services: settings, network wizard, playtv,
+#                             channels, GlobalKey, content explorer, eum, menudata, dlna,
+#                             tvsystemui, ui.tvwidget2k15, strings, devicesetup, ...
+# com.tpv.factory, tpv.tvsetting.factory.ui, com.tpv.hotel, com.tpv.pbsmenudata
+#                             factory-class apps: never even started on this unit. On Haier/CVTE
+#                             boards opening one flips the factory flag, after which Input and CEC
+#                             stop working and the next boot disables Play services - not
+#                             recoverable over shell. Read-only dumpsys only.

@@ -515,8 +515,12 @@ def main():
             # a record this TV and list already have gets the entries a second disable.sh run would add
             # (recovery.extend_record). Without a record nothing is written: one taken now would hold
             # the TV after cleanup. A record that cannot be used stops the run before anything reaches
-            # the TV, as it stops disable.sh.
-            path = recovery.find_record(list_path, os.environ.get("TV_HOST", ""))
+            # the TV, as it stops disable.sh. Strip TV_HOST as tools/tv.py does: an address copied
+            # with a space or newline reaches the TV, and the record is named after the stripped
+            # address, so the raw environment value looked for a record that was never written and
+            # --fix disabled the new names without recording them for restore.sh.
+            host = (os.environ.get("TV_HOST") or "").strip()
+            path = recovery.find_record(list_path, host)
             if path.exists():
                 try:
                     recovery.extend_record(path, recovery.load_record(path), listed, installed, disabled)

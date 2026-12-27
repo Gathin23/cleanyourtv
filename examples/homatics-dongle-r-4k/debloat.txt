@@ -1,0 +1,58 @@
+# Homatics Dongle R 4K (Telly-bundled; SEI Robotics SEI700DHM, device YQB, Amlogic S905Y4, 2 GB RAM)
+# Android TV 14 (SDK 34), build UKG3.250826.001.7879
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/homatics-dongle-r-4k/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/homatics-dongle-r-4k/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# Applied on 2026-12-19 and used for five days (marked ready 2026-12-24); rebooted once with the list
+# applied, all 14 packages below stayed disabled, the replacement Home came back and Wi-Fi reconnected.
+#
+# Stock launcher: com.google.android.tvlauncher (only other HOME claimant: Settings FallbackHome;
+# setupwraith does not claim HOME here). Install the replacement launcher first and let
+# launcher/build-and-install.sh (or launcher/build-and-install.ps1 on Windows) disable the stock launcher
+# after the new Home has started and been verified. This list leaves the stock launcher out.
+# No Live TV app and no TV inputs (HDMI output only): launcher live_tv_package is empty and show_inputs_pill
+# is false. The folder's config.json holds that layout with six dock slots (Netflix, Disney+, YouTube,
+# Prime Video, Hulu, Max).
+#
+# Notes from this firmware:
+# - pm disable-user --user 0 is accepted for every package below.
+# - com.nes.coreservice (1.0.6.65) has a HOME-app uninstaller (EvoBlackListAppsFun), but it only runs when
+#   Build.PRODUCT is SEI500L, SEI700L, SEI700CAR, SEI700CR, SEI700PA, SEI700PR or SEI700CLARO, or a TiVo
+#   retail/MSO property is set. This dongle is SEI700DHM with none of those properties, and the CleanYourTV
+#   launcher (com.gathin.tvhome) stayed installed and was Home after the reboot.
+# - Wireless debugging is encrypted and uses a changing port; pair once with Google's adb, connect to the
+#   port on the main Wireless debugging screen, then use the TV_ADB_BINARY backend. After a reboot Wireless
+#   debugging is off and USB debugging alone opens port 5555 until it is switched off. When done, revoke the
+#   USB debugging authorizations, switch USB debugging off, reboot, and check from the computer with
+#   tools/venv/bin/python -I tools/adb-closed.py <tv ip> (exit 0 means the port is closed).
+# - The remote's Netflix, YouTube and other shortcut buttons still worked after the stock launcher was
+#   replaced; com.nes.tvglobalkeyhandler and the SEI remote/Bluetooth services were left enabled.
+#
+# Kept on purpose: every other installed app and service. That includes Netflix, Disney+, YouTube, Prime
+# Video, Hulu, Max, Peacock, Paramount+, Apple TV, Plex, Jellyfin, Twitch, Spotify, YouTube Music, YouTube TV,
+# MyRadar and Nebula; Google Assistant, Chromecast built-in, AirCast/AirPlay, the Google TV phone remote,
+# Google ambient screensaver (Backdrop) and Telly ECP Server; firmware updates (com.droidlogic.updater and
+# com.nes.skywayclient); Play Store and Play Services, Gboard, and all SEI/Amlogic remote, Bluetooth, HDMI
+# and audio services. Shared-UID vendor packages (com.nes.coreservice, com.nes.skywayclient, the partner
+# customizers and com.utsmta.app) were also left alone.
+
+# Telemetry, feedback and ad services
+com.google.android.feedback
+com.android.tv.feedbackconsent
+com.google.android.partnersetup                # Google partner attribution
+com.android.adservices.api                     # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services   # on-device ad personalisation
+com.android.federatedcompute.services          # federated ad/usage learning
+com.nes.bugreportsender                        # NES bug report mailer
+com.google.android.tvrecommendations           # recommendation rows for the stock launcher
+android.autoinstalls.config.sei                # Play auto-install of SEI partner apps
+
+# Setup leftover and unused preloads
+com.google.android.onetimeinitializer
+com.android.printspooler
+com.google.android.syncadapters.calendar
+
+# Preloaded apps the owner asked to remove
+com.bydeluxe.d3.android.program.starz          # Starz
+air.com.vudu.air.DownloaderTablet              # Vudu / Fandango at Home

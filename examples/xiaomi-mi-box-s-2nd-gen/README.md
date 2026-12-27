@@ -97,3 +97,18 @@ network ADB as described in the main prompt.
 
 Streaming playback and voice search were confirmed. Chromecast was kept enabled during initial
 setup but was **not tested** on this unit.
+
+## UKG3.250107.001.V816.0.1.0.UZFAABX (Android 14 remote observation)
+
+One MiTV-AFKR0 / `jaws` unit reported Android 14 (SDK 34), build
+`UKG3.250107.001.V816.0.1.0.UZFAABX`, on 2026-12-20. This was a single setup
+session with one reboot, not a multi-day soak, and does not validate the shared
+debloat list on this firmware.
+
+The physical Xiaomi RC YouTube button produced `KEY_PRESENTATION`, mapped by
+this unit to Android keycode 190 (`BUTTON_3`). Before reboot, with InputKeyService
+enabled, `app_keys` entry `190:com.google.android.youtube.tv` opened YouTube.
+After reboot, the service was still enabled and bound. With InputKeyService
+active, holding a volume key advanced volume by one step only. The physical
+Netflix button worked. Prime Video and other dedicated buttons were not checked
+on this Android 14 build.

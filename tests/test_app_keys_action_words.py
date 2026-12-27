@@ -4,9 +4,9 @@ An `app_keys` entry in place of a package runs an action: `"284:library"` opens 
 `"KEYCODE_PROG_YELLOW:mute"` toggles the sound. The words an author may write are stated twice - in
 the `app_keys` row of `themes/README.md`, and in the comment above `config.xml`'s `app_keys` array -
 and read in three places in `RemoteKeys.java`: `isAction()` decides a target is a word, `globalAction()`
-answers the four the framework performs, and `runAction()`'s switch answers the rest.
+answers the five the framework performs, and `runAction()`'s switch answers the rest.
 
-`RemoteKeysTest.actionWordsAreTargets` walks the ten words the launcher takes today and asserts `isAction()`
+`RemoteKeysTest.actionWordsAreTargets` walks the eleven words the launcher takes today and asserts `isAction()`
 accepts each one, which is one direction of one edge: a word added to `isAction()` with no row in that
 array stays green, and so does a word removed from `isAction()` and from that array while the pages
 still name it. Nothing read the pages at all: `grep -rn "isAction\\|action word" tests/` printed nothing.

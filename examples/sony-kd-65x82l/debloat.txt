@@ -61,6 +61,23 @@
 # Home). The owner then pressed Home, Input, gear, the app buttons, the mic button and held volume on the real
 # remote and reported all of them working, the gear button included, with no helper and no overlay; that is the
 # owner's report, and no key log was read during the presses. Same-day test, not lived with for days yet.
+# Also Sony BRAVIA 4K VH22 (2023, BRAVIA_VH22, MediaTek; product code not read), US/Canada, a newer
+# BRAVIA_VH22_M_UC build, STT2.230505.001.S176 682491: every package below exists on it except
+# com.vewd.core.integration.dia and the four India-retail preloads after batch 3, and b2b.softap and
+# b2b.vendorprotocol ship disabled. Applied on 2026-12-21 with tools/disable.sh in three batches, a screenshot and
+# crash-log check after each: batch 1; from batch 2 only Play Games, the help guide, Smart Help and the four
+# BRAVIA CAM lines, plus the commented-out sonybugreportsys and customersupport (YouTube Music, BRAVIA Connect,
+# eco dashboard and Living Decor, this unit's screensaver as on the KD-75X82L, kept by the owner's choice); then
+# the 13-package B2B suite; not batch 3. 36 packages in all. On 5 GHz Wi-Fi, setupwraith owned the network in
+# use and the owner chose to keep it rather than forget and re-join, so launcherx and setupwraith stayed enabled
+# and the launcher took Home by the redirect route, as on the Australian unit: STOCK_LAUNCHER=none
+# HOME_KEY_SERVICE=1 launcher/build-and-install.sh with stock_home_redirect com.google.android.apps.tv.launcherx
+# in config.xml. Here the script ran to the end and enabled HomeKeyService itself. The TV has a second user
+# profile, but com.smartdevice.global.service is not installed. Private DNS works on this unit. Reboot-checked
+# twice: everything stayed disabled, and at power-on launcherx comes up first and the helper hands Home to the
+# launcher within about two seconds. The owner pressed Home from inside an app, gear, Input, the app buttons and
+# the mic button on the real remote and reported all of them working; no key log was read. Same-day test, not
+# lived with for days yet.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sony-kd-65x82l/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sony-kd-65x82l/debloat.txt com.google.android.apps.tv.launcherx

@@ -236,6 +236,32 @@
 #    the remote's TV button, which then opened the mapped app instead of TVX), holding Volume Up moved one step.
 #    consume_volume_keys did not bring the ramp back; volume_pauses_filter did. Sound goes to a soundbar.
 
+# Tenth unit, EU firmware on the newer build: XR-75X90J, build BRAVIA_VH2_EU-user 12 STT2.230505.001.S158 682461
+# (the eighth unit's build number, without the M), ro.adb.secure=1, on Ethernet with no Wi-Fi network saved.
+# Status: applied on 17 December 2026 in seven batches with a screenshot between them, then this repo's launcher;
+# one evening, not lived with for days. Restarted once after the batches and once after the launcher: every
+# disabled package stayed disabled and the TV booted to the new launcher. Nothing was re-enabled. ADB debugging was
+# then switched off and `tools/adb-closed.py <tv ip>` reported port 5555 closed. What this unit adds:
+#
+#  - Already disabled before the list ran (factory or an earlier choice, not established): b2b.vendorprotocol,
+#    b2b.softap, livingfit, osat.music, calibrationmonitor, sonypicturescore, youtube.tvmusic, the
+#    my5/itv/ard/all4/iplayer/sounds launchers and com.youview.poa. Enabled, unlike on the ninth unit: promos,
+#    sonytab, smarthelp, seeds.iot and de.hdplus.tvapp.androidtv.
+#  - Disabled from the list: the tracker, telemetry and demo groups, customersupport, smarthelp, play.games,
+#    promos, sonyselect, sonytab, autoinstalls, lastaccess, usercontext and setupwraith, and from the commented
+#    groups b2b.hotelmode, gestureapp, ecodashboard, launcherx and launcherxcustomizer. disable.ps1 skipped none.
+#  - com.sonyericsson.idd.agent and com.sony.dtv.sonybugreportsys were disabled too (#3608); Ethernet was up after
+#    both restarts.
+#  - Also disabled, named by no unit above: the commented "tenth unit" group at the end.
+#  - Kept by the owner's choice: AirPlay, the DLNA packages, HbbTV, Assistant, Chromecast built-in, seeds.iot, vewd,
+#    Timers & Clock and firmware updates. With the batches applied and the stock launcher still on, the owner
+#    reports that casting, AirPlay, the red button and Home Assistant's control of the TV worked.
+#  - launcherx registers HOME at priority=2 here too, setupwraith at priority=1. setupwraith was disabled first, with
+#    FORCE_SETUPWRAITH=1 and the owner's agreement: with no saved Wi-Fi network `dumpsys wifi` shows no owner, so
+#    the check skips it. build-and-install.ps1 then disabled launcherx and Home resolved to the new launcher.
+#  - No key service enabled: the owner reports that Home, Input, settings, the app buttons and the mic button
+#    all work with the real remote, and HDMI 4 and Live TV open from the launcher's Inputs menu.
+
 # ACR viewing tracker
 tv.samba.ssm                                   # Samba TV fingerprints what's on screen
 tv.samba.ssm.ui
@@ -303,6 +329,21 @@ com.google.android.videos                      # Google TV Movies & TV
 # com.sony.dtv.airplayapp                      # AirPlay
 # com.sony.dtv.hbbtvplayer                     # HbbTV red-button player for broadcast channels
 # com.apple.atve.sony.appletv                  # Apple TV app
+
+# Tenth unit (XR-75X90J, EU): off there as well, one evening only. Uncomment the ones you don't use.
+# com.android.printspooler
+# com.google.android.syncadapters.calendar
+# com.google.android.partnersetup              # install-attribution provider
+# com.google.android.marvin.talkback           # TalkBack screen reader; keep it if anyone in the house needs it
+# com.sony.dtv.QuickSetupCustomizer
+# com.sony.dtv.b2b.noderuntime.normal          # hotel/pro mode runtime, with the three below
+# com.sony.dtv.b2b.noderuntime.privilege
+# com.sony.dtv.b2b.noderuntimeextension.bpk
+# com.sony.dtv.b2b.noderuntimeextension.node_20_11_1
+# com.sony.dtv.distancealert                   # BRAVIA CAM, with the two below; no camera on this set
+# com.sony.dtv.sensingcamera.fwupdate
+# com.sony.dtv.sensingcamera.settings
+# com.sony.dtv.notificationcenter              # "BRAVIA notifications" inbox
 
 # Google TV setup wizard: claims HOME and takes over once the stock launcher is disabled
 # On the A80L (VH22) with it off, com.sony.dtv.sonysystemservice asks for its provider every 500 ms and logcat

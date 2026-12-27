@@ -86,7 +86,7 @@ ROW_START = "| **Themes** |"
 # Every feature row that names themes/ and states how many ship there, whatever language it is in:
 # English "eleven ship in", German "Zehn liegen in", Dutch "staan tien thema's", Ukrainian
 # "постачається чотирнадцять", Hungarian "Harmincöt érkezik". The words come from the five languages
-# whose front pages write the count as a word today (README.tr.md writes digits), two to thirty-five
+# whose front pages write the count as a word today (README.tr.md writes digits), two to thirty-six
 # each; one is left out because
 # "een" and "ein" are also the articles those languages put before a noun, so an English "one" would
 # read a Dutch sentence as a claim of one theme.
@@ -96,7 +96,7 @@ NUMBER_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7
                 "seventeen": 17, "eighteen": 18, "nineteen": 19, "twenty": 20,
                 "twenty-one": 21, "twenty-two": 22, "twenty-three": 23, "twenty-four": 24, "twenty-five": 25,
                 "twenty-six": 26, "twenty-seven": 27, "twenty-eight": 28, "twenty-nine": 29, "thirty": 30, "thirty-one": 31,
-                "thirty-two": 32, "thirty-three": 33, "thirty-four": 34, "thirty-five": 35,
+                "thirty-two": 32, "thirty-three": 33, "thirty-four": 34, "thirty-five": 35, "thirty-six": 36,
                 "zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8,
                 "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12, "dreizehn": 13, "vierzehn": 14,
                 "fünfzehn": 15, "sechzehn": 16, "siebzehn": 17, "achtzehn": 18, "neunzehn": 19,
@@ -104,13 +104,14 @@ NUMBER_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7
                 "vierundzwanzig": 24, "fünfundzwanzig": 25, "sechsundzwanzig": 26, "siebenundzwanzig": 27,
                 "achtundzwanzig": 28, "neunundzwanzig": 29, "dreißig": 30, "einunddreißig": 31,
                 "zweiunddreißig": 32, "dreiunddreißig": 33, "vierunddreißig": 34, "fünfunddreißig": 35,
+                "sechsunddreißig": 36,
                 "twee": 2, "drie": 3, "vijf": 5, "zes": 6, "zeven": 7, "negen": 9, "tien": 10,
                 "twaalf": 12, "dertien": 13, "veertien": 14, "vijftien": 15, "zestien": 16,
                 "zeventien": 17, "achttien": 18, "negentien": 19, "twintig": 20,
                 "eenentwintig": 21, "tweeëntwintig": 22, "drieëntwintig": 23, "vierentwintig": 24,
                 "vijfentwintig": 25, "zesentwintig": 26, "zevenentwintig": 27, "achtentwintig": 28,
                 "negenentwintig": 29, "dertig": 30, "eenendertig": 31,
-                "tweeëndertig": 32, "drieëndertig": 33, "vierendertig": 34, "vijfendertig": 35,
+                "tweeëndertig": 32, "drieëndertig": 33, "vierendertig": 34, "vijfendertig": 35, "zesendertig": 36,
                 # Ukrainian, README.uk.md's row as it is written today. The apostrophe is the page's
                 # own: п'ять, дев'ять and п'ятнадцять carry a straight one there.
                 "два": 2, "три": 3, "чотири": 4, "п'ять": 5, "шість": 6, "сім": 7, "вісім": 8,
@@ -121,6 +122,7 @@ NUMBER_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7
                 "двадцять п'ять": 25, "двадцять шість": 26, "двадцять сім": 27, "двадцять вісім": 28,
                 "двадцять дев'ять": 29, "тридцять": 30, "тридцять одна": 31,
                 "тридцять дві": 32, "тридцять три": 33, "тридцять чотири": 34, "тридцять п'ять": 35,
+                "тридцять шість": 36,
                 # Hungarian, README.hu.md's row as it is written today ("Harmincöt érkezik a
                 # [`themes/`](themes/) mappában"). The attributive "két" is left out the way "een" and
                 # "ein" are: a bare numeral is "kettő", and "két" is also a common word in prose.
@@ -130,7 +132,7 @@ NUMBER_WORDS = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7
                 "tizenkilenc": 19, "húsz": 20, "huszonegy": 21, "huszonkettő": 22, "huszonhárom": 23,
                 "huszonnégy": 24, "huszonöt": 25, "huszonhat": 26, "huszonhét": 27, "huszonnyolc": 28,
                 "huszonkilenc": 29, "harminc": 30, "harmincegy": 31, "harminckettő": 32,
-                "harminchárom": 33, "harmincnégy": 34, "harmincöt": 35}
+                "harminchárom": 33, "harmincnégy": 34, "harmincöt": 35, "harminchat": 36}
 # The row is read through that same table, so a thirteenth theme is "thirteen ship in themes/" and not
 # a row that states nothing. A second table for the row - one that stopped at twelve while this one
 # carried twenty - is what made the thirteenth theme fail as "the Themes row states no count".
@@ -229,7 +231,7 @@ class ReadmeThemeCountTest(unittest.TestCase):
                         f"{page.name} says {claimed} themes and themes/ holds {len(shipped)}: "
                         f"{', '.join(shipped)}")
         # The walk above passes while finding nothing, which is how the German and Dutch rows went
-        # stale in the first place: these eight pages state the count today, so one that stops
+        # stale in the first place: these pages state the count today, so one that stops
         # saying it fails here rather than quietly leaving the check. README.uk.md joined them with
         # the Ukrainian words above; before that it stated its count and this list still read three.
         # README.tr.md states its count in digits, so it needs no words in the table, and

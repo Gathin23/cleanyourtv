@@ -1,6 +1,6 @@
-# TCL 85QM7K (G08_4K_US, Android 12)
+# TCL 85QM7K / 75QM7K (G08_4K_US, Android 12)
 
-Notes from one set, beyond what `debloat.txt` says.
+Notes from two sets, an 85QM7K and a [75QM7K](#a-second-unit-75qm7k-on-as101), beyond what `debloat.txt` says.
 
 ## The phone remote service and TCL's keys
 
@@ -33,3 +33,31 @@ Picture mode, backlight and contrast are in no settings table: they sit behind T
 (`tcl_tv_display`, `tcl_mode_manager`). `settings put system tcl_sys_audio_sound_mode` and
 `settings put system screen_brightness` were accepted and changed nothing on the TV or in its Settings, so neither
 can be changed from an app. Volume and mute can (`AudioManager`, music stream 0 to 100).
+
+## A second unit: 75QM7K on AS101
+
+A 75QM7K on a later build of the same US firmware (`STT2.230203.001 AS101`, against `AS83` above; TCL firmware `V8-0012T02-LF1V235.00170`), with launcherx and
+setupwraith disabled and the reference launcher as Home. Its Bluetooth remote's app buttons send TCL keycodes,
+which the window manager logs as `handleKeyBeforeQueueing ... keyCode=<n>` in `logcat`:
+
+| Button | Keycode | With no key helper |
+|---|---|---|
+| Netflix | 4062 | does nothing; an `app_keys` entry answers it from Home |
+| Prime Video | 4099 | does nothing; an `app_keys` entry answers it from Home |
+| TCL TV | 4184 (scancode 345) | does nothing; an `app_keys` entry answers it from Home |
+| Gear | 83 | does nothing; `settings_key_keycodes` `83` opens Settings from Home |
+| YouTube | 190 (`KEYCODE_BUTTON_3`) | does nothing: on G08 it is a global key that Android hands to launcherx, so no window sees it ([the G08 US notes](../tcl-g08-us-google-tv/README.md)); Home also answers only keycodes from 1000 up |
+| Apple TV, Disney+ | not read | the firmware answers them itself and offers to install the app |
+| Input | | TCL's quick panel, as above |
+
+The owner set these in `launcher/app/src/main/res/values/config.xml` before building, with no key helper:
+`app_keys` `4062:com.plexapp.android`, `4099:com.stremio.one` and `4184:org.smarttube.stable`, and
+`settings_key_keycodes` `83`. All four worked from Home, and holding Volume Up still ramped. The YouTube button would
+need `INPUT_KEY_SERVICE=1`, which made held volume move one step per press on another G08 Android 12 set
+([the key-repeat note](../../docs/devices/tcl-55p71b-g09-key-repeat.md#a-tcl-g08-on-android-12-and-consume_volume_keys));
+it was not measured on this one, and the owner left the button unmapped.
+
+`com.tcl.ttvs`, kept enabled for firmware updates, logs every remote key press: `TTVS_LOG:
+KeyDownBehaviorReceiver-BI_Se keyDown：keyString=4184 keyCode=4184 type=IR` for the TCL TV button, which it
+labels IR although the remote is paired over Bluetooth. The microphone
+started Google Assistant with launcherx disabled, with no change to Microphone access.

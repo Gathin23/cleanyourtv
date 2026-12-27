@@ -1,6 +1,6 @@
 {
-  "tv": "TCL 55P7K, Middle East (G10, G10_4K_GB, Realtek RTD2875P); also TCL 55C655, Italy, TCL 55T7B, Turkey, and TCL 43T69C, Italy (G10_4K_GB_NF_32BIT, AS50)",
+  "tv": "TCL 55P7K, Middle East (G10, G10_4K_GB, Realtek RTD2875P); also TCL 55C655, Italy, TCL 55T7B, Turkey, TCL 65C655 Pro, Turkey (G10_4K_GB, AS50), TCL 43T69C, Italy, and TCL 43P7LS, Australia (G10_4K_GB_NF_32BIT, AS50)",
   "os": "Google TV 12",
   "brand": "TCL",
-  "notes": "Same G10 build as `tcl-g10-google-tv/` but logkit, Samba TV ACR and ttvs ship enabled; TCL Channel, push messages, TGuard, T-Solo, Alexa, hotel/demo; OSN+, Disney+ MEA, iQIYI off by choice; setupwraith before launcherx; Settings key is KEYCODE_NOTIFICATION, Web key 4159; remote keycodes in this folder's README.md for Netflix, YouTube, Prime, Guide and TCL Home; TCL Audio Only turns the panel off with sound playing"
+  "notes": "Same G10 build as `tcl-g10-google-tv/` but logkit, Samba TV ACR and ttvs ship enabled; TCL Channel, push messages, TGuard, T-Solo, Alexa, hotel/demo; OSN+, Disney+ MEA, iQIYI off by choice; setupwraith before launcherx; Settings key is KEYCODE_NOTIFICATION, Web key 4159; remote keycodes in this folder's README.md for Netflix, YouTube, Prime, Guide and TCL Home; TCL Audio Only turns the panel off with sound playing; AU 43P7LS unit kept com.tcl.ttvs for firmware updates and AirPlay, setupwraith owned saved Wi-Fi (re-join first), BT_RC833A_B2 sends Disney+ 4141, Stan 4136 and TCL Channel 4020, reboot-checked"
 }

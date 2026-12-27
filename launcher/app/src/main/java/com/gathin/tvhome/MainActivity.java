@@ -117,7 +117,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * 2025-01-01. TVs without a clock battery boot at the epoch (08:00 in China) and keep it until network
      * time arrives; the clock, date and greeting stay hidden before then.
      */
-    private static final long TIME_VALID_AFTER_MS = 1_735_689_600_000L;
+    static final long TIME_VALID_AFTER_MS = 1_735_689_600_000L;
     private String liveTvPkg;
     private boolean homeIgnoreChannelKeys;
     /** Launcher settings' change count this Home was built with (see onResume). */
@@ -3188,9 +3188,26 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      * Swaps the pill icons for the festival's: a bell for Inputs that swings when focused, a diya for the
      * network whose flame follows the connection, and a marigold for Settings that turns when focused. Halloween
      * has its own: a bat for Inputs that flaps, a jack-o'-lantern whose face glows while online, and a ghost for
-     * Settings that floats up.
+     * Settings that floats up. The winter skins (Christmas, New Year) have fairy lights for the network, the bell
+     * for Inputs, and a tree or a star for Settings.
      */
     private void applyFestiveSkin(TextView inputs, TextView settings) {
+        if (festival.isWinter()) {
+            bell = new BellDrawable(density);
+            FairyLightsDrawable lights = new FairyLightsDrawable(density, festival.isNewYear());
+            WinterIconDrawable icon = new WinterIconDrawable(density,
+                    festival.isNewYear() ? WinterIconDrawable.STAR : WinterIconDrawable.TREE);
+            bell.setReducedMotion(reducedMotion);
+            lights.setReducedMotion(reducedMotion);
+            icon.setReducedMotion(reducedMotion);
+            lamp = lights;
+            setFestiveIcon(inputs, bell);
+            setFestiveIcon(btnWifi, lights);
+            setFestiveIcon(settings, icon);
+            addFocusAction(inputs, bell::ring);
+            addFocusAction(settings, icon::nudge);
+            return;
+        }
         if (festival.isHalloween()) {
             SpookyIconDrawable bat = new SpookyIconDrawable(getResources(), density, SpookyIconDrawable.BAT);
             SpookyIconDrawable ghost = new SpookyIconDrawable(getResources(), density, SpookyIconDrawable.GHOST);
@@ -3242,6 +3259,14 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             root.addView(bats, new FrameLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
             bats.play(16, 2800, () -> root.removeView(bats));
+            return;
+        }
+        if (festival.isWinter()) {
+            boolean newYear = festival.isNewYear();
+            SnowfallView snow = new SnowfallView(this, newYear);
+            root.addView(snow, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            snow.play(newYear ? 80 : 70, newYear ? 2600 : 4200, () -> root.removeView(snow));
             return;
         }
         PetalShowerView shower = new PetalShowerView(this);

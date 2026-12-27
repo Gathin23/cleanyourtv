@@ -1,6 +1,6 @@
 # Coocaa P9 projector (MediaTek mt5862_bga_1g), Android 9 (SDK 28),
 # build PPR2.180905.006.A1 dev-keys, China-market Coocaa OS.
-# Verified across cold reboots: 16 packages disabled with pm disable-user --user 0.
+# Verified across cold reboots: 28 packages disabled with pm disable-user --user 0.
 # Autofocus, electric focus, keystone correction, remote Bluetooth, Wi-Fi and ADB reconnect remain fully functional.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/coocaa-p9-projector/debloat.txt
@@ -63,3 +63,19 @@ com.coocaa.theme_world_cup           # preloaded world cup theme
 
 # Voice assistant (optional)
 com.skyworth.angel.voice             # Skyworth voice assistant
+
+# Coocaa account / API / extra theme
+com.tianci.user                      # Coocaa account service (~12 MB RAM)
+com.coocaa.sky.ccapi                 # Coocaa open API / casting bridge
+com.coocaa.theme_package_ccos_nine   # preloaded Coocaa 9 launcher theme
+
+# Vendor demo & unused AOSP services
+fusion.android.tv.demo               # vendor demo app
+com.google.android.leanbacklauncher.partnercustomizer # Leanback partner customizer
+com.android.dreams.basic             # basic daydream screensaver
+com.android.printspooler             # print spooler
+com.android.providers.calendar       # calendar storage
+com.android.providers.contacts       # contacts storage
+com.android.providers.userdictionary # user dictionary
+com.android.backupconfirm            # backup confirmation
+com.android.sharedstoragebackup      # shared storage backup

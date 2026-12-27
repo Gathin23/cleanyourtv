@@ -13,6 +13,11 @@ is not a port number; an IPv6 written without its brackets; or a path after the 
 the tail of a pasted URL). The two ports this asks are the ones
 below, and they go after an address and nothing else.
 
+Spaces and newlines around the address - what a copy out of a page or a chat message carries - are
+ignored, as tools/tv.py strips TV_HOST and tools/adb-closed.py and tools/relay.py do the same: they
+built `https:// 192.168.1.50 :1926/6/system`, which urllib refused for the space in it, and the run
+then answered "nothing answered on 1926 and 1925" about a TV that was named correctly.
+
 A port that refuses the connection is the TV answering: nothing listens there, which is what a disabled
 org.droidtv.xtv looks like. A port that times out, answers "No route to host", a name that does not
 resolve, or an address this computer cannot send to at all (a link-local IPv6 with no zone index) is
@@ -229,7 +234,14 @@ def main(argv):
     if args[:1] in (["-h"], ["--help"]):
         print((__doc__ or "").strip())
         return 0
-    host = args[0] if args else os.environ.get("TV_HOST", "")
+    # Stripped as tools/tv.py strips TV_HOST and tools/adb-closed.py and tools/relay.py strip their
+    # address: a copied address with a space or newline around it is still that address, not a host
+    # philips-api.py builds `https:// 192.168.1.50 :1926/6/system` from - a URL urllib refuses for the
+    # space in it, so the run reported "nothing answered on 1926 and 1925 ... the set may be off,
+    # asleep" and sent the owner after the TV's network and power over a word that named it correctly.
+    # The shape is judged after this, so a word of only whitespace is the usage line and the shapes
+    # address_problem() already refuses - a URL, a path, IP:port - keep their own sentence.
+    host = (args[0] if args else os.environ.get("TV_HOST", "")).strip()
     if len(args) > 1 or not host or host.startswith("-"):
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2

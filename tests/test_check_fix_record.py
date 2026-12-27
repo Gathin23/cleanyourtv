@@ -119,6 +119,19 @@ class CheckFixRecordTest(unittest.TestCase):
         self.assertIn("pm enable com.example.later", sent)
         self.assertNotIn("leaving com.example.later alone", err)
 
+    def test_a_padded_tv_host_still_finds_the_record_to_extend(self):
+        # tools/tv.py strips TV_HOST, so the run reaches the TV; the record lookup in check.py read
+        # the environment value as typed and looked for a recovery-__192.168.1.50__-... file that
+        # was never written, so --fix disabled the new name without adding it to the record and
+        # restore.sh left it off.
+        self.tv(installed=drift.BASE + [WEATHER], disabled=[])
+        self.apply_list()
+        self.write_list(["com.example.music", "com.example.store", WEATHER])
+        result = self.run_check("--fix", str(self.list_path), env={"TV_HOST": " 192.168.1.50 "})
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"pm disable-user --user 0 {WEATHER}", self.sent())
+        self.assertEqual(self.record()[WEATHER], "enabled")
+
     def test_disable_run_again_records_a_package_installed_since(self):
         self.write_list(["com.example.music", "com.example.store", "com.example.later"])
         self.tv(installed=drift.BASE, disabled=[STOCK])

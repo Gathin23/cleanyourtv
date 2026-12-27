@@ -14,7 +14,10 @@
 #
 # Applied 2026-12-08 in three batches, checked on the projector after each. Restarted once: all 18 packages it
 # disabled then (incl. Prime Video and Disney+) stayed disabled, nothing re-enabled at boot, Wi-Fi reconnected on its own.
-# NOT YET LIVED WITH FOR DAYS: one evening of use so far; the follow-up will be added to this header.
+# Lived with since 2026-12-08, through one Google TV system update: the owner noticed nothing wrong (remote, Input key,
+# autofocus/keystone, HDMI, streaming apps, casting, screensaver), and the voice button still does not open voice search.
+# Checked over ADB after the update (now build UKN6.260116.148, security patch 2026-08-01) and a restart: all 18
+# packages still disabled, nothing re-enabled, setupwraith still owns the Wi-Fi.
 # Applied with pm disable-user one package per call from Windows (platform-tools), not with tools/disable.sh.
 #
 # Not the platform of examples/wanbo-x5-pro (Amlogic Skyworth stick). Debloat only: the stock home

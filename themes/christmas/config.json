@@ -1,9 +1,11 @@
 {
+  "seasonal_skin": "christmas",
+  "festival_until": "2027-01-07",
   "background_color": "#050A1C",
   "wallpaper": true,
   "wallpaper_rotation_minutes": 20,
   "wallpaper_order": "sequential",
-  "wallpaper_captions": true,
+  "wallpaper_captions": false,
   "wallpaper_dim": 12,
   "rows_below_dock": 0,
   "dock_title": false,

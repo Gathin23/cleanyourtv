@@ -36,3 +36,44 @@ Once the stock launcher is disabled, the Input button does nothing until `handle
 - Unlike what the header of `debloat.txt` reports, Netflix and Prime Video did not come back here: with
   `com.mstar.netflixobserver`, `com.netflix.ninja` and `com.amazon.amazonvideo.livingroom` all disabled, all three
   were still in `pm list packages -d` after a reboot. One reboot was checked.
+
+## A third unit: what the remote's app buttons send
+
+Another MiTV-MSSP3 (`machuca`) on the same build, `RTT2.211214.001.1065`, with a Bluetooth remote that
+`getevent -pl` lists as `Xiaomi RC`. Scancodes were read with `getevent -lt` while pressing the real remote on
+2026-12-22, and keycodes from the firmware's own `MiTVWindowPolicyInjector` and `GlobalKey` lines in logcat.
+
+| Button | Scancodes, in order | Keycodes | With no key helper |
+|---|---|---|---|
+| Netflix | 393, then 416 | 190, then 193 | the Live TV app starts, then Netflix |
+| Prime Video | 400, then 207 | 191, then 194 | the Live TV app starts, then Prime Video |
+| Live TV | 580 | 192 | the Live TV app |
+
+One press of Netflix or Prime Video is two keys: the first is released before the second goes down. With PatchWall
+disabled, `GlobalKeyReceiver` answers the first one with the Live TV app. To give such a button another app, map the
+second scancode and swallow the first, or Live TV still starts underneath. In a theme's `config.json`, with
+`HOME_KEY_SERVICE=1` or `INPUT_KEY_SERVICE=1` at install:
+
+```json
+{
+  "key_filter": true,
+  "app_keys": [
+    "scan:393:ignore",
+    "scan:416:org.videolan.vlc",
+    "scan:400:ignore",
+    "scan:207:org.videolan.vlc",
+    "scan:580:org.videolan.vlc"
+  ]
+}
+```
+
+Checked with the real remote and `HomeKeyService`: with entries of this form for an installed player, all three
+buttons opened it, and logcat showed no Live TV, Netflix or Prime Video start behind it. The helper gets these keys
+before `GlobalKeyReceiver` does. If a mapped button still does its old job, look at
+`dumpsys input | grep InputFilterEnabled`: `false` means no helper is filtering keys.
+
+Unlike the second unit above, this one was on Home, not the Live TV app, after each of two reboots. The first look was
+68 seconds after the start, so what came up before that was not seen.
+
+**Not checked:** held volume with `key_filter` on, power-on from standby, and the launcher on current `main`: these
+runs used a personal build of it.

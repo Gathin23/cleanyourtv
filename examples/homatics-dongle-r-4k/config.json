@@ -1,0 +1,13 @@
+{
+  "columns": 6,
+  "dock_apps": [
+    "com.netflix.ninja",
+    "com.disney.disneyplus",
+    "com.google.android.youtube.tv",
+    "com.amazon.amazonvideo.livingroom",
+    "com.hulu.livingroomplus",
+    "com.wbd.stream"
+  ],
+  "live_tv_package": "",
+  "show_inputs_pill": false
+}

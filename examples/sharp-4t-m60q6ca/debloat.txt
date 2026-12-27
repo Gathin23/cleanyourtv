@@ -1,0 +1,101 @@
+# SHARP 4T-M60Q6CA (reported as LCD_xxSUFOCB7CA by ro.product.model; device CVTM648, platform mooney), China
+# Android 6.0 (SDK 23), firmware SHARP/LCD_xxsufocb7ca/LCD_xxsufocb7ca:6.0/MRA58K/:user/release-keys
+# CVTE/MStar board. Stock launcher: com.sharp.launcher3. Live TV and the input-source picker:
+# com.mstar.tvsetting, opened through com.sharp.fxc.shortcut (the remote's source button).
+# See [README.md](README.md) for what was checked and what is still unverified.
+#
+# ADB is off by default and nothing in this folder turns it on. To connect, open
+# com.android.settings on the TV, go to Developer options, and switch ADB debugging / network
+# debugging on yourself; this build carries no Google TV settings app, so that settings app is
+# the only place the switch lives. Switch the same toggle back off when you are done: on this
+# firmware the port keeps listening across a reboot until the toggle goes off, so leaving it on
+# leaves an open network ADB port on the LAN.
+#
+# Apply: TV_HOST=<tv ip> tools/disable.sh examples/sharp-4t-m60q6ca/debloat.txt
+# Undo:  TV_HOST=<tv ip> tools/restore.sh examples/sharp-4t-m60q6ca/debloat.txt
+# Everything here is a disable, never an uninstall. Comment out any line you want to keep.
+#
+# Status: applied on this unit and reboot-checked on 2026-12-13 and used daily through 2026-12-24. All 15 lines below, plus the
+# commented-out updater, stayed disabled across the reboot; Home still opened on the launcher
+# this set uses as default, Wi-Fi came back on its own, and switching the input source with the
+# remote still worked. Used daily since; every line stayed disabled, nothing had to be re-enabled.
+#
+# com.sharp.launcher3 is deliberately NOT in this list. With it removed this set hung at boot
+# certification; it boots normally with it back. Keep it.
+#
+# --- Voice stack: kept here, not recommended ---
+# The eight system packages below are the reason the remote's voice key does anything. They are
+# kept on this set for that reason alone, not because keeping them is the better choice. A unit
+# whose owner never uses the voice key has good reason to try them: disable them one at a time
+# and reboot-check each, because the pairing between the key and the service is what breaks.
+#   com.iflytek.xiri                                   # voice front end
+#   com.iflytek.xiri2.system                           # voice engine
+#   com.iflytek.xiri2.hal                              # mic hardware layer
+#   com.iflytek.xiri2.fxc.sharp.iqy.search             # voice search
+#   com.sharp.fxc.voicecontrol.system.fxcxirivoice     # vendor voice service
+#   com.sharp.fxc.voicecontrol.action.voiceaction       # voice key action
+#   com.sharp.fxc.ai.voice                             # vendor voice feature
+#   com.sharp.fxc.assistant                            # voice assistant
+# Nothing in this list touches them, so a set that wants them off has to test each one.
+#
+# --- Other system packages kept on purpose ---
+# com.sharp.fxc.shortcut and com.mstar.tvsetting: input source and TV settings; without them
+# this remote has no way to change source. The TV signal chain: com.mstar.tv.service,
+# com.mstar.android.providers.tv, com.cvte.tv.api.impl, com.cvte.tv.media, com.cvte.tv.player.
+# Every factory menu: mstar.factorymenu.ui, com.cvte.fac.menu, com.cvte.yichang.factory.at
+# (read with dumpsys only, never launched).
+#
+# com.oversea.aslauncher is named for one reason: it is the Home app on this set, so the Home
+# result above is only reproducible with it present. It is a user-installed app, listed as a
+# fact about this unit and not as a recommendation, and no line here touches it.
+#
+# --- SHARP account and the stock launcher's streaming features ---
+# The stock launcher on this build is a content-partner build (/system/app carries
+# FxcSharpLauncher_Youku), so its own home row is streaming content: sign-in and the tiles it
+# shows run on these three.
+#   com.sharp.fxc.account                              # SHARP sign-in used by that row
+#   com.sharp.home.resource                            # the content the stock launcher displays
+#   com.foxconn.fxcsprcservice                         # platform service behind them
+# They are left alone here because the stock launcher has to stay on this firmware (see the boot
+# certification note above), and these are its pieces. If your set does not use the streaming
+# row the stock launcher offers, these are the ones to try taking out -- NOT tested on this
+# unit, so disable one at a time and reboot-check each.
+#
+# Left enabled, needs a reboot test before anyone adds them. What each one is, read off the
+# components the firmware registers for it - none reboot-tested on this unit:
+#   com.sharp.fxc.newsetupwiz                          # vendor first-run wizard: its steps, remote
+#                                                      # pairing, QR sign-in, entitlement screens
+#   com.mstar.android.setupwizard                      # platform-side wizard; the component that
+#                                                      # answers the "setup is finished" action
+#   com.mstar.android.pppoe                            # PPPoE dial-up; a boot receiver and a
+#                                                      # service that runs as the system uid - leave
+#                                                      # it if the set dials the line itself
+#   com.mstar.bluetooth3dservice                       # Bluetooth service behind 3D mode
+#   com.android.captiveportallogin                     # the page shown for a Wi-Fi that asks for
+#                                                      # a web login
+# The two wizards sit on the first-run path, so treat them as the risky pair.
+
+# --- SHARP/FXC ad, telemetry and popup services ---
+com.sharp.fxc.adservice                             # ad delivery
+com.sharp.fxc.recordcollect                         # usage reporting
+com.sharp.fxc.fxctopactivity                        # top-of-screen popup push
+# com.sharp.fxc.upgrade                            # firmware updater: off on this set by the
+#                                                   # owner's choice, keep it if you want OTA
+
+# --- Vendor first-run and screensaver ---
+com.sharp.app.userguide                             # on-screen user guide
+com.sharp.fxc.fxcscreensaver                        # vendor screensaver
+
+# --- AOSP screensavers and live wallpapers ---
+com.android.dreams.basic
+com.android.noisefield
+com.android.phasebeam
+com.android.wallpaper.holospiral
+com.android.wallpaper
+
+# --- AOSP bits a TV never uses ---
+com.android.printspooler
+com.android.bluetoothmidiservice
+com.android.exchange
+com.android.onetimeinitializer
+com.android.htmlviewer

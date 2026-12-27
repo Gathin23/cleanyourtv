@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">Wesołych Świąt</string>
+    <string name="festival_new_year_greeting">Szczęśliwego Nowego Roku</string>
     <string name="app_name">Ekran główny</string>
     <string name="inputs">Wejścia</string>
     <string name="wifi">Wi-Fi</string>

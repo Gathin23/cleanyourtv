@@ -124,10 +124,32 @@ public class HomeKeyServiceTest {
 
     @Test public void voiceSearchResultsInTheStockHomeStay() {
         String stock = "com.google.android.apps.tv.launcherx";
-        assertTrue(HomeKeyService.opensStockHome(HomeKeyService.ASSISTANT_PACKAGE, stock));
-        assertTrue(HomeKeyService.opensStockHome(stock, stock));
-        assertFalse(HomeKeyService.opensStockHome("com.google.android.youtube.tv", stock));
+        assertTrue(HomeKeyService.opensStockHome(HomeKeyService.ASSISTANT_PACKAGE, "com.google.android.apps.tvsearch.results.activity.SearchResultActivity", stock));
+        assertTrue(HomeKeyService.opensStockHome(stock, "com.google.android.apps.tv.launcherx.gateway.LauncherDeepLink", stock));
+        assertTrue(HomeKeyService.opensStockHome(stock, "com.google.apps.tiktok.nav.gateway.GatewayActivity", stock));
+        assertTrue(HomeKeyService.opensStockHome(stock, "com.google.apps.tiktok.nav.gateway.AnimatedGatewayActivity", stock));
+        assertFalse(HomeKeyService.opensStockHome(stock, stock, stock));
+        assertFalse(HomeKeyService.opensStockHome("com.google.android.youtube.tv", "com.google.android.youtube.tv.MainActivity", stock));
         assertTrue(HomeKeyService.deepLinked(SOON, SOON + HomeKeyService.DEEP_LINK_WINDOW_MS));
+    }
+
+    @Test public void theStockLaunchersWakeDispatchIsNotADeepLink() {
+        String stock = "com.google.android.apps.tv.launcherx";
+        String dispatch = "com.google.android.apps.tv.launcherx.coreservices.bootmode.DispatchActivity";
+        String home = "com.google.android.apps.tv.launcherx.home.HomeActivity";
+        assertFalse(HomeKeyService.isStockDeepLink(dispatch));
+        assertFalse(HomeKeyService.isStockDeepLink(home));
+        assertFalse(HomeKeyService.opensStockHome(stock, dispatch, stock));
+        assertFalse(HomeKeyService.opensStockHome(stock, home, stock));
+    }
+
+    @Test public void otherStockHomesKeepTheirDeepLinkGrace() {
+        String fire = "com.amazon.tv.launcher";
+        String search = "com.amazon.tv.launcher.deeplink.activity.SearchResultsDeepLinkActivityDI";
+        assertFalse(HomeKeyService.isStockDeepLink(search));
+        assertTrue(HomeKeyService.opensStockHome(fire, search, fire));
+        assertTrue(HomeKeyService.opensStockHome(HomeKeyService.ASSISTANT_PACKAGE, "anything", fire));
+        assertFalse(HomeKeyService.opensStockHome("com.amazon.firebat", "com.amazon.firebat.MainActivity", fire));
     }
 
     @Test public void aStockHomeLongAfterADeepLinkIsSentBack() {

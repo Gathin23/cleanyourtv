@@ -19,6 +19,8 @@
     <string name="festival_dussehra_greeting">Καλό Ντουσέρα</string>
     <string name="festival_diwali_greeting">Καλό Ντιβάλι</string>
     <string name="festival_halloween_greeting">Καλό Χάλογουιν</string>
+    <string name="festival_christmas_greeting">Καλά Χριστούγεννα</string>
+    <string name="festival_new_year_greeting">Καλή Χρονιά</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Εκτός σύνδεσης</string>
     <string name="not_available">Δεν είναι διαθέσιμο σε αυτή την TV</string>

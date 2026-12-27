@@ -1,0 +1,36 @@
+# realme Smart TV SLED 4K 55" (RMV2001), Android TV 11, firmware RTO7.250723.001 (13828022)
+# Reports "4K AI Smart TV", product Sceptre_4K_ATV_Realme, device gangbyeon.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/realme-rmv2001/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/realme-rmv2001/debloat.txt
+# Comment out anything you use. The scripts disable and re-enable packages.
+#
+# Status: 2026-12-17. Used for three days after a reboot on 2026-12-14.
+# All four packages stayed disabled. The installed Home (com.gathin.tvhome)
+# started automatically and wired Ethernet came back on its own. Wi-Fi was
+# not tested. No packages needed re-enabling.
+# Stock Home is com.google.android.tvlauncher. It was already off on this set.
+# Leave Home switching to launcher/build-and-install.sh.
+# Keep com.mediatek.wwtv.tvcenter (Live TV) and com.mediatek.tvinput (TV inputs).
+#
+# HKC partner app configuration and retail demo
+android.autoinstalls.config.hkc    # Partner app auto-installs
+fusion.android.tv.demo             # Shop mode
+
+# Google feedback and stock Home recommendations
+com.google.android.feedback
+com.google.android.tvrecommendations    # Keep for recommendation rows on stock Home
+
+# Also off on this set by choice. Leave commented if you use these apps.
+# com.amazon.amazonvideo.livingroom
+# com.netflix.ninja
+# com.google.android.youtube.tvmusic
+# com.google.android.play.games
+# com.android.printspooler
+# com.google.android.marvin.talkback    # Screen reader
+
+# Other packages already off on this unit. Leave them alone on other sets.
+# com.cvte.tv.CastHelp                 # Casting help
+# com.cvte.tv.cvte_help                # TV help
+# com.mediatek.partner.netflix          # Remote shortcuts were not tested
+# mediatek.factorymenu.ui               # Factory menu

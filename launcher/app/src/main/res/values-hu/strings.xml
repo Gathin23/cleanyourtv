@@ -19,6 +19,8 @@
     <string name="festival_dussehra_greeting">Boldog Dussehrát</string>
     <string name="festival_diwali_greeting">Boldog Diwalit</string>
     <string name="festival_halloween_greeting">Boldog Halloweent</string>
+    <string name="festival_christmas_greeting">Boldog karácsonyt</string>
+    <string name="festival_new_year_greeting">Boldog új évet</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Offline</string>
     <string name="not_available">Ezen a TV-n nem érhető el</string>

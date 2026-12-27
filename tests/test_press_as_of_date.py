@@ -110,7 +110,7 @@ MONTHS = (
 
 
 def month_numbers():
-    """{month name, casefolded: its number}, the nine languages the front pages are written in."""
+    """{month name, casefolded: its number}, for each language the front pages are written in."""
     out = {}
     for names in MONTHS:
         for number, name in enumerate(names, 1):
@@ -227,7 +227,7 @@ def stale_pages(root=ROOT, press=None):
 
 
 class TreeTest(unittest.TestCase):
-    """The ten pages on main today, and the day their numbers were counted."""
+    """The pages on main that date their numbers today, and the day they state."""
 
     def test_no_page_dates_the_press_numbers_before_the_newest_article(self):
         behind = stale_pages()
@@ -260,18 +260,18 @@ class ReaderTest(unittest.TestCase):
 
     def test_each_page_s_clause_parses_to_its_own_day(self):
         expected = {
-            "README.md": (2026, 12, 6),
-            "README.de.md": (2026, 12, 6),
-            "README.es.md": (2026, 12, 6),
-            "README.el.md": (2026, 12, 6),
-            "README.fr.md": (2026, 12, 6),
-            "README.he.md": (2026, 12, 6),
-            "README.nl.md": (2026, 12, 6),
-            "README.uk.md": (2026, 12, 6),
-            "README.tr.md": (2026, 12, 6),
-            "README.pt-BR.md": (2026, 12, 6),
-            "README.uz.md": (2026, 12, 6),
-            "README.hu.md": (2026, 12, 6),
+            "README.md": (2026, 12, 26),
+            "README.de.md": (2026, 12, 26),
+            "README.es.md": (2026, 12, 26),
+            "README.el.md": (2026, 12, 26),
+            "README.fr.md": (2026, 12, 26),
+            "README.he.md": (2026, 12, 26),
+            "README.nl.md": (2026, 12, 26),
+            "README.uk.md": (2026, 12, 26),
+            "README.tr.md": (2026, 12, 26),
+            "README.pt-BR.md": (2026, 12, 26),
+            "README.uz.md": (2026, 12, 26),
+            "README.hu.md": (2026, 12, 26),
         }
         for name, date in expected.items():
             text = (ROOT / name).read_text(encoding="utf-8")

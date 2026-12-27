@@ -1,6 +1,7 @@
 # Metz 43MUB8000 (Metz Blue, built by Skyworth: ro.product.model "SWTV", product SW3H_ATV_G, board SW3H,
 # MediaTek MT5886, 32-bit ARM, build flavor open_uhd_eu_h), Android TV 9 (API 28), build PTT1.181130.001,
 # security patch 2019-10-05. ~1.6 GB RAM. Same firmware build as examples/kodak-55ca0909 (SW3_ATV).
+# Also sold as the Tesla 55S905BUS (Tesla, Serbia): same product and build, see "Unit 2" below.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/metz-43mub8000/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/metz-43mub8000/debloat.txt com.google.android.tvlauncher
@@ -37,6 +38,36 @@
 # Already disabled from the factory, so not listed (restore.sh would turn them ON): com.globo.globotv,
 # com.smartdevice.tvworkwithalexa.
 # Not installed on this unit, unlike the Kodak: tv.alphonso.alphonso_eula, com.smartdevice.acr.recommendation.
+#
+# Unit 2: Tesla 55S905BUS (brand Tesla, Serbia; sold in Europe; sticker "Tesla LED TV"; Settings > About shows
+# the model as "SWTV"). The same product SW3H_ATV_G, board SW3H, build flavor open_uhd_eu_h and build
+# PTT1.181130.001, security patch 2020-04-05, ~1.6 GB RAM (MemTotal 1601696 kB). The Wi-Fi MAC's vendor prefix
+# is Skyworth's (Shenzhen Chuangwei-RGB). Every active line below was applied on 2026-12-16 in three batches
+# with a screenshot after each, plus the commented owner-choice lines this owner does not use; then the
+# CleanYourTV launcher. Three reboots afterwards: every package stayed disabled, Home stayed on the new
+# launcher, Wi-Fi came back on its own, and tvrecommendations was reboot-checked on this unit. Same-day test,
+# not a several-day one.
+# - Connecting: as on the Metz, USB debugging only, and port 5555 refused. A 3 m USB-C (computer) to USB-A (TV)
+#   cable opened it (the TV enumerates as "SWTV", 18d1:5203, later 18d1:0d02), then `adb tcpip 5555`.
+#   USB ADB went "offline" or hung after a reboot and after `adb tcpip 5555` more than once; switching USB
+#   debugging off and on in Developer options (and replugging) brought it back each time.
+# - Closing: revoke USB debugging authorisations, switch USB debugging off, unplug, reboot; then
+#   `tools/adb-closed.py <tv ip>` reported 5555 closed.
+# - Wi-Fi: one saved network belongs to com.google.android.tungsten.setupwraith here
+#   (`dumpsys wifi | grep -o 'cname=[^ ]*'`), unlike the Metz, so setupwraith stays enabled: disabling it would
+#   delete that network.
+# - No com.heyzqt.wifimonitor (Metz firewall) on this unit. Already disabled from the factory, as on the Metz:
+#   com.smartdevice.tvworkwithalexa. Installed here, not on the Metz: com.ug.eon.android.tv (EON),
+#   si.rtvslo.rtv4dandroidtv_ab (RTV 365), deezer.android.tv, tv.twitch.android.app (the last three kept).
+# - com.skyworth.skyworthscanner, com.mediatek.dmagent and com.mediatek.OledFuctionService are installed; left
+#   alone, as examples/kodak-55ca0909 found they run again at every boot even when disabled.
+# - Clock: correct at every boot with automatic time on; the Metz's year-2000 clock did not happen here.
+# - Boot: the firmware opens Live TV (com.smartdevice.livetv) at power-on. With the new launcher as Home the set
+#   came up on Home instead; boot_to_live_tv (config.xml) brought Live TV back at power-on.
+# - Remote ("TV BLE Remote", Bluetooth): Back sends KEY_BACK. The Exit button sends KEY_EXIT (scancode
+#   000c0094), which no key layout on this firmware maps, so it does nothing on the CleanYourTV Home.
+# - Play Movies registers two TV inputs of its own; they go with it. HDMI 1-3, AV and the tuner inputs
+#   (com.mediatek.tvinput) stayed registered after every batch.
 
 # Telemetry and bug reports
 com.google.android.feedback
@@ -67,6 +98,10 @@ com.google.android.syncadapters.contacts     # Google Contacts sync
 com.google.android.tvrecommendations
 
 # Off by the owner's choice on this unit. Ask before disabling; uncomment only what is not used.
+# The Tesla unit had Prime Video, Assistant, offline voice, phone remote, Play Movies, Play Games, Play Music,
+# TalkBack and TTS below off, plus Netflix and EON; it kept YouTube, Chromecast and the USB player.
+# com.netflix.ninja                          # Netflix (Tesla unit); keep com.mediatek.partner.netflix, its input
+# com.ug.eon.android.tv                      # EON, United Group's TV app (Tesla unit only)
 # com.amazon.amazonvideo.livingroom          # Prime Video
 # com.google.android.youtube.tvkids          # YouTube Kids
 # com.disney.disneyplus                      # Disney+
