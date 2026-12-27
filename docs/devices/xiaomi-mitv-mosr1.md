@@ -91,6 +91,52 @@ label is not a verified Android keycode; the remote's key-layout file was not re
 No working remap was established. The owner kept key helpers off to preserve held-volume repeat
 and used Home, then Down from the dock, to reach the app grid.
 
+## PatchWall back on after Xiaomi's app updater (build `.4499`)
+
+A third unit, on firmware `RTT8.210119.001.4499`, ran a longer list than either set above: 33
+packages disabled on 21 October 2026, PatchWall (`com.mitv.tvhome.atv`) and Mi TV+
+(`com.mitv.tvhome.mitvplus`) among them, with the reference launcher as Home. A month later, on
+21 November, the TV came up in PatchWall when it was switched on. `tools/check.py` on the list named
+three packages back on: `com.mitv.tvhome.mitvplus`, `com.mitv.tvhome.atv` and
+`ru.start.androidmobile` (START, a preinstalled app). Home itself had not moved and the stock
+launcher was still off.
+
+`dumpsys package` gives `installerPackageName=com.xiaomi.mitv.updateservice` for both Xiaomi apps,
+with an update stamped after the list went on:
+
+| Package | `versionName` now | `lastUpdateTime` |
+| --- | --- | --- |
+| `com.mitv.tvhome.mitvplus` | `100001` | 2026-10-26 02:26:11 |
+| `com.mitv.tvhome.atv` | `4.21.148` | 2026-11-09 05:00:34 |
+
+So Xiaomi's app updater replaced both apps in place, and they were enabled again afterwards. Which
+step turned them on is not shown: the updater holds `CHANGE_COMPONENT_ENABLED_STATE`, and START came
+back on without any update (its last one is from 2022, installed by `mitv.service`). A set that only
+ever runs `tools/disable.sh` once will not notice; `tools/check.py` does, and
+`tools/venv/bin/python -I tools/check.py --fix <list>` disabled the three again.
+
+The owner then also disabled `com.xiaomi.mitv.updateservice` (21 November). On 26 December, 35 days
+later, `tools/check.py` reported nothing drifted: all 34 packages, the updater included, were still
+off and Home had not moved.
+
+Turning the updater off is that owner's choice, not a recommendation for this model's list: it holds
+`RECOVERY`, `REBOOT`, `INSTALL_PACKAGES` and `DELETE_PACKAGES`, the same system grants as the
+firmware upgrader `com.mitv.upgrader`, which stayed on. Settings' *System update* opens
+`com.google.android.gms/.update.SystemUpdatePanoActivity`. Whether firmware updates still arrive
+with the app updater off was not tested; the
+[`xiaomi-mitv-afmu1`](../../examples/xiaomi-mitv-afmu1/) list treats the same package as the firmware
+updater on that stick. Apps from Google Play keep updating through Play.
+
+### On by itself at 05:00
+
+PatchWall's update stamp, 05:00:34, falls right after a timer this TV keeps. `dumpsys alarm` shows
+`com.mediatek.tv.agent` with a waking alarm, `mtk.intent.rtctimer.set.bgm`: two wakes in the two
+days since the last boot, the latest at 05:00:01 on 26 December with the screen staying off. The
+owner has also found the TV on at night. `persist.sys.boot.reason.history` holds a start stamped 2026-12-21
+05:00:14, which fits the same timer starting the TV from a full power-off, screen included. The log
+of that night was gone, so this is a match of times, not a trace. `com.mediatek.tv.agent` is a
+persistent platform package and was left alone.
+
 ## Limits
 
 This is one short setup session and a next-day owner report, with one package-persistence reboot
@@ -100,3 +146,5 @@ boot, or behavior on another firmware or remote. The list in
 seven-day set of six packages, so it says nothing about the Xiaomi packages, PatchWall or the key
 helper this page describes; as [CONTRIBUTING.md](../../CONTRIBUTING.md) asks, a list for this
 build's packages still waits on several days of ordinary use.
+The `.4499` section is one unit and one return of PatchWall, and 35 days without another once the
+updater was off; it does not show how often the updater brings packages back on other sets.
