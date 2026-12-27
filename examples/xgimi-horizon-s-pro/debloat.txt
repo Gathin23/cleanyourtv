@@ -26,7 +26,8 @@
 # disabled on 2026-12-27, ten of them from this list (bug report uploader, Google feedback, Prime Video, TED,
 # Play Movies, YouTube Music, Play Games, file manager, Douban FM, atmosphere) and four the owner's own choice
 # that are not in it. After one reboot all 14 were still disabled, Wi-Fi came back on its own and Home
-# brought up the installed launcher. The owner reports it works well. The rest of this list was not applied.
+# brought up the installed launcher. Used for less than a day so far; HDMI input and the remote's projector
+# keys not checked. The rest of this list was not applied.
 #
 # Apply:   TV_HOST=<projector ip> tools/disable.sh examples/xgimi-horizon-s-pro/debloat.txt
 # Undo:    TV_HOST=<projector ip> tools/restore.sh examples/xgimi-horizon-s-pro/debloat.txt
