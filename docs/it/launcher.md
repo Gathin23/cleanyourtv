@@ -186,7 +186,7 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
 - Con `settings_key_panel` l'ingranaggio apre un [piccolo pannello di impostazioni rapide](../quick-settings-panel.jpg)
   sopra la Home o qualunque app: Impostazioni TV, Schermo, Rete, App e Impostazioni del launcher.
 
-Il formato completo di `app_keys` è nella [tabella delle chiavi di `themes/README.md`](../../themes/README.md#keys).
+Il formato completo di `app_keys` è nella [tabella delle chiavi di `themes/README.md`](../../themes/README.md#keys), e la guida passo passo per catturare e impostare i tasti è nella [Guida ai tasti del telecomando](../remote-keys.md) (in inglese).
 
 ## Navigazione e immagini
 
