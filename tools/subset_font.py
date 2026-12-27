@@ -3,7 +3,7 @@
 
     subset_font.py                   rewrite launcher/app/src/main/res/font/outfit.ttf and report the bytes
     subset_font.py --check           write nothing; exit 1 unless the committed font is a faithful trim
-    subset_font.py --verify-outlines also compare every outline against the original, weight by weight
+    subset_font.py --check --verify-outlines   also compare every outline against the original, by weight
     subset_font.py --from X          trim a different original, e.g. a newer Outfit release
 
 Always trimmed from `launcher/fonts/outfit-original.ttf`, never from the trimmed file itself: a re-run that
@@ -288,6 +288,14 @@ def main() -> int:
     parser.add_argument("--from", dest="source", default=SOURCE,
                         help="the untrimmed face to trim (default: launcher/fonts/outfit-original.ttf)")
     args = parser.parse_args()
+
+    # `--verify-outlines` only reaches check(): the rewrite below never compares an outline, so the flag on
+    # its own trimmed the committed font and printed a rewrite with exit 0 - a run that reads like a
+    # verification pass and silently replaces a shipped binary. Refused here, before the import, so a
+    # fontTools-less host is told the command line is wrong rather than that it is missing a package.
+    if args.verify_outlines and not args.check:
+        parser.error("--verify-outlines compares the committed font and needs --check; it writes nothing, "
+                     "so nothing was rewritten. Run with no flags to trim the font.")
 
     try:
         import fontTools  # noqa: F401

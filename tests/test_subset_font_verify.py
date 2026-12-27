@@ -16,9 +16,14 @@ count, a changed advance or a missing codepoint still fail.
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
 
+import hashlib
 import importlib.util
+import io
+import sys
 import unittest
+from contextlib import redirect_stderr
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("cyt_subset_font", ROOT / "tools" / "subset_font.py")
@@ -237,6 +242,33 @@ class WeightSelectionTest(unittest.TestCase):
     def test_the_check_verifies_the_whole_set(self):
         source = (ROOT / "tools" / "subset_font.py").read_text(encoding="utf-8")
         self.assertIn("weights = sorted(declared_weight_set() | {int(DEFAULT_WEIGHT)})", source)
+
+
+class CommandLineTest(unittest.TestCase):
+    """A flag has to do what its own help says: `--verify-outlines` alone rewrote the font instead."""
+
+    FONT = ROOT / "launcher/app/src/main/res/font/outfit.ttf"
+
+    def restore(self, original):
+        """Put the tracked font back if a failing run rewrote it."""
+        if self.FONT.read_bytes() != original:
+            self.FONT.write_bytes(original)
+
+    def test_verify_outlines_alone_is_refused_and_writes_nothing(self):
+        # The defect: this printed a rewrite (86,320 -> 85,424 B) and exited 0, and the flag's own help says
+        # it compares outlines - a run that reads like a verification pass while replacing a shipped binary.
+        original = self.FONT.read_bytes()
+        self.addCleanup(self.restore, original)
+        stderr = io.StringIO()
+        with mock.patch.object(sys, "argv", ["subset_font.py", "--verify-outlines"]), \
+                redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as caught:
+                subset_font.main()
+        self.assertEqual(caught.exception.code, 2, stderr.getvalue())
+        self.assertIn("needs --check", stderr.getvalue())
+        self.assertEqual(hashlib.sha256(original).hexdigest(),
+                         hashlib.sha256(self.FONT.read_bytes()).hexdigest(),
+                         "--verify-outlines may not rewrite the committed font")
 
 
 if __name__ == "__main__":
