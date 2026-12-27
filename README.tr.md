@@ -351,7 +351,8 @@ birlikte hiçbir resim gelmez: resimleri siz getirirsiniz ve onları gösterme h
 5. **Kaldırmak için** `tools/theme.sh --reset` kullanın.
 
 Yapamadıkları: geçiş efekti yoktur (resim kesmeyle değişir), bir dakikadan hızlı döndürme yoktur ve Saat ekran
-koruyucusu yalnızca saati ve tarihi gösterir, asla fotoğraf göstermez. `wallpapers/` klasörü olmadan da tema çalışır
+koruyucusu yalnızca saati ve tarihi gösterir; tema `clock_wallpaper` anahtarını açarsa Ana ekranın resimleri saatin
+arkasında görünür. `wallpapers/` klasörü olmadan da tema çalışır
 ve Ana ekran düz rengini korur. Ana ekran bir resmi gösterirken o resim belleğe açılır: varsayılan 16 bit renkte
 1080p'de yaklaşık 4 MB, `wallpaper_true_color` ile 8 MB (bkz. [themes/README.md](themes/README.md)); bu yüzden
 1 GB'lık bir TV'de resimleri küçük tutun.

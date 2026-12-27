@@ -347,7 +347,8 @@ avec le dépôt : vous apportez les vôtres, et c'est à vous de vous assurer qu
 5. **Retirez-le** avec `tools/theme.sh --reset`.
 
 Ce qui n'est pas possible : il n'y a pas de fondu enchaîné (l'image change d'un coup), pas de défilement plus rapide
-qu'une minute, et l'économiseur d'écran Horloge n'affiche que l'heure et la date, jamais de photos. Sans dossier
+qu'une minute, et l'économiseur d'écran Horloge n'affiche que l'heure et la date, sauf si le thème active
+`clock_wallpaper`, qui place les images de l'accueil derrière l'horloge. Sans dossier
 `wallpapers/`, le thème fonctionne quand même et l'accueil garde sa couleur unie. Une image est décodée en mémoire
 tant que l'accueil l'affiche : environ 4 Mo en 1080p avec la couleur 16 bits par défaut, 8 Mo avec
 `wallpaper_true_color` (voir [themes/README.md](themes/README.md)) ; gardez donc des images légères sur un
