@@ -1,0 +1,126 @@
+# IMC660 white-label projector (sold as a no-name Ozon listing "Full HD Smart TV Android"; the
+# firmware reports the generic Askey ADT-3 / adt3 identity, board h723-evb1, ro.hardware
+# sun50iw15p1), Android 14 (SDK 34), firmware Ul_Veng.projector_202606171827 (userdebug,
+# ro.adb.secure=0), 1920x1080 panel, ~1 GB RAM (ro.config.low_ram=true). Same "Veng.projector"
+# firmware family as examples/alwtniet-hy320-mini/ (its older Android 11 HTC-flavoured build);
+# this unit ships the newer yccx-vendor build. Device name in Settings: IMC660.
+#
+# Apply:   TV_HOST=<projector ip> tools/disable.sh examples/imc660-projector/debloat.txt
+# Undo:    TV_HOST=<projector ip> tools/restore.sh examples/imc660-projector/debloat.txt com.feichen.atvlauncher
+# Everything is DISABLED, not uninstalled. Applied 2026-12-26 and rebooted twice with the list
+# applied: everything below stayed disabled, Wi-Fi and the Bluetooth remote work, and the
+# reference launcher owns Home (STOCK_LAUNCHER=com.feichen.atvlauncher for
+# launcher/build-and-install.sh).
+#
+# Getting ADB: Settings > Device Preferences > About > press OK on "Build number" seven times,
+# then Developer options > Wireless debugging. This firmware does NOT restart wireless debugging
+# after a reboot: open the toggle again each time and read the new port from its screen. There is
+# no port 5555; pair with `adb pair`, then `adb connect <ip>:<port>`. ro.adb.secure=0: while the
+# toggle is on, any device on the LAN gets a shell with no "Allow" prompt. Close it when done by
+# switching that same toggle off; tools/adb-closed.py <projector ip> <port> is what reports the
+# port closed. Note: one of this unit's two uncommanded shutdowns happened minutes after
+# adb_wifi_enabled was switched off over settings, so prefer the Settings toggle and, if the
+# projector powers itself down when debugging goes off, just power-cycle and check
+# persist.sys.boot.reason.history again.
+#
+# The three persistent yccx daemons (com.yccx.set_yccx / com.yccx.automatic /
+# com.yccx.bootscreen) are deliberately not in this list. Disabling them mid-session was
+# immediately followed by a no-reason shutdown ("shutdown,," in
+# persist.sys.boot.reason.history, the signature of a kernel orderly_poweroff). The unit later
+# shut down once more with them enabled and temperatures normal, so the causal link is unproven;
+# either way they are small — leave them enabled. A full power-cycle (cord out 60 s) always
+# brought the unit back. Both uncommanded shutdowns are under investigation; until the cause is
+# known, do not turn debugging off over settings as the last act of a session (see the ADB note).
+#
+# Kept on purpose:
+# - com.org.magic.af: the projector autofocus.
+# - com.peasun.btautopair: pairs the Bluetooth remote; the IR side keeps working without it.
+# - com.softwinner.vis / com.softwinner.awsource: HDMI input and source switching.
+# - com.softwinner.awlivetv / com.softwinner.awmanager: Allwinner TV middleware.
+# - com.softwinner.provision / com.softwinner.settingssetup: the setup wizard; re-enable before
+#   a factory reset.
+# - com.softwinner.TvdFileManager: the stock file manager (the "Files" shortcut).
+# - Play Store and Play Services: app installs and Chromecast built in.
+# - The stock launcher com.feichen.atvlauncher is no longer Home: launcher/build-and-install.sh
+#   run with STOCK_LAUNCHER=com.feichen.atvlauncher handed Home to the reference launcher and
+#   disabled the stock one; tools/restore.sh brings every package in this list back.
+#
+# The firmware updaters com.softwinner.update and com.yccx.otaupdate are off at the owner's
+# request (unknown-vendor OTA server; re-enable both to check for firmware updates).
+# Netflix, Prime Video, Chrome, the VK Store client, screen mirroring, the stock media players
+# and two user-partition apps are off because this owner does not use them — uncomment the ones
+# you use before applying.
+
+# Vendor (yccx) store, screensaver and side-loaders — the persistent yccx daemons are NOT here
+com.yccx.vipstore                        # vendor app store
+com.yccx.xapkinstaller                   # third-party APK installer
+com.yccx.screensaver                     # vendor screensaver
+com.yccx.kitcontroller                   # "chipidmac" chip-id/MAC reporter
+
+# Factory and burn-in test apps (never launch these, disable only)
+com.vipstech.vipstechmaturingtools       # /system/priv-app/factoryTest
+com.softwinner.dragonbox
+com.softwinner.dragonatt
+com.softwinner.agingdragonbox
+com.softwinner.runin
+com.softwinner.runin.res
+
+# Google assistant, ambient and ad services
+com.google.android.katniss               # Google Assistant / voice search on the remote
+com.google.android.backdrop              # ambient mode screensaver
+com.google.android.onetimeinitializer    # one-time setup leftovers
+com.android.adservices.api               # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+
+# AOSP apps a 1 GB projector has no use for
+com.android.dreams.basic                 # stock "colors" screensaver
+com.android.healthconnect.controller
+com.android.health.connect.backuprestore
+com.android.uwb.resources                # no UWB radio
+com.android.gl2jni
+org.chromium.webview_shell
+com.android.bips                         # default print service
+com.android.camera2                      # no camera
+com.android.cameraextensions             # no camera
+com.android.bluetoothmidiservice
+com.android.wallpaperbackup
+com.android.settings.intelligence        # the search box inside Settings; the menus keep working
+com.android.managedprovisioning          # enterprise work-profile provisioning
+com.android.dynsystem                    # Dynamic System Updates
+com.android.hotspot2.osulogin            # Passpoint hotspot sign-in
+com.android.localtransport
+com.android.soundpicker
+com.android.backupconfirm
+com.android.sharedstoragebackup
+com.android.htmlviewer
+com.android.cts.ctsshim                  # Android test shim
+com.android.cts.priv.ctsshim
+com.android.virtualmachine.res
+com.android.companiondevicemanager       # companion-app pairing dialogs
+com.android.nfx                          # vendor NFXAccessibilityService, not enabled as a service here
+
+# Vendor media apps (the file manager above stays; Zona/online TV cover playback)
+com.softwinner.music
+com.softwinner.TvdVideo                  # stock USB video player
+com.softwinner.tvgif
+com.softwinner.imageParser
+com.softwinner.awlogsettings             # log-capture settings
+com.softwinner.settingsassist            # settings OTA activity; re-enable with the updaters
+
+# Unused streaming apps and browsers (owner choice — uncomment the ones you use)
+com.netflix.mediaclient
+com.amazon.amazonvideo.livingroom        # Prime Video
+com.android.chrome                       # the owner uses Yandex Browser
+ru.vk.store.tv                           # VK Store client, not VK Video (com.vk.tv stays)
+
+# Screen mirroring over USB/Wi-Fi (owner choice — uncomment to keep "Зеркалирование")
+com.bozee.usbdisplay                     # QuickShare-Projector, the stock mirroring dock button
+
+# Firmware updaters, off at the owner's request (see the header)
+com.softwinner.update                    # Allwinner OTA
+com.yccx.otaupdate                       # vendor OTA
+
+# User-partition apps the owner does not use (uncomment to keep)
+io.github.sds100.keymapper
+io.github.luyzfernando08.sleeptimer
