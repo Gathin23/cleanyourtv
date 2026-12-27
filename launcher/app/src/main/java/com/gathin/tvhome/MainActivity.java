@@ -992,9 +992,11 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             handler.postDelayed(storageTimeout, 10_000);
         }
 
-        if (cfg.storageReady) {
+        // wait_storage also keeps a copy of the theme's wallpaper for a cold boot whose /sdcard is not readable yet,
+        // and after such a boot looks again until it is (lookForStorage).
+        if (cfg.waitStorage && cfg.storageReady) {
             new Thread(() -> Config.keepWallpaper(getApplicationContext()), "KeepWallpaper").start();
-        } else {
+        } else if (cfg.waitStorage) {
             lookForStorage(cfg, 0);
         }
 
@@ -1434,7 +1436,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     };
 
     /**
-     * Home was built from the copies of the theme because /sdcard could not be read yet (a cold boot). Look again
+     * wait_storage: Home was built from the copies of the theme because /sdcard could not be read yet (a cold boot). Look again
      * until it can, for about a minute, and build Home again only if the theme on it is not the copied one.
      */
     private void lookForStorage(Config shown, int attempt) {

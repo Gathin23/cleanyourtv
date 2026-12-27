@@ -52,6 +52,14 @@ final class WallpaperPlayer {
     private boolean closed;
     private boolean loading;
     private String displayed = "";
+    /**
+     * wait_storage: a first picture that will not decode is looked for again (retryLater), since right after a cold
+     * boot /sdcard can go away between listing the pictures and reading them. Off, as before: it is dropped.
+     */
+    private final boolean waitStorage;
+    /** Looks taken so far for a first picture that would not decode, and the next one (see {@link #retryLater}). */
+    private int retries;
+    private final Runnable retry = this::retryFirst;
     /** wallpaper_captions: the shown picture's name from wallpapers/captions.txt; null when off or there are none. */
     private final TextView caption;
     private final Map<String, String> names;
@@ -73,6 +81,7 @@ final class WallpaperPlayer {
         // The dim is painted into the picture (decode), so no full-screen shade layer is drawn on every frame.
         dimColor = config.wallpaperDim > 0 ? (config.wallpaperDim * 255 / 100) << 24 : 0;
         order = config.wallpaperOrder;
+        waitStorage = config.waitStorage;
         preferences = context.getSharedPreferences("wallpaper_rotation", Context.MODE_PRIVATE);
         moods = config.wallpaperMoods;
         latitude = moods.isEmpty() ? "" : context.getString(R.string.latitude);
@@ -107,36 +116,104 @@ final class WallpaperPlayer {
      */
     private void showFirst() {
         String previous = preferences.getString("image", "");
-        List<File> playable = playable();
-        File first = WallpaperRotation.find(playable, previous);
-        if (first == null) first = WallpaperRotation.pick(playable, previous, order, random);
-        while (first != null) {
-            Bitmap bitmap = decode(first);
-            if (bitmap != null) {
-                show(bitmap);
-                // The picture covers the whole screen: the root's plain colour under it is overdraw.
-                root.setBackground(null);
-                displayed = first.getName();
-                showCaption(false);
-                long now = System.currentTimeMillis();
-                if (!displayed.equals(previous) && WallpaperRotation.clockSet(now)) {
-                    preferences.edit().putString("image", displayed).putLong("changed", now).apply();
-                }
-                return;
-            }
-            files.remove(first);   // unreadable or over 4K: try another, or keep the plain colour
-            playable = playable();
-            first = WallpaperRotation.pick(playable, previous, order, random);
+        Decoded first = decodeAny(playable(), previous, !waitStorage);
+        if (first != null) showFirst(first, previous);
+        else if (waitStorage) retryLater();
+    }
+
+    private void showFirst(Decoded first, String previous) {
+        root.removeCallbacks(retry);
+        retries = 0;
+        show(first.bitmap);
+        // The picture covers the whole screen: the root's plain colour under it is overdraw.
+        root.setBackground(null);
+        displayed = first.name;
+        showCaption(false);
+        long now = System.currentTimeMillis();
+        if (!displayed.equals(previous) && WallpaperRotation.clockSet(now)) {
+            preferences.edit().putString("image", displayed).putLong("changed", now).apply();
         }
+    }
+
+    private static final class Decoded {
+        final String name;
+        final Bitmap bitmap;
+
+        Decoded(String name, Bitmap bitmap) {
+            this.name = name;
+            this.bitmap = bitmap;
+        }
+    }
+
+    /**
+     * The previous picture, or else the first of the others that decodes; null when none does. {@code drop} takes a
+     * picture that does not decode off the collection (unreadable or over 4K); without it the picture stays for a
+     * later look (wait_storage).
+     */
+    private Decoded decodeAny(List<File> playable, String previous, boolean drop) {
+        List<File> untried = drop ? playable : new ArrayList<>(playable);
+        File next = WallpaperRotation.find(untried, previous);
+        if (next == null) next = WallpaperRotation.pick(untried, previous, order, random);
+        while (next != null) {
+            Bitmap bitmap = decode(next);
+            if (bitmap != null) return new Decoded(next.getName(), bitmap);
+            if (drop) {
+                files.remove(next);   // unreadable or over 4K: try another, or keep the plain colour
+                untried = playable();
+            } else {
+                untried.remove(next);
+            }
+            next = WallpaperRotation.pick(untried, previous, order, random);
+        }
+        return null;
+    }
+
+    /**
+     * wait_storage: no picture decoded. Right after a cold boot that says nothing about the files: /sdcard can go
+     * away between listing them and reading them. They stay on the list, and a few more looks follow, further and
+     * further apart. A picture that is really damaged costs those looks and then one more at each return to Home.
+     */
+    private void retryLater() {
+        long wait = ThemeCopy.retryDelay(retries);
+        root.removeCallbacks(retry);
+        if (wait >= 0) {
+            retries++;
+            root.postDelayed(retry, wait);
+        } else {
+            Log.w("TvHome.Wallpaper", "No readable image among " + files.size());
+        }
+    }
+
+    /** wait_storage: looks for the first picture again, in the background: Home is already on screen. */
+    private void retryFirst() {
+        if (closed || !active || loading || current != null || image.getParent() == null) return;
+        List<File> playable = new ArrayList<>(playable());
+        String previous = preferences.getString("image", "");
+        loading = true;
+        decoder.execute(() -> {
+            Decoded first = decodeAny(playable, previous, false);
+            root.post(() -> {
+                loading = false;
+                if (closed || !active) {
+                    if (first != null) first.bitmap.recycle();
+                    return;
+                }
+                if (first != null) showFirst(first, previous);
+                else retryLater();
+            });
+        });
     }
 
     void start() {
         active = true;
-        update();
+        // wait_storage: none could be read yet, or it was let go to free memory.
+        if (waitStorage && current == null) retryFirst();
+        else update();
     }
 
     void stop() {
         active = false;
+        root.removeCallbacks(retry);
     }
 
     /** Drops the wallpaper texture when Home is hidden and Android asks the process to free memory. */
@@ -164,11 +241,14 @@ final class WallpaperPlayer {
     void close() {
         active = false;
         closed = true;
+        root.removeCallbacks(retry);
         decoder.shutdownNow();
     }
 
     void update() {
         if (!active || closed || loading || files.isEmpty()) return;
+        // wait_storage: without a first picture there is nothing to rotate from; showFirst and its retries have it.
+        if (waitStorage && current == null) return;
         // Before network time arrives a TV without a clock battery reads 1970: changing now would flip the picture
         // at boot and again once the clock is set. The picture from showFirst stays until the time is real.
         if (!WallpaperRotation.clockSet(System.currentTimeMillis()) && !displayed.isEmpty()) return;

@@ -13,6 +13,8 @@ import org.json.JSONObject;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -289,7 +291,7 @@ final class Config {
     /** With single_row, the band runs behind every app in the row, not only the dock apps (config.xml, dock_band_all). */
     final boolean dockBandAll;
 
-    /** The theme folder could be read; false built this from the copies, and MainActivity looks again. */
+    /** wait_storage: the theme folder could be read; false built this from the copies, and MainActivity looks again. */
     final boolean storageReady;
 
     private Config(List<String> dockApps, boolean fillDock, List<String> hiddenApps, List<String> libraryApps, List<String> libraryExcludedApps, String liveTvPackage,
@@ -580,10 +582,14 @@ final class Config {
         File dir = dir(ctx);
         File file = dir != null ? new File(dir, FILE_NAME) : null;
         boolean mounted = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
-        // Android reports "mounted" while its FUSE daemon restarts at boot and nothing can be read: only a folder
-        // that lists counts, or a theme on the card would look removed and its copy would go (ThemeCopy).
-        boolean readable = ThemeCopy.readable(mounted, dir);
-        JSONObject json = readOverlay(ctx, dir, file, readable);
+        // The theme as last read, kept for a start before storage is there. Its wait_storage, or else config.xml's,
+        // says whether to trust Android's "mounted" (off, as before) or to look at the theme folder itself.
+        JSONObject kept = read(new File(ctx.getFilesDir(), FILE_NAME));
+        boolean guard = kept != null ? bool(kept, "wait_storage", waitStorage) : waitStorage;
+        // Android reports "mounted" while its FUSE daemon restarts at boot and nothing can be read: with wait_storage
+        // only a folder that lists counts, or a theme on the card would look removed and its copy would go (ThemeCopy).
+        boolean readable = ThemeCopy.readable(guard, mounted, dir);
+        JSONObject json = readOverlay(ctx, dir, file, readable, guard, kept);
         if (json != null) {
             applied = true;
             dock = stringList(json, "dock_apps", dock);
@@ -714,7 +720,7 @@ final class Config {
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
-        if (!readable) wallpaper = wallpaperCopy(ctx);
+        if (!readable && guard) wallpaper = wallpaperCopy(ctx);
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.
         boolean wallpaperEnabled = json == null || bool(json, "wallpaper", true);
@@ -843,12 +849,25 @@ final class Config {
      * start before the card is mounted (seen at every boot on a Xiaomi MiTV-MTEQ0), and without the copy it comes
      * up with the built-in dock order. A missing file on mounted storage still means no overlay.
      */
-    private static JSONObject readOverlay(Context ctx, File dir, File file, boolean readable) {
+    private static JSONObject readOverlay(Context ctx, File dir, File file, boolean readable, boolean waitStorage,
+                                          JSONObject kept) {
         File copy = new File(ctx.getFilesDir(), FILE_NAME);
-        if (!readable) return read(copy);
+        if (!readable) return kept;
         JSONObject json = read(file);
-        // The storage can go away between the check and the read.
-        if (json == null && !ThemeCopy.readable(true, dir)) return read(copy);
+        if (!waitStorage) {
+            if (json == null) {
+                copy.delete();
+            } else {
+                try (FileOutputStream out = new FileOutputStream(copy)) {
+                    out.write(json.toString().getBytes(StandardCharsets.UTF_8));
+                } catch (IOException e) {
+                    Log.w(TAG, "could not keep a copy of " + file + ": " + e.getMessage());
+                }
+            }
+            return json;
+        }
+        // wait_storage: the storage can go away between the check and the read.
+        if (json == null && !ThemeCopy.readable(true, dir)) return kept;
         ThemeCopy.refresh(json == null ? null : file, copy);
         return json;
     }

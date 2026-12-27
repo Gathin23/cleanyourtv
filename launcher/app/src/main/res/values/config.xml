@@ -287,6 +287,11 @@
          storage appear from the start. Home still comes up at once; tiles are added when storage reports mounted,
          or after a 10-second timeout. The existing PACKAGE_ADDED broadcast still refreshes tiles as packages
          arrive. For TVs that announce storage before the launcher starts, this has no effect.
+         It also covers a theme on /sdcard that cannot be read yet at a cold boot (Android 14 on a Xiaomi TV Box S
+         2nd Gen reports it mounted while its FUSE daemon restarts): Home keeps a copy of the theme's config.json
+         and wallpaper.jpg in its own storage, opens with those, looks at /sdcard again for about a minute and
+         builds Home again if the theme there differs, and retries a first wallpaper picture that would not decode
+         instead of dropping it. Off, Android's "mounted" is trusted as before.
          Can also be set with "wait_storage": true in a theme's config.json. -->
     <bool name="wait_storage">false</bool>
 

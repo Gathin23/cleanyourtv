@@ -33,6 +33,19 @@ public class ThemeCopyTest {
         assertTrue(ThemeCopy.readable(true, tmp.getRoot()));   // a theme reset: no files, but the answer counts
     }
 
+    @Test public void withoutWaitStorageAndroidsMountedIsTrustedAsBefore() {
+        // wait_storage off: the folder is not listed, so a TV without the switch reads its theme as it always did.
+        File gone = new File(tmp.getRoot(), "gone");
+        assertTrue(ThemeCopy.readable(false, true, gone));
+        assertFalse(ThemeCopy.readable(false, false, tmp.getRoot()));
+    }
+
+    @Test public void withWaitStorageOnlyAFolderThatListsCounts() {
+        assertFalse(ThemeCopy.readable(true, true, new File(tmp.getRoot(), "gone")));
+        assertFalse(ThemeCopy.readable(true, false, tmp.getRoot()));
+        assertTrue(ThemeCopy.readable(true, true, tmp.getRoot()));
+    }
+
     @Test public void refreshCopiesOnceAndThenLeavesItAlone() throws Exception {
         File source = write("wallpaper.jpg", "picture"), copy = new File(tmp.getRoot(), "copy.jpg");
         assertTrue(ThemeCopy.refresh(source, copy));

@@ -24,6 +24,14 @@ final class ThemeCopy {
         return mounted && dir != null && dir.list() != null;
     }
 
+    /**
+     * Whether Config may take the theme folder as it reads: with wait_storage only a folder that lists counts;
+     * without it Android's "mounted" is trusted, as before the switch existed.
+     */
+    static boolean readable(boolean waitStorage, boolean mounted, File dir) {
+        return waitStorage ? readable(mounted, dir) : mounted;
+    }
+
     /** The wait before look number {@code attempt} (from 0), or -1 when there are no more. */
     static long retryDelay(int attempt) {
         return attempt < RETRY_MS.length ? RETRY_MS[attempt] : -1;
