@@ -1993,6 +1993,20 @@ Android 11 (SDK 30), build RS8185.3885N:
 Debloat: `tools/disable.sh examples/amazon-fire-tv-aftdec012e/debloat.txt` disables telemetry, ACR, shopping and
 tutorial packages. Undo with `tools/restore.sh examples/amazon-fire-tv-aftdec012e/debloat.txt com.amazon.tv.launcher`.
 
+**On Fire OS 7 the accessibility helper binds and `stock_home_redirect` works.** A 3rd-gen Fire TV Stick
+2020 (`AFTSSS`, `sheldonp`, Android 9, Fire OS 7, build `PS7718.5828N`) reported that
+`settings put secure enabled_accessibility_services com.gathin.tvhome/com.gathin.tvhome.HomeKeyService`
+with `accessibility_enabled 1` binds (`dumpsys accessibility` lists `HomeKeyService` under `services:`),
+and `stock_home_redirect = com.amazon.tv.launcher` then brings this launcher back when Home is pressed;
+`show_inputs_pill = false` and `app_library` with `library_apps` (for non-Leanback apps like Silk,
+`com.amazon.cloud9`) worked on the same stick. The AFTDEC012E above got nothing through its helper's
+`onKeyEvent`, so check the bind on the build in hand. The folder's debloat list applied as written
+there too: 51 of its 52 packages are present on that build (`com.amazon.perfcollection` is not), and 36
+were disabled with `tools/disable.ps1` and stayed disabled after a reboot
+([#5144](https://github.com/Gathin23/cleanyourtv/issues/5144)). That is the owner's report on his own
+stick, not a run of ours; the folder's header still says debloat only, having been written on build
+`PS7717/5741`.
+
 **The undo prints one `Cannot disable a protected package` stack trace.** `tools/restore.sh` enables every
 package the recovery record holds as on, and the record also holds the package that owned Home, because putting
 Home back is what undo is for - on Fire OS that is `com.amazon.tv.launcher`. Fire OS protects that package in
