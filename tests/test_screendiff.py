@@ -459,6 +459,19 @@ class OutputPathTest(unittest.TestCase):
         self.assertIn("there is no folder", stderr)
         self.assertNotIn("cannot read a screenshot", stderr)
 
+    def test_non_png_diff_is_refused_before_pillow_or_screenshots_are_read(self):
+        diff = self.dir / "diff.jpg"
+        # CI does not install optional Pillow. Refuse the lossy format even with neither input present.
+        with mock.patch.object(screendiff, "screenshot") as read:
+            code, stdout, stderr = self.run_tool(["before.png", "after.png", "--diff", str(diff)])
+        self.assertEqual(code, 2)
+        self.assertEqual(stdout, "")
+        self.assertIn(f"--diff {diff}", stderr)
+        self.assertIn(".png", stderr)
+        self.assertIn("Nothing was read or written", stderr)
+        read.assert_not_called()
+        self.assertFalse(diff.exists())
+
     def test_the_paths_are_judged_before_pillow_is_read(self):
         """CI has no Pillow, and the folder a reader typed wrong is the likelier failure either way."""
         with tempfile.TemporaryDirectory() as shadow:
