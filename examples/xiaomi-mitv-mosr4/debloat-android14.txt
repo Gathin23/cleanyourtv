@@ -4,8 +4,11 @@
 # Second firmware profile for this folder: the list beside it is the Android 11 build
 # (RTM5.220609.003.1585). This one is the owner's first-use session on the Android 14 build, filed as
 # issue #5165. The packages below are what he disabled for user 0 with `pm disable-user` (nothing was
-# uninstalled), and they were still off at the restart he did during the session. The final set has not
-# been lived with for several days or reboot-checked separately, so treat this list as provisional, the
+# uninstalled), and they were still off at the restart he did during the session. In a comment on #5165
+# a couple of days later he reported no issues: Live TV and the tuner worked, satellite search included,
+# and the apps he kept carried on as before. The interface still felt slow to him, though noticeably
+# more responsive than before the debloat, and he put the rest down to the hardware. That is still his
+# report after a couple of days rather than a long-term check, so treat this list as provisional, the
 # same way the Android 11 one says it is.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/xiaomi-mitv-mosr4/debloat-android14.txt
