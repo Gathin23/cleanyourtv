@@ -5,7 +5,8 @@ choose, live, on a map drawn for the screen: each plane with its callsign, altit
 where it has been, and a card about one of them (airline, type, registration, the route when it is believable, altitude,
 climb or descent, speed and track). A plane that has just come into view gets the card first; otherwise the card
 moves to the next plane every 10 seconds. Between the 4-second updates every plane flies on smoothly with its
-speed, turn and climb, so nothing jumps. A clock and "12 planes in the air" sit in a corner.
+speed, turn and climb, so nothing jumps. Helicopters get their own icon with a turning rotor. A clock and
+"12 planes in the air" sit in a corner.
 
 Six looks: **Night radar** (green rings and a turning sweep), **Light minimal**, **Dark minimal** (the same flat
 drawing in muted slate, no glow), **Retro CRT** (amber, scanlines),

@@ -75,6 +75,22 @@ public class AdsbFiTest {
         assertEquals(0, AdsbFi.parse("{\"now\":1}").aircraft.size());
     }
 
+    @Test
+    public void helicoptersComeFromTheCategoryOrTheType() throws Exception {
+        String at = "\"lat\":1,\"lon\":2,\"alt_baro\":900";
+        Poll p = AdsbFi.parse("{\"now\":1,\"ac\":["
+                + "{\"hex\":\"a\",\"category\":\"A7\"," + at + "},"
+                + "{\"hex\":\"b\",\"t\":\"EC35\"," + at + "},"
+                + "{\"hex\":\"c\",\"t\":\"R44\",\"category\":\"A1\"," + at + "},"
+                + "{\"hex\":\"d\",\"t\":\"B738\",\"category\":\"A3\"," + at + "},"
+                + "{\"hex\":\"e\"," + at + "}]}");
+        assertTrue(p.aircraft.get(0).heli);
+        assertTrue(p.aircraft.get(1).heli); // no category
+        assertTrue(p.aircraft.get(2).heli); // a wrong category
+        assertFalse(p.aircraft.get(3).heli);
+        assertFalse(p.aircraft.get(4).heli);
+    }
+
     @Test(expected = JSONException.class)
     public void anAnswerWithoutAClockIsRejected() throws Exception {
         AdsbFi.parse("{\"ac\":[]}");

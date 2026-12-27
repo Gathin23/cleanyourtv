@@ -43,6 +43,11 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private static final int CHUNK = 12;
     /** A longer trail is drawn in about this many chunks, so its draw calls stay near the short trail's 15. */
     private static final int LONG_CHUNKS = 24;
+    /** A helicopter's size, screen px per icon px at 1080 lines: larger than a plane's 1.55, as its body is slim. */
+    private static final float HELI_K = 1.9f;
+    /** Its rotor: blade length in icon px, and degrees a second, slow enough to be seen turning. */
+    private static final float ROTOR_R = 12.5f;
+    private static final double ROTOR_DEG_S = 200;
     /** The aurora's three veils: height in the 1080 frame and phase. */
     private static final float[] AURORA_Y = {260, 420, 160};
     private static final double[] AURORA_PHASE = {0, 2.1, 4.2};
@@ -74,7 +79,7 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private final Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint screen = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path plane = Shapes.plane(), tri = Shapes.tri();
+    private final Path plane = Shapes.plane(), tri = Shapes.tri(), heli = Shapes.heli();
     private final Matrix matrix = new Matrix();
     private final RectF rect = new RectF();
     private final Calendar calendar = Calendar.getInstance();
@@ -592,27 +597,37 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
             stroke.setColor(Styles.alpha(col, a));
             stroke.setStrokeWidth(2 * u);
             c.drawLine(0, 0, 0, -24 * u, stroke);
+            if (tr.heli) {
+                c.scale(1.6f * u, 1.6f * u);
+                drawRotor(c, s, col, a, t, 1.2f, false);
+            }
         } else if (s.icon == Styles.ICON_TRI) {
             c.rotate((float) tr.trk);
-            c.scale(u, u);
+            float k = tr.heli ? HELI_K : 1;
+            Path shape = tr.heli ? heli : tri;
+            c.scale(k * u, k * u);
             if (glow > 0) {
                 stroke.setColor(Styles.alpha(col, a * .25f));
-                stroke.setStrokeWidth(2.2f + s.glow * .5f);
-                c.drawPath(tri, stroke);
+                stroke.setStrokeWidth((2.2f + s.glow * .5f) / k);
+                c.drawPath(shape, stroke);
             }
             stroke.setColor(Styles.alpha(col, a));
-            stroke.setStrokeWidth(2.2f);
-            c.drawPath(tri, stroke);
+            stroke.setStrokeWidth(2.2f / k);
+            c.drawPath(shape, stroke);
+            if (tr.heli) drawRotor(c, s, col, a, t, 1.1f, false);
         } else {
+            Path shape = tr.heli ? heli : plane;
             c.rotate((float) tr.trk);
-            c.scale(1.55f * u, 1.55f * u);
+            float k = tr.heli ? HELI_K : 1.55f;
+            c.scale(k * u, k * u);
             if (glow > 0) {
                 stroke.setColor(Styles.alpha(col, a * .22f));
                 stroke.setStrokeWidth(s.glow * .45f);
-                c.drawPath(plane, stroke);
+                c.drawPath(shape, stroke);
             }
             fill.setColor(Styles.alpha(col, a));
-            c.drawPath(plane, fill);
+            c.drawPath(shape, fill);
+            if (tr.heli) drawRotor(c, s, col, a, t, 1.3f, true);
         }
         c.restore();
 
@@ -653,6 +668,28 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
             stroke.setStrokeWidth(2 * u);
             c.drawCircle(x, y, 26 * u, stroke);
         }
+    }
+
+    /**
+     * Four turning blades about the origin, over a faint disc, in icon px (the canvas is already scaled). With an edge
+     * they get an outline in the background colour, so they stay readable across the filled cabin.
+     */
+    private void drawRotor(Canvas c, Styles.Style s, int col, float a, double t, float width, boolean edge) {
+        fill.setColor(Styles.alpha(col, a * .1f));
+        c.drawCircle(0, 0, ROTOR_R, fill);
+        c.save();
+        c.rotate((float) (t * ROTOR_DEG_S % 360));
+        if (edge) {
+            stroke.setColor(Styles.alpha(s.halo, a * .8f));
+            stroke.setStrokeWidth(width + .9f);
+            c.drawLine(-ROTOR_R, 0, ROTOR_R, 0, stroke);
+            c.drawLine(0, -ROTOR_R, 0, ROTOR_R, stroke);
+        }
+        stroke.setColor(Styles.alpha(col, a));
+        stroke.setStrokeWidth(width);
+        c.drawLine(-ROTOR_R, 0, ROTOR_R, 0, stroke);
+        c.drawLine(0, -ROTOR_R, 0, ROTOR_R, stroke);
+        c.restore();
     }
 
     // ---------- plane labels ----------
@@ -707,9 +744,9 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
             int b = 4 * i;
             if (hudBoxes[b + 2] > hudBoxes[b]) addBox(hudBoxes[b], hudBoxes[b + 1], hudBoxes[b + 2], hudBoxes[b + 3]);
         }
-        float pr = 16 * u;
         for (int i = 0; i < n; i++) {
             Track t = list.get(i);
+            float pr = (t.heli ? 24 : 16) * u;
             addBox(t.x - pr, t.y - pr, t.x + pr, t.y + pr);
         }
         int first = -1;
@@ -739,7 +776,7 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         text.setTypeface(s.regular);
         text.setTextSize(14.5f * k);
         w = Math.max(w, text.measureText(t2.chars, 0, t2.len));
-        float h = 40 * k, gap = 20 * u, lu = labelU();
+        float h = 40 * k, gap = (tr.heli ? 28 : 20) * u, lu = labelU();
         int pref = tr.labelPos >= 0 && tr.labelPos < 4 ? tr.labelPos : 0;
         int chosen = -1;
         float cx0 = 0, cy0 = 0;
