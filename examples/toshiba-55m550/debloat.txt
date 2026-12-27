@@ -1,0 +1,97 @@
+# Toshiba 55M550 (Hisense-built, songshan, MediaTek m7632), Android 11 / SDK 30
+# Firmware: RTT2.220118.001 / 01.03.05.04 (security patch 2026-04-01), India-market unit.
+# Android model string: "Toshiba TV with MIC".
+# Fingerprint: Toshiba/songshan_emT_FFM/songshan:11/RTT2.220118.001/01.03.05.04:user/release-keys
+#
+# Same Hisense-built songshan_emT_FFM board as examples/toshiba-55m550lp/ (Malaysia, 01.03.02.01) and
+# examples/hisense-smarttv-4k-ffm-android11/, on a newer incremental build. Not a Vestel-built Toshiba set.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/toshiba-55m550/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/toshiba-55m550/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED with pm disable-user, never uninstalled. Comment out any line you want to keep.
+#
+# ADB: Developer options > USB debugging opens port 5555 directly (no Wireless debugging entry).
+# Close it when finished: switch USB debugging off, revoke USB debugging authorizations, reboot, and
+# confirm port 5555 is closed with `tools/adb-closed.py <tv ip>`.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx (Google TV home), disabled by
+# launcher/build-and-install.sh after com.gathin.tvhome is installed and set as Home, not by this list.
+# Live TV and HDMI: com.mediatek.wwtv.tvcenter.
+#
+# WARNING: never disable com.hisense.tv.smartservice, com.hisense.tv.smartsense, com.vt.tv.smartsense.ui,
+# or com.vt.tv.aiot. On related Hisense/MediaTek firmware, disabling that family triggers Android Recovery
+# on next boot. Never launch com.hisense.uifac (HisenseFactoryUI), not even to look.
+#
+# Keep (load-bearing on this set):
+#   com.mediatek.wwtv.tvcenter       Live TV app
+#   com.vt.tv.input                  Inputs / source menu
+#   com.hisense.tv.hitvinput         TV Input framework service
+#   com.mediatek.tv.service          MediaTek TV service
+#   com.mediatek.autopair            Bluetooth remote pairing
+#   com.hisense.remoteupgrade        Remote control firmware updater
+#   com.iqqijni.tv1.keyboard         Kika IME on-screen keyboard
+#   com.google.android.inputmethod.latin Gboard
+#   com.android.vending, com.google.android.gms, com.google.android.gsf
+#   com.android.tv.settings, com.dolby.android.audio.service, com.vt.tv.commonui
+#   com.hisense.udpserver            LAN discovery for phone remote and cast
+#
+# Left on by choice: streaming apps, Google Assistant (com.google.android.katniss,
+# com.google.android.tv.assistant), Chromecast (com.google.android.apps.mediashell),
+# AirPlay/HomeKit (com.mediatek.AirplayAPK, com.mediatek.partner.airplay, com.vt.tv.homekitproxy),
+# Miracast (com.vt.miracast), DLNA (com.hisense.tv.dlna), and OTA updaters (com.hisense.tv.ota,
+# com.hisense.remoteupgrade, com.vt.tv.usbota).
+#
+# Applied 2026-10-20 and lived with for over two months (re-checked 2026-12-26 after upgrade to launcher
+# v3.8.0): every package below stayed disabled across reboots, Home stayed on com.gathin.tvhome, and
+# Wi-Fi reconnected automatically.
+#
+# Remote hotkeys (verified on the real remote 2026-12-26 with HOME_KEY_SERVICE=1, RESTORE_KEY_SERVICES=1
+# and BOOT_LISTING=1; InputKeyService left off):
+#   YouTube:      keycode 293 (KEYCODE_MIRSET2), scancode 469  -> scan:469:com.google.android.youtube.tv
+#   Prime Video:  keycode 295 (KEYCODE_MIRSET4), scancode 468  -> scan:468:com.amazon.amazonvideo.livingroom
+#   Google Play:  keycode 303, scancode 466                    -> scan:466:com.android.vending
+#   Netflix:      keycode 265, scancode 470                    -> handled natively by firmware
+#   Info / Stats: keycode 165 (KEYCODE_INFO), scancode 381     -> passed through to foreground app
+#   Gear:         keycode 83 (KEYCODE_NOTIFICATION)            -> settings_key_keycodes
+# All four app buttons (YouTube, Prime Video, Google Play, Netflix) worked on the real remote with
+# HomeKeyService bound and restore_key_services enabled.
+#
+# Dolby Vision / Atmos: DolbyVisionService (com.mediatek.tv.service), DolbyAudioService
+# (com.dolby.android.audio.service), and HISMW@video picture-mode switching (including backlight PWM
+# ramp and 4K HDR/Dolby modes) remain active after debloating and replacing the stock launcher.
+# Note: com.hisense.tv.protector, com.hisense.tv.customerlauncher and com.hisense.uifac are kept on the
+# related toshiba-55m550lp list out of caution; all three stayed disabled here for 2+ months with no
+# issues (comment them out if you use Device Assistant cleaner or want to keep them untouched).
+# Private DNS works on this build; streaming apps still play.
+
+# Google TV telemetry, auto-install and feedback
+android.autoinstalls.config.google.gtvpai    # PAI: silently auto-installs partner apps
+com.google.android.partnersetup              # partner referral tracking
+com.google.android.feedback                  # crash/feedback uploader
+
+# Unused system providers on a television
+com.android.printspooler
+com.google.android.syncadapters.calendar
+com.android.providers.calendar
+com.android.providers.contacts
+
+# Manufacturer retail demo, first-time wizard, factory UI and cleaner
+com.hisense.storemode                        # store demo mode
+fusion.android.tv.demo                       # retail display demo
+com.hisense.fte                              # first-time experience walkthrough
+com.mstar.android.tv.disclaimercustomization # vendor disclaimer customization
+com.hisense.uifac                            # factory UI (never launch; disabled here with no issues)
+com.hisense.tv.protector                     # DeviceAssistant cleaner (CACHE_CLEAN, TURBO_MODE)
+com.hisense.tv.customerlauncher              # secondary / customer launcher
+
+# Google TV setup wizard. Its RecoveryActivity claims HOME once launcherx is disabled, so disable it
+# for the launcher swap (after the new launcher is installed, and while keeping launcherx until then).
+# Check `dumpsys wifi | grep -o 'cname=[^ ]*'` first: on this set the active Wi-Fi network belonged to
+# setupwraith; forgetting and re-joining it in Settings moved ownership to com.android.tv.settings before
+# disabling, so Wi-Fi and ADB stayed connected.
+com.google.android.tungsten.setupwraith
+
+# --- Owner's checklist choices: this set had these off; uncomment only what you don't use ---
+# com.teamsmart.videomanager.tv              # SmartTube (third-party app)
+# com.nvidia.geforcenow                      # GeForce NOW
+# com.google.android.youtube.tvmusic         # YouTube Music
