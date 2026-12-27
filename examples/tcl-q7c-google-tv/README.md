@@ -108,8 +108,9 @@ The YouTube button sends 190 here. The G09 list maps 4065 for its YouTube button
 One owner's session on 2026-10-22, following [`PROMPT.md`](../../PROMPT.md) on Windows 11 with the repo's
 tools (upstream `4c55533`, launcher 2.6). The firmware is the same build as the Q7C above (`G08_4K_GB`, `AU02`),
 so `debloat.txt` here is the list to run; this section records the deltas and what differed on this unit. The
-packages were applied in five batches with `tools/disable.sh` and checked after one reboot, but they have **not**
-been lived with for several days, so nothing was added to `debloat.txt` beyond two header lines naming this unit.
+packages were applied in five batches with `tools/disable.sh` and checked after one reboot. The set was checked again
+on 2026-12-27, after two months on the list: see [Two months later](#two-months-later). Nothing was added to
+`debloat.txt` beyond the header lines naming this unit.
 
 ![Reference launcher on the TCL 65Q7D Pro, five-tile dock, rotating wallpaper (greeting name and Wi-Fi name blurred)](65q7d-pro-home.png)
 
@@ -245,8 +246,8 @@ buttons: **Home, Input, the gear and the YouTube button all worked.**
 **Holding Volume + on the TCL remote moved the volume one step per press**, with both helpers bound. This is the
 symptom in [the G09 key-repeat note](../../docs/devices/tcl-55p71b-g09-key-repeat.md), now seen on a G08 Google TV 14 build. Only
 the "both helpers on" state was tried. The owner kept the helpers, because the soundbar's own remote still
-ramps the volume continuously. Someone without a soundbar may prefer `"key_filter": false` or no helpers, and
-give up the gear and YouTube buttons instead.
+ramps the volume continuously. With launcher 3.8 and `volume_pauses_filter` the trade is gone on this unit: see
+[Two months later](#two-months-later).
 
 ### Launcher config used
 
@@ -293,13 +294,40 @@ removed the paired computer, switched Wireless debugging and USB debugging off, 
   45011 accept a TCP connection, but `adb connect` to them stayed `offline`, so they are not ADB. Both were
   already open while debugging was on.
 
+### Two months later
+
+Checked on 2026-12-27, on the same firmware (`UTT2.250416.001 AU02`) and the same security patch.
+
+**What came back.** Of the 33 packages disabled in October, 29 were still disabled. Three had been updated by
+`com.tcl.ttvs` (`installerPackageName=com.tcl.ttvs` in `dumpsys package`) and were enabled again, like
+`com.tcl.channelplus` on the unit [further down](#an-app-update-re-enabled-comtclchannelplus):
+
+| Package | Updated | Version |
+|---|---|---|
+| `com.tcl.channelplus` | 2026-10-28 | `3.10.00_9178bda_260922` |
+| `com.tcl.messagebox` | 2026-11-30 | `4.14.03` |
+| `com.tcl.waterfall.overseas` | 2026-12-01 | `7.5.2.13.11232.cd1c54e` |
+
+The fourth, `com.tcl.ui_mediaCenter`, the owner had turned back on to play media, and it stays enabled. The three
+were disabled again with `pm disable-user --user 0`. `com.tcl.ttvs` was left alone, so expect them back after a later
+update: compare `pm list packages -d` with your list now and then.
+
+**Volume and buttons together.** The launcher went from 2.7 to 3.8 (upstream `eb7624ec`, plus one local,
+unrelated F1 switch), installed over the old one, and the theme gained `"volume_pauses_filter": true`. Both helpers
+stayed on. Asked to tap Volume + once and then hold it on the TCL remote, the owner reported that it ramps, and that
+the Input, YouTube and gear buttons all still work.
+
+**Quick Panel.** The App library lists `com.tcl.suspension` as "Quick Panel". It is the package the header keeps for the
+Input menu, so do not disable it because of its name.
+
 ### Test limits
 
-- One set, one firmware, one session and one reboot. Nothing here has been lived with for several days.
+- One set, one firmware. October was one session and one reboot; December was one more session, with no reboot in it.
 - HDMI inputs, the tuner, channel scanning, AirPlay, the Netflix/Prime/app buttons and the microphone button were
   not tested after the list. Live TV and YouTube were opened, not watched for long.
 - Standby/wake, a cold boot from mains, and a firmware update are untested.
-- The volume repeat was measured with both helpers bound only. No bisect, and no `key_filter` false run.
+- The volume repeat was measured with both helpers bound only. No bisect, and no `key_filter` false run. With
+  `volume_pauses_filter` a hold with no tap before it was not measured separately.
 
 ## Third unit: 55Q6C (Vietnam, Wi-Fi)
 
