@@ -284,6 +284,29 @@
 #   (de.cyberdream.androidtv.notifications.google) showed over Home. Both apps were left enabled.
 # - The OLED logo (tvsystemui's GFXCaptureService, see the fourth unit) also covers the launcher's own idle
 #   clock: with home_idle_clock_minutes 4 the ClockActivity was in front, but the logo was drawn over it.
+#
+# Thirteenth unit: Philips 65OLED855/12 (OLED), Europe, on the built-in Ethernet port. Same firmware as the lead unit:
+# STT2.230526.001, security patch 2025-11-01, fingerprint
+# Philips/PH9M_EA_5599/PH9M_EA_5599:12/STT2.230526.001/4215:user/release-keys. One session on 24 Dec 2026 with one
+# checked restart, not a several-day test.
+# - From the list below: all of batches 1 and 2; batch 3 except katniss (Assistant, kept by choice; music is not
+#   installed); batch 4 after the launcher took Home.
+# - usagelogger and demome: the TV_INPUT_HARDWARE false positive again (`pm query-services` lists com.mediatek.tvinput,
+#   com.mediatek.tv.agent, org.droidtv.fastip and com.google.android.videos), disabled with TVINPUT_ALLOW=1 for those
+#   two alone. `dumpsys tv_input` listed the same HDMI, component and tuner hardware inputs after each of batches 1 to 3
+#   and after the restart; a picture on them was not checked over ADB.
+# - Also disabled, none used here: org.droidtv.tv.frameworklogger, org.droidtv.amazonalexa, com.vewd.core.browserui,
+#   com.apple.atve.androidtv.appletv and de.telekom.magentatv.tv (a user install, which its owner uninstalled after
+#   the session). Kept: Netflix, YouTube, Chromecast, both firmware updaters, com.phorus.playfi.tv.
+# - The same 15 Freeview packages and org.droidtv.freeviewplayers were disabled from the factory. All 41 disabled
+#   packages, the stock launcher and tvrecommendations included, stayed disabled through the restart
+#   (`pm list packages -d` compared before and after).
+# - Launcher installed without the key helpers, by choice, to keep Volume Up/Down repeating on hold: cold start in
+#   1.9 s, and the Inputs menu listed HDMI 1 to 4, YPbPr and Live TV. The firmware puts org.droidtv.playtv on screen
+#   after a restart, and an injected Home from there opened the launcher.
+# - The OLED logo (see the fourth unit) came up during the session here too.
+# - Port 5555 answered with adb_wifi_enabled at 0. With USB debugging off, after a restart, tools/adb-closed.py
+#   reported it closed.
 
 # Batch 1: telemetry and retail demo
 org.droidtv.candeebug                     # "DAC" analytics uploader
