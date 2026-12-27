@@ -241,7 +241,21 @@ KEY = os.path.join(KEYDIR, "adbkey")
 # "Allow USB debugging?" prompt doesn't come back a second time for this client. From #105. While
 # tools/adbkey has no key, the stock key is the only one; once it has one, connect() offers both.
 ADB_KEY = os.path.join(os.path.expanduser("~"), ".android", "adbkey")
-if not os.path.exists(KEY) and os.path.exists(ADB_KEY) and os.path.exists(ADB_KEY + ".pub"):
+
+
+def _readable(path):
+    """Whether this account can open the file. On Windows, Controlled Folder Access (Windows Security >
+    Ransomware protection) can leave tools/adbkey/adbkey under Documents visible but unopenable to an
+    unknown python.exe: os.path.exists says yes and open() raises PermissionError, so `exists` alone
+    kept the stock key out and get_signer() died opening the client's own."""
+    try:
+        with open(path):
+            return True
+    except OSError:
+        return False
+
+
+if not _readable(KEY) and os.path.exists(ADB_KEY) and os.path.exists(ADB_KEY + ".pub"):
     KEY = ADB_KEY
 
 
