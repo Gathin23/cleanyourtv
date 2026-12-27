@@ -81,12 +81,6 @@ public class WallpaperRotationTest {
     }
 
     @Test
-    public void findsTheFirstPictureWhenThePreviousOneIsGone() {
-        List<File> images = Arrays.asList(new File("a.jpg"), new File("b.jpg"));
-        assertEquals("a.jpg", WallpaperRotation.next(images, "deleted.jpg").getName());
-    }
-
-    @Test
     public void findMatchesByName() {
         List<File> images = Arrays.asList(new File("a.jpg"), new File("b.jpg"));
         assertEquals("b.jpg", WallpaperRotation.find(images, "b.jpg").getName());

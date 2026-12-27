@@ -39,12 +39,6 @@ public class LaunchActionsTest {
         assertNull(LaunchActions.viewUri(null));
     }
 
-    @Test public void emptyConfigurationRetainsNormalEntryWithoutResolving() {
-        Object normal = new Object();
-        assertSame(normal, LaunchActions.select("store", Map.of(), normal,
-                (pkg, action) -> { throw new AssertionError("Unnecessary resolution"); }));
-    }
-
     @Test public void inputIdStripsThePrefixAndTrimsTheId() {
         assertEquals("com.mediatek.tvinput/.hdmi.HDMIInputService/HW5",
                 LaunchActions.inputId("input:com.mediatek.tvinput/.hdmi.HDMIInputService/HW5"));

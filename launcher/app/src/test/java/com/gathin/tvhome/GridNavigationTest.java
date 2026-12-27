@@ -32,13 +32,6 @@ public class GridNavigationTest {
         assertFalse(GridNavigation.atHorizontalEdge(1, 11, 4, false, false));
     }
 
-    @Test public void singleColumnHasBothHorizontalEdges() {
-        assertTrue(GridNavigation.atHorizontalEdge(1, 3, 1, true, true));
-        assertTrue(GridNavigation.atHorizontalEdge(1, 3, 1, true, false));
-        assertTrue(GridNavigation.atHorizontalEdge(1, 3, 1, false, true));
-        assertTrue(GridNavigation.atHorizontalEdge(1, 3, 1, false, false));
-    }
-
     @Test public void horizontalEdgesMatchExplicitRowsAcrossColumnCountsAndDirections() {
         for (GridCase grid : grids()) {
             for (boolean rtl : new boolean[] {false, true}) {

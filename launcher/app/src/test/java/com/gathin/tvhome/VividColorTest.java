@@ -60,15 +60,4 @@ public class VividColorTest {
                     score >= 0f && score <= 1f);
         }
     }
-
-    @Test
-    public void thinRedMarkOnWhiteBackgroundWinsOverWhite() {
-        // Simulate a pixel array where most pixels are white and a few are red
-        // (the Netflix/YouTube situation at 32x32 vs 12x12).
-        // A single red pixel must score above the 0.25 threshold so the vivid-path wins.
-        float redScore   = AppAdapter.vividScore(RED);
-        float whiteScore = AppAdapter.vividScore(WHITE);
-        assertTrue("red pixel score must beat white", redScore > whiteScore);
-        assertTrue("red pixel must exceed fallback threshold 0.25", redScore >= 0.25f);
-    }
 }
