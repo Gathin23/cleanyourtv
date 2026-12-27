@@ -77,7 +77,7 @@ com.hisense.autotest
 com.hisense.electronictutorial                  # e-manual
 com.hisense.ar.baike
 com.jamdeo.tv.fte                               # first-run wizard, done; the saved Wi-Fi belongs to android.uid.system
-com.hisense.usbupgrade
+# com.hisense.usbupgrade                        # USB firmware upgrade, kept: hisense-e5q-pro (same build) leaves it on with the OTA
 
 # Duplicate / unused sharing and lifestyle apps (casting stacks deliberately kept)
 com.hisense.tv.videoconference
@@ -117,7 +117,8 @@ com.keylab.speech.view.vidaa
 #   com.keylab.speech.core.vidaa  voice core, left enabled even with the voice UI disabled
 #   com.vt.mic.service, .point.remoteservice  mic and pointer remote
 #   com.dolby.android.audio.service, .audio.calibration
-#   com.jamdeo.updateservice      OTA; disable it and firmware updates stop
+#   com.jamdeo.updateservice      OTA; disable it and firmware updates stop; com.hisense.usbupgrade
+#                                 (its USB half, commented out above) is kept for the same reason
 # Kept by choice: com.ms.weshare, com.ms.ucast.ucastapp, com.hisense.multiscreen.screenhelper,
 #   com.hisense.pcm.share, com.kookong.tvplus (five coexisting casting stacks), com.hisense.tv.familycloud,
 #   com.hisense.nasservice, com.hisense.nas.pt (NAS), com.hisense.tv.aivirtualassistant and the rest of the
