@@ -16,15 +16,33 @@
     <string name="good_morning">صباح الخير</string>
     <string name="good_afternoon">مساء الخير</string>
     <string name="good_evening">مساء الخير</string>
+    <string name="good_forenoon">صباح الخير</string>
     <string name="good_night">ليلة سعيدة</string>
+    <string name="festival_dussehra_greeting">عيد دوسيهرا سعيد</string>
+    <string name="festival_diwali_greeting">عيد ديوالي سعيد</string>
+    <string name="festival_halloween_greeting">هالوين سعيد</string>
     <string name="ethernet">إيثرنت</string>
     <string name="offline">غير متصل</string>
     <string name="not_available">غير متاح على هذا التلفاز</string>
     <string name="cant_open">تعذّر فتح %1$s</string>
     <string name="date_format">EEEE  d MMMM</string>
+    <string name="shamsi_month_farvardin">فروردين</string>
+    <string name="shamsi_month_ordibehesht">أرديبهشت</string>
+    <string name="shamsi_month_khordad">خرداد</string>
+    <string name="shamsi_month_tir">تير</string>
+    <string name="shamsi_month_mordad">مرداد</string>
+    <string name="shamsi_month_shahrivar">شهريور</string>
+    <string name="shamsi_month_mehr">مهر</string>
+    <string name="shamsi_month_aban">آبان</string>
+    <string name="shamsi_month_azar">آذر</string>
+    <string name="shamsi_month_dey">دي</string>
+    <string name="shamsi_month_bahman">بهمن</string>
+    <string name="shamsi_month_esfand">إسفند</string>
     <string name="stats_cpu">CPU %1$d%%</string>
     <string name="stats_memory">الذاكرة %1$d / %2$d م.ب</string>
     <string name="stats_storage">التخزين %1$s متاح</string>
+    <string name="storage_gb_whole">%1$.0f غ.ب</string>
+    <string name="storage_gb_decimal">%1$.1f غ.ب</string>
     <string name="dream_name">الساعة</string>
     <string name="vpn">VPN</string>
     <string name="vpn_off">VPN متوقف</string>
@@ -55,7 +73,13 @@
     <string name="launcher_settings">إعدادات المشغّل</string>
     <string name="native_settings">إعدادات المُصنّع</string>
     <string name="columns_label">تطبيقات في كل صف</string>
+    <string name="rows_below_dock_label">الصفوف أسفل شريط التطبيقات</string>
     <string name="dock_opacity_label">عتامة شريط التطبيقات</string>
+    <string name="wallpaper_label">الخلفية</string>
+    <string name="wallpaper_state">الخلفية: %1$s</string>
+    <string name="wallpaper_none">بدون</string>
+    <string name="wallpaper_applied">تم تغيير الخلفية</string>
+    <string name="wallpaper_theme_default">الافتراضية حسب السمة</string>
     <string name="animations_state">الرسوم المتحركة: %1$s</string>
     <string name="advanced_effects">تأثيرات متقدمة</string>
     <string name="advanced_effects_state">تأثيرات متقدمة: %1$s</string>
@@ -65,6 +89,10 @@
     <string name="follow_theme">اتّباع السمة (إعادة ضبط الخيارات)</string>
     <string name="follow_theme_hint">استخدم تخطيط السمة الحالية وحركتها أو القيم المضمّنة. تطبيق سمة أو إعادة ضبطها يمحو خيارات التلفاز أيضًا.</string>
     <string name="tv_settings">إعدادات نظام التلفاز</string>
+    <string name="quick_picture">الشاشة</string>
+    <string name="quick_network">الشبكة</string>
+    <string name="quick_apps">التطبيقات</string>
+    <string name="quick_apps_hint">إعادة التفعيل</string>
     <string name="on">تشغيل</string>
     <string name="off">إيقاف</string>
     <string name="enable">تفعيل</string>
@@ -99,6 +127,34 @@
         <item quantity="other">%1$d تطبيق</item>
     </plurals>
     <string name="greeting_with_name">%1$s، %2$s</string>
+
+    <!-- Race-weekend panel (RaceWeekend). -->
+    <string name="race_kicker">الجولة %1$d · %2$s · %3$s</string>
+    <string name="race_kicker_no_place">الجولة %1$d · %2$s</string>
+    <string name="race_next">%1$s بعد %2$s</string>
+    <string name="race_lights_out">الانطلاق بعد %1$s</string>
+    <string name="race_live">%1$s · مباشر</string>
+    <string name="race_finished">العلم الشطرنجي</string>
+    <string name="race_practice_1">التجارب الحرة 1</string>
+    <string name="race_practice_2">التجارب الحرة 2</string>
+    <string name="race_practice_3">التجارب الحرة 3</string>
+    <string name="race_sprint_qualifying">التجارب التأهيلية لسباق السرعة</string>
+    <string name="race_sprint">سباق السرعة</string>
+    <string name="race_qualifying">التجارب التأهيلية</string>
+    <string name="race_race">السباق</string>
+    <string name="race_practice_1_short">تجارب 1</string>
+    <string name="race_practice_2_short">تجارب 2</string>
+    <string name="race_practice_3_short">تجارب 3</string>
+    <string name="race_sprint_qualifying_short">تأهيلية السرعة</string>
+    <string name="race_sprint_short">السرعة</string>
+    <string name="race_qualifying_short">التأهيلية</string>
+    <string name="race_race_short">السباق</string>
+    <string name="race_countdown_minutes">%1$d د</string>
+    <string name="race_countdown_hours">%1$d س %2$d د</string>
+    <string name="race_countdown_days">%1$d ي %2$d س</string>
+    <!-- Cinematic top shelf (cinematic_home): the line under the focused dock app's name; %1$s is when it was
+         last opened, e.g. "5 minutes ago" or "yesterday, 9:40 pm". -->
+    <string name="last_opened">آخر فتح: %1$s</string>
     <string name="game_live">مباشر الآن</string>
     <string name="clock_format_system">النظام</string>
     <string name="clock_format_12">12 ساعة</string>
