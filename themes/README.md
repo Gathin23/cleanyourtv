@@ -12,6 +12,24 @@ TV_HOST=192.168.1.50 tools/theme.sh --reset                # back to the built-i
 powershell -ExecutionPolicy Bypass -File tools\theme.ps1 -TvHost 192.168.1.50 themes\aurora
 ```
 
+The push names the launcher the TV reports, not the default build. `tools/theme.sh` asks the TV which
+HOME claimant wears `com.gathin.tvhome.MainActivity` (the query `tools/disable.sh` reads its
+claimants with), then writes that package's `/sdcard/Android/data/<id>/files` and
+`content://<id>.theme` and restarts it, so a build made with
+`-PlauncherApplicationId=<id>` ([docs/launcher.md](../docs/launcher.md#build-it-yourself)) takes a
+theme like the default one. A TV that answers nothing keeps `com.gathin.tvhome`.
+
+`LAUNCHER_PACKAGE` names the id by hand for a set that cannot answer - an Android 8 firmware without
+`cmd package query-activities`, or a launcher the set will not start yet. It applies to `--reset` as
+well:
+
+```bash
+TV_HOST=192.168.1.50 LAUNCHER_PACKAGE=com.ts.launcher tools/theme.sh themes/aurora
+```
+
+On Windows, set `$env:LAUNCHER_PACKAGE = 'com.ts.launcher'` before running `theme.ps1`. A value that
+is not an application id (letters, digits, `.` and `_`) is refused with exit 2 before anything is sent.
+
 `tools/venv/bin/python -I tools/manage.py list themes` and `list switches` list them from this file, `show <name>` gives one with its
 screenshot, and `manage.py set <switch> <value> --theme <your folder>` writes a key into a theme folder of your own
 and pushes it with `theme.sh` (`theme.ps1` on Windows). The folder has to be outside this checkout: one under `themes/` or `examples/` is
