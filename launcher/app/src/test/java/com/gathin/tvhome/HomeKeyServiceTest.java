@@ -2,12 +2,20 @@ package com.gathin.tvhome;
 
 import android.view.KeyEvent;
 import org.junit.Test;
+
+import java.util.Collections;
+import java.util.Set;
+
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 public class HomeKeyServiceTest {
     private static final long SOON = 45_000L;
+    // Hisense JuUI 9 (Android 11, com.jamdeo.tv.vod): the stock home window reports the silo class
+    // com.ju.homepage.launcher.LauncherActivity, not the declared HOME activity com.ju.main.launcher.LauncherActivity.
+    private static final String JUUI = "com.jamdeo.tv.vod";
+    private static final Set<String> JUUI_HOME = Collections.singleton("com.ju.main.launcher.LauncherActivity");
 
     @Test public void aKeyOnHomeWithNoHelperBoundDoesNothing() {
         HomeKeyService.running = null;
@@ -160,5 +168,25 @@ public class HomeKeyServiceTest {
     @Test public void theBurstIsShorterThanTheDeepLinkWindow() {
         assertTrue(HomeKeyService.DEEP_LINK_BURST_MS < HomeKeyService.DEEP_LINK_WINDOW_MS);
         assertTrue(HomeKeyService.STOCK_HOME_DELAY_MS < 500);
+    }
+
+    @Test public void aStockHomeWindowClassAliasCountsAsTheStockHome() {
+        assertTrue(HomeKeyService.stockHomeAlias(JUUI, "com.ju.homepage.launcher.LauncherActivity", JUUI, JUUI_HOME, false));
+    }
+
+    @Test public void anAliasNeedsTheSimpleNameOfADeclaredStockHome() {
+        assertFalse(HomeKeyService.stockHomeAlias(JUUI, "com.ju.homepage.launcher.HomeActivity", JUUI, JUUI_HOME, false));
+        assertFalse(HomeKeyService.stockHomeAlias(JUUI, "com.ju.homepage.SettingsActivity", JUUI, JUUI_HOME, false));
+    }
+
+    @Test public void aDeclaredActivityOrAnotherPackageIsNoAlias() {
+        assertFalse(HomeKeyService.stockHomeAlias(JUUI, "com.ju.homepage.launcher.LauncherActivity", JUUI, JUUI_HOME, true));
+        assertFalse(HomeKeyService.stockHomeAlias("com.other.launcher", "com.ju.homepage.launcher.LauncherActivity", JUUI, JUUI_HOME, false));
+        assertFalse(HomeKeyService.stockHomeAlias(JUUI, "com.ju.homepage.launcher.LauncherActivity", "com.other.launcher", JUUI_HOME, false));
+    }
+
+    @Test public void theDeclaredStockHomeIsNoAliasAndNoStockHomeMeansNoAlias() {
+        assertFalse(HomeKeyService.stockHomeAlias(JUUI, "com.ju.main.launcher.LauncherActivity", JUUI, JUUI_HOME, false));
+        assertFalse(HomeKeyService.stockHomeAlias(JUUI, "com.ju.homepage.launcher.LauncherActivity", JUUI, Collections.<String>emptySet(), false));
     }
 }
