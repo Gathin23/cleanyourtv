@@ -142,13 +142,13 @@ new downloads, **but clearing the cached files on disk removes the rest of the a
 The shell user cannot `rm` under `/data/system/ad` (SELinux `ad_data_file`) and `setprop ctl.stop` is
 denied. However, `com.tcl.bootadservice` (tested version `5.8.001`) has its **own built-in offline
 deletion path** which deletes those folders with its platform `system` (uid 1000) identity. No root,
-no `pm uninstall`, no system-partition edit, and reversible (`pm enable com.tcl.bootadservicee` while
+no `pm uninstall`, no system-partition edit, and reversible (`pm enable com.tcl.bootadservice` while
 online lets it fetch ads again). Tested on build `RQ3A.210705.001.2024112300` (2026-12-27):
 
 How the official path works (verified from the APK bytecode):
 - Its `MessageBoxReceiver` (action `com.tcl.bootadservice.msgReceiver`) reads `adMsgType` from the
-  JSON string extra `msgData`: `1` = cold-boot ad (`startUpType` `"冷开机"``), `2` = STR ad
-  (`"STR开机"``). Both the integer extra and non-empty JSON `msgData` must be passed, otherwise the
+  JSON string extra `msgData`: `1` = cold-boot ad (`startUpType` `"冷开机"`), `2` = STR ad
+  (`"STR开机"`). Both the integer extra and non-empty JSON `msgData` must be passed, otherwise the
   JSON parse falls through to a non-delete branch.
 - `AdService` calls `Utils.isNetworkAvailable()` (Android `NetworkInfo.isConnected()`), so deletion
   only runs **offline with Wi-Fi off and no default route** — changing Private DNS alone is not enough
