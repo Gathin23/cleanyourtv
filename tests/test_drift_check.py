@@ -295,6 +295,19 @@ class DriftCheckTest(unittest.TestCase):
         again = self.run_check(str(self.list_path))
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
 
+    def test_fix_does_not_call_a_disabled_launcher_fixed_by_switching_to_stock(self):
+        # Our launcher is installed but disabled, so it answers no HOME activity and the stock
+        # launcher (which the list leaves out) holds Home. Switching Home to stock cannot clear
+        # this drift: the next check still expects our launcher. --fix must say so and change
+        # nothing, not set Home to stock and exit 0.
+        self.write_list(["com.example.music", "com.example.store"])
+        self.tv(disabled=["com.example.music", "com.example.store", CUSTOM],
+                home=f"{STOCK}/.MainActivity", home_activities=[f"{STOCK}/.MainActivity"])
+        result = self.run_check("--fix", str(self.list_path))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"{CUSTOM} is installed but answers no HOME activity", result.stdout)
+        self.assertEqual(self.sent(), [])
+
     def test_stock_home_without_our_launcher_is_not_drift(self):
         # Debloat only, no launcher installed: the stock launcher on Home is the intended state, and
         # --fix has nothing to switch Home to.
