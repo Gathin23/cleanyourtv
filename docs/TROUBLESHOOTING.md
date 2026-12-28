@@ -3152,6 +3152,46 @@ confirm it: the Mali and DRAM frequency files under `/sys/devices/platform` are 
 focus moves in one frame and there is nothing left to stutter. With animations on, `glow_snap` (true) removes
 the glow's dip-and-fade, the largest single run of full-screen frames per key press on this TV.
 
+## The system stops for two seconds at a time, every minute or two, and nothing is using the CPU (Philips, Android TV 11)
+
+**Seen on** a Philips 65OLED706/12 (`PH1M_EA_9970A`, MediaTek, Android TV 11, `RTT2.211108.001`).
+
+The firmware's job scheduler puts the main thread of `system_server` to sleep for two seconds each time one of
+its timers fires. In `/system/framework/services.jar`, both alarm listeners of
+`com.android.server.job.controllers.TimeController` call `Thread.sleep(2000)` unless the global settings
+`network_wol` and `network_wow` are both 1. Neither was set on this TV. Whatever needs that thread waits, and a
+debloat does not cure it, because any app's delayed job can set the timer.
+
+Two read-only checks show it:
+
+```sh
+tools/tv.py "dumpsys alarm | grep -B1 -E 'job\.(delay|deadline)'"
+tools/tv.py "logcat -d | grep 'Slow dispatch took 20'"
+```
+
+With the fault, the time after `+` is about two seconds for each alarm. Here 389 `job.delay` alarms had taken
+13 min 12 s in about 11 hours. The log has `Slow dispatch took 200xms main` lines that name
+`AlarmManager$ListenerWrapper`.
+
+Setting both to 1 skips the sleep. It works at once, without a reboot:
+
+```sh
+tools/tv.py 'settings put global network_wol 1'
+tools/tv.py 'settings put global network_wow 1'
+```
+
+The next timer took 11 ms. Both settings survived a reboot, and in the 2 h 24 min after it 23 `job.delay` alarms
+took 325 ms together. In the APKs, JARs and libraries of this firmware, only the job scheduler reads these two
+global settings. Standby power and waking over the network were not measured. Undo:
+
+```sh
+tools/tv.py 'settings delete global network_wol'
+tools/tv.py 'settings delete global network_wow'
+```
+
+A Philips 77OLED820/12 on Google TV 14 has neither setting and does not have the fault. There, 29 `job.delay`
+alarms took 406 ms.
+
 ## The Back button stops responding in overlays, or the remote lags, while a third-party launcher's accessibility service is bound
 
 **Seen on:** a Philips 55PUS9435/12 (`TPM191E` / `PH9M_EA_5599`, MediaTek MT5887, Android TV 12,
