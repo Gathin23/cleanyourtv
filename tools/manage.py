@@ -53,9 +53,10 @@ ship in `wallpapers/` are refused rather than written as a group that never show
 that cannot be read, is not JSON, or is not a JSON object is named before the key is written, and a write it cannot
 make says so instead of ending in a traceback. An edit whose UTF-8 config would exceed the launcher's 64 KB
 read limit is refused before writing or pushing; the previous file is kept. A value holding a lone UTF-16
-surrogate - a JSON \\uXXXX escape for half a pair - is refused before that size check: config.json is written
-as UTF-8, which cannot encode one, so such a value ended the run in a UnicodeEncodeError traceback instead of
-a refusal.
+surrogate - a JSON \\uXXXX escape for half a pair - is refused before that size check, and so is a config.json
+that still holds one in another value or object key after the edit: config.json is written as UTF-8, which
+cannot encode one, so such a value ended the run in a UnicodeEncodeError traceback instead of a refusal.
+Replacing the setting that holds it repairs the file; an edit to any other key leaves the file untouched.
 set's own arguments are read first: a switch without a value, a --theme without the folder behind it, and a word
 left over are answered with the usage line and exit 2 before a theme folder is read or written. list, status,
 show, install and remove read their own words the same way, before anything is read from this checkout or asked
