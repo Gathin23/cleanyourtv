@@ -191,6 +191,41 @@ stayed disabled each time. Not yet lived with for days. The end of `debloat.txt`
 - **Closing ADB**: no Wireless debugging on this set. Port 5555 kept answering until the USB debugging toggle
   really stayed off; after that and a restart from Settings, `tools/adb-closed.py` reported it refused.
 
+## Eighth set: 55OLED819/12
+
+A Philips 55OLED819/12 (OLED) reports itself as Philips Google TV TA5, with the same board and build
+(`PH1M_WW_9972`, `UKN2.241117.001/3000518`, security patch 2026-01-05, Philips SW TPM231WW_R.201.100.228.212).
+On Wi-Fi, no tuner in use, HDMI inputs in use, nothing on USB. Debloated on 2026-12-27 in four batches with a
+screenshot after each and one cold reboot; every disabled package stayed disabled, Home came back on this
+launcher and Wi-Fi came back on its own. Lived with for three days (2026-12-27 to 2026-12-30) with no issues
+reported. The end of `debloat.txt` lists what differed.
+
+- **Wi-Fi and setupwraith**: the active saved network belonged to `android.uid.system`; an unused saved network
+  belonged to setupwraith. That unused network was removed first (`cmd wifi forget-network <id>`), then
+  setupwraith was disabled while launcherx was still Home; no network had to be re-added.
+- **Home**: setupwraith and launcherx went off for a custom launcher, as on the first and fifth sets. The
+  launcher was installed and set as Home with `launcher/build-and-install.sh`, which disabled launcherx. After
+  the cold reboot FallbackHome handed over to the launcher in about 7 s, and the disabled packages stayed off.
+- **Settings key and volume**: the remote's Settings/gear key sends `KEY_SETUP` (scancode 141); GlobalKey hands
+  it to launcherx's DashboardActivity, so it does nothing once launcherx is off. HomeKeyService with
+  `settings_key_scancodes` 141 brings it back. With `volume_pauses_filter` true the owner confirmed Settings
+  opens and a held Volume key still ramps.
+- **Inputs**: `input_sources` `HW6=-` and `HW8=-` hide Component and Composite, leaving HDMI 1 to 4 in the
+  Inputs menu. `live_tv_package` is empty; `org.droidtv.playtv`, `org.droidtv.channels`, `org.droidtv.demome`,
+  `org.droidtv.eum`, `com.omni.ssutv.eu`, `org.droidtv.aurora`, `org.droidtv.contentexplorer`,
+  `com.vewd.core.browser` and `com.android.tv.settings` are hidden with `hidden_apps`, all still enabled.
+  `org.droidtv.demome` was skipped by `tools/disable.sh`'s input-driver check, as on the other sets.
+- **Screensaver and Location**: `com.gathin.tvhome/.ClockDream` was set before dreamx went off, as on the third
+  set. Location was turned on so the Wi-Fi pill could show the network name on Android 14 (Play Services can
+  reset it after a reboot; turn it on in Settings if the pill reads "Wi-Fi").
+- **Kept by choice**: AirPlay (all three packages), Google TTS and TalkBack with Assistant, Control4 (four
+  packages), Matter, IP control, print spooler, Vewd browser, USB player and DLNA, Ambilight + Hue and firmware
+  updates. Netflix, Prime Video and ivi were already disabled from the factory. Android user 10 exists and was
+  left as it was; `com.google.android.videos` was installed only for that user and not for user 0.
+- **Closing ADB**: Wireless debugging was switched off first and `tools/adb-closed.py <tv ip> <port>` reported
+  its port closed; authorisations were revoked and the TV was restarted from Settings, after which
+  `tools/adb-closed.py <tv ip>` reported 5555 closed.
+
 ## Re-enable an app
 
 On the TV: Settings > Apps > See all apps > Show system apps (or "Disabled apps"), pick the app, Enable.

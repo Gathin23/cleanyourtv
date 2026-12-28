@@ -224,3 +224,52 @@ com.google.android.apps.tv.launcherx
 # - Chromecast went missing that day because of a Google Play services beta, not this list (README.md).
 # Also disabled on that set, beyond this list. Uncomment it if you don't use it:
 # com.tpv.moments                             # Philips Moments: phone photos to the TV by QR code or PIN
+#
+# ---------------------------------------------------------------------------------------------------------------
+# Eighth set, Philips 55OLED819/12 (OLED, "Philips Google TV TA5", PH1M_WW_9972, UKN2.241117.001/3000518,
+# security patch 2026-01-05, Philips SW TPM231WW_R.201.100.228.212), Wi-Fi, no tuner in use, nothing on USB.
+# Applied 2026-12-27 in four batches with a screenshot after each and one cold reboot; every disabled package
+# stayed disabled (75 in total, 28 already off from the factory), Home came back on this launcher and Wi-Fi came
+# back on its own. Lived with for three days (2026-12-27 to 2026-12-30) with no issues reported. README.md has
+# the details.
+# Same Home setup as the first and fifth sets: setupwraith and launcherx off for a custom launcher. The active
+# saved Wi-Fi network belonged to android.uid.system and one unused network to setupwraith; that unused network
+# was removed first with `cmd wifi forget-network <id>` so setupwraith could go off without losing Wi-Fi, and
+# launcher/build-and-install.sh then took Home and disabled launcherx.
+# Differences on that set:
+# - Remote Settings key: the key sends KEY_SETUP (scancode 141) and GlobalKey hands it to launcherx's dashboard,
+#   which does nothing with launcherx off. HomeKeyService with settings_key_scancodes 141 and
+#   volume_pauses_filter true brings it back; the owner confirmed Settings opens and a held Volume key still ramps.
+# - Inputs: input_sources HW6=- / HW8=- hides the board's Component and Composite entries; the Inputs menu lists
+#   HDMI 1 to 4. live_tv_package is empty. org.droidtv.playtv, org.droidtv.channels, org.droidtv.demome,
+#   org.droidtv.eum, com.omni.ssutv.eu, org.droidtv.aurora, org.droidtv.contentexplorer, com.vewd.core.browser and
+#   com.android.tv.settings are hidden with hidden_apps (all still enabled).
+# - org.droidtv.demome: skipped by tools/disable.sh's input-driver check, as on the other sets.
+# - dreamx off after the screensaver was set to com.gathin.tvhome/.ClockDream, as on the third set.
+# - Location is on so the launcher's Wi-Fi pill can show the network name on Android 14; Play Services can reset
+#   it after a reboot, so turn Location on in Settings if the pill reads "Wi-Fi".
+# - Kept by choice: AirPlay (all three packages), Google TTS and TalkBack with Assistant, Control4 (four
+#   packages), Matter, Philips IP control, print spooler, Vewd browser, USB player and DLNA, Ambilight + Hue and
+#   firmware updates. Netflix, Prime Video and ivi were already disabled from the factory; Google TV films
+#   (com.google.android.videos) is installed only for Android user 10 and was left alone, as was that user.
+# - Built-in YouTube, YouTube Music and Play Games were off by choice (SmartTube in place of YouTube); comment
+#   out their lines if you use them.
+# Also disabled on that set, beyond this list. Uncomment what you want too:
+# com.google.android.apps.mediashell        # Chromecast built-in; phone casting also stops with setupwraith off
+# com.google.android.feedback              # Market Feedback Agent
+# com.google.android.youtube.tv            # built-in YouTube; SmartTube in its place
+# com.mediatek.browservice                 # HbbTV and operator-app browser
+# com.mediatek.dialservice                 # DIAL, how phone apps find the TV
+# com.tpv.moments                          # Philips Moments: phone photos to the TV by QR code or PIN
+# org.droidtv.astrahdplus                  # HD+ German satellite operator app
+# org.droidtv.ci                           # CI+ module
+# org.droidtv.epgdata                      # EPG / Freeview Play
+# org.droidtv.euinstallersat               # satellite channel installer
+# org.droidtv.euinstallertc                # cable/antenna channel installer
+# org.droidtv.leanbackcustomizer           # partner customisation of the stock launcher
+# org.droidtv.m7opapp                      # Canal Digitaal / M7 operator app
+# org.droidtv.oemtabprovider               # "Philips" promo tab of the Google TV home; nothing to show once launcherx is off
+# org.droidtv.teletext                     # broadcast teletext
+# org.droidtv.tv.frameworklogger           # reboot and firmware-install records to the Philips logger
+# org.obs.mhegservice                      # UK MHEG interactive TV
+# tv.mopa.ginga                            # Brazilian interactive TV
