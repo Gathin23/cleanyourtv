@@ -3642,7 +3642,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                     // active source, which wakes it.
                     for (TvInputInfo device : devices) {
                         CharSequence name = InputNames.tidy(device.loadCustomLabel(this));
-                        if (name == null || name.length() == 0) name = named ? custom : device.loadLabel(this);
+                        if (name == null || name.length() == 0) {
+                            name = named ? custom : InputNames.device(device.loadLabel(this),
+                                    device.getServiceInfo().loadLabel(getPackageManager()));
+                        }
                         String deviceLabel = name == null || name.length() == 0 ? label : name + " \u00B7 " + label;
                         final String deviceId = device.getId();
                         int state = hdmiStateBogus && !inputsCecStateOnly ? -1 : tim.getInputState(deviceId);

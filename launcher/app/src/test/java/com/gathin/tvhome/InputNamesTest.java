@@ -16,6 +16,18 @@ public class InputNamesTest {
         assertEquals("Box", InputNames.tidy("Box&SOMETHING_NEW"));
     }
 
+    @Test public void theInputServicesOwnLabelIsNotADeviceName() {
+        assertNull(InputNames.device("ExternalTvInput", "ExternalTvInput"));
+        assertNull(InputNames.device(new StringBuilder("ExternalTvInput"), "ExternalTvInput"));
+        assertNull(InputNames.device("  ", "ExternalTvInput"));
+        assertNull(InputNames.device(null, "ExternalTvInput"));
+    }
+
+    @Test public void aDevicesOwnNameIsKept() {
+        assertEquals("Apple TV", InputNames.device("Apple TV", "ExternalTvInput"));
+        assertEquals("Apple TV", InputNames.device("Apple TV", null));
+    }
+
     @Test public void aTypeWithNoNameIsJustItsEmoji() {
         assertEquals("🎮", InputNames.tidy("&GAME_CONSOLE"));
     }
