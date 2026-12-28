@@ -139,12 +139,11 @@ public final class LauncherSettingsActivity extends Activity {
             if (advancedEffects) {
                 setAdvanced(false);
             } else {
-                new AlertDialog.Builder(this)
+                show(new AlertDialog.Builder(this)
                         .setTitle(R.string.advanced_effects)
                         .setMessage(R.string.advanced_effects_warning)
                         .setPositiveButton(R.string.enable, (dialog, which) -> setAdvanced(true))
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
+                        .setNegativeButton(android.R.string.cancel, null));
             }
         });
         openOnStartChoice = findViewById(R.id.openOnStartChoice);
@@ -196,7 +195,7 @@ public final class LauncherSettingsActivity extends Activity {
         String current = choices.getString(Config.WALLPAPER_CHOICE_KEY, null);
         int checked = "none".equals(current) ? images.size()
                 : indexOf(images, current);
-        new AlertDialog.Builder(this)
+        show(new AlertDialog.Builder(this)
                 .setTitle(R.string.wallpaper_label)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
@@ -215,8 +214,16 @@ public final class LauncherSettingsActivity extends Activity {
                     changed();
                     refresh();
                 })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null));
+    }
+
+    /** Shows a dialog; Android's dialog theme writes the buttons in capitals, which text_all_caps can turn off. */
+    private void show(AlertDialog.Builder builder) {
+        AlertDialog dialog = builder.show();
+        if (getResources().getBoolean(R.bool.text_all_caps)) return;
+        for (int which = AlertDialog.BUTTON_NEUTRAL; which <= AlertDialog.BUTTON_POSITIVE; which++) {
+            dialog.getButton(which).setAllCaps(false);
+        }
     }
 
     /** Off, then every app with a TV entry point by name. Saved at once; it is read on the next boot. */
@@ -240,7 +247,7 @@ public final class LauncherSettingsActivity extends Activity {
             labels[i + 1] = apps.get(i)[0];
             if (apps.get(i)[1].equals(current)) checked = i + 1;
         }
-        new AlertDialog.Builder(this)
+        show(new AlertDialog.Builder(this)
                 .setTitle(R.string.open_on_start_label)
                 .setSingleChoiceItems(labels, checked, (dialog, which) -> {
                     dialog.dismiss();
@@ -251,8 +258,7 @@ public final class LauncherSettingsActivity extends Activity {
                     }
                     refresh();
                 })
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+                .setNegativeButton(android.R.string.cancel, null));
     }
 
     /** The picked app's name, its package when it is gone, or Off. */

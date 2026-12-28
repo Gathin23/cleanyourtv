@@ -33,4 +33,9 @@ final class LauncherLocale {
         c.setLocale(locale);
         return base.createConfigurationContext(c);
     }
+
+    /** Upper case, except Georgian: its capitals (Mtavruli, U+1C90 on) are letters a TV's font may not have. */
+    static String upper(String text, Locale locale) {
+        return "ka".equals(locale.getLanguage()) ? text : text.toUpperCase(locale);
+    }
 }

@@ -46,7 +46,7 @@
                 android:textSize="22sp"
                 android:fontFamily="@string/font_medium"
                 android:letterSpacing="0.08"
-                android:textAllCaps="true" />
+                android:textAllCaps="@bool/text_all_caps" />
         </LinearLayout>
 
         <TextClock
@@ -60,6 +60,6 @@
             android:textSize="18sp"
             android:fontFamily="@string/font_regular"
             android:letterSpacing="0.14"
-            android:textAllCaps="true" />
+            android:textAllCaps="@bool/text_all_caps" />
     </LinearLayout>
 </FrameLayout>

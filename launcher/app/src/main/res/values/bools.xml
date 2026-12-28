@@ -4,4 +4,6 @@
     <bool name="rtl_menu_bar">false</bool>
     <!-- Other locales keep the date on one line, ellipsized as before. -->
     <bool name="date_single_line">true</bool>
+    <!-- False where capitals are letters the TV's font may lack (Georgian). -->
+    <bool name="text_all_caps">true</bool>
 </resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Outfit has no Georgian letters, so digits and Latin beside them would be in another font; use the system's.
+     The light weights stay Outfit for the clock's digits. The race headline and the top shelf use font_light too:
+     their Georgian letters fall back to the system font. -->
+<resources>
+    <string name="font_body" translatable="false">sans-serif</string>
+    <string name="font_regular" translatable="false">sans-serif</string>
+    <string name="font_medium" translatable="false">sans-serif-medium</string>
+</resources>

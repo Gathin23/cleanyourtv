@@ -21,7 +21,7 @@
         android:textSize="11sp"
         android:fontFamily="@string/font_medium"
         android:letterSpacing="0.18"
-        android:textAllCaps="true" />
+        android:textAllCaps="@bool/text_all_caps" />
 
     <ScrollView
         android:layout_width="match_parent"
