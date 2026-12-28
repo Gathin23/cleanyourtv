@@ -162,6 +162,10 @@ class TraceVenvTest(unittest.TestCase):
         spec.loader.exec_module(module)
         return module
 
+    def os_named(self, name):
+        """os as trace.py sees it on that system; pathlib reads the real os.name, so that one stays."""
+        return types.SimpleNamespace(**{**vars(os), "name": name})
+
     def test_main_given_its_own_arguments_never_starts_another_python(self):
         """main(argv) is called by tests/test_trace.py; sys.argv there is the test runner's command line.
 
@@ -202,6 +206,7 @@ class TraceVenvTest(unittest.TestCase):
         out = self.folder / "traces"
         with mock.patch.object(module, "importlib", no_packages), \
              mock.patch("os.execv") as execv, \
+             mock.patch.object(module, "os", self.os_named("posix")), \
              mock.patch.object(sys, "argv", ["trace.py", "coldsys", "--out", str(out)]), \
              mock.patch.dict(os.environ), \
              contextlib.redirect_stderr(io.StringIO()):
@@ -215,6 +220,27 @@ class TraceVenvTest(unittest.TestCase):
         # A mocked execv returns, so the run goes on to the hint it gives a venv without the package;
         # sys.exit(str) is status 1 at the process level, which the subprocess tests above check.
         self.assertIn("tools/trace.py needs the packages", str(caught.exception.code))
+
+    def test_windows_waits_for_the_venv_and_returns_its_exit_code(self):
+        """os.execv on Windows starts a second process and gives the shell its prompt back with status 0."""
+        venv = self.stub_venv()
+        module = self.load_script()
+        no_packages = types.SimpleNamespace(util=types.SimpleNamespace(find_spec=lambda name: None))
+        env = {k: v for k, v in os.environ.items() if k != MARKER}
+        with mock.patch.object(module, "importlib", no_packages), \
+             mock.patch.object(module, "venv_python", return_value=venv), \
+             mock.patch("os.execv") as execv, \
+             mock.patch("subprocess.call", return_value=7) as call, \
+             mock.patch.object(module, "os", self.os_named("nt")), \
+             mock.patch.object(sys, "argv", ["trace.py", "coldsys", "--out", "traces"]), \
+             mock.patch.dict(os.environ, env, clear=True), \
+             contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                module.main()
+            self.assertEqual("1", os.environ.get(MARKER))
+        self.assertEqual(7, caught.exception.code)
+        execv.assert_not_called()
+        call.assert_called_once_with([str(venv), "-I", str(self.script), "coldsys", "--out", "traces"])
 
     # ---- the order the script works in ---------------------------------------------------------------
 
