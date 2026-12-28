@@ -12,13 +12,13 @@
     android:padding="10dp">
 
     <ImageView
-        android:id="@+id/cw_poster"
+        android:id="@+id/cw_app_art"
         android:layout_width="128dp"
         android:layout_height="72dp"
         android:background="@drawable/cw_poster_bg"
         android:clipToOutline="true"
         android:contentDescription="@null"
-        android:scaleType="centerCrop" />
+        android:scaleType="fitCenter" />
 
     <LinearLayout
         android:layout_width="0dp"

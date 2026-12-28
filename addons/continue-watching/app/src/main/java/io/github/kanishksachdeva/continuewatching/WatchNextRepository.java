@@ -34,7 +34,6 @@ public final class WatchNextRepository {
                 TvContract.WatchNextPrograms.COLUMN_TITLE, TvContract.WatchNextPrograms.COLUMN_EPISODE_TITLE,
                 TvContract.WatchNextPrograms.COLUMN_SEASON_DISPLAY_NUMBER,
                 TvContract.WatchNextPrograms.COLUMN_EPISODE_DISPLAY_NUMBER,
-                TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI,
                 TvContract.WatchNextPrograms.COLUMN_INTENT_URI,
                 TvContract.WatchNextPrograms.COLUMN_WATCH_NEXT_TYPE,
                 TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS,
@@ -126,7 +125,7 @@ public final class WatchNextRepository {
         return new WatchNextItem(number(c, BaseColumns._ID), title.trim(),
                 string(c, TvContract.WatchNextPrograms.COLUMN_EPISODE_TITLE), cleanPackage,
                 applicationLabel(cleanPackage), string(c, TvContract.WatchNextPrograms.COLUMN_INTENT_URI),
-                string(c, TvContract.WatchNextPrograms.COLUMN_POSTER_ART_URI), null, engagement, position,
+                null, engagement, position,
                 duration, (int) number(c, TvContract.WatchNextPrograms.COLUMN_WATCH_NEXT_TYPE),
                 number(c, TvContract.WatchNextPrograms.COLUMN_SEASON_DISPLAY_NUMBER),
                 number(c, TvContract.WatchNextPrograms.COLUMN_EPISODE_DISPLAY_NUMBER));

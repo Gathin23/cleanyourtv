@@ -8,7 +8,6 @@ public final class WatchNextItem {
     public final String packageName;
     public final String applicationLabel;
     public final String intentUri;
-    public final String posterArtUri;
     public final String internalProviderId;
     public final long lastEngagementTimeUtcMillis;
     public final long lastPlaybackPositionMillis;
@@ -19,17 +18,17 @@ public final class WatchNextItem {
 
     public WatchNextItem(long rowId, String title, String episodeTitle,
             String packageName, String applicationLabel, String intentUri,
-            String posterArtUri, String internalProviderId,
+            String internalProviderId,
             long lastEngagementTimeUtcMillis, long lastPlaybackPositionMillis,
             long durationMillis, int watchNextType) {
         this(rowId, title, episodeTitle, packageName, applicationLabel, intentUri,
-                posterArtUri, internalProviderId, lastEngagementTimeUtcMillis,
+                internalProviderId, lastEngagementTimeUtcMillis,
                 lastPlaybackPositionMillis, durationMillis, watchNextType, 0, 0);
     }
 
     WatchNextItem(long rowId, String title, String episodeTitle,
             String packageName, String applicationLabel, String intentUri,
-            String posterArtUri, String internalProviderId,
+            String internalProviderId,
             long lastEngagementTimeUtcMillis, long lastPlaybackPositionMillis,
             long durationMillis, int watchNextType, long seasonNumber, long episodeNumber) {
         this.rowId = rowId;
@@ -38,7 +37,6 @@ public final class WatchNextItem {
         this.packageName = packageName;
         this.applicationLabel = applicationLabel;
         this.intentUri = intentUri;
-        this.posterArtUri = posterArtUri;
         this.internalProviderId = internalProviderId;
         this.lastEngagementTimeUtcMillis = lastEngagementTimeUtcMillis;
         this.lastPlaybackPositionMillis = lastPlaybackPositionMillis;

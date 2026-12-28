@@ -9,7 +9,7 @@ import static org.junit.Assert.assertTrue;
 public class WatchNextDedupeTest {
     private static WatchNextItem item(String title, String intentUri, long engagement, long position) {
         return new WatchNextItem(1L, title, null, "com.example.app", "Example", intentUri,
-                null, null, engagement, position, 3600_000L, 1);
+                null, engagement, position, 3600_000L, 1);
     }
 
     @Test
@@ -25,7 +25,7 @@ public class WatchNextDedupeTest {
     public void sameTitleFromDifferentAppsStaysSeparate() {
         WatchNextItem first = item("Show Name", "intent://a", 100L, 1000L);
         WatchNextItem second = new WatchNextItem(2L, "Show Name", null, "com.other.app", "Other",
-                "intent://b", null, null, 200L, 2000L, 3600_000L, 1);
+                "intent://b", null, 200L, 2000L, 3600_000L, 1);
         assertFalse(WatchNextRepository.dedupeKey(first).equals(WatchNextRepository.dedupeKey(second)));
     }
 

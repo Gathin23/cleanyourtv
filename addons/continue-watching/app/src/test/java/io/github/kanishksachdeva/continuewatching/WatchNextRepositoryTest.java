@@ -16,7 +16,7 @@ public class WatchNextRepositoryTest {
     private static WatchNextItem item(long id, String title, long engagement, long position,
             long duration, int type, boolean progress) {
         return new WatchNextItem(id, title, null, "com.example.app", "Example", null,
-                null, null, engagement, position, duration, type,
+                null, engagement, position, duration, type,
                 progress ? 1 : 0, progress ? 1 : 0);
     }
 

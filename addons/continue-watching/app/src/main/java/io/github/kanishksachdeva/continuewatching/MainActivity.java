@@ -5,7 +5,9 @@ import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.drawable.Drawable;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -16,19 +18,21 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
+import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
+import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class MainActivity extends Activity {
     private static final String READ_TV_LISTINGS = "android.permission.READ_TV_LISTINGS";
+    private static final int ART_PADDING_DP = 12;
     private final Handler main = new Handler(Looper.getMainLooper());
     private final AtomicInteger generation = new AtomicInteger();
+    private final Map<String, Drawable> appArtCache = new HashMap<>();
     private ExecutorService executor;
     private WatchNextRepository repository;
-    private PosterLoader posterLoader;
     private LinearLayout rows;
     private TextView status;
     private long focusedRowId;
@@ -42,7 +46,6 @@ public final class MainActivity extends Activity {
         rows = findViewById(R.id.cw_rows);
         status = findViewById(R.id.cw_status);
         repository = new WatchNextRepository(this);
-        posterLoader = new PosterLoader(this);
         showStatus(R.string.cw_loading);
         refresh();
     }
@@ -100,42 +103,31 @@ public final class MainActivity extends Activity {
 
     private void clearRows() {
         rememberFocus();
-        cancelPosters();
         rows.removeAllViews();
     }
 
     private void populate(List<WatchNextItem> items) {
         rememberFocus();
-        cancelPosters();
         rows.removeAllViews();
         LayoutInflater inflater = LayoutInflater.from(this);
-        PackageManager packageManager = getPackageManager();
+        int artPadding = (int) (ART_PADDING_DP * getResources().getDisplayMetrics().density);
         for (int i = 0; i < items.size(); i++) {
             WatchNextItem item = items.get(i);
             View row = inflater.inflate(R.layout.cw_item_row, rows, false);
-            ImageView poster = row.findViewById(R.id.cw_poster);
+            ImageView art = row.findViewById(R.id.cw_app_art);
             TextView title = row.findViewById(R.id.cw_item_title);
             TextView app = row.findViewById(R.id.cw_item_app);
             title.setText(item.displayTitle());
             String appLabel = item.applicationLabel;
             app.setText(appLabel == null || appLabel.trim().isEmpty()
                     ? item.packageName : appLabel);
-            poster.setImageResource(R.drawable.cw_placeholder);
-            poster.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            poster.setPadding(0, 0, 0, 0);
-            if (item.posterArtUri != null && !item.posterArtUri.trim().isEmpty()) {
-                posterLoader.cancel(poster);
-                posterLoader.load(item.posterArtUri, poster);
-            } else {
-                try {
-                    posterLoader.cancel(poster);
-                    poster.setImageDrawable(packageManager.getApplicationIcon(item.packageName));
-                    poster.setScaleType(ImageView.ScaleType.FIT_CENTER);
-                    int padding = (int) (12 * getResources().getDisplayMetrics().density);
-                    poster.setPadding(padding, padding, padding, padding);
-                } catch (PackageManager.NameNotFoundException ignored) {
-                    // Keep the placeholder when the source app is gone.
-                }
+            // Art is always local: the app's banner when it has one, otherwise its icon.
+            art.setImageResource(R.drawable.cw_placeholder);
+            art.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            art.setPadding(artPadding, artPadding, artPadding, artPadding);
+            Drawable appArt = loadAppArt(item.packageName);
+            if (appArt != null) {
+                art.setImageDrawable(appArt);
             }
             final WatchNextItem selected = item;
             row.setTag(item.rowId);
@@ -143,6 +135,29 @@ public final class MainActivity extends Activity {
             rows.addView(row);
         }
         restoreFocus();
+    }
+
+    private Drawable loadAppArt(String packageName) {
+        if (packageName == null || packageName.trim().isEmpty()) return null;
+        if (appArtCache.containsKey(packageName)) {
+            return appArtCache.get(packageName);
+        }
+        PackageManager packageManager = getPackageManager();
+        Drawable art = null;
+        try {
+            art = packageManager.getApplicationBanner(packageName);
+        } catch (PackageManager.NameNotFoundException ignored) {
+            // Fall back to the icon below.
+        }
+        if (art == null) {
+            try {
+                art = packageManager.getApplicationIcon(packageName);
+            } catch (PackageManager.NameNotFoundException ignored) {
+                // Keep the placeholder when the source app is gone.
+            }
+        }
+        appArtCache.put(packageName, art);
+        return art;
     }
 
     private void launch(WatchNextItem item) {
@@ -168,7 +183,9 @@ public final class MainActivity extends Activity {
                     candidate.setSelector(null);
                     candidate.setSourceBounds(null);
                     candidate.setClipData(null);
-                    candidate.setIdentifier(null);
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                        candidate.setIdentifier(null);
+                    }
                     candidate.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP);
                     candidate.setPackage(item.packageName);
                     ResolveInfo resolved = getPackageManager().resolveActivity(candidate, 0);
@@ -240,14 +257,6 @@ public final class MainActivity extends Activity {
         focusTarget.post(() -> focusTarget.requestFocus());
     }
 
-    private void cancelPosters() {
-        if (rows == null || posterLoader == null) return;
-        for (int i = 0; i < rows.getChildCount(); i++) {
-            ImageView poster = rows.getChildAt(i).findViewById(R.id.cw_poster);
-            posterLoader.cancel(poster);
-        }
-    }
-
     private void showStatus(int message) {
         status.setText(message);
         status.setVisibility(View.VISIBLE);
@@ -260,13 +269,13 @@ public final class MainActivity extends Activity {
     @Override
     protected void onPause() {
         generation.incrementAndGet();
-        cancelPosters();
         super.onPause();
     }
 
     @Override
     protected void onStop() {
         generation.incrementAndGet();
+        appArtCache.clear();
         if (executor != null) {
             executor.shutdownNow();
             executor = null;
@@ -277,11 +286,6 @@ public final class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         generation.incrementAndGet();
-        cancelPosters();
-        if (posterLoader != null) {
-            posterLoader.shutdown();
-            posterLoader = null;
-        }
         if (executor != null) {
             executor.shutdownNow();
             executor = null;
