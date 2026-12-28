@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every word the add-on shows. A \n starts a new line; a line that is too wide is drawn smaller. -->
+<resources>
+    <string name="app_name">Sound Check</string>
+
+    <!-- Opening -->
+    <string name="choose_together">Picture and sound together</string>
+    <string name="choose_sides">Left and right</string>
+    <string name="volume">Set the volume you normally listen at</string>
+    <string name="no_sound">Another app is using the sound. Stop it, then try again.</string>
+    <string name="output_moved">The sound moved to another output. Please start again.</string>
+
+    <!-- Picture and sound together -->
+    <string name="earlier">earlier</string>
+    <string name="later">later</string>
+    <string name="together_ask">Move the bell with Left and Right until it rings as the drop lands</string>
+    <string name="together_first">Hold the key to go faster. Press OK when they land together</string>
+    <string name="together_again">Once more. Press OK when they land together</string>
+    <string name="together_listen">Listen to the next drop first</string>
+    <string name="together_now">Did they land together? Press OK</string>
+    <string name="together_silent">No bell? Turn the volume up</string>
+    <string name="wait">Getting the sound ready</string>
+
+    <!-- Left and right -->
+    <string name="sides_ask">Where does it ring?</string>
+    <string name="sides_count">Drop %1$d of %2$d</string>
+    <string name="left">left</string>
+    <string name="right">right</string>
+    <string name="middle">middle</string>
+    <string name="nothing">nothing heard</string>
+
+    <!-- Results: together. %1$d is a number of milliseconds. -->
+    <string name="result_together">For you, picture and sound land together</string>
+    <string name="result_late_slight">For you, the sound comes a little late: about %1$d ms</string>
+    <string name="result_early_slight">For you, the sound comes a little early: about %1$d ms</string>
+    <string name="result_late">For you, the sound comes late: about %1$d ms</string>
+    <string name="result_early">For you, the sound comes early: about %1$d ms</string>
+    <string name="result_late_edge">For you, the sound comes late: about %1$d ms or more</string>
+    <string name="result_early_edge">For you, the sound comes early: about %1$d ms or more</string>
+    <string name="result_unsure">Not sure: your two answers were %1$d ms apart</string>
+    <string name="try_together">There is nothing to change.</string>
+    <string name="try_usual">You set the bell about %1$d ms late. Many people do, so there is nothing to change.</string>
+    <string name="try_late_slight">Many people do not notice this much. If lips look out of step, try fewer sound effects.</string>
+    <string name="try_early_slight">Leave it as it is: many people feel a slightly late sound as together.</string>
+    <string name="try_late">Try fewer sound effects on the TV or sound bar, and set any audio delay to its lowest.</string>
+    <string name="try_early">Look for A/V sync, lip sync or audio delay in the sound settings, and raise it.</string>
+    <string name="try_unsure">A wide range can feel right. Try again: go too far both ways, then settle in the middle.</string>
+    <string name="try_untouched">If you heard no bell, turn the volume up. Then try again with Left and Right.</string>
+    <string name="result_untimed">No clear answer on this TV</string>
+    <string name="try_untimed">It does not say when it plays a sound, so its delay cannot be told from the app\'s own.</string>
+    <string name="rough">This TV did not keep picture or sound on time, so the number is rougher than usual.</string>
+    <string name="scope">This is about apps on the TV itself. A console or a box on HDMI can differ.</string>
+    <string name="picture">picture</string>
+    <string name="sound">sound</string>
+    <string name="both">picture and sound</string>
+
+    <!-- Results: left and right -->
+    <string name="result_sides_right">Left and right are where they should be</string>
+    <string name="result_swapped">Left and right are swapped</string>
+    <string name="result_same">Both sides seem to play the same sound</string>
+    <string name="result_left_silent">You heard nothing from the left</string>
+    <string name="result_right_silent">You heard nothing from the right</string>
+    <string name="result_middle_silent">Each side rings alone, but not both together</string>
+    <string name="result_silent">You heard nothing at all</string>
+    <string name="result_unclear">That was not clear</string>
+    <string name="try_swapped">Swap the two speaker cables, or look for a left and right setting.</string>
+    <string name="try_same">Look for a mono setting. Some speakers have no real left and right.</string>
+    <string name="try_side_silent">Check that speaker\'s cable, and the balance in the sound settings.</string>
+    <string name="try_middle_silent">One speaker may be wired in reverse: check + and - on both cables.</string>
+    <string name="try_silent">Turn the volume up, check that the TV is not muted, and try again.</string>
+    <string name="try_unclear">Sit in the middle, facing the TV, and try again.</string>
+    <string name="left_and_right">left and right</string>
+
+    <string name="again">Again</string>
+    <string name="done">Done</string>
+</resources>
