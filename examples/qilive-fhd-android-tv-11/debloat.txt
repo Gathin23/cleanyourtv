@@ -1,0 +1,15 @@
+# Qilive FHD Android TV (Expressluck, Smarttech AiPlus2K, tamachi, MediaTek m5621), Android TV 11, firmware RTO3.260823.001
+# Status: tested on 2026-11-14; owner reports 44 days of normal use through 2026-12-28.
+# Apply: TV_HOST=<tv ip> tools/disable.sh examples/qilive-fhd-android-tv-11/debloat.txt
+# Undo: TV_HOST=<tv ip> tools/restore.sh examples/qilive-fhd-android-tv-11/debloat.txt com.google.android.tvlauncher
+# Stock Home: com.google.android.tvlauncher (kept enabled); Live TV: com.mediatek.wwtv.tvcenter.
+# Anoki remained disabled after the installation reboot; Home redirect and navigation worked.
+# Read-only ADB follow-up on 2026-12-28 confirmed Anoki still disabled, unchanged firmware,
+# CleanYourTV 3.5 and HomeKeyService bound, with stock Home and setupwraith still enabled.
+# Wi-Fi automatic reconnection was not separately recorded. No new problems reported over 44 days.
+# Keep setupwraith, CVTE and MediaTek TV/input services, remote, Bluetooth, keyboard, Cast,
+# streaming apps, Play Store/Services and firmware updates. See README.md for the Home and volume quirks.
+# Three packages already disabled before the intervention are excluded.
+
+# Automatic content recognition
+tv.anoki.acr.controller  # Anoki ACR: viewing-content recognition
