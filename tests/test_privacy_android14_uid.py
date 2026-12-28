@@ -156,6 +156,15 @@ class PrivacyAndroid14UidTest(unittest.TestCase):
             with self.subTest(declared=declared, dump=answer.splitlines()[2].strip()):
                 self.assertIs(privacy.probe(Device(answer), NAME)["declared"], declared)
 
+    def test_crlf_dumps_are_read_the_same_way(self):
+        # ADB shell output over a PTY on older Android 5.x firmware arrives with CRLF endings.
+        for answer, declared in ((OWN_MICROPHONE_5, True), (VENDOR_SHARED_5, False),
+                                 (OWN_MICROPHONE_14, True), (SYSTEM_14, False)):
+            crlf = answer.replace("\n", "\r\n")
+            with self.subTest(declared=declared, dump=answer.splitlines()[2].strip()):
+                self.assertIs(privacy.probe(Device(crlf), NAME)["declared"], declared)
+        self.assertIsNotNone(privacy.GRANTED_RE.search(OWN_MICROPHONE_5.replace("\n", "\r\n")))
+
     # The report
 
     def test_a_system_package_on_android_14_shares_the_system_uid(self):
