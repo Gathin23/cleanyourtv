@@ -73,6 +73,10 @@ and preview channels. They live in the TV provider, behind `TvContract.WatchNext
   YouTube's "personalised" row and Spotify's single row (podcast episodes, unchanged over a day) to be generic
   rather than their accounts' picks; the TV has two YouTube and two Spotify accounts. Posters were `https://`
   apart from two `content://` and two `android.resource://`.
+- **Seen on a Hisense 75U75LUA** (hengshan, Google TV 12, `STT2.230310.002`, incremental `00.00.00.132`), read with
+  a home screen app holding `READ_TV_LISTINGS`, launcherx still enabled: Watch Next rows from Netflix, Prime Video,
+  Disney+, Apple TV, Crave (`ca.bellmedia.cravetv`) and Paramount+ (`com.cbs.ca`). YouTube had no Watch Next rows,
+  only recommendations. Stan (`au.com.stan.and` 5.25.0) had none, even after an episode was played.
 
 Source: `createSqlParams()` in `packages/providers/TvProvider/src/com/android/providers/tv/TvProvider.java`
 (AOSP) holds the `READ_TV_LISTINGS` and `searchable` logic; both permissions are defined in that
