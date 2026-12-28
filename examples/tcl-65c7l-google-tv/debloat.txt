@@ -10,6 +10,8 @@
 # ADB: Developer options > Wireless debugging was enough; port 5555 answered too, without pairing.
 # Stock launcher: com.google.android.apps.tv.launcherx. Live TV / HDMI app: com.tcl.tv.
 # Left alone: com.tpa.kb (system uid, no running services, purpose unclear) and com.tvos (framework res).
+# Second unit: TCL 55C7L, Italy, same build on the EU firmware, stock home kept. Its list is
+# debloat-55c7l.txt in this folder; notes in README.md.
 # Kept on purpose by this owner: Chromecast, AirPlay, Miracast, Google Assistant (katniss and
 # com.google.android.tv.remote.service, which carries the mic button), the game bar, the USB media
 # player and gallery, Netflix, Prime Video, YouTube and YouTube Music.

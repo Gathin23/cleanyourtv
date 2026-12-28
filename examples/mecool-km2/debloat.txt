@@ -1,0 +1,39 @@
+# MECOOL KM2 (Strong LEAP-S1 inside: model LEAP-S1, device LAS, SkyworthDigital, Amlogic), Android TV 14 (SDK 34)
+# Build: UKG3.240613.001.C1.4.1_20261106
+# Tested on: two units, applied 2026-12-01 with tools/disable.ps1, rebooted; Home, remote buttons and Wi-Fi fine.
+# Not the KM2 Plus (examples/mecool-km2-plus/, device YYC): different board and firmware.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/mecool-km2/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/mecool-km2/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.tvlauncher. launcher/build-and-install.sh disables it once the new Home is
+# confirmed; it is listed here so the stock home with its sponsored rows also goes when only the list is applied.
+# setupwraith does not claim HOME on this firmware but owns the Wi-Fi network saved at setup: leave it enabled.
+# Amazon Prime Video and YouTube Music ship already disabled. All com.sdt.* packages are kept: global key handler
+# (remote buttons), remote pairing, front-panel LEDs, the remote's own firmware updaters. com.sdt.producttest is a
+# factory test app: leave it alone and never start it.
+# The firmware re-enables com.google.android.tvrecommendations at every boot; with the stock launcher off nothing
+# shows its rows, so it is harmless.
+
+# Telemetry, ads and recommendations
+com.google.android.tvrecommendations           # re-enabled by the firmware at boot, see the header
+com.google.android.feedback
+com.google.android.partnersetup
+com.android.adservices.api                     # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+
+# Stock home with sponsored rows
+com.google.android.tvlauncher
+
+# Preloaded apps and services (comment out what you use)
+com.netflix.ninja
+com.netflix.tokenmanager
+com.google.android.katniss                     # Google Assistant and voice search
+com.google.android.play.games
+com.android.printspooler
+com.google.android.syncadapters.calendar
+
+# Firmware updater: better left enabled (kept enabled on both tested units).
+# com.sdt.strong.leaps1.ota.update

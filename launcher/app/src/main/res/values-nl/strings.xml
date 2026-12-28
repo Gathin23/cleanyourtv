@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="festival_christmas_greeting">Vrolijk kerstfeest</string>
+    <string name="festival_new_year_greeting">Gelukkig nieuwjaar</string>
     <string name="app_name">Home</string>
     <string name="inputs">Ingangen</string>
     <string name="wifi">Wifi</string>

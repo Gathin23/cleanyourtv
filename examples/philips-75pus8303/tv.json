@@ -1,0 +1,6 @@
+{
+  "tv": "Philips 75PUS8303/12 (TP Vision TPM171E, PH7M_EU_5596, MediaTek MT5891), Austria",
+  "os": "Android TV 8.0",
+  "brand": "Philips",
+  "notes": "Same firmware as the 65PUS8102 list, with the DACH NetTV web apps (ARD, ARTE, Flimmit, Rakuten …), CHILI, GameFly and Tellybean preloads; `org.droidtv.demome` and `org.droidtv.usagelogger` need TVINPUT_ALLOW=1; `org.droidtv.channels` kept, it is the Source key's picker; NetTV apps need nettvregistration"
+}

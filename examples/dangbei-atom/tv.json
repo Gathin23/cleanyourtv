@@ -1,0 +1,6 @@
+{
+  "tv": "Dangbei Atom laser projector (SDMC, Dangbei_DBOD02, himalaya, MediaTek m7332, 2 GB)",
+  "os": "Google TV (Android 11)",
+  "brand": "Dangbei",
+  "notes": "First Dangbei list, same board as the BenQ GV32: Google feedback, partner setup, Play auto-install, smartconnect, disclaimer screen; TTS, Dangbei video player, Assistant, Chromecast, Bluetooth speaker mode, Freeview Play, factory USB test and Ambient off by choice; Netflix, Prime Video, YouTube, YouTube Music, Google TV app and Play Games were off on this set but are left commented out; `com.sdmc.kt` kept (focus/keystone), `com.sdmc.service` kept (projector-menu and focus buttons, and a memory cleaner that force-stops every third-party app); USB media player skipped by the TV-input guard; setupwraith owned an old hidden Wi-Fi only; TalkBack and the phone remote service come back at every boot; Netflix, Prime and YouTube buttons remapped with app_keys, kept alive through the cleaner's sweeps by `restore_key_services`, at the cost of held-key repeat; config.json dock; reboot, cold-boot and standby checked"
+}

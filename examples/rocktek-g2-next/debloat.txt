@@ -1,0 +1,32 @@
+# RockTek G2 Next (RT-G2 Next), Google TV 14 (SDK 34), build URO4.260304.046.15466781
+#
+# Apply:   TV_HOST=<box ip> tools/disable.sh examples/rocktek-g2-next/debloat.txt
+# Undo:    TV_HOST=<box ip> tools/restore.sh examples/rocktek-g2-next/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# Tested in one session with reboot checks; longer use not yet reported.
+# Reboot-checked on Ethernet: all eleven observed disables held and the Home redirect worked.
+#
+# Keep Google TV Home (com.google.android.apps.tv.launcherx) and the setup wizard
+# (com.google.android.tungsten.setupwraith) enabled. CleanYourTV uses stock_home_redirect
+# with key_filter false. See examples/rocktek-g2-next/README.md for the tested setup.
+# Keep Assistant, Chromecast, firmware updates, Bluetooth pairing and remote services,
+# including com.nes.blerc, com.nes.tvglobalkeyhandler and com.google.android.tv.remote.service.
+
+# Feedback
+com.google.android.feedback                     # Google Feedback
+com.android.tv.feedbackconsent                   # TV Feedback Consent
+
+# Android advertising and personalisation
+com.android.adservices.api                       # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services     # On-device personalisation
+com.android.federatedcompute.services            # Federated compute
+
+# Partner preloads
+android.autoinstalls.config.google.gtvpai        # Google TV partner app auto-install stub
+
+# Optional media apps disabled on the tested unit. Uncomment only the apps you do not use.
+# com.google.android.youtube.tvmusic             # YouTube Music
+# com.google.android.play.games                  # Play Games
+# com.netflix.ninja                              # Netflix
+# com.amazon.amazonvideo.livingroom               # Prime Video
+# com.disney.disneyplus                           # Disney+

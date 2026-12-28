@@ -77,7 +77,8 @@ screen is readable from the bed and driven only by the D-pad.
   first-listed banner shows until the app runs once. The install step opens the app once with
   `am start` so the receivers and alarm are armed (a never-launched app is in stopped state).
 - Known limit (builder check): the launcher keys saved tile order, dock rank and focus return by
-  component (`AppAdapter.java:316`, `Order.compare`). The alias changes daily, so a position set with
+  component (`Order.compare`, called at `AppAdapter.java:321`; the saved rank it reads is the
+  `component.flattenToShortString()` key at `:605`). The alias changes daily, so a position set with
   "Di chuyển" does not stick; the tile relies on the launcher's default placement (cards right after the
   dock apps). If `uniform_tiles` were ever on, banners would not show; the current theme does not set it.
 - Order of operations when switching: enable the new alias first, then disable the old one, so the
@@ -136,17 +137,17 @@ in this folder is that screen on the tested TV, and the bullets below are what t
   sans (`sans-serif-light`) letter-spaced uppercase for small captions, like the launcher header. One
   accent colour, muted gold `#E8C77D`; muted red `#D99A8A` only for "Kiêng".
 - Left column: caption "THỨ BA · 3 THÁNG 11 · 2026"; huge lunar day "25" with "tháng Chín" and caption
-  "ÂM LỊCH · <moon phase word>"; thin gold rule; "Ngày Hoàng đạo" (gold) or "Ngày Hắc đạo" (silver)
-  with "sao <star> chiếu"; three columns Ngày / Tháng / Năm with can chi.
+  "ÂM LỊCH · `<moon phase word>`"; thin gold rule; "Ngày Hoàng đạo" (gold) or "Ngày Hắc đạo" (silver)
+  with "sao `<star>` chiếu"; three columns Ngày / Tháng / Năm with can chi.
 - Right: a 12-segment ring like a clock face, Tý at top, each segment labelled with the chi and the
   starting hour outside; good hours filled gold, others faint; a dot at the current hour; centre text
-  "BÂY GIỜ / giờ <chi> / giờ tốt|giờ xấu · đến <h>:00". Drawn with a custom `View` on `Canvas`.
+  "BÂY GIỜ / giờ `<chi>` / giờ tốt|giờ xấu · đến `<h>`:00". Drawn with a custom `View` on `Canvas`.
 - Zodiac animals (owner's request, 03/11/2026): each ring segment shows a cute cartoon animal above the
   chi name, Vietnamese set 🐭 Tý, 🐃 Sửu, 🐯 Dần, 🐱 Mão, 🐲 Thìn, 🐍 Tỵ, 🐴 Ngọ, 🐐 Mùi, 🐵 Thân,
   🐔 Dậu, 🐶 Tuất, 🐷 Hợi; the current hour's animal is drawn large in the ring's centre. Art is the
   TV's own Noto Color Emoji font (`/system/fonts/NotoColorEmoji.ttf`, present on this TV), drawn with
   `Canvas.drawText`, so nothing is bundled. Bad-hour animals are drawn at reduced alpha.
-- Bottom line: "Nên …" and "Kiêng …" for the trực, with "trực <name>"; right side hint
+- Bottom line: "Nên …" and "Kiêng …" for the trực, with "trực `<name>`"; right side hint
   "◀ ▶ đổi ngày · OK về hôm nay".
 - Keys: Left/Right = previous/next day (ring then has no "bây giờ" dot, centre shows the date instead);
   OK/Center = back to today; Back = exit. Up/Down do nothing. No focusable widgets, the activity handles keys.

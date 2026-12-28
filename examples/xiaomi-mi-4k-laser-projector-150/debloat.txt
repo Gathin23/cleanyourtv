@@ -1,0 +1,85 @@
+# Xiaomi Mi 4K Laser Projector 150" (MiProjL1, device angleeUHD), Android TV 9 (SDK 28),
+# build PQ3B.190705.003.3117
+#
+# Status: applied 2026-11-30 and lived with since (checked again 2026-12-02). Rebooted twice with every
+# owner-choice line below active: every disabled package and the stock launcher stayed disabled,
+# CleanYourTV returned as Home, Wi-Fi reconnected, and HDMI picture, autofocus and manual keystone worked.
+# Physical Home and Back worked without a remote-key accessibility helper. The final reboot also
+# returned to Wi-Fi, and tools/adb-closed.py confirmed that network ADB stayed closed. Several days in:
+# fast and stable, nothing re-enabled, nothing to re-add.
+#
+# Apply:   TV_HOST=<projector ip> tools/disable.sh examples/xiaomi-mi-4k-laser-projector-150/debloat.txt
+# Undo:    TV_HOST=<projector ip> tools/restore.sh examples/xiaomi-mi-4k-laser-projector-150/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED for user 0, never uninstalled. Optional owner-choice lines are commented out.
+#
+# Stock launcher: com.google.android.tvlauncher. It is not in this list; disable it only through the
+# guarded handover after the new launcher has been installed and verified as Home:
+# STOCK_LAUNCHER=com.google.android.tvlauncher TV_HOST=<projector ip> launcher/build-and-install.sh
+# No firmware updater was disabled. Play Store, Play Services and the projector/firmware settings stay on.
+#
+# Saved Wi-Fi on this unit belongs to com.google.android.tungsten.setupwraith: keep it enabled or the
+# projector can forget the network and drop off Wi-Fi and ADB. See README.md in this folder.
+# Keep com.fengmi.projector.imaging and its com.fengmi.projector176FGN overlay for focus and keystone;
+# com.fengmi.autofocustest was left enabled because it is untested. Never launch either factory test app.
+# Keep com.fengmi.platform, com.fengmi.fmsettings, com.formovie.fmutils, com.formovie.launchboard,
+# com.fengos.fmexplorer, com.droidlogic.tvinput, com.android.tv and com.google.android.tv.
+# com.google.android.leanbacklauncher is left alone; this projector family can re-enable it at boot.
+#
+# Second unit: Xiaomi Mijia 4K projector (same MiProjL1 / angleeUHD), build PQ3B.190705.003.2978 (older than the
+# first unit's), fingerprint Xiaomi/angleeUHD/angleeUHD:9/PQ3B.190705.003/2978:user/release-keys, security patch
+# 2021-09-05, 2 GB RAM, from 2026-11-27, lived with for three weeks.
+#   - Every active line below was applied batch by batch (usermanual was already off), and nothing came back after
+#     a reboot. Home, the Inputs menu (HDMI1-3, AV), autofocus, keystone, the remote and playback all worked.
+#   - Saved Wi-Fi here belongs to android.uid.system, not setupwraith; setupwraith was left enabled anyway.
+#   - Projectivy Launcher (com.spocky.projengmenu) had been installed with its accessibility service
+#     (WindowChangeDetectingService) catching the Home key. That service was switched off before the launcher
+#     handover, or Home keeps opening Projectivy; Projectivy itself still opens from the dock.
+#   - Also disabled on this unit, commented out at the end of the list until a second owner confirms them,
+#     including com.fengmi.autofocustest: autofocus and keystone kept working without it.
+#   - Kept by choice: Chromecast, the Assistant, cn.formovie.fengos.iot (Mi Home control) and com.fengos.fmexplorer.
+#   - Private DNS (dns.adguard-dns.com) works on this build and survives a reboot.
+
+# Telemetry and partner auto-installs
+com.google.android.feedback
+com.google.android.tv.bugreportsender
+android.autoinstalls.config.xiaomi
+com.google.android.apps.nbu.smartconnect.tv  # Google data meter / VPN client
+
+# Recommendations, ambient content and the Formovie user manual
+com.google.android.leanbacklauncher.recommendations
+com.google.android.tvrecommendations
+com.google.android.backdrop
+cn.formovie.fengos.usermanual
+
+# Unused system apps
+com.android.camera2                          # autofocus still works through Fengmi imaging without Camera2
+com.android.printspooler
+com.fengmi.testsuite                         # factory test suite: disabled, never launched
+
+# Optional streaming apps, disabled on the tested unit by owner choice. Uncomment only apps you do not use.
+# com.google.android.youtube.tv
+# com.espn.score_center
+# com.cbsnews.ott
+# com.ted.android.tv
+# com.nousguide.android.rbtv
+# com.amazon.amazonvideo.livingroom
+# com.google.android.youtube.tvmusic
+# com.google.android.play.games
+# com.google.android.videos
+
+# Optional voice assistant and Chromecast/mirroring, disabled on the tested unit by owner choice.
+# com.google.android.katniss
+# com.google.android.speech.pumpkin
+# com.google.android.apps.mediashell
+
+# Also disabled on the second unit (build .2978) for three weeks with no side effect. Uncomment to apply.
+# com.fengmi.autofocustest                   # factory autofocus test: disabled, never launched
+# com.google.android.partnersetup
+# com.google.android.syncadapters.calendar
+# com.android.cts.ctsshim
+# com.android.cts.priv.ctsshim
+# com.android.backupconfirm
+# com.android.sharedstoragebackup
+# com.android.wallpaperbackup
+# com.android.smspush
+# com.android.htmlviewer

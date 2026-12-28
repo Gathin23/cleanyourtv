@@ -2,6 +2,8 @@
 <!-- European Portuguese: only the strings that differ from values-pt, which is Brazilian Portuguese.
      Everything not listed here falls back to values-pt. -->
 <resources>
+    <string name="festival_christmas_greeting">Feliz Natal</string>
+    <string name="festival_new_year_greeting">Feliz Ano Novo</string>
     <string name="dock_edit">Editar a dock</string>
     <string name="power_menu">Reiniciar…</string>
     <string name="dock_edit_hint">Escolha o lugar da dock a mudar e prima OK. Voltar para terminar.</string>
@@ -11,7 +13,4 @@
     <string name="dock_edit_pick_place">Escolha o lugar da dock para esta app e prima OK. Voltar para cancelar.</string>
     <string name="more_inputs">Mais entradas</string>
     <string name="game_live">Em direto</string>
-    <string name="clock_format_system">System</string>
-    <string name="clock_format_12">12-hour</string>
-    <string name="clock_format_24">24-hour</string>
 </resources>

@@ -1,0 +1,24 @@
+{
+  "dock_apps": [
+    "io.gh.reisxd.tizentube.cobalt",
+    "com.nuvio.tv",
+    "be.vmma.vtm.zenderapp",
+    "be.vrt.vrtnu"
+  ],
+  "app_labels": [
+    "io.gh.reisxd.tizentube.cobalt=YouTube"
+  ],
+  "hidden_apps": [
+    "com.mediatek.wwtv.tvcenter",
+    "com.mediatek.wwtv.mediaplayer"
+  ],
+  "live_tv_package": "",
+  "columns": 4,
+  "rows_below_dock": 0,
+  "restore_key_services": true,
+  "app_keys": [
+    "190:io.gh.reisxd.tizentube.cobalt",
+    "265:com.nuvio.tv",
+    "scan:63:be.vrt.vrtnu"
+  ]
+}

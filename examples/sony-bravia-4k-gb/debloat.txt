@@ -33,6 +33,50 @@
 # back on the XBR-49X705D. All stayed disabled across reboots. launcher/ installed; Home, HDMI and the remote's buttons
 # work. Channel Up/Down on Home open com.sony.dtv.tvx. Tested one day.
 #
+# Also confirmed 2026-11-20 on a Sony XBR-49X705D (Latin America, product BRAVIA_ATV2_SA, model BRAVIA 4K GB),
+# same build: BRAVIA_ATV2_SA-user 9 PTT1.190515.001.S54 672201 release-keys, security patch 2022-01-05. Wi-Fi.
+# Applied the list in three batches with screenshots between them, minus com.google.android.youtube.tvmusic
+# (in use) and plus, by choice, com.google.android.katniss, com.sony.dtv.smartmediaapp and
+# com.sony.dtv.osat.music; com.sony.dtv.promos is not installed there. android.autoinstalls.config.sony.bravia
+# and com.qterics.da.product were disabled without a TVINPUT_ALLOW warning. All entries stayed disabled across
+# three reboots. launcher/ installed (live_tv_package com.sony.dtv.tvx, no key helper); Home confirmed with
+# mResumedActivity. Inputs lists the CEC names (an Apple TV behind an HT-G700 soundbar on HDMI 3/ARC, a PS5 on
+# HDMI 4); ARC stayed established (dumpsys hdmi_control: mArcEstablished true, system audio on).
+# com.sony.dtv.discovery is PERSISTENT on this build: disabled, its process still starts at boot (12 MB PSS
+# instead of 33 MB). Measured after a reboot and two idle minutes on Home, stock vs this list, one run each:
+# MemAvailable 697 -> 917 MB, app processes 50 -> 38, running services 85 -> 68; idle CPU and boot time (64 s)
+# unchanged. Disabling com.google.android.backdrop leaves screensaver_components pointing at it, and the set
+# went straight to a black screen when idle; pointing screensaver_components and
+# screensaver_default_component at com.gathin.tvhome/.ClockDream fixed it. Tested one day.
+#
+# Also confirmed 2026-12-07 on a Sony KD-75XE9005 (2017, EU, product BRAVIA_ATV2_EU, model BRAVIA 4K GB), same build:
+# BRAVIA_ATV2_EU-user 9 PTT1.190515.001.S54 672201 release-keys, security patch 2022-01-05. Wi-Fi.
+# com.sony.dtv.smarthomesettings was already off from before. Applied with tools/disable.sh in five batches, Home
+# checked after each: every active line below except com.google.android.youtube.tvmusic and com.google.android.backdrop
+# (both in use), plus by choice the mirroring and DLNA lines, the Live TV lines (no antenna) and the
+# "Also off on the KD-75XE9005" lines at the end. Chromecast, the phone remote, USB media and the updater stayed on.
+# launcher/ installed (live_tv_package empty, com.sony.dtv.tvx and its programme guide hidden), then
+# com.google.android.katniss went last (the replacement remote has no mic button). Rebooted twice: every package
+# stayed disabled, Home came up on the launcher (mFocusedApp com.gathin.tvhome) and Wi-Fi reconnected on its own.
+# Home, Input and Settings/Action Menu work on the remote; the Inputs pill lists HDMI 1-4 and AV 1-2, and HDMI gives
+# picture and sound. Same-day checks; not lived with for days yet.
+#
+# Also confirmed 2026-12-15 on a Sony KD-55XE9005 (Italy, product BRAVIA_ATV2_EU, model BRAVIA 4K GB), same build:
+# BRAVIA_ATV2_EU-user 9 PTT1.190515.001.S54 672201 release-keys. Wi-Fi, nothing on USB. tv.samba.ssm,
+# com.google.android.videos and com.google.android.play.games were already off. Applied with tools/disable.sh in
+# five batches, Home screenshotted after each: every active line below, plus by choice Chromecast, screen mirroring,
+# wifidirect, the three DLNA lines, the USB media and music players, com.google.android.tv.remote.service,
+# com.google.android.katniss and com.vewd.core.integration.dia (the browser's UI). Live TV lines kept (antenna in
+# use). com.sony.dtv.smarthomesettings (Alexa setup) was held back by the TVINPUT_ALLOW check although it is not in
+# `pm query-services -a android.media.tv.TvInputService` here; left enabled and hidden in the launcher.
+# com.google.android.backdrop went after screensaver_components and screensaver_default_component pointed at
+# com.gathin.tvhome/.ClockDream, which starts as the screensaver. launcher/ installed (live_tv_package
+# com.sony.dtv.tvx, programme guide hidden, no key helper); Home resolved to it once com.google.android.tvlauncher
+# was disabled. Rebooted after a sync: the disabled list was identical, Home came up on the launcher with no Live TV
+# takeover, and Wi-Fi reconnected on its own. The Inputs pill lists HDMI 1-4 with CEC names and TV in diretta, and
+# HDMI 2 opens in com.sony.dtv.tvx. Home, Input, Action Menu, the app buttons and a held Volume Up (still ramping)
+# checked on the real remote. Same-day checks; not lived with for days yet.
+#
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sony-bravia-4k-gb/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sony-bravia-4k-gb/debloat.txt
 # Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
@@ -81,7 +125,8 @@ com.sony.dtv.imanual                           # i-Manual
 com.google.android.youtube.tvmusic
 com.google.android.videos
 com.google.android.play.games
-com.google.android.backdrop                    # ambient screensaver, replaced by the launcher's Clock
+com.google.android.backdrop                    # ambient screensaver; first point screensaver_components and
+                                               # screensaver_default_component at com.gathin.tvhome/.ClockDream
 
 # Left enabled on purpose: features, not bloat. Uncomment any line to disable it too.
 # com.google.android.apps.mediashell           # Chromecast built-in
@@ -101,3 +146,32 @@ com.google.android.backdrop                    # ambient screensaver, replaced b
 # com.sony.dtv.tuningconfirmation_dvbt         # DVB-T tuning prompt
 # com.sony.dtv.tuningconfirmation_dvbs         # DVB-S tuning prompt
 # com.sony.dtv.tvxlauncher.titlelist           # Recorded Title List tile
+
+# Also off on the KD-75XE9005, not tried on the other units. Uncomment any line to disable it too.
+# com.sony.dtv.sonyselect.overlay              # Sony Select's overlay
+# com.google.android.partnersetup              # RLZ partner pings
+# com.google.android.onetimeinitializer        # first-boot setup, runs once
+# com.google.android.leanbacklauncher          # old Android TV launcher, no HOME activity on this build
+# com.android.printspooler                     # printing, nothing to print to
+# com.google.android.syncadapters.calendar     # calendar sync
+# com.google.android.marvin.talkback           # TalkBack screen reader; keep it if anyone relies on it
+# This set has these off by the owner's choice; uncomment the ones you don't use.
+# com.google.android.katniss                   # Google Assistant / voice search (mic button)
+# com.netflix.ninja                            # Netflix
+# com.amazon.amazonvideo.livingroom            # Prime Video
+
+#
+# Also confirmed on a Sony KD-55XE9005 (Italy, BRAVIA_ATV2_EU), Android TV 9,
+# build PTT1.190515.001.S54 / 672201.
+# Conservative debloat: only com.sony.dtv.promos, tv.samba.ssm and
+# com.sony.dtv.sonyselect were disabled initially.
+# com.google.android.tvlauncher was disabled only after installing and
+# verifying CleanYourTV Aurora as the replacement Home launcher.
+# Setting HOME via set-home-activity alone did not make the remote Home key
+# consistently open the replacement launcher; disabling the stock launcher
+# resolved the issue.
+# Live TV, EPG, HbbTV and HDMI-CEC were checked after reboot and remained working.
+# Chromecast, Google Assistant, ambient screensaver and Sony TV services were retained.
+# This is a conservative alternative to the full package list above.
+# Do not apply the entire list if the goal is to reproduce this setup.
+#

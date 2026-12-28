@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 320x180, as Android TV banners are: a radar scope with a plane and its trail, and the card about it. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+    <path android:fillColor="#FF03110C" android:pathData="M0,0h320v180h-320z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF0F5B3F" android:strokeWidth="1.5"
+        android:pathData="M90,20a70,70 0,1 1,0 140a70,70 0,1 1,0 -140zM90,55a35,35 0,1 1,0 70a35,35 0,1 1,0 -70zM20,90h140M90,20v140" />
+    <path android:fillColor="#442BFF9A" android:pathData="M90,90L90,20A70,70 0,0 1,150.6 55z" />
+    <path android:fillColor="#00000000" android:strokeColor="#FF2BFF9A" android:strokeWidth="2"
+        android:pathData="M90,90L90,20" />
+    <path android:fillColor="#00000000" android:strokeColor="#882BFF9A" android:strokeWidth="2"
+        android:pathData="M60,128L80,100L104,76" />
+    <path android:fillColor="#FF2BFF9A" android:pathData="M112,60a6,6 0,1 1,0 12a6,6 0,1 1,0 -12z" />
+    <path android:fillColor="#FF2BFF9A" android:pathData="M90,87a3,3 0,1 1,0 6a3,3 0,1 1,0 -6z" />
+    <!-- The HUD card: a callsign and two lines under it. -->
+    <path android:fillColor="#C7031B12" android:strokeColor="#552BFF9A" android:strokeWidth="1"
+        android:pathData="M186,62h112a8,8 0,0 1,8 8v40a8,8 0,0 1,-8 8h-112a8,8 0,0 1,-8 -8v-40a8,8 0,0 1,8 -8z" />
+    <path android:fillColor="#FF2BFF9A" android:pathData="M192,72h60v10h-60z" />
+    <path android:fillColor="#AA2BFF9A" android:pathData="M192,90h96v5h-96z" />
+    <path android:fillColor="#772BFF9A" android:pathData="M192,103h76v5h-76z" />
+</vector>

@@ -1,0 +1,8 @@
+{"ac":[
+ {"hex":"4ca123","type":"adsb_icao","flight":"TST123  ","r":"G-TEST","t":"A320","desc":"AIRBUS A-320","alt_baro":12000,"alt_geom":12300,"gs":310.5,"track":85.2,"baro_rate":-640,"geom_rate":-600,"track_rate":0.5,"lat":51.5000,"lon":-0.4000,"seen_pos":1.2,"seen":0.5},
+ {"hex":"4CA456","flight":"GND1","t":"B738","alt_baro":"ground","gs":12,"lat":51.4710,"lon":-0.4550,"seen_pos":0.3},
+ {"hex":"~2a0001","t":"TWR","lat":51.4700,"lon":-0.4543,"seen_pos":0},
+ {"hex":"4ca789","alt_geom":5000,"true_heading":270,"geom_rate":512,"lat":51.4400,"lon":-0.5000},
+ {"hex":"4caabc","flight":"NOPOS","alt_baro":30000,"gs":400},
+ {"hex":"4cadef","flight":"NOALT","lat":51.4800,"lon":-0.4600,"seen_pos":2}
+],"msg":"No error","now":1764417600000,"total":6,"ctime":1764417600000,"ptime":3}

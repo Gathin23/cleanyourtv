@@ -107,8 +107,9 @@ class CardPicturesTest(unittest.TestCase):
         for text in wanted:
             self.assertIn(text, done.stderr)
 
-    def card(self, out=None):
-        return run_without_pillow([str(CARD), str(LAUNCHER_FONT), str(out or self.out)], self.cwd, self.shadow)
+    def card(self, out=None, halloween=False):
+        return run_without_pillow([str(CARD), *(["--halloween"] if halloween else []),
+                                   str(LAUNCHER_FONT), str(out or self.out)], self.cwd, self.shadow)
 
     def featured(self, out=None):
         out = out or Path(self._tmp.name) / "out.png"
@@ -130,6 +131,40 @@ class CardPicturesTest(unittest.TestCase):
         done = self.card()
         self.assert_refused(done, "docs/featured.png", "tools/readme_featured.py")
 
+    def test_halloween_needs_only_its_selected_pictures(self):
+        self.touch("docs/stock-home.jpg", "docs/new-home-halloween.jpg",
+                   "docs/stats-halloween.png", "docs/featured.png")
+        for unused in ("missing", "folders"):
+            with self.subTest(unused=unused):
+                if unused == "folders":
+                    for name in ("docs/new-home.jpg", "docs/stats.png"):
+                        (self.cwd / name).mkdir()
+                done = self.card(halloween=True)
+                self.assertEqual(done.returncode, 1, done.stderr)
+                self.assertIn("needs Pillow", done.stderr)
+                self.assertFalse(self.out.exists())
+
+    def test_missing_halloween_stats_names_its_own_generator(self):
+        self.touch("docs/stock-home.jpg", "docs/new-home-halloween.jpg", "docs/featured.png")
+        done = self.card(halloween=True)
+        self.assert_refused(done, "docs/stats-halloween.png", "tools/readme_stats.py --halloween")
+
+    @unittest.skipUnless(HAVE_PIL, "draws the card with Pillow, which tools/venv has not")
+    def test_halloween_renders_without_normal_only_pictures(self):
+        from PIL import Image
+        names = ("docs/stock-home.jpg", "docs/new-home-halloween.jpg",
+                 "docs/stats-halloween.png", "docs/featured.png")
+        for name in names:
+            shutil.copy(DOCS / Path(name).name, self.cwd / name)
+        before = {name: hashlib.sha256((self.cwd / name).read_bytes()).digest() for name in names}
+        done = run_plain([str(CARD), "--halloween", str(LAUNCHER_FONT), str(self.out)], self.cwd)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        with Image.open(self.out) as picture:
+            self.assertEqual(picture.format, "JPEG")
+            self.assertEqual(picture.width, 1600)
+        self.assertEqual(before, {name: hashlib.sha256((self.cwd / name).read_bytes()).digest()
+                                  for name in names})
+
     def test_a_picture_that_is_a_folder_is_named_as_one(self):
         self.touch("docs/stock-home.jpg", "docs/new-home.jpg", "docs/featured.png")
         (self.cwd / "docs" / "stats.png").mkdir()
@@ -139,11 +174,11 @@ class CardPicturesTest(unittest.TestCase):
     def test_a_folder_where_the_logos_go_is_named(self):
         (self.cwd / "docs" / "press").mkdir()
         done = self.featured()
-        self.assert_refused(done, "docs/press/techcrunch.png", "LOGOS")
+        self.assert_refused(done, "docs/press/bloomberg.png", "LOGOS")
 
     def test_a_missing_logo_is_named_with_the_repository_root(self):
         done = self.featured()
-        self.assert_refused(done, "docs/press/techcrunch.png", "repository root")
+        self.assert_refused(done, "docs/press/bloomberg.png", "repository root")
 
     def test_the_refusal_comes_before_the_pillow_message(self):
         """No Pillow, as in CI's tools/venv: the picture is judged first, so that is the answer given."""
@@ -168,7 +203,7 @@ class CardPicturesTest(unittest.TestCase):
         for name in read_paths(FEATURED):
             (self.cwd / name).write_bytes(b"not a picture")
         done = run_plain([str(FEATURED), str(LAUNCHER_FONT), str(Path(self._tmp.name) / "o.png")], self.cwd)
-        self.assert_refused(done, "docs/press/techcrunch.png")
+        self.assert_refused(done, "docs/press/bloomberg.png")
 
     @unittest.skipUnless(HAVE_PIL, "draws the card with Pillow, which tools/venv has not")
     def test_the_card_still_writes_with_its_pictures_there(self):
@@ -217,6 +252,8 @@ class SourceCollisionTest(unittest.TestCase):
         (self.template / "tools").mkdir(parents=True)
         for script in (CARD, FEATURED):
             shutil.copy2(script, self.template / "tools" / script.name)
+            # picture_file.py is imported from beside the script: the staging write it publishes with.
+            shutil.copy2(TOOLS / "picture_file.py", self.template / "tools" / "picture_file.py")
         shutil.copy2(LAUNCHER_FONT, self.template / "font.ttf")
         for name in set(read_paths(CARD, halloween=True) + read_paths(FEATURED)):
             target = self.template / name
@@ -310,7 +347,7 @@ class SourceCollisionTest(unittest.TestCase):
     def test_logo_source_collisions(self):
         logos = read_paths(FEATURED)
         self.assertIn("docs/press/techcrunch.png", logos)
-        self.assertIn("docs/press/techpp.png", logos)
+        self.assertIn("docs/press/techaeris.png", logos)
         for image in logos:
             with self.subTest(image=image):
                 self.assert_collision(FEATURED, image)

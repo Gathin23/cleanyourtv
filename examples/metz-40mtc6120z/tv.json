@@ -1,0 +1,6 @@
+{
+  "tv": "METZ 40MTC6120Z (METZ 2K TV, Skyworth shinagawa, MediaTek)",
+  "os": "Android TV 11",
+  "brand": "Metz",
+  "notes": "Same board as the VISIO 32; Anoki ACR, Google feedback, Skyworth customizer and auto-installs, shop demos, e-manual; Assistant and Play Games off by choice; Prime Video, YouTube, YouTube Music and the remote updater were off on this set but are left commented out; `com.google.android.tungsten.setupwraith` kept (it owns the setup Wi-Fi), `com.heyzqt.wifimonitor` kept (MetzFirewall: GDPR consent gate, no telemetry); a bound key helper costs volume key-repeat; [notes](metz-40mtc6120z/README.md)"
+}

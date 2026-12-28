@@ -7,7 +7,8 @@
 #
 # Tested 21 October 2026 on one set: the 24 packages it took from the four groups at the top of this list are
 # disabled there, and it boots, plays HDMI/Live TV and opens the source menu normally. The two blocks the later
-# units added - the AS36/AS34 preloads and the third unit's Google extras, eight lines - bring this file to 32.
+# units added - the AS36/AS34 preloads and the third unit's Google extras, eight lines - bring this file to 32
+# lines; this list sends 31 packages, with `com.mediatek.backgrounddetection` commented out below (#4499).
 #
 # Second unit: TCL 75Q7C (G08_4K_GB, same model "Smart TV Pro"), firmware STT2.221228.001 AS36, Spain, on
 # Ethernet, 25 October 2026, with the Clean Your TV launcher as Home (README). The list below applied unchanged
@@ -19,6 +20,15 @@
 # packages still disabled after two reboots. This AS34 set ships AirplayAPK and the five "AS36" packages too, so
 # those preloads are not tied to the build. Four of them are now in the list; com.tcl.guard stays commented.
 # com.tcl.browser is not on this set either. Kept by the owner: tts, airplaydaemon, magiconnectfree.
+#
+# Fifth unit: TCL 50Q6C (G08_4K_GB, same model "Smart TV Pro", board tcl9618), firmware STT2.221228.001 AS35,
+# Czechia, on Ethernet, 9 to 10 November 2026, stock launcher kept as Home. 29 of the 32 lines it then listed
+# were disabled there in three batches with reboots between; all still disabled after a second reboot. Verified
+# after each batch and after reboot: Home, Source/Inputs menu, HDMI switching, DVB tuner, remote incl. volume,
+# on-screen keyboard, Google Cast (Chrome tab + phone), Miracast. Kept enabled on this set:
+# com.tcl.UpdatePeripheral, com.mediatek.airplaydaemon, com.google.android.tts (TV is offline at the router,
+# update behaviour and AirPlay untested - no Apple device). com.tcl.browser is not on AS35 either. The AS35
+# build ships the five "AS36" preloads like the French AS34 set.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-g08-eu-android12/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-g08-eu-android12/debloat.txt
@@ -52,7 +62,7 @@ com.mediatek.support.webview
 
 # Mediatek casting/telemetry leftovers
 com.mediatek.airplaydaemon             # AirPlay daemon; keep it for AirPlay if com.mediatek.AirplayAPK is there
-com.mediatek.backgrounddetection
+# com.mediatek.backgrounddetection   # KEEP: on the standby path; disabled, deep standby (STR) aborts (#4499)
 com.mediatek.network
 
 # Google storefront and extras
@@ -92,5 +102,6 @@ com.google.android.play.games
 
 # Setup wizard: kept enabled here, and to be disabled only before installing a custom launcher.
 # Google TV's setup wizard claims Home (RecoveryActivity loop) once the stock launcher is disabled -
-# see launcher Troubleshooting #3. Uncomment it just before running launcher/build-and-install.sh.
+# see docs/TROUBLESHOOTING.md, "The new launcher still doesn't own Home". Uncomment it just before
+# running launcher/build-and-install.sh.
 # com.google.android.tungsten.setupwraith

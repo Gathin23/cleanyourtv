@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Oʻqing: <a href="README.md">English</a> · <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · <a href="README.tr.md">Türkçe</a> · Oʻzbekcha
+  Oʻqing: <a href="README.md">English</a> · <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · <a href="README.tr.md">Türkçe</a> · Oʻzbekcha · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.th.md">ภาษาไทย</a> · <a href="README.bn.md">বাংলা</a> · <a href="README.hu.md">Magyar</a> · <a href="README.fa.md" lang="fa" dir="rtl">فارسی</a>
 </p>
 
 <p align="center">
@@ -203,7 +203,7 @@ tools/theme.sh themes/aurora                                 # push a theme; --r
 | [`tools/flamechart.py`](tools/flamechart.py) | Pull request uchun shu izlardan oldin/keyin alanga diagrammasini chizadi: umumiy vaqt shkalasida ip boʻyicha bitta yoʻlak; oʻzgarish nishonga olgan ish jami bilan magenta rangda. Iz vositalari kabi ixtiyoriy. [Qoʻllanma](tools/flamechart.md). |
 | [`tools/screendiff.py`](tools/screendiff.py) | Oldin va keyin skrinshotlarni pikselma-piksel solishtiradi; soatni yoki maskalagan narsangizni tashlab ketadi va juftni Wi-Fi nomingiz xiralashtirilgan holda yozadi. Iz vositalari kabi ixtiyoriy. [Qoʻllanma](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Poyga dam olish kuni rejimi uchun bu mavsumning F1 taqvimini bepul Jolpica API sidan mavzuga yozadi. |
-| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Kichraytirilgan reliz (taxminan 572 KB) yigʻadi, oʻrnatadi, Home ni almashtiradi va Home unga oʻtmasa orqaga qaytaradi. |
+| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Kichraytirilgan reliz (taxminan 609 KB) yigʻadi, oʻrnatadi, Home ni almashtiradi va Home unga oʻtmasa orqaga qaytaradi. |
 
 Skriptlar televizorni hech qachon Home ilovasiz qoldirmaydi: faqat taniydigan standart launcherni
 oʻchiradi va boshqa launcher HOME ga javob berguncha roʻyxatdagi Home ilovasini oʻtkazib yuboradi.
@@ -268,7 +268,7 @@ tushuntiradi.
 
 ## Launcher
 
-Android TV uchun kichik mahalliy bosh ekran: **taxminan 572 KB**, oddiy Java, 1 GB RAM li televizorlar uchun
+Android TV uchun kichik mahalliy bosh ekran: **taxminan 609 KB**, oddiy Java, 1 GB RAM li televizorlar uchun
 qilingan. Xiralik yoʻq, video yoʻq, tarmoq ruxsati yoʻq, fon xizmatlari yoʻq. **Televizor** Android 8.0 (API 26)
 yoki undan yangiroq boʻlishi kerak; bu [`launcher/app/build.gradle`](launcher/app/build.gradle) dagi `minSdk`.
 Eskiroq qurilmada nima qolgani [Nosozliklarni bartaraf etish](docs/TROUBLESHOOTING.md) da.
@@ -277,8 +277,8 @@ Eskiroq qurilmada nima qolgani [Nosozliklarni bartaraf etish](docs/TROUBLESHOOTI
 |---|---|
 | **Sozlash** | Dock tartibi, yashirin ilovalar, Jonli TV ilovasi, qatoriga 4 dan 7 gacha katakcha, kamaytirilgan harakat. Hammasi [`config.xml`](launcher/app/src/main/res/values/config.xml) da |
 | **Televizordagi sozlamalar** | Launcher sozlamalari uchun Sozlamalar ustida OK ni bosib turing. Ixtiyoriy `launcher_settings_button` oddiy bosish ularni toʻgʻridan-toʻgʻri ochishini taʼminlaydi; televizor sozlamalari sozlamalar sahifasida va oʻz ilova katakchasida qoladi. |
-| **Mavzular** | Wi-Fi orqali yuborilgan `config.json` bilan fon, fon rasmi va joylashuv, qayta yigʻish yoʻq. Ichki `default/` bilan birga yigirma birta [`themes/`](themes/) da keladi |
-| **31 til** | Televizor tiliga ergashadi; ivrit uchun toʻliq oynalashtirilgan, oʻngdan chapga joylashuv |
+| **36 til** | Televizor tiliga ergashadi; ivrit uchun toʻliq oynalashtirilgan, oʻngdan chapga joylashuv |
+| **Mavzular** | Wi-Fi orqali yuborilgan `config.json` bilan fon, fon rasmi va joylashuv, qayta yigʻish yoʻq. Ichki `default/` bilan birga 37 ta mavzu [`themes/`](themes/) da keladi |
 | **Ilovalar kutubxonasi** | Ixtiyoriy: oʻrnatilgan barcha ilovalarni koʻrib chiqing va Home yorliqlarini qoʻshing yoki olib tashlang. Qarang: [ilovalar kutubxonasi qoʻllanmasi](docs/app-library.md) |
 | **Katakcha menyusi** | Standart boʻyicha yoqilgan (`tile_menu`): Koʻchirish va Ilova maʼlumoti uchun katakchada OK ni bosib turing; ilovalar kutubxonasi yoqilganda Home dan olib tashlash ham chiqadi. Oʻchiqda OK ni bosib turish Ilova maʼlumotini ochadi |
 | **Modul kartochkalari** | Har qanday TV ilovasi oʻz katakchasini taklif qilishi mumkin; har birini bir marta tasdiqlaysiz. Qarang: [`docs/modules.md`](docs/modules.md) |
@@ -349,10 +349,10 @@ oʻchiradi va hamma narsani qaytara oladi:
 
 | Ilova | Uchun | Muallif |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows va Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Android telefon | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Android telefon, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac va Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Bu ilovalar mustaqil loyihalar; CleanYourTV yoki uning taʼminotchisi bilan bogʻliq emas va ular tomonidan
 maʼqullanmagan. Har biri oʻz litsenziyasi bilan, boricha taqdim etiladi. Ilova muammolarini shu ilovaning
@@ -479,9 +479,9 @@ birinchi toʻrt kunda 200 dan ortiq hissa qoʻshuvchidan 170 dan ortiq TV modeli
 deb ataldi; eski havolalar ishlaydi.
 
 Ikki hafta oʻtib, 19–25 oktabr haftasida GitHub ning 1-oʻrindagi trend ombori boʻldi; 46 mingdan ortiq yulduz,
-5,7 ming fork, 14 kunda 1,4 million koʻrish va 260 ming klon. Roʻyxatlar endi 457 TV modelini va 122 brendni
-qamrab oladi. Matbuotdagi aks: 412 maqola (54 mamlakatdan) va YouTube hamda Bilibili da 229 video, hammasi
-[docs/PRESS.md](docs/PRESS.md) da (raqamlar 2026-yil 31-oktabr holatiga).
+5,7 ming fork, 14 kunda 1,4 million koʻrish va 260 ming klon. 18-dekabr holatiga 65 ming yulduz va 8,7 ming fork. Roʻyxatlar endi 565 TV modelini va 153 brendni
+qamrab oladi. Matbuotdagi aks: 622 maqola (59 mamlakatdan) va YouTube hamda Bilibili da 944 video, hammasi
+[docs/PRESS.md](docs/PRESS.md) da (raqamlar 2026-yil 26-dekabr holatiga).
 
 ## Hissa qoʻshish
 
@@ -493,7 +493,7 @@ Kodlash agenti orqali hissa qoʻshyapsizmi? [AGENTS.md](AGENTS.md) unga xuddi sh
 |---|---|
 | **Televizoringizning tozalash roʻyxati** | Eng foydalisi: shu modelga ega keyingi kishi kashfiyotni oʻtkazib yuboradi. |
 | **Launcher va prompt** | Launcher yaxshilanishlari va promptning aniqroq ifodalanishi ham mamnuniyat bilan qabul qilinadi. |
-| **Ustiga biror narsa qildingizmi?** | Launcher, port, mavzu: [SHOWCASE.md](SHOWCASE.md) ga qoʻshing; u yerda bosh ekranlar, fork lar, qoʻshimchalar, vositalar va boshqa platformalar boʻyicha tartiblangan, TV brendi boʻyicha indekslangan ikki yuz oʻn ikkita loyiha allaqachon yashaydi. |
+| **Ustiga biror narsa qildingizmi?** | Launcher, port, mavzu: [SHOWCASE.md](SHOWCASE.md) ga qoʻshing; u yerda bosh ekranlar, fork lar, qoʻshimchalar, vositalar va boshqa platformalar boʻyicha tartiblangan, TV brendi boʻyicha indekslangan 322 ta loyiha allaqachon yashaydi. |
 
 Ishlari bu omborda joylashgan odamlar:
 

@@ -1,0 +1,6 @@
+{
+  "tv": "Snowa 55SSD-SMART TV-R2VM3 (m7332)",
+  "os": "Android TV 11",
+  "brand": "Snowa",
+  "notes": "Build m7332_huma_snowa-userdebug (RP1A.200720.011). Disables Huma bloat, demo, and com.android.provision (required for Home takeover); keeps ir.huma.humakeyboard and MediaTek/kgzn TV services."
+}

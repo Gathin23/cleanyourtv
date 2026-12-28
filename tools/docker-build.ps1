@@ -4,22 +4,22 @@
 #   tools\docker-build.ps1 -Project addons\weather
 #   tools\docker-build.ps1 -Project launcher -Tasks testReleaseUnitTest,lintRelease,assembleRelease
 # The APK lands where a native build puts it (<project>\app\build\outputs\apk\release\).
-# Install the launcher with: $env:SKIP_BUILD = '1'; launcher\build-and-install.ps1
+# Install the launcher with: $env:SKIP_BUILD = '1'; launcher\build-and-install.ps1 -TvHost <tv ip>
 # Guide, signing key included: tools/docker-build.md
 param(
     [string]$Project = 'launcher',
     [string[]]$Tasks = @('assembleRelease')
 )
 $ErrorActionPreference = 'Stop'
-$Root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+$Root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $Project = $Project.TrimEnd('\', '/') -replace '\\', '/'
 $Image = if ($env:IMAGE) { $env:IMAGE } else { 'cleanyourtv-android-build' }
 $Volume = if ($env:GRADLE_VOLUME) { $env:GRADLE_VOLUME } else { 'cleanyourtv-gradle' }
 # Where the debug signing key lives inside the container; see tools/docker-build.md.
 $KeyDir = if ($env:KEY_DIR) { $env:KEY_DIR } else { '/gradle/.android' }
 
-if (-not (Test-Path (Join-Path $Root "$Project/settings.gradle")) -and
-    -not (Test-Path (Join-Path $Root "$Project/settings.gradle.kts"))) {
+if (-not (Test-Path -LiteralPath (Join-Path $Root "$Project/settings.gradle")) -and
+    -not (Test-Path -LiteralPath (Join-Path $Root "$Project/settings.gradle.kts"))) {
     throw "$Project is not a Gradle project in this repository (try launcher or addons/<name>)."
 }
 if (-not (Get-Command docker -ErrorAction SilentlyContinue)) { throw 'docker is not installed or not on PATH.' }
@@ -56,10 +56,14 @@ if ($Missing) {
     if ($LASTEXITCODE -ne 0) { throw 'docker build failed' }
 }
 
+# The caller's uid on Linux and macOS, as in the shell twin, so the build output is not owned by root. Windows
+# PowerShell 5.1 has no $IsLinux or $IsMacOS, and pwsh on Windows sets both false: Docker Desktop needs no --user.
+$userArgs = @()
+if ($IsLinux -or $IsMacOS) { $userArgs = @('--user', "$(id -u):$(id -g)") }
 # The whole repository is mounted: an add-on's gradlew may call ../../launcher/gradlew.
-docker run --rm --platform $Platform @keyArgs -v "${Root}:/repo" -v "${Volume}:/gradle" -w "/repo/$Project" `
+docker run --rm --platform $Platform @userArgs @keyArgs -v "${Root}:/repo" -v "${Volume}:/gradle" -w "/repo/$Project" `
     -e "ANDROID_USER_HOME=$KeyDir" $Image sh ./gradlew --no-daemon --console=plain @Tasks
 if ($LASTEXITCODE -ne 0) { throw 'gradle failed in the container' }
 
-Get-ChildItem (Join-Path $Root "$Project/app/build/outputs/apk") -Recurse -Filter *.apk -ErrorAction SilentlyContinue |
+Get-ChildItem -LiteralPath (Join-Path $Root "$Project/app/build/outputs/apk") -Recurse -Filter *.apk -ErrorAction SilentlyContinue |
     ForEach-Object { Write-Host "APK: $($_.FullName.Substring($Root.Length + 1)) ($($_.Length) B)" }

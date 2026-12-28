@@ -119,7 +119,7 @@ private Intent liveTvIntent() {
 With a package that is not installed, both branches return null, so the Inputs menu simply has no Live
 TV row. The Inputs pill stays visible when `liveTvIntent() != null`, when `sourcePanelService` is set,
 when the Coocaa source list is non-empty, or when any non-hidden passthrough input comes back from
-`TvInputManager` (`MainActivity.java:3198`-`:3216`, `updateInputsButton()`); `live_tv_action` is not a
+`TvInputManager` (`updateInputsButton()` in `MainActivity.java`); `live_tv_action` is not a
 visibility condition, and this set has HDMI ports, so the failure is quiet: an Inputs menu that opens
 onto the HDMI ports it finds and the aerial set, with the tuner missing from it. That degraded state was
 **not** seen on this unit; the key was already corrected when the launcher was built for it.
@@ -147,8 +147,9 @@ $ adb shell dumpsys tv_input
 One consequence worth knowing before testing it: the Inputs pill is hidden outright when the list would
 be empty (`updateInputsButton()`), so "no Inputs button" on a Sharp set is most often a wrong
 `live_tv_package` with no HDMI source to fall back on; `show_inputs_pill=false` hides the pill at the
-same place and looks identical (`MainActivity.java:3199`-`:3202`, default `true` at `config.xml:355`,
-themable through `Config.java:586`), so check that key before blaming the tuner.
+same place and looks identical (the first check in `updateInputsButton()`, default `true` at
+`show_inputs_pill` in `config.xml`, and themable through `Config.java`), so check that key before
+blaming the tuner.
 
 ## Module cards and the card prompt
 
@@ -156,7 +157,7 @@ Nothing about module cards was observed on this set in this pass; the mechanism 
 not Sharp's. With `module_cards` on (the default), an app that declares a `com.gathin.tvhome.card`
 meta-data on an activity that also carries a `MAIN` + `DOCK_CARD` filter is offered **once** as a card
 and the owner answers Show or Hide on the TV; a Hide is remembered. The decision is keyed on package +
-signer digest + folded label (`Cards.java:312`-`:317`, [`card.md`](../specs/card.md) §3-5), so it
+signer digest + folded label (`Cards.java:312`-`:317`, [`card.md`](../specs/card.md), "Launcher behaviour" items 3-5), so it
 survives an update that changes neither, and the same card re-asks when either the signer or the label
 changes. The `DOCK_CARD` category is what discovery queries by, so a card without it is never seen at
 all (`card.md:24`). Reserved names — the launcher's own UI names and the input names `HDMI*` and `AV` —

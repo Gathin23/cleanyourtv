@@ -3,8 +3,8 @@
 `docs/DOS-AND-DONTS.md` states the rule for a theme's pictures ("Use your own pictures, or ones with a
 stated free licence (CC0, CC BY), credited in `CREDITS.md`", [#1114](https://github.com/Gathin23/cleanyourtv/pull/1114),
 [#1260](https://github.com/Gathin23/cleanyourtv/issues/1260)), `themes/CREATE_A_THEME.md` step 2 sends an
-author to `themes/sweden/CREDITS.md` for the format, and five of the nine theme rows in
-`themes/README.md` end by pointing a reader at one. Nothing read the six files: `tests/test_theme_wallpapers.py`
+author to `themes/sweden/CREDITS.md` for the format, and `themes/README.md` sends a reader to the file
+from a theme's row. Nothing read those files: `tests/test_theme_wallpapers.py`
 judges every picture's shape, weight and suffix, `tests/test_scenes_captions.py` every name under the
 buttons, and the file that says where a picture came from and under which licence was read by no test at
 all. So a theme PR could add a ninth photo to a collection and leave `CREDITS.md` at eight - a picture
@@ -22,17 +22,23 @@ What is judged, for every theme that carries a CREDITS.md:
   state one (read through one spelling, so `CC0 1.0` and `CC0` are the same licence and `CC BY-SA 3.0`
   and `CC BY-SA 4.0` are not);
 - the file states a licence at all: a list of photographers with no licence is not the credit the page
-  asks for.
+  asks for;
+- one picture shipped by two theme folders: when either folder's file credits it, the other folder names
+  it too. `themes/glass/wallpaper.jpg` is byte for byte the picture `themes/cinematic/CREDITS.md` credits
+  to its author, and the `glass/` row said nothing about it and the folder shipped no file, so the repo
+  redistributed a borrowed picture with no line saying where it came from.
 
-Not judged: a theme with pictures and no CREDITS.md. Six are that way today - `aurora/`, `dussehra/` and
-`glass/` ship one wallpaper drawn for the theme, and `blocky/`, `scenes/` and `ruska/` draw every picture
-from code in this tree (`tools/blocky_wallpapers.py`, `tools/scenes_wallpapers.py`,
-`themes/ruska/make_wallpaper.py`) - so asking for the file of all of them would be a new rule rather than
-the one the page states. What is judged is a file that exists and then goes out of step with the folder
-beside it, and the walk is over every theme folder, so a seventh file is read without this page changing.
+Not judged: a theme with pictures and no CREDITS.md. These ship no file because their pictures are their
+own: `aurora/` and `dussehra/` one wallpaper drawn for the theme, `blocky/`, `scenes/` and
+`ruska/` every picture drawn from code in this tree (`tools/blocky_wallpapers.py`,
+`tools/scenes_wallpapers.py`, `themes/ruska/make_wallpaper.py`), and `orba/` a wallpaper its row says is
+drawn in code. Asking for the file of all of them would be a new rule rather than the one the page states.
+What is judged is a file that exists and then goes out of step with the folder beside it, and the walk is
+over every theme folder, so one more theme of that kind is read without this page changing.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
+import hashlib
 import re
 import tempfile
 import unittest
@@ -43,7 +49,7 @@ ROOT = Path(__file__).resolve().parents[1]
 THEMES = ROOT / "themes"
 ROTATION_JAVA = ROOT / "launcher" / "app" / "src" / "main" / "java" / "com" / "gathin" / "tvhome" / "WallpaperRotation.java"
 
-# A picture's file name as the six credits files write it. A title inside a Wikimedia URL is a page on
+# A picture's file name as the credits files write it. A title inside a Wikimedia URL is a page on
 # someone else's site, not a file here, so a name is only read from a bullet or from backticks.
 PICTURE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]*\.(?:jpe?g|png|webp)", re.IGNORECASE)
 BULLET = re.compile(r"^[-*]\s+`?(" + PICTURE.pattern + r")`?\s*:", re.IGNORECASE)
@@ -102,7 +108,7 @@ def captions(folder):
 def licence(text):
     """The one licence this text states, in one written form, or None.
 
-    The six files and the caption lines spell the same four licences differently ("CC0 1.0" and "CC0",
+    The credits files and the caption lines spell the same four licences differently ("CC0 1.0" and "CC0",
     "CC BY-SA 4.0" and "CC BY SA 4.0"), so they are compared through this: a version is kept, because
     CC BY-SA 3.0 and CC BY-SA 4.0 are different licences, and ShareAlike is kept apart from plain BY.
     """
@@ -122,7 +128,7 @@ def licence(text):
 def named(text):
     """The picture names a credits file states, in file order, without repeats.
 
-    Two shapes the six files use: a bullet that opens with the name (`- 002.jpg: "Jack-O-Lantern..." by
+    Two shapes these files use: a bullet that opens with the name (`- 002.jpg: "Jack-O-Lantern..." by
     ...`) and a name in backticks (`- `wallpaper.jpg`: ...`). A name in a sentence is not read here - it
     is checked against the folder by the forward rule instead - so `themes/retro/CREDITS.md`, which
     credits its three pictures in prose, is reported by neither.
@@ -171,11 +177,52 @@ def problems(folder):
     return out
 
 
+def credits_text(folder):
+    """The folder's CREDITS.md read as text, or an empty string when it ships none."""
+    path = folder / "CREDITS.md"
+    return path.read_text(encoding="utf-8") if path.is_file() else ""
+
+
+def shared_picture_problems(folders):
+    """A picture two theme folders ship, credited in one of them and named in neither file of the other.
+
+    Byte for byte, because a picture copied between themes is the same redistribution in both and only
+    one of them usually states where it came from: `themes/glass/wallpaper.jpg` and
+    `themes/cinematic/wallpaper.jpg` are one file, and only the cinematic theme's CREDITS.md credits it.
+    A picture two folders ship and neither credits is not judged - that is the code-drawn and
+    drawn-for-the-theme case above.
+    """
+    groups = {}
+    for folder in folders:
+        for path in pictures(folder):
+            groups.setdefault(hashlib.sha256(path.read_bytes()).hexdigest(), []).append((folder, path))
+    out = []
+    for digest in sorted(groups):
+        hits = groups[digest]
+        if len({folder for folder, _ in hits}) < 2:
+            continue
+        credited = [folder for folder, path in hits
+                    if licence(credits_text(folder)) and path.name in named(credits_text(folder))]
+        if not credited:
+            continue
+        for folder, path in hits:
+            if folder in credited:
+                continue
+            out.append(f"themes/{folder.name}/{path.name} is the same picture "
+                       f"themes/{credited[0].name}/CREDITS.md credits, and themes/{folder.name}/ names no "
+                       f"credit for it")
+    return out
+
+
 class ThemeCreditsTest(unittest.TestCase):
     def test_every_picture_a_theme_ships_is_credited(self):
         found = []
         for folder in themes():
             found.extend(problems(folder))
+        self.assertEqual([], found, "\n" + "\n".join(found))
+
+    def test_a_picture_two_folders_ship_is_credited_in_both(self):
+        found = shared_picture_problems(themes())
         self.assertEqual([], found, "\n" + "\n".join(found))
 
     def test_the_walk_reads_the_files_and_the_pictures_the_tree_carries(self):
@@ -349,6 +396,48 @@ class TheProblemsFound(unittest.TestCase):
     def test_a_theme_with_no_credits_file_is_quiet(self):
         self.picture("001.jpg")
         self.assertEqual([], problems(self.folder))
+
+
+class TheSharedPicture(unittest.TestCase):
+    """shared_picture_problems(): one picture, two folders, and the credit in one of them."""
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.one = self.root / "themes" / "one"
+        self.two = self.root / "themes" / "two"
+        for folder in (self.one, self.two):
+            folder.mkdir(parents=True)
+            (folder / "wallpaper.jpg").write_bytes(b"\xff\xd8 the same picture")
+
+    def credits(self, folder, text):
+        (folder / "CREDITS.md").write_text(text, encoding="utf-8")
+
+    def test_the_uncredited_copy_is_reported(self):
+        self.credits(self.one, "- `wallpaper.jpg`: a dark gradient, CC0 1.0\n")
+        self.assertEqual(
+            ["themes/two/wallpaper.jpg is the same picture themes/one/CREDITS.md credits, and themes/two/ "
+             "names no credit for it"],
+            shared_picture_problems([self.one, self.two]))
+
+    def test_two_folders_that_both_credit_it_are_quiet(self):
+        credit = "- `wallpaper.jpg`: a dark gradient, CC0 1.0\n"
+        self.credits(self.one, credit)
+        self.credits(self.two, credit)
+        self.assertEqual([], shared_picture_problems([self.one, self.two]))
+
+    def test_two_folders_that_both_ship_it_uncredited_are_quiet(self):
+        # The code-drawn and drawn-for-the-theme case: no file states it came from anywhere.
+        self.assertEqual([], shared_picture_problems([self.one, self.two]))
+
+    def test_a_folder_that_credits_another_picture_does_not_credit_this_one(self):
+        self.credits(self.one, "- `wallpaper.jpg`: a dark gradient, CC0 1.0\n")
+        self.credits(self.two, "- `001.jpg`: a different picture, CC0 1.0\n")
+        self.assertEqual(
+            ["themes/two/wallpaper.jpg is the same picture themes/one/CREDITS.md credits, and themes/two/ "
+             "names no credit for it"],
+            shared_picture_problems([self.one, self.two]))
 
 
 if __name__ == "__main__":

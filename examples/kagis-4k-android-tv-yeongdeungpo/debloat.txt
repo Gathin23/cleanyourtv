@@ -1,0 +1,80 @@
+# KAGIS 4K Android TV (Expressluck, device yeongdeungpo, product KAGIS_4K_ATV, MediaTek m7322, CVTE), Android TV 11 (API 30),
+# firmware RTO3.250807.001, security patch 2025-06-01, low-RAM build (ro.config.low_ram=true). On Ethernet.
+# Fingerprint: KAGIS/KAGIS_4K_ATV/yeongdeungpo:11/RTO3.250807.001/13896893:user/release-keys
+# Vendor fingerprint Smarttech/SMARTTECH_UHD_ATV/yeongdeungpo (vendor model AiPlus4K), so the same board is likely
+# sold under Smarttech and other Expressluck badges. Closest lists: examples/sharp-2k-eu (Expressluck, CVTE,
+# Google tvlauncher as stock Home) and examples/jvc-uk-4k-sadang (m7322, Android TV 11).
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/kagis-4k-android-tv-yeongdeungpo/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/kagis-4k-android-tv-yeongdeungpo/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# Stock launcher: com.google.android.tvlauncher. Live TV: com.mediatek.wwtv.tvcenter. HDMI/tuner: com.mediatek.tvinput.
+#
+# ADB: Developer options -> USB debugging also opens network ADB on port 5555 (service.adb.tcp.port=5555);
+# this firmware shows no separate Network debugging switch, and ro.adb.secure=1. When done, revoke the USB
+# debugging authorisations, switch USB debugging off, reboot, and check with tools/adb-closed.py <tv ip>.
+#
+# Status: applied in five batches on one TV on 2026-12-05, with a screenshot after each, then rebooted twice:
+# everything below stayed disabled, Home came back on the replacement launcher, and ADB came back over
+# Ethernet. Home, Back, Input/Source, Settings, volume (held too) and power-on tested with the real remote.
+# Same-day check, not yet a multi-day soak.
+#
+# Home on this board: com.google.android.tvlauncher declares its HOME filter at priority 2, the highest a
+# third-party launcher can declare is 0. While tvlauncher is enabled, `cmd package set-home-activity` prints
+# Success and Home still resolves to tvlauncher, so STOCK_LAUNCHER=none cannot hand Home over here. Run
+# launcher/build-and-install.sh without it: it disables tvlauncher, checks that Home resolves to the new
+# launcher, and puts tvlauncher back if not. setupwraith is installed but does not claim HOME on this build,
+# so it stays enabled.
+#
+# KEEP, checked on this TV with dumpsys package:
+# - com.mediatek.hotkey.dispatcher (GLOBAL_BUTTON, the remote's special keys), com.mediatek.tvinput,
+#   com.mediatek.tv.service, com.mediatek.wwtv.tvcenter, com.cvte.overlay.liveTV, com.cvte.overlay.TvSettings,
+#   Gboard, Play Store, Play Services, com.airoha.* (Bluetooth chip).
+# - com.mediatek.network: a persistent network monitor started at boot. Some lists disable it; it was kept
+#   here because ADB ran over Ethernet and the gain is small.
+# - com.google.android.leanbacklauncher.partnercustomizer: kept as on examples/jvc-uk-4k-sadang, where
+#   com.mediatek.tv.service can crash-loop without it after a reboot.
+# - com.google.android.apps.mediashell (Chromecast) and com.google.android.tv.remote.service (phone remote):
+#   kept by choice.
+# - fusion.android.tv.demo is CVTE's StoreMode here (/system/app/StoreMode, com.cvte.tv.storemode.* actions,
+#   boot and screen-on receiver) and handles no Input key, unlike on examples/jvc-uk-4k-sadang. It was
+#   disabled alone, and Input still opened the source menu afterwards.
+# - Factory and test packages (never launch, never disable): com.cvte.fac.menu, com.cvte.tv.at,
+#   com.cvte.caixun.factory.at (shipped disabled), com.at.factory.factorymanager, com.mediatek.testpq.
+#   On CVTE boards opening one can set a factory-mode flag the shell cannot clear.
+# - Shipped disabled and left alone: com.google.android.marvin.talkback, com.cltv.fast.
+# No firmware updater package was found on this build.
+
+# 1. Tracking, telemetry and partner auto-install
+tv.anoki.acr.controller                       # Anoki ACR: recognises what is on screen, for ads
+com.google.android.feedback                   # Google feedback and crash reports
+com.google.android.partnersetup               # partner-app attribution
+android.autoinstalls.config.caixun            # Play Auto Install config: partner apps pushed through Play
+com.google.android.apps.nbu.smartconnect.tv   # data meter and data-saver VPN service
+com.google.android.syncadapters.calendar      # Google Calendar sync
+com.android.printspooler                      # printing
+
+# 2. Preloaded apps
+com.google.android.play.games                 # Play Games
+com.google.android.videos                     # Google Play Movies & TV
+# This set has these off; uncomment the ones you don't use:
+# com.google.android.youtube.tvmusic          # YouTube Music
+# com.netflix.ninja                           # Netflix (the remote's Netflix key then opens nothing)
+# com.amazon.amazonvideo.livingroom           # Prime Video
+# com.dazn                                    # DAZN
+# com.viki.android                            # Viki
+# com.cloudmosa.puffinTV                      # Puffin TV browser
+
+# 3. Voice, screensaver and leftovers, off by choice on this set
+com.google.android.katniss                    # Google Assistant / voice search and the mic button
+com.google.android.backdrop                   # Ambient screensaver
+com.google.android.tts                        # Google text-to-speech (TalkBack ships disabled)
+com.cvte.tv.cvte_help                         # CVTE help app
+com.google.android.onetimeinitializer         # first-run setup leftovers
+
+# 4. CVTE StoreMode (retail demo), disabled alone and checked with the real remote's Input key
+fusion.android.tv.demo                        # StoreMode: boot and screen-on receiver
+
+# 5. Stock home and its rows, ONLY after the new launcher is Home (see the HOME priority note above)
+com.google.android.tvlauncher                 # stock launcher; build-and-install.sh disables it at handover
+com.google.android.tvrecommendations          # recommendation rows for the stock launcher

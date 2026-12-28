@@ -1,0 +1,25 @@
+# TCL T6D (G14, G14_4K_GB), Google TV on Android 14 (SDK 34).
+# Firmware: G14-user 14 UTT2.250416.001 AU03 release-keys.
+#
+# Apply: TV_HOST=<tv ip> tools/disable.sh examples/tcl-t6d/debloat.txt
+# Undo:  TV_HOST=<tv ip> tools/restore.sh examples/tcl-t6d/debloat.txt com.google.android.apps.tv.launcherx
+#
+# Status: applied 2026-12-09 on one unit. After reboot all three packages stayed disabled,
+# Wi-Fi reconnected, and CleanYourTV opened with the stock Google TV launcher still enabled
+# and registered as system Home. The physical remote's Home, Input, Settings, app shortcuts
+# and held Volume worked. Rechecked 2026-12-14: all three remained disabled and Wi-Fi and Home
+# were still working. No package from this list had to be re-enabled.
+#
+# Keep stock Home (com.google.android.apps.tv.launcherx) enabled. On this unit
+# set-home-activity did not change the resolved Home; CleanYourTV's HomeKeyService
+# redirects from stock Home without key filtering. Applying the list does not change Home.
+# Keep com.google.android.tungsten.setupwraith: it owned the saved Wi-Fi network.
+# Keep com.tcl.tv (Live TV), com.tcl.tvinput (HDMI/tuner) and com.tcl.channelplus
+# (TCL internet channels). Keep firmware updates, casting and remote services.
+#
+# TCL diagnostics
+com.tcl.logkit   # diagnostic log capture/upload
+#
+# TCL retail demo
+com.tcl.exhibit  # store exhibit/demo mode
+com.tcl.esticker # retail e-sticker

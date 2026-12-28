@@ -1,0 +1,89 @@
+# TCL 43P7L, Slovakia (device G10, product G10_4K_GB_32BIT, model "Smart TV Pro", Realtek RTD2875P, 1.8 GB RAM)
+# Android 12 (Google TV, basic mode), firmware STT2.230203.001 AS50, software V8-R75PT01-LF1V534, IR remote
+# Same G10 platform and build as examples/tcl-g10-google-tv and examples/tcl-55p7k.
+# Applied 2026-11-27 in small batches with a screenshot after each, with the Clean Your TV launcher as Home.
+# Lived with for two days; every package below, Home and Wi-Fi held across three reboots and one power cut.
+# Nothing is re-enabled at boot on this firmware. Remote buttons, AirPlay and power-on: README.md.
+#
+# Second unit: TCL 43P7L, Czechia (EPREL model 43P7LX1; same G10_4K_GB_32BIT, STT2.230203.001 AS50, software
+# V8-R75PT01-LF1V558), on Ethernet, with the stock Google TV launcher kept as Home and no key helper. Applied on
+# 2026-12-05 in small batches with tools/disable.sh, HDMI 1 checked after each; one reboot check: all 35 packages
+# it disabled stayed off, Home stayed on launcherx and HDMI 1 still switched. It disabled every active line below
+# except setupwraith and launcherx (the last block, which needs a replacement launcher), plus the lines at the end
+# marked for it. README.md, "Second unit", has its remote buttons.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-43p7l/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-43p7l/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# ADB: Settings > System > Developer options, USB debugging plus the network debugging switch. Switch both
+# off again when you are done; tools/adb-closed.py <tv ip> must report the port closed.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx. Live TV / HDMI app: com.tcl.tv.
+# Keep (never disable): com.tcl.tv, com.tcl.tvinput, com.tcl.suspension (Input panel), com.tcl.dashboard,
+# com.tcl.autopair, com.tcl.systemserver, com.tcl.providers.config, com.android.tv.settings.
+# Kept on the first unit for AirPlay, Miracast and T-Cast: com.tcl.airplay2 + com.realtek.airplay2,
+# com.tcl.miracast, com.tcl.magiconnectfree. The second unit, which uses none of them, disabled com.tcl.airplay2,
+# com.tcl.miracast and com.tcl.magiconnectfree (com.realtek.airplay2 left alone), and Input and HDMI 1 still worked.
+# Never start com.tcl.factory.view (factory package).
+#
+# Order: install the launcher and confirm it is Home first (launcher/build-and-install.sh), then this list.
+# setupwraith owned the saved Wi-Fi network on this unit: forget and re-join the network in Settings before
+# the last block, or the TV drops off Wi-Fi and ADB.
+
+# Telemetry
+tv.samba.ssm.ui                        # Samba TV ACR viewing tracking
+com.tcl.logkit                         # log capture and upload
+com.google.android.feedback
+
+# TCL content, ads, silent installers
+com.tcl.waterfall.overseas             # TCL Channel feed
+com.tcl.channelplus                    # TCL Live FAST channels
+com.tcl.tv.tclhome_passive             # pushes TCL content to the home screen at boot
+com.tcl.partnercustomizer              # TCL tweaks to Google TV home rows; also the YouTube button's route
+com.tcl.interactive                    # TCL TIAS background service
+android.autoinstalls.config.google.gtvpai   # silently installs partner apps
+com.google.android.partnersetup        # partner attribution
+
+# Retail demo and preloads
+com.tcl.exhibit
+com.tcl.esticker
+com.tcl.ocean.instructions             # e-manual
+com.tcl.repairguide
+com.tcl.guard                          # TGuard "cleaner"
+
+# Features this unit did not use
+com.tcl.ui_mediaCenter                 # USB media player
+com.tcl.gamebar                        # game-mode overlay
+com.tcl.t_solo                         # Bluetooth "listen alone"
+
+# This set has these off; uncomment the ones you don't use.
+# ttvs is TCL BI analytics, the Samba frame server and Alexa core, but it ALSO holds the firmware updater
+# (SystemUpdateActivity) and downloads the Apple AirPlay key. Disabled before that download, AirPlay fails
+# with error 903; see README.md for the order that keeps AirPlay.
+#com.tcl.ttvs
+#com.netflix.ninja
+#com.netflix.tokenmanager
+#com.amazon.amazonvideo.livingroom      # Prime Video
+#com.google.android.tv.remote.service   # Assistant mic button and the phone remote
+
+# Only after the new launcher is installed and Home (see Order above).
+# Disabling setupwraith gives Home back but costs Chromecast/casting; keep it if you cast.
+com.google.android.tungsten.setupwraith
+com.google.android.apps.tv.launcherx
+
+# Also off on the second unit (stock Google TV Home kept); uncomment the ones you don't use
+# com.tcl.messagebox                   # TCL push messages and promos
+# com.tcl.usercenter                   # TCL account sign-in prompts
+# com.tcl.useragreement                # TCL end-user agreement screens, only needed during setup
+# com.tcl.smartalexa                   # Alexa
+# com.tcl.UpdatePeripheral             # TCL soundbar updater; re-enable to update one
+# com.tcl.airplay2                     # AirPlay (see Keep above)
+# com.tcl.miracast                     # Miracast screen mirroring
+# com.tcl.magiconnectfree              # T-Cast / MagiConnect phone mirroring
+# com.google.android.youtube.tvmusic   # YouTube Music
+# com.google.android.apps.mediashell   # Chromecast built-in
+# com.google.android.videos            # Google TV / Play Movies
+# com.google.android.play.games
+# com.google.android.marvin.talkback   # re-enable if you need the screen reader
+# com.android.printspooler
+# com.google.android.syncadapters.calendar

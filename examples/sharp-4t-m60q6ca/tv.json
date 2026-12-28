@@ -1,0 +1,6 @@
+{
+  "tv": "SHARP 4T-M60Q6CA (LCD_xxSUFOCB7CA, CVTM648, CVTE/MStar mooney), China",
+  "os": "Android 6.0",
+  "brand": "SHARP",
+  "notes": "FXC platform: ad delivery, usage-reporting and popup-push services plus AOSP screensavers, live wallpapers, printing, Exchange and the HTML viewer off; firmware updater listed commented out; `com.sharp.launcher3` kept: removing it left this set hanging at boot certification; `com.sharp.fxc.shortcut` and `com.mstar.tvsetting` kept for the remote's source button; the voice stack is grouped in the header and kept only so the remote's voice key still works -- the README says that is not a recommendation and how to test it off; reboot-checked and used daily for about ten days"
+}

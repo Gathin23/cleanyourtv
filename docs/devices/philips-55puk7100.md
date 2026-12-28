@@ -7,6 +7,9 @@ ends. The TV is a Turkish unit; the rear label reads `55PUK7100/12`, but the fir
 `49PUK7150/12` (JointSpace `/5/system` name, mDNS and Cast name), so the 49/55-inch 7100 and 7150 sets of 2015
 appear to share this `QV151E` software. The label is the model to trust.
 
+The [55PUS7150 report](philips-55pus7150.md) records observations from a second set on the same software,
+separately from this 55PUK7100/12 report.
+
 | Field | Observed value |
 |---|---|
 | Retail model | 55PUK7100/12 (rear label); the firmware reports `49PUK7150/12` |

@@ -87,7 +87,9 @@ elenco tiene. I percorsi sono quelli di Google TV; altre versioni di Android TV 
 - **Impostazioni → Privacy → Utilizzo e diagnostica** (Usage & diagnostics) spento, prima della pulizia. Su un
   Chromecast con Google TV 4K la pagina viene da setupwraith, che la maggior parte degli elenchi Google TV disattiva
   per il cambio di launcher, e su un
-  [Hisense 50A6H4](../../examples/hisense-smarttv-4k-ffm-android11/debloat.txt) dopo la pulizia non apriva nulla.
+  [Hisense 50A6H4](../../examples/hisense-smarttv-4k-ffm-android11/debloat.txt) dopo la pulizia non apriva nulla. Le
+  [note dello Xiaomi TV Box S 3ª gen](../../examples/xiaomi-mitv-afmu0/README.md#usage--diagnostics-after-the-debloat)
+  danno un ordine già testato per riattivarla in seguito.
 - **Impostazioni → Rete e Internet → Scansione sempre disponibile** (Scanning always available) spenta. Permette al
   servizio di posizione di Google e ad altre app di cercare reti Wi-Fi anche a Wi-Fi spento, quindi conta soprattutto
   per una TV collegata via Ethernet.

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Leia em: <a href="README.md">English</a> · <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · Português · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uz.md">Oʻzbekcha</a>
+  Leia em: <a href="README.md">English</a> · <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · Português · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · <a href="README.tr.md">Türkçe</a> · <a href="README.uz.md">Oʻzbekcha</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.th.md">ภาษาไทย</a> · <a href="README.bn.md">বাংলা</a> · <a href="README.hu.md">Magyar</a> · <a href="README.fa.md" lang="fa" dir="rtl">فارسی</a>
 </p>
 
 <p align="center">
@@ -137,7 +137,7 @@ Qualquer TV que execute **Android TV** ou **Google TV**.
 | Plataforma | O que funciona |
 |---|---|
 | **Android TV, Google TV** | A remoção dos aplicativos desnecessários e o launcher. |
-| **Fire TV** | Somente a parte de remoção dos aplicativos, pois o Fire OS não permite definir um launcher de terceiros como tela inicial. E, na Fire TV Box de 2015 (Fire OS 5), nem isso funciona: todas as operações `pm` são recusadas. |
+| **Fire TV** | A parte de remoção dos aplicativos, pois o Fire OS não permite definir um launcher de terceiros como tela inicial. Num Fire TV Stick 4K (AFTKM, Fire OS 8), o launcher ainda roda por cima da tela inicial da Amazon com `stock_home_redirect`: veja [a lista dele](examples/amazon-fire-tv-stick-4k-2023/debloat.txt). E, na Fire TV Box de 2015 (Fire OS 5), nem isso funciona: todas as operações `pm` são recusadas. |
 | **Alguns modelos TCL vendidos na China** | Não permitem instalar nenhum launcher; as listas desses modelos informam isso no cabeçalho. |
 | **Samsung (Tizen), LG (webOS), Roku, Vizio, Hisense VIDAA** | Não são compatíveis (não oferecem ADB). Em vez disso, desative o rastreamento: [cleanyour.tv/not-android](https://cleanyour.tv/not-android). Consulte [SHOWCASE.md](SHOWCASE.md#other-platforms-fire-tv-and-lg-webos) para ver quatro ports para webOS e [docs/devices/samsung-tizen.md](docs/devices/samsung-tizen.md) para saber o que uma TV Samsung de 2021 responde pelo Wi-Fi (sem ADB e, portanto, sem `pm disable-user`) caso esteja considerando um port para Tizen. |
 
@@ -202,7 +202,7 @@ tools/theme.sh themes/aurora                                 # aplica um tema; -
 | [`tools/flamechart.py`](tools/flamechart.py) | Gera um flame chart comparando os traces de antes e depois, útil em um pull request: uma faixa por thread em uma escala de tempo compartilhada, com o trabalho que a alteração busca modificar destacado em magenta e seu tempo total. Opcional, assim como as ferramentas de trace. [Guia](tools/flamechart.md). |
 | [`tools/screendiff.py`](tools/screendiff.py) | Compara uma captura de tela anterior e outra posterior, pixel por pixel, ignorando o relógio ou qualquer área que você queira mascarar. Também salva o par de imagens com o nome da sua rede Wi-Fi desfocado. Opcional, assim como as ferramentas de trace. [Guia](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Adiciona o calendário da temporada atual de F1 a um tema para o modo de fim de semana de corrida, usando a API gratuita Jolpica. |
-| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compila uma versão otimizada para distribuição (cerca de 572 KB), instala, define como tela inicial e reverte a alteração se o launcher não assumir essa função. |
+| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compila uma versão otimizada para distribuição (cerca de 609 KB), instala, define como tela inicial e reverte a alteração se o launcher não assumir essa função. |
 
 Os scripts nunca deixam a TV sem um aplicativo de tela inicial: eles só desativam um launcher original que
 reconhecem e ignoram esse aplicativo na lista até que outro launcher responda ao botão HOME. Suas próprias
@@ -273,7 +273,7 @@ por trás de cada recurso: [docs/privacy.md](docs/privacy.md) explica o motivo.
 
 ## O launcher
 
-Uma tela inicial nativa e leve para Android TV: **cerca de 572 KB**, feita em Java puro e projetada para TVs
+Uma tela inicial nativa e leve para Android TV: **cerca de 609 KB**, feita em Java puro e projetada para TVs
 com 1 GB de RAM. Sem blur, sem vídeo, sem permissão de rede e sem serviços em segundo plano. A **TV** precisa
 ter Android 8.0 (API 26) ou superior, conforme o `minSdk` em
 [`launcher/app/build.gradle`](launcher/app/build.gradle). O que ainda funciona em modelos mais antigos está
@@ -283,8 +283,8 @@ explicado em [Solução de problemas](docs/TROUBLESHOOTING.md).
 |---|---|
 | **Configuração** | Ordem do dock, aplicativos ocultos, aplicativo de TV ao vivo, de 4 a 7 blocos por linha e animações reduzidas. Tudo em [`config.xml`](launcher/app/src/main/res/values/config.xml). |
 | **Configurações na TV** | Mantenha OK pressionado em Configurações para abrir as configurações do launcher. Opcionalmente, `launcher_settings_button` faz com que um clique normal as abra diretamente; as configurações da TV continuam disponíveis na página de configurações e no bloco do aplicativo correspondente. |
-| **Temas** | Plano de fundo, papel de parede e layout definidos em um `config.json` enviado pelo Wi-Fi, sem recompilação. 28 temas estão incluídos em [`themes/`](themes/), incluindo o `default/` integrado. |
-| **31 idiomas** | Segue o idioma da TV, com layout totalmente espelhado da direita para a esquerda em hebraico. |
+| **36 idiomas** | Segue o idioma da TV, com layout totalmente espelhado da direita para a esquerda em hebraico. |
+| **Temas** | Plano de fundo, papel de parede e layout definidos em um `config.json` enviado pelo Wi-Fi, sem recompilação. 37 temas estão incluídos em [`themes/`](themes/), incluindo o `default/` integrado. |
 | **Biblioteca de aplicativos** | Opcional: permite navegar por todos os aplicativos instalados e adicionar ou remover atalhos da tela inicial. Consulte [o guia da biblioteca de aplicativos](docs/app-library.md). |
 | **Menu dos blocos** | Ativado por padrão (`tile_menu`): mantenha OK pressionado em um bloco para acessar Mover, Remover da tela inicial e Informações do app. Se estiver desativado, manter OK pressionado abre Informações do app. |
 | **Cartões de módulos** | Qualquer aplicativo de TV pode oferecer seu próprio bloco; você aprova cada um apenas uma vez. Consulte [`docs/modules.md`](docs/modules.md). |
@@ -364,10 +364,10 @@ aplicativo mostra primeiro um plano, apenas desativa aplicativos e permite resta
 
 | Aplicativo | Para | Desenvolvido por |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Celular Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows e Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Celular Android | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Celular Android | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Celular Android, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac e Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Esses aplicativos são projetos independentes, sem vínculo ou endosso do CleanYourTV ou de seu mantenedor.
 Cada um é fornecido no estado em que se encontra, sob sua própria licença. Relate problemas nos respectivos
@@ -503,9 +503,9 @@ quatro dias. Até o dia 19, o repositório se chamava tv-vibehack; os links anti
 
 Duas semanas depois, o projeto era o repositório em alta nº 1 no GitHub na semana de 19 a 25 de outubro,
 com mais de 46 mil estrelas e 5,7 mil forks, além de 1,4 milhão de visualizações e 260 mil clones em 14 dias.
-As listas agora abrangem 457 modelos de TV de 122 marcas. A repercussão: 412 artigos em 54 países e
-229 vídeos no YouTube e no Bilibili, todos relacionados em [docs/PRESS.md](docs/PRESS.md)
-(dados de 31 de outubro de 2026).
+Em 20 de novembro, eram 59 mil estrelas e 7,8 mil forks. As listas agora abrangem 565 modelos de TV de 153 marcas. A repercussão: 622 artigos em 59 países e
+944 vídeos no YouTube e no Bilibili, todos relacionados em [docs/PRESS.md](docs/PRESS.md)
+(dados de 26 de dezembro de 2026).
 
 ## Como contribuir
 
@@ -518,7 +518,7 @@ as mesmas regras para ele.
 |---|---|
 | **Lista de remoção da sua TV** | É a contribuição mais útil: a próxima pessoa com esse modelo não precisará fazer a etapa de identificação. |
 | **Launcher e prompt** | Melhorias no launcher e ajustes para deixar o prompt mais claro também são bem-vindos. |
-| **Criou algo com base no projeto?** | Um launcher, port ou tema: adicione-o ao [SHOWCASE.md](SHOWCASE.md), que já reúne duzentos e vinte e oito projetos organizados em telas iniciais, forks, complementos, ferramentas e outras plataformas, além de um índice por marca de TV. |
+| **Criou algo com base no projeto?** | Um launcher, port ou tema: adicione-o ao [SHOWCASE.md](SHOWCASE.md), que já reúne trezentos e vinte e dois projetos organizados em telas iniciais, forks, complementos, ferramentas e outras plataformas, além de um índice por marca de TV. |
 
 As pessoas cujo trabalho faz parte deste repositório:
 

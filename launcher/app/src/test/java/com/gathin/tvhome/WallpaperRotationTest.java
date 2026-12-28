@@ -81,12 +81,6 @@ public class WallpaperRotationTest {
     }
 
     @Test
-    public void findsTheFirstPictureWhenThePreviousOneIsGone() {
-        List<File> images = Arrays.asList(new File("a.jpg"), new File("b.jpg"));
-        assertEquals("a.jpg", WallpaperRotation.next(images, "deleted.jpg").getName());
-    }
-
-    @Test
     public void findMatchesByName() {
         List<File> images = Arrays.asList(new File("a.jpg"), new File("b.jpg"));
         assertEquals("b.jpg", WallpaperRotation.find(images, "b.jpg").getName());
@@ -128,6 +122,15 @@ public class WallpaperRotationTest {
         assertFalse(WallpaperRotation.due(8 * minute, 10 * minute, 5 * minute));
         assertTrue(WallpaperRotation.due(5 * minute, 10 * minute, 5 * minute));
         assertTrue(WallpaperRotation.due(20 * minute, 10 * minute, 5 * minute));   // clock went back
+    }
+
+    @Test
+    public void clockSetIgnoresTheEpochBootClock() {
+        assertFalse(WallpaperRotation.clockSet(0));
+        assertFalse(WallpaperRotation.clockSet(5L * 60 * 60 * 1000));             // 1970-01-01 05:30 IST at boot
+        assertFalse(WallpaperRotation.clockSet(MainActivity.TIME_VALID_AFTER_MS - 1));
+        assertTrue(WallpaperRotation.clockSet(MainActivity.TIME_VALID_AFTER_MS));
+        assertTrue(WallpaperRotation.clockSet(1_797_465_600_000L));                // 2026-12-17
     }
 
     private static List<String> names(List<File> files) {

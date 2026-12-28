@@ -107,6 +107,90 @@ wired Ethernet, lived with for six days. The details are at the end of `debloat.
   disabled with `pm disable-user --user 10`, which `tools/disable.sh` and `restore.sh` do not cover.
 - **Memory**: about 920 to 960 MB available with the launcher, a Home Assistant add-on and YouTube running.
 
+## Fourth set: 65OLED818/12
+
+A Philips 65OLED818/12 (OLED, Italy) reports the same model, board and build. On Wi-Fi with no tuner in use.
+Debloated on 2026-11-24 in four batches with a screenshot after each and two reboots; not yet lived with for days.
+The end of `debloat.txt` lists what differed.
+
+- **Home as on the third set**: the saved Wi-Fi network belonged to setupwraith, so it and launcherx stayed
+  enabled. The launcher went on with
+  `TV_HOST=<tv ip> STOCK_LAUNCHER=none HOME_KEY_SERVICE=1 launcher/build-and-install.sh`, with
+  `home_long_press_home` true and `stock_home_redirect` set to `com.google.android.apps.tv.launcherx` in
+  `launcher/app/src/main/res/values/config.xml`. At boot launcherx comes up for a moment and hands over to this
+  launcher. The owner pressed every remote button (Home short and held, gear, Apps, YouTube, Prime Video,
+  Source, mic) and all worked; a held volume key moves one step, as on the other sets.
+- **Home at every power-on**: Philips comes back to the last source. With `power_on_home_always` true and
+  `HOME_KEY_SERVICE=1`, HDMI 2 followed by sleep and wake came back to this launcher.
+- **DVB tuner input**: `pm disable-user` took it without `TVINPUT_ALLOW`, and the firmware enabled it again at
+  every boot. The retail demo was skipped by `tools/disable.sh`'s input-driver check, as on the third set.
+- **Inputs**: HDMI 1 to 4, Component and Composite listed in the launcher's Inputs menu after both reboots.
+
+## Fifth set: 55OLED849/12
+
+A Philips 55OLED849/12 (OLED, France) reports itself as Philips Google TV TA5, with the same board and build
+(`UKN2.241117.001/3000669`, patch 2026-07-05). On Wi-Fi, with broadcast TV watched through the tuner. Debloated
+on 2026-12-01 in six batches with a screenshot after each and two cold reboots; not yet lived with for days. The
+end of `debloat.txt` lists what differed.
+
+- **Wi-Fi owned by the system**: `dumpsys wifi | grep -o 'cname=[^ ]*'` showed only `android.uid.system:1000`, so
+  setupwraith went off on its own first, while launcherx was still Home, and `launcher/build-and-install.sh` then
+  took Home and disabled launcherx. No network had to be forgotten. Chromecast was off by choice.
+- **No key helper**: the launcher went on without `HOME_KEY_SERVICE`, so a held volume key still ramps. The owner
+  pressed Home, Source, the app buttons and a held volume key on the real remote, and all worked.
+- **Power-on**: after a cold reboot the TV went from FallbackHome to this launcher in about 6 s and did not open
+  Live TV by itself. From standby it comes back to the last source, Live TV included; the owner kept that, so
+  `power_on_home_always` stays off.
+- **Launcher config**, in `launcher/app/src/main/res/values/config.xml`: `live_tv_package` `org.droidtv.playtv`,
+  also the first of four dock slots, and `hidden_apps` `org.droidtv.demome`, `org.droidtv.eum` and
+  `com.omni.ssutv.eu` (`/product/app/SSUTV`, purpose not checked; hidden only, still enabled).
+  `org.droidtv.channels` shows as a "Guide TV" tile. The Inputs menu listed HDMI 1 to 4, Component, Composite and
+  Live TV, and Live TV opened from the dock.
+- **Screensaver**: dreamx went off after `settings put secure screensaver_components com.gathin.tvhome/.ClockDream`,
+  as on the third set.
+- **Second profile**: a second Google TV profile (Android user 10) exists on this set and was left as it was.
+- **Closing ADB**: Wireless debugging was on as well as USB debugging. It turned itself off at the first reboot,
+  and `tools/adb-closed.py <tv ip> <port>` reported its old port closed. USB debugging off, authorisations revoked
+  and a restart from Settings left port 5555 refused (`tools/adb-closed.py <tv ip>`).
+
+## Seventh set: 65OLED718/12
+
+A Philips 65OLED718/12 (OLED, Spain) reports the same model, board and build (`UKN2.241117.001/3000518`, security
+patch 2026-01-05, Philips SW TPM231WW_R.201.100.228.212). On Wi-Fi, no tuner in use, a console on HDMI 2.
+Debloated on 2026-12-16 in five batches with a screenshot after each and several cold reboots; every package
+stayed disabled each time. Not yet lived with for days. The end of `debloat.txt` lists what differed.
+
+- **Home as on the third, fourth and sixth sets**: Chromecast was kept, so setupwraith and launcherx stayed
+  enabled (four of the saved Wi-Fi networks belonged to setupwraith, the one in use to `android.uid.system`).
+  The launcher went on with `STOCK_LAUNCHER=none HOME_KEY_SERVICE=1`, `home_long_press_home` true,
+  `stock_home_redirect` set to launcherx and `volume_pauses_filter` true. The owner pressed every remote button
+  and all worked.
+- **Two Google TV profiles are one Android user here**: picking the second profile in launcherx's chooser logs
+  `Switch Account` and `am get-current-user` stays 0, so the list and the launcher apply to both profiles alike;
+  only the Google account changes. The separate Android user 10 (type `com.android.tv.profile`, about 73 system
+  packages) is not a profile anyone picks, and was left alone. After a profile is picked, launcherx brings its
+  home up a few seconds after its own chooser window, which the key helper's deep-link exception (meant for
+  Assistant results) took as opened on purpose, so Google TV stayed on screen instead of being sent back to
+  this launcher. Reported to the maintainer as an issue rather than changed here.
+- **Chromecast vanished from phones the same day, and it was not the list**: the owner's Google account was in
+  the Google Play services beta, and beta 26.50.31, installed by itself that morning, had no Cast module for TV
+  (`Unknown dynamite feature cast_tv_dynamite`). The receiver stopped at `Attempting to connect to CastAuth
+  gmscore module...` and never opened 8008/8009. With every package of the list enabled again, without the key
+  helper and without Private DNS it failed the same way. Leaving the beta and Play Store > Google Play services >
+  Uninstall (updates only, back to 25.22.34) brought Cast back, and it stayed up with the whole list applied
+  again. The entry is in `docs/TROUBLESHOOTING.md`.
+- **Do not force-stop or clear the Cast receiver while looking**: on this set both left
+  `com.google.android.apps.mediashell` stopped (`stopped=true`), and a stopped package gets no boot broadcast,
+  so it did not come back even after a reboot. Opening its settings screen once
+  (`am start -n com.google.android.apps.mediashell/.settings.CastSettingsActivity`) cleared that.
+- **Philips extras**: `org.droidtv.m7opapp` went off without `TVINPUT_ALLOW`; `org.droidtv.demome` was skipped
+  by `tools/disable.sh`'s input-driver check, as on the other sets. The Aurora ambient screen was hidden with
+  `hidden_apps` rather than disabled (the 50PUS8517 notes say xtv retries it forever when it is off). Philips
+  Moments (phone photos by QR code or PIN) was disabled, and nothing retried it in 30 s of log.
+- **Screensaver**: set to `com.gathin.tvhome/.ClockDream` before dreamx went off, as on the third set.
+- **Closing ADB**: no Wireless debugging on this set. Port 5555 kept answering until the USB debugging toggle
+  really stayed off; after that and a restart from Settings, `tools/adb-closed.py` reported it refused.
+
 ## Re-enable an app
 
 On the TV: Settings > Apps > See all apps > Show system apps (or "Disabled apps"), pick the app, Enable.

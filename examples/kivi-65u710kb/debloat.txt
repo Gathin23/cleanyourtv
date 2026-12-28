@@ -1,0 +1,118 @@
+# KIVI 65U710KB (sold as "KIVI 4K Android TV", built by MTC, codename bangbae, MediaTek m7322),
+# Android TV 11 (API 30), firmware RTO8.260427.001, security patch 2025-11-01, 1.3 GB RAM.
+# Fingerprint: KIVI/MTCMSD6886EU_KIVI/bangbae:11/RTO8.260427.001/15299243:user/release-keys
+# One unit, debloated over ADB on 2026-10-26 and checked through weeks of use; the packages the
+# 43-inch list advises keeping were then rechecked from the couch with this set's own KIVI RC20 remote.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/kivi-65u710kb/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/kivi-65u710kb/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.tvlauncher (classic Android TV, not Google TV launcherx).
+# Live TV: com.mediatek.wwtv.tvcenter. TV inputs: com.mediatek.tvinput and com.mediatek.tv.service.
+# This unit is on Ethernet; on a Wi-Fi set disable.sh keeps setupwraith if it owns the saved network.
+#
+# KEEP, even though the names look like bloat:
+# - com.mediatek.tvinput, com.mediatek.tv.service, com.mediatek.wwtv.tvcenter: HDMI, tuner, Live TV.
+# - com.google.android.katniss (Assistant) and com.google.android.tv.remote.service (remote mic).
+# - com.google.android.apps.mediashell (Chromecast), com.android.bluetooth, com.airoha.btd,
+#   com.google.android.inputmethod.latin (on-screen keyboard), GMS/GSF, com.google.android.webview,
+#   com.android.location.fused (the replacement launcher reads the Wi-Fi name through it).
+# - com.android.documentsui, com.android.externalstorage, com.android.providers.media: file pickers
+#   and USB drives (Kodi reads external storage through them).
+# - com.mstar.android.tv.disclaimercustomization: the boot-time vendor notice.
+# - No separate firmware-update package on this build; the updater stays enabled.
+#
+# NOTES from this TV:
+# - The remote's Netflix key is not disarmed by disabling com.netflix.ninja. A receiver inside
+#   com.mediatek.tv.service starts com.netflix.action.NETFLIX_KEY_START without a try/catch, so
+#   pressing the key with Netflix off crashes the TV service; the picture and sound sliders then
+#   only write Settings.Global until a reboot. There is no shell way to disable that receiver;
+#   details in docs/devices/kivi-65u710kb.md. This list keeps Netflix on for that reason.
+# - Same fingerprint and build as examples/kivi-43u740nb (43U740NB), the conservative list for this
+#   firmware. It keeps fusion.android.tv.demo, the partner customizer, testpq, mtc.factory,
+#   factorymenu.ui and the setup wizard for the Input key, Bluetooth pairing and picture settings.
+#   Those six were off on this set for weeks, and with the KIVI RC20 remote the Input key, a
+#   Bluetooth remote after a full power cycle, picture settings after a reboot and a USB stick all
+#   still worked, so they are disabled below. The 43-inch set ships a different remote, so its
+#   keep-advice is about that remote, not this one. Uncomment a line if your set needs it.
+# - The Hitachi 65QLEDSM20 uses the same bangbae board and keeps fusion.android.tv.demo and testpq,
+#   like the 43-inch list; neither was needed here.
+# - The last group is optional: certificate installation, captive-portal Wi-Fi sign-in, the calendar
+#   provider and the secure element are unused on this set, and safe to comment back out.
+# - com.google.android.marvin.talkback was already disabled at the factory; comment it out if
+#   anyone needs the screen reader.
+
+# --- telemetry, ACR, ads, recommendation rows -------------------------------
+tv.anoki.acr.controller                 # Anoki automatic content recognition
+com.cltv.fast                           # Anoki FAST channels: ad-supported TV input with promos
+com.google.android.feedback
+com.google.android.partnersetup
+com.google.android.tvrecommendations    # recommendation rows on the stock home
+com.google.android.backdrop             # Ambient screensaver, replaced by the launcher's Clock
+
+# --- first-run wizards (this unit is on Ethernet) ---------------------------
+com.google.android.onetimeinitializer
+com.google.android.tungsten.setupwraith # its RecoveryActivity otherwise takes Home
+
+# --- off on this set, kept by the 43-inch list (checked, see the notes) -----
+# The 43U740NB list on the same build keeps these for the Input key, Bluetooth pairing and picture
+# settings. They were off here for weeks and every check passed with this set's KIVI RC20 remote,
+# so they are disabled below.
+com.mediatek.testpq                   # applies picture settings at boot
+com.mediatek.mtc.factory              # GLOBAL_BUTTON and USB attach receivers; never launch it
+mediatek.factorymenu.ui               # factory menu; never launch it
+com.mediatek.wwtv.setupwizard         # Bluetooth remote pairing
+com.google.android.leanbacklauncher.partnercustomizer  # tvlauncher.widget provider
+fusion.android.tv.demo                 # Input key and Bluetooth remote pairing
+
+# --- Android housekeeping stubs and leftovers -------------------------------
+com.android.cts.priv.ctsshim
+com.android.cts.ctsshim
+com.android.dynsystem
+com.android.localtransport
+com.android.statementservice
+com.android.backupconfirm
+com.android.sharedstoragebackup
+com.android.wallpaperbackup
+com.android.pacprocessor
+com.android.proxyhandler
+com.android.printspooler
+com.android.dreams.basic
+com.android.htmlviewer
+com.android.settings.intelligence
+com.android.soundpicker
+com.android.vpndialogs
+com.android.hotspot2.osulogin
+com.android.companiondevicemanager
+com.google.android.sss.authbridge
+com.google.android.boot.appsplashscreen
+com.google.android.tv.frameworkpackagestubs
+com.google.android.syncadapters.calendar
+
+# --- replaced by com.gathin.tvhome ------------------------------------------
+# The install script disables the stock launcher itself once the replacement owns Home;
+# disable.sh's Home guard leaves this line on until then.
+com.google.android.tvlauncher
+
+# --- kept on shared lists, off by owner choice on this set ------------------
+# com.android.vending                   # Play Store: shared lists keep it; uncomment to remove it
+# com.netflix.ninja                     # kept: this set's Netflix key crashes com.mediatek.tv.service
+#                                       # while Netflix is disabled, see the Netflix-key note above
+
+# --- requested by the owner (not used on this TV) ---------------------------
+com.google.android.youtube.tv
+com.google.android.youtube.tvmusic
+com.amazon.amazonvideo.livingroom
+com.google.android.play.games
+com.mediatek.wwtv.mediaplayer           # built-in USB player; Kodi reads the stick instead
+
+# --- disabled here while testing, not needed day to day ---------------------
+com.android.certinstaller               # installs user certificates for Wi-Fi/VPN; unused here
+com.android.captiveportallogin          # hotel/captive-portal Wi-Fi sign-in; keep it on if you use one
+com.android.providers.calendar          # data-only; see the note above
+com.android.se                          # secure element (NFC/eSIM); this set has neither
+android.autoinstalls.config.JVC         # partner auto-installs; this firmware shares the JVC family
+
+# --- already disabled from the factory --------------------------------------
+com.google.android.marvin.talkback      # screen reader; comment out if anyone needs it

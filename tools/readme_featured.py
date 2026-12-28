@@ -1,6 +1,6 @@
 """Renders the Featured in panel (docs/featured.png), the middle part of the README card.
 
-Update LOGOS / MORE, then: python3 tools/readme_featured.py Fredoka.ttf docs/featured.png
+Update LOGOS / MORE, then: tools/venv/bin/python -I tools/readme_featured.py Fredoka.ttf docs/featured.png
 and rebuild the card with tools/readme_card.py. Logos come from docs/press/, at names relative to the
 repository root, so run it from there. Fredoka is the variable TTF from Google Fonts, and its file is not
 in this repo: pass the path of the copy you downloaded.
@@ -8,9 +8,19 @@ in this repo: pass the path of the copy you downloaded.
 import os
 import sys
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import picture_file  # noqa: E402  the staged write the wallpaper scripts use
+
 USAGE = ("usage: readme_featured.py <font.ttf> <out.png>\n"
          "  Fredoka, the variable TTF from Google Fonts, is not in this repo: download it and pass the\n"
          "  path of the file you saved.")
+
+# A reader asking what the script does, answered the way the rest of tools/ answers it (tv.py, privacy.py,
+# blocky_wallpapers.py): this file's own note on stdout and 0. Without this branch the word was read as the
+# font - the usage line went to stderr and the run returned 1, the status this file gives a run that wrote
+# nothing - so `tools/readme_featured.py --help | less` showed nothing, and `--help && ...` looked like a
+# failed run.
+HELP = ("-h", "--help")
 
 
 def font_and_out(argv):
@@ -20,12 +30,23 @@ def font_and_out(argv):
     the first thing that fails here, and Pillow's `OSError: cannot open resource` names neither the file
     it wanted nor where to get it.
     """
+    if any(word in HELP for word in argv[1:]):
+        print((__doc__ or USAGE).strip())
+        sys.exit(0)
     if len(argv) != 3:
         sys.exit(USAGE)
     font, out = argv[1], argv[2]
     if not os.path.isfile(font):
         sys.exit(f"cannot open the font at {font}: Fredoka, the variable TTF from Google Fonts, is not in\n"
                  "this repo, so pass the path of the copy you downloaded")
+    # A picture suffix can still name the supplied font through a symbolic or hard link.
+    try:
+        if os.path.samefile(out, font):
+            sys.exit(f"cannot write {out}: it is the same file as input font {font}. Nothing was written.")
+    except FileNotFoundError:
+        pass  # A distinct output that does not exist yet is fine.
+    except OSError as error:
+        sys.exit(f"cannot compare output {out} with input font {font}: {error}. Nothing was written.")
     return font, out
 
 
@@ -71,9 +92,9 @@ OUT_PROBLEM = out_problem(OUT)
 if OUT_PROBLEM:
     sys.exit(f"{OUT_PROBLEM}. Nothing was written.")
 
-LOGOS = ["techcrunch", "techradar", "tomsguide", "mashable", "androidauthority", "xda", "flatpanelshd", "itsfoss",
-         "phandroid", "gigazine", "xataka", "winfuture", "frandroid", "macitynet", "techaeris", "techpp"]
-MORE = "+396 more  ·  412 articles from 54 countries"
+LOGOS = ["bloomberg", "techcrunch", "techradar", "tomsguide", "mashable", "androidauthority", "xda", "flatpanelshd", "itsfoss",
+         "phandroid", "gigazine", "xataka", "winfuture", "frandroid", "macitynet", "techaeris"]
+MORE = "+606 more  ·  622 articles from 59 countries"
 
 
 def logo_problem():
@@ -161,8 +182,10 @@ ax, ay = x0 + w - 26, ty + 22  # arrow: Fredoka has no U+2192
 d.line([(ax - 12, ay), (ax + 12, ay)], fill="#cfffcf", width=4)
 d.line([(ax + 2, ay - 10), (ax + 13, ay), (ax + 2, ay + 10)], fill="#cfffcf", width=4, joint="curve")
 try:
-    img.convert("RGB").save(OUT, optimize=True)
+    picture_file.save(img.convert("RGB"), OUT, optimize=True)
 except (OSError, ValueError) as error:
-    # The read-only folder or the full disk, or an extension Pillow does not know (`.txt`): found at the
-    # write, after the drawing. Name the file and say that no picture came of the run.
+    # The read-only file, the full disk or an extension Pillow does not know (`.txt`) is found at the
+    # write, after the drawing: the picture is encoded beside the file and renamed into place first, so
+    # the docs/featured.png that was there is intact, and this line is true - the old img.save() opened the
+    # destination before encoding and left it cut short.
     sys.exit(f"cannot write {OUT}: {error}. Nothing was written.")

@@ -6,7 +6,7 @@ launcher as Home. Tested on 21 October 2026.
 
 | File | What it is |
 |---|---|
-| `debloat.txt` | The 9 packages that were disabled, grouped and commented, with what to keep and why (`build-and-install.sh` disables the stock launcher on top) |
+| `debloat.txt` | The 10 packages that were disabled, grouped and commented, with what to keep and why (`build-and-install.sh` disables the stock launcher on top) |
 | `config.json` | Dock order and hidden tiles; push it with `tools/theme.sh` |
 
 All commands run from the repo root, with the projector's IP in `TV_HOST`.
@@ -66,7 +66,7 @@ TV_HOST=<projector-ip> tools/tv.py 'settings delete secure tv_input_custom_label
 
 `tools/restore.sh` leaves the new launcher installed, as it does for every list; take it off from the
 projector's Settings → Apps if you want it gone. A list folder ships no script of its own: the folders
-that carried one were trimmed to the shared tools ([#1717](https://github.com/Gathin23/cleanyourtv/pull/1717)).
+that carried one were trimmed to the shared tools ([#1717](https://github.com/Gathin23/cleanyourtv/issues/1717)).
 
 ## Change the dock or the wallpaper
 

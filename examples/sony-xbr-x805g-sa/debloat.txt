@@ -63,7 +63,7 @@ com.qterics.da.product                         # Qterics device agent
 com.sony.dtv.sonybugreportsys
 com.google.android.tv.bugreportsender
 com.google.android.feedback
-com.mediatek.agent                             # MediaTek telemetry agent (not mtktvapi / panel)
+# com.mediatek.agent                           # Keep enabled: syncs Android time zone to MediaTek TV stack; disabling leaves Live TV banner clock on UTC (#5208)
 com.mediatek.dmagent
 com.sony.dtv.sonyloglevelsettingsys
 com.sony.dtv.sonyloglevelsettingvnd

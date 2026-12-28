@@ -22,13 +22,13 @@ moved the intro, the card's alt text and the card source left the four pages tel
 number in the picture and another in the story section two screens below it. The clause is read here too, in
 the order every translation writes it (article total, countries, videos), so the page and the list cannot disagree.
 
-The sentence just before it carries a second pair of numbers - the tree's own totals, "The lists now cover
-380 TV models from 101 brands" - which the card's alt text states as well ("387 TV models · 103 brands ·").
-tools/gen_tables.py rewrites the alt text and every table from examples/*/tv.json, so a maintainer
-regenerating them gets the new totals there and not in this sentence: main spent a round with 387 in the
-picture and 380 in the story below it, and nothing noticed. The pair is read here and held to the alt text
-beside it, which is where a regeneration lands - a contributor adding a list folder touches neither, so
-their PR stays green.
+The sentence just before it carries a second pair of numbers - the tree's own totals, the model count first
+and the brand count second - which the card's alt text states as well. Neither is written down here: they
+move with examples/*/tv.json, and main spent a round with one pair in the picture and the pair from before it
+in the story below, and nothing noticed. tools/gen_tables.py rewrites the alt text and every table from
+examples/*/tv.json, so a maintainer regenerating them gets the new totals there and not in this sentence: the
+pair is read here and held to the alt text beside it, which is where a regeneration lands - a contributor
+adding a list folder touches neither, so their PR stays green.
 
 One front page writes that paragraph without the picture: README.pt-BR.md has no docs/card.jpg, so the pages
 above - which come from the card - never reach it, and it sat at the 420 models and 108 brands README.md
@@ -36,11 +36,18 @@ stated when the translation landed while the card had moved on. Its coverage cla
 "inclui" rather than a colon, the one shape every other page uses, so the reader found nothing to cut the
 three numbers out of. Both are read here now, against README.md's alt text and docs/PRESS.md.
 
-README.he.md, added with the Hebrew translation (4af8a7ee), is the second page of that kind: a story
+README.he.md, added with the Hebrew translation (4af8a7ee), was the second page of that kind: a story
 section with the totals sentence and the coverage clause, and no card, so neither the alt-text walk nor the
 pt-BR name reached it. All five numbers it states - the tree's two totals and the press three - could go
-stale with the suite green. The pages are found by their paragraph now, so this page and any translation
-that copies the story are read without a name being added here.
+stale with the suite green. The pages are found by their paragraph now, so this page, README.uz.md (the
+third, which arrived with the Uzbek translation) and any translation that copies the story are read
+without a name being added here.
+
+One article listed twice under two of an outlet's own addresses was outside every check above: the rows
+were compared by their URL, and Showmetech's piece sat in the Brazil section as its old slug - which answers
+with a redirect to the other - and as the permalink that slug redirects to, so the list counted one article
+twice in every total. The outlet and the headline are the two things those rows cannot differ in, and they
+are read together now.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
@@ -76,14 +83,15 @@ VIDEO_LINK = re.compile(r"\((https?://[^)\s]*(?:youtube\.com|bilibili\.com)/[^)\
 CARD_ALT = re.compile(r'src="docs/card(?:-halloween)?\.jpg"[^>]*?alt="([^"]*)"')
 # The front pages that show the card and repeat its numbers in the story section today.
 STORY_PAGES = ("README.md", "README.de.md", "README.nl.md", "README.uk.md", "README.tr.md")
-# Two front pages carry the story paragraph without the card: README.pt-BR.md and README.he.md have
-# no docs/card.jpg, so card_alt_texts() never reaches them and none of the checks above read the
-# numbers they write. README.pt-BR.md said the totals README.md had when the translation landed (420
-# models, 108 brands) and its coverage clause opened with "inclui" rather than a colon, so
-# coverage_numbers() cut nothing out of it either; README.he.md was read by nothing at all, and a
-# stale pair there left every test green. A page is found by its paragraph, not added here by hand:
-# see story_pages().
-STORY_WITHOUT_CARD = ("README.he.md", "README.pt-BR.md")
+# Front pages that carry the story paragraph without the card: README.pt-BR.md, README.he.md and
+# README.uz.md have no docs/card.jpg, so card_alt_texts() never reaches them and none of the checks
+# above read the numbers they write. README.pt-BR.md said the totals README.md had when the
+# translation landed (420 models, 108 brands) and its coverage clause opened with "inclui" rather than
+# a colon, so coverage_numbers() cut nothing out of it either; README.he.md was read by nothing at all,
+# and a stale pair there left every test green. A page is found by its paragraph, not added here by
+# hand: see story_pages(). This tuple is the floor, the pages a copy of the story is expected to
+# keep - the walk below judges every page it finds, named here or not.
+STORY_WITHOUT_CARD = ("README.he.md", "README.pt-BR.md", "README.uz.md")
 # The story paragraph's closing sentence, which repeats the three numbers in prose: "The coverage: 351
 # articles from 46 countries and 229 videos on YouTube and Bilibili, all in [docs/PRESS.md](docs/PRESS.md)".
 # Every translation writes its own words around the numbers but keeps them in that order, so they are read
@@ -91,7 +99,7 @@ STORY_WITHOUT_CARD = ("README.he.md", "README.pt-BR.md")
 # rewording, quietly falls out of.
 PRESS_LINK = re.compile(r"\[docs/PRESS\.md\]\(docs/PRESS\.md\)")
 NUMBER = re.compile(r"\d[\d.,]*")
-# The same paragraph's other sentence, "The lists now cover 380 TV models from 101 brands": the totals
+# The same paragraph's other sentence, "The lists now cover <n> TV models from <m> brands": the totals
 # examples/*/tv.json adds up to, which the card states too. A sentence ends where a period, "!" or "?" is
 # followed by space, so the counts written with a separator ("46.000 sterren", "5.700 forks", "1.4M
 # views") stay inside their sentence rather than being split off into a shorter one.
@@ -170,9 +178,12 @@ def coverage_numbers(text):
 def card_totals(alt):
     """(TV models, brands) the card's alt text states, in the order gen_tables.py writes them.
 
-    The alt text reads "387 TV models · 103 brands · 31 languages · 572 KB launcher" in each page's own
-    words, and tools/gen_tables.py's counts() rewrites those numbers in place from examples/*/tv.json, so
-    the first two integers are the tree's totals wherever the words around them were translated.
+    The alt text is a run of numbers in each page's own words - the models, then the brands, then the
+    languages and the launcher's size - and tools/gen_tables.py's counts() rewrites those numbers in place
+    from examples/*/tv.json, so the first two integers are the tree's totals wherever the words around
+    them were translated. The four are not written down here: this paragraph went on naming 387 models,
+    103 brands, 31 languages and a 575 KB launcher while the card had moved to 542, 148, 36 and 609 KB,
+    and the reader below only ever returns the first two.
     """
     numbers = [int(number.replace(",", "").replace(".", "")) for number in NUMBER.findall(alt)]
     return tuple(numbers[:2])
@@ -181,7 +192,7 @@ def card_totals(alt):
 def catalogue_numbers(text):
     """(TV models, brands) the story sentence before the coverage clause states, or None without the paragraph.
 
-    That sentence - "The lists now cover 380 TV models from 101 brands" - is the page's own copy of the
+    That sentence - "The lists now cover <n> TV models from <m> brands" - is the page's own copy of the
     totals its card states, and every translation writes the model count first and the brand count second.
     Only the last sentence before the coverage colon is read: the numbers above it are the repository's
     46K stars, 5.7K forks, 1.4M views and 260K clones, which are not the tree's totals. A tuple of any
@@ -440,6 +451,31 @@ class PressCountsTest(unittest.TestCase):
             for url in LINK.findall("\n".join(rows)):
                 self.assertNotIn(url, seen, f"{url} is in both {seen.get(url)} and {name}")
                 seen[url] = name
+
+    def test_one_outlet_does_not_carry_the_same_headline_twice(self):
+        # The check above reads one address per row, so it cannot see one article filed under two of an
+        # outlet's own addresses: Showmetech's piece sat in the Brazil section twice, as
+        # ia-remover-anuncios-... (which now answers with a redirect to the other) and as
+        # tv-vibecoding-..., the address the first one's canonical names - two rows, one article, and
+        # every total on the front pages one too high. docs/workflows/press.md step 1 says a link that
+        # redirects goes in the row that is already there; the outlet and the headline are what the two
+        # rows keep in common, so they are what this reads.
+        headline = re.compile(r"\[([^\]]+)\]")
+        seen = {}
+        for name, rows in self.sections:
+            for row in rows:
+                cells = [c.strip() for c in row.strip().strip("|").split("|")]
+                if len(cells) < 2:
+                    continue
+                found = headline.search(cells[1])
+                key = (cells[0], found.group(1) if found else cells[1])
+                before = seen.get(key)
+                with self.subTest(section=name, outlet=cells[0]):
+                    self.assertIsNone(before, f"{cells[0]} carries the same headline twice, in "
+                                              f"{before[0] if before else ''} and {name}: one article, "
+                                              "one row, with the address it redirects to in the row "
+                                              "that is already there")
+                seen[key] = (name, LINK.findall(row))
 
 
 class PressVideosTest(unittest.TestCase):

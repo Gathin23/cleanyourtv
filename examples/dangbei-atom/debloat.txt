@@ -1,0 +1,108 @@
+# Dangbei Atom laser projector (model DBOD02, product Dangbei_DBOD02, device himalaya, SDMC-built, MediaTek m7332),
+# 2 GB RAM (1.7 GB visible), Google TV, Android 11 (SDK 30), firmware RTM8.240401.011 (11688178), security patch 2024-04-01.
+# Fingerprint: Dangbei/Dangbei_DBOD02/himalaya:11/RTM8.240401.011/11688178:user/release-keys
+#
+# Apply:   TV_HOST=<projector ip> tools/disable.sh examples/dangbei-atom/debloat.txt
+# Undo:    TV_HOST=<projector ip> tools/restore.sh examples/dangbei-atom/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx. HOME claimants on stock: launcherx,
+# com.google.android.tungsten.setupwraith/.RecoveryActivity and com.android.tv.settings/.system.FallbackHome.
+# No tuner: leave live_tv_package empty (config.json). The Inputs menu lists HDMI 1.
+# Same board as examples/benq-gv32 (SDMC, himalaya, m7332); most notes there apply here too.
+#
+# KEEP. Only one package is named com.dangbei.*; the projector itself is driven by SDMC and MediaTek packages:
+# - com.sdmc.kt: autofocus, auto keystone, quad correction, zoom, rotation, AutoFit, eye protection (GLOBAL_BUTTON).
+# - com.sdmc.service: power and screen events, the remote's projector-menu and focus buttons (BUTTON_8/9).
+# - com.sdmc.remotecontrolservice, com.sdmc.bluetoothconnect: the remote's input service and Bluetooth pairing.
+# - com.android.tv.settings: also carries the projector menu (com.sdmc.projector.MainActivity). Core, never disable.
+# - com.android.picturesever (picture service), com.dolby.android.audio.service, com.google.android.tv.assistant
+#   (in fact the mic LED service, LedService.apk).
+# - fusion.android.tv.demo: handles TV_INPUT_BUTTON, as on the BenQ GV32.
+# - com.mediatek.tvinput, com.mediatek.tv.service (hotkeys: the YouTube and Netflix buttons), com.mediatek.network,
+#   com.mediatek.wwtv.tvcenter (input panel, KEYCODE_TV_INPUT), com.mediatek.android.boot.appsplashscreen.
+# - com.mediatek.wwtv.mediaplayer (USB media player) asks for android.permission.TV_INPUT_HARDWARE, so disable.sh
+#   skips it; config.json hides its tile instead.
+# - Factory/test packages: com.sdmc.sdmcfactory, com.sdmc.keyburn, mediatek.factorymenu.ui. Never launch them, not
+#   even to look. None of them listens on the network.
+# - No separate vendor updater: system updates come through Google Play services.
+# The 15 uk.co.freeview.* apps ship disabled from the factory; they are not in this list.
+#
+# Notes from this unit (verified with screenshots and over ADB, 23 October 2026):
+# - Port 5555 was open with USB debugging on; Wireless debugging was not needed.
+# - setupwraith owned an old hidden Wi-Fi network saved during first setup, while the network in use was saved
+#   in Settings (owner android.uid.system). disable.sh refuses setupwraith while it owns any saved network;
+#   FORCE_SETUPWRAITH=1 was used with the owner's agreement, Android deleted only that old network and the
+#   projector stayed on Wi-Fi and ADB. If the network you are on is owned by setupwraith, forget and re-join it.
+# - Launcher: launcher/build-and-install.sh fails its Home check while setupwraith is enabled
+#   (RecoveryActivity takes Home) and puts launcherx back by itself. Disable setupwraith, then run it again:
+#   Home resolves to com.gathin.tvhome only, mFocusedApp confirms it after a HOME press.
+# - Persistence: a reboot, a cold mains cycle (30 s unplugged) and standby/wake (Power button, Android sleeps
+#   with reason power_button) all came back to the new launcher, with autofocus/keystone running at start-up.
+# - At every boot com.google.android.marvin.talkback and com.google.android.tv.remote.service come back enabled.
+#   They are commented out below so tools/check.py does not report them as drift after each boot. The remote
+#   service runs again (~120 MB) and listens on ports 6466/6467; TalkBack stays enabled but does not run.
+# - Remote ("Dangbei RCU", Bluetooth LE, vendor 0x0094): YouTube sends BUTTON_3 (scancode KEY_UNKNOWN, usage
+#   0x0c0007) and keeps working without launcherx (MediaTek hotkeys open it). Netflix sends keycode 265
+#   (STEM_1, usage 0x0c0008) to com.mstar.netflixobserver. Prime Video sends KEY_F5 (scancode 63), which the
+#   hotkey service turns into Amazon's AMAZON_BUTTON intent. KEY_F6 (BUTTON_8) opens the projector menu and
+#   KEY_F7 autofocus, both through com.sdmc.service. There is no Input button, and with katniss off the
+#   Assistant button sends no key event at all.
+# - app_keys in config.json maps 265 (Netflix), scan:63 (Prime Video) and 190 (YouTube) to other apps, with
+#   INPUT_KEY_SERVICE=1; it was written for this set, where those three were off. A mapped button opens its
+#   app even when the button's own app is installed and enabled, and the three are commented out below now, so
+#   drop those entries from config.json if you keep Netflix, Prime Video and YouTube. The bound key-filtering
+#   helper costs held-key repeat: held Volume Up moves one step instead of ramping, as on the BenQ GV32 and
+#   the TCL G09 (docs/devices/tcl-55p71b-g09-key-repeat.md). The owner kept the buttons.
+# - The remapped buttons died again within days, with no reboot involved (uptime 20 days). com.sdmc.service
+#   watches free memory every 20 s (logcat SdmcServiceManager_TAG "可用内存", 430-550 MB here) and on a dip
+#   force-stops every non-system app in one sweep (am_kill "stop ... due to from pid <com.sdmc.service>"), the
+#   launcher included; once in a while, or every minute for several minutes. Its whitelist (isWhitePackages)
+#   is not in settings, props or resources, so the launcher cannot be put on it. A force stop takes
+#   InputKeyService off the accessibility list and leaves it under Crashed services. restore_key_services in
+#   config.json with RESTORE_KEY_SERVICES=1 at every install (-RestoreKeyServices on Windows) repairs it: a
+#   sweep of all third-party apps brings Home back by itself, and the helper was bound again within 10 s
+#   (checked with am force-stop of every third-party package, 15 November 2026).
+# - With dreamx off, point the screensaver at the launcher's clock:
+#   settings put secure screensaver_components com.gathin.tvhome/.ClockDream
+# - Once Assistant, the Cast receiver and the phone remote service are off, only ADB (5555) listens on the LAN
+#   until the next boot brings the phone remote service back.
+
+# Batch 1: Google telemetry and partner plumbing
+com.google.android.feedback
+com.google.android.partnersetup                 # Google partner attribution pings
+android.autoinstalls.config.google.gtvpai       # Play auto-install of partner apps
+com.mstar.android.tv.disclaimercustomization    # setup-only disclaimer screen
+com.google.android.apps.nbu.smartconnect.tv     # Google TV data meter / connectivity add-on, phenotype hooks (added later)
+
+# Batch 2: preloaded and streaming apps (owner's choice)
+# The streaming apps were off on this set, the owner's choice; they stay on unless you remove the #.
+# com.netflix.ninja
+# com.amazon.amazonvideo.livingroom               # Prime Video
+# com.google.android.youtube.tvmusic
+# com.google.android.youtube.tv                   # replaced by another YouTube client (added later)
+# com.google.android.videos                      # Google TV / Play Movies
+# com.google.android.play.games
+com.google.android.tts
+com.dangbei.lerad.videoposter                   # Dangbei's local video player / poster wall
+# com.google.android.marvin.talkback            # disabled here, but the firmware re-enables it at every boot
+
+# Batch 3: Google services (owner's choice)
+com.google.android.katniss                      # Assistant and voice search
+com.google.android.apps.mediashell              # Chromecast built-in (casting also needs setupwraith)
+# com.google.android.tv.remote.service          # phone remote; disabled here, re-enabled at every boot
+
+# Batch 4: projector extras (owner's choice)
+com.sdmc.bluetoothspeaker                       # "use the projector as a Bluetooth speaker" mode
+com.mediatek.tv.freeviewplay                    # UK Freeview Play; persistent, its process runs until the next boot
+com.dangs.factorytest                           # factory test, triggered when a USB stick is mounted
+# com.mediatek.wwtv.mediaplayer                 # USB media player; asks for TV_INPUT_HARDWARE, see header
+
+# Batch 5: Google ambient mode screensaver (replaced by the launcher's clock screensaver, see header)
+com.google.android.apps.tv.dreamx
+
+# Batch 6: launcher handover. setupwraith's RecoveryActivity takes Home once launcherx is off; check who owns
+# the saved Wi-Fi first (see header). launcher/build-and-install.sh disables launcherx itself once the new
+# launcher is installed and verified, and restore.sh re-enables it.
+# com.google.android.apps.tv.launcherx
+com.google.android.tungsten.setupwraith

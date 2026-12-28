@@ -1,0 +1,106 @@
+# Homatics Box 4K V2 (SEI, device HPH, model SEID00BHMG, Amlogic S905X5M), 4 GB RAM / 64 GB
+# Google TV 14 (SDK 34), build URO2.250625.092 (14627378)
+# One unit, applied by hand in one session on 2026-11-28, one package per reboot.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/homatics-box-4k-v2/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/homatics-box-4k-v2/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx. No Live TV app and no HDMI inputs (streaming box):
+# leave live_tv_package empty in config.xml.
+#
+# How it was tested: every package was disabled by hand with `pm disable-user --user 0` over Wireless
+# debugging with the stock adb, not with tools/disable.sh, and the box was rebooted after each change.
+# After the last reboot Home came back on the owner's launcher (Projectivy), Wi-Fi reconnected on its
+# own, and the packages checked (Netflix, Play Services, setupwraith, launcherx) were still disabled.
+#
+# Known quirks on this firmware:
+# - Wireless debugging was used. It switches itself off at every reboot, with or without Play
+#   Services, so switch it on again in Developer options after each reboot; its port changes too
+#   (`adb mdns services` lists it).
+# - Port 5555 is closed after a reboot. It answered once during the session (service.adb.tcp.port
+#   5555, persist.adb.tcp.port empty, ro.adb.secure 1; what opened it was not recorded) and refused
+#   connections after the next reboot. For tools/tv.py, use the paired Wireless
+#   debugging connection (tools/native-adb.md).
+#   When you are done, switch Wireless debugging and USB debugging off in Developer options, check
+#   with `tools/adb-closed.py <tv ip> <port>`, then reboot and check `tools/adb-closed.py <tv ip>`.
+# - The box has a dormant second user (id 10), so a plain `pm list packages -e` still lists packages
+#   that are disabled for user 0. Check with `pm list packages -d --user 0`.
+# - launcherx answers HOME at priority 2, so a launcher chosen as default in Settings is reverted to
+#   it. Disabling launcherx while it was still Home boot-looped the box ("Can't load Android
+#   system"; a factory reset from the recovery menu was the way back), in a batch without
+#   sdksandbox. It was not recorded whether setupwraith was still enabled at that point. Later, with
+#   setupwraith already disabled, the Tellyscope app made Projectivy the Home role holder and only
+#   then disabled launcherx: after a reboot the box started in Projectivy, and `cmd role
+#   get-role-holders --user 0 android.app.role.HOME` printed com.spocky.projengmenu.
+#   launcher/build-and-install.sh, which also disables launcherx only after its launcher is Home,
+#   was not tried on this box.
+# - setupwraith owned the Wi-Fi network saved in the setup wizard: the first time it was disabled,
+#   that network was deleted and had to be joined again by hand. With the network re-joined in
+#   Settings, disabling it kept Wi-Fi. Chromecast was off on this unit, so casting without
+#   setupwraith was not checked.
+# - com.android.sdksandbox: disabling it boot-looped this box ("Can't load Android system"), first as part
+#   of the first batch and again when disabled on its own; a factory reset from the recovery menu was the
+#   way back. tools/disable.sh already refuses it (#2557).
+# - com.google.android.ext.services and com.google.android.ext.shared were disabled on this unit and it
+#   booted and worked, but tools/disable.sh refuses both as core packages, so they are not listed.
+# - Disabling Play Services (com.google.android.gms) removes the "Check Update" button from
+#   Settings > Device > About, and re-enabling only gms brings it back, so firmware updates need it.
+#   With gms enabled on 2026-11-28, Check Update reported no update for this build.
+# - Five apps from the partner auto-install (Ziggo TV, HBO Max, Disney+, Prime Video, NPO) were removed
+#   by the owner and are not in this list. Netflix is a system app here.
+#
+# Kept on purpose:
+# - com.droidlogic.* (Amlogic SoC services, HDMI-CEC)
+# - com.nes.blerc, com.nes.tvglobalkeyhandler, com.sei.overlay (SEI/NES remote and key handling)
+# - com.google.android.tv.axel (purpose unknown; the onn 4K Pro list keeps it for the remote)
+# - com.google.android.inputmethod.latin (Gboard, the only on-screen keyboard)
+# - com.google.android.webview, com.google.android.packageinstaller, com.google.android.permissioncontroller
+
+# Telemetry, feedback and Privacy Sandbox / on-device ad services
+com.google.android.feedback
+com.android.tv.feedbackconsent
+com.android.adservices.api
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+com.android.healthconnect.controller          # Health Connect, nothing uses it on a TV
+com.android.health.connect.backuprestore
+
+# Partner auto-installs and setup helpers (they act at first setup and after a factory reset)
+android.autoinstalls.config.google.gtvpai     # installed the five streaming apps above on this unit
+com.google.android.partnersetup
+com.google.android.onetimeinitializer
+com.google.android.tvsetup.partnercustomizer
+
+# Unused Google apps and services
+com.google.android.play.games
+com.google.android.syncadapters.calendar
+com.google.android.marvin.talkback
+com.google.android.tts                        # Google text-to-speech, used by TalkBack
+com.google.android.apps.tv.dreamx             # ambient mode screensaver
+
+# Unused Android services (also off on examples/onn-4k-pro-gen2, same chip)
+com.android.printspooler
+com.android.providers.calendar                # calendar sync is off too
+com.android.providers.contacts
+com.android.providers.userdictionary          # Gboard's personal word list; typing still works
+
+# This set has these off; uncomment the ones you don't use
+# com.google.android.youtube.tv
+# com.google.android.youtube.tvmusic
+# com.netflix.ninja                           # system app on this box
+# com.netflix.tokenmanager
+# com.google.android.katniss                  # Assistant and voice search: with it off, the mic button does nothing
+# com.google.android.apps.mediashell          # Chromecast built-in
+# com.google.android.tv.remote.service        # Google TV phone remote
+# com.google.android.tv.dfuservice            # remote firmware updates
+
+# This set has these off too, which costs firmware and app updates; uncomment only if you accept that
+# com.google.android.gms                      # Play Services: "Check Update" disappears from About (see the header)
+# com.android.vending                         # Play Store: no app installs or updates
+# com.google.android.gsf                      # Google Services Framework, disabled together with gms, no boot loop
+
+# Stock Google TV launcher and setup wizard
+# (launcherx is disabled by launcher/build-and-install.sh once a replacement launcher is Home; see the header)
+# com.google.android.apps.tv.launcherx
+com.google.android.tungsten.setupwraith       # owned the Wi-Fi saved during setup: forget and re-join it first

@@ -1,0 +1,51 @@
+# WALTON GSMART 2KTV, Android TV 14, firmware UKNV.260911.001 / 16321925
+# Owner reports this current set has been in normal use for about two weeks without crashes or
+# problems, including after a reboot. Comment out anything you use or want to keep.
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/walton-gsmart-2ktv/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/walton-gsmart-2ktv/debloat.txt com.google.android.apps.tv.launcherx
+# Packages are disabled, never uninstalled. Commented lines were disabled on this owner's TV only.
+# Apply only after the CleanYourTV launcher is installed, set as Home, and confirmed running.
+# The stock launcher is listed at the end; the Home guard must keep it enabled until takeover.
+# setupwraith owned the saved Wi-Fi on this unit. Forget saved networks and rejoin the current one
+# before disabling it; do not use FORCE_SETUPWRAITH to skip that check.
+
+# Android advertising, personalisation and feedback services
+com.android.adservices.api
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+com.android.tv.feedbackconsent
+com.google.android.feedback
+com.google.android.partnersetup
+
+# Manufacturer recommendations, demo and utility apps
+com.smartdevice.recommendation
+com.smartdevice.leanbacklauncher.customizer # customizer for the stock launcher
+com.Smartdevice.emanual                    # electronic manual
+com.smartdevice.recordactivation            # RecordActivation app
+com.smartdevice.dailymanage                 # DailyManage app and boot receiver
+com.coocaa.demonow.lightining               # DemoNow content player
+fusion.android.tv.demo                      # EPOP retail demo player
+com.smartdevice.aftersale                   # includes USB-to-RS232 after-sales service
+# com.smartdevice.dailyshortcut               # receives GLOBAL_BUTTON; re-enable if remote shortcuts fail
+# com.smartdevice.myapp                       # receives the vendor My App key event
+# com.smartdevice.dtv.icast                 # AirPlay/DLNA receiver; this owner chose to disable it
+com.mstar.android.tv.disclaimercustomization # vendor disclaimer activity; not a TV input service here
+com.smartdevice.factory                    # factory service; never launch to inspect
+mediatek.factorymenu.ui                     # factory menu; never launch to inspect
+
+# The owner had these off; uncomment only the apps you do not use
+# com.netflix.ninja                         # already disabled on the tested TV
+# com.google.android.youtube.tvmusic
+com.google.android.play.games
+
+# Accessibility and alternate input apps
+# com.google.android.marvin.talkback        # optional accessibility service
+# com.google.android.tts                    # speech output; keep unless you know you do not need it
+# org.liskovsoft.androidtv.rukeyboard          # Gboard is the active on-screen keyboard on this set
+
+# The stock Google TV launcher; only disable after the replacement is Home
+com.google.android.apps.tv.launcherx
+
+# Google TV first-run setup wizard; the saved Wi-Fi network was rejoined before it was disabled
+# Disabling setupwraith gives Home back but can cost Chromecast/casting; keep it if you cast.
+com.google.android.tungsten.setupwraith

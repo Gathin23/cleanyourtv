@@ -1,0 +1,13 @@
+{
+  "live_tv_package": "com.mediatek.wwtv.tvcenter",
+  "hidden_apps": [
+    "com.mediatek.wwtv.tvcenter",
+    "ru.haier.evo"
+  ],
+  "settings_key_keycodes": [83],
+  "settings_key_panel": true,
+  "app_keys": [
+    "scan:362:com.mediatek.wwtv.tvcenter"
+  ],
+  "volume_pauses_filter": true
+}

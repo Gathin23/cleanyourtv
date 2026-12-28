@@ -1,0 +1,6 @@
+{
+  "tv": "Toshiba 55M550 (Hisense-built, songshan, MediaTek m7632), India",
+  "os": "Android 11 (SDK 30)",
+  "brand": "Toshiba",
+  "notes": "Same `songshan_emT_FFM` board as `toshiba-55m550lp/` and `hisense-smarttv-4k-ffm-android11/` on build `01.03.05.04`: disables store demo, first-time experience, Google partner auto-install/setup/feedback, disclaimer, print/calendar/contacts, `com.hisense.uifac` disabled, `com.hisense.tv.protector` disabled, `com.hisense.tv.customerlauncher` disabled, and `com.google.android.tungsten.setupwraith` disabled (forget and re-join active Wi-Fi in Settings first so it moves off setupwraith); lived with for 2+ months; OTA, voice, Chromecast, AirPlay, Miracast and DLNA kept"
+}

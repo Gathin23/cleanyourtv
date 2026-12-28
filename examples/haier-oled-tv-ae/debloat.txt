@@ -1,0 +1,63 @@
+# Haier OLED TV AE (ro.product.model "Haier OLED TV AE", product HRT51EUOL, device irvine), Google TV 14 (API 34),
+# firmware UKNV.260720.004, MediaTek mt5889, about 2.7 GB RAM. 3840x2160 panel, UI at 1920x1080 (wm size override, factory).
+#
+# Apply:   TV_HOST=<tv ip:port> tools/disable.sh examples/haier-oled-tv-ae/debloat.txt
+# Undo:    TV_HOST=<tv ip:port> tools/restore.sh examples/haier-oled-tv-ae/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED for user 0, never uninstalled. Comment out any line you want to keep.
+#
+# Status: applied 2026-12-08 on one set in three batches with a Home screenshot after each, then the launcher handover,
+# then rebooted once. After the reboot every line below stayed disabled except ru.haier.evo, com.haier.apps.evoSmart and
+# com.haier.oemtabprovider, which the firmware re-enables at every boot; Home stayed on com.gathin.tvhome and Wi-Fi came
+# back on its own. Same-day test with a 4K playback check, not a multi-day soak.
+#
+# ADB: Wireless debugging is the way in (pair with the code from Developer options >
+# Wireless debugging, then TV_ADB_BINARY=adb, see tools/native-adb.md). While Wireless debugging is on, adbd also listens
+# on 5555 (service.adb.tcp.port is 5555 in the firmware). Switching Wireless debugging off closed both; check with
+# tools/adb-closed.py <tv ip> and again after a reboot. Wireless debugging also switches itself off at every reboot.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx (.home.HomeActivity); launcher/build-and-install.sh disables it
+# after the new Home starts. Live TV: com.mediatek.wwtv.tvcenter. Already disabled from the factory:
+# com.haier.launcher.haiermatrix, it.hon.onboarding.
+#
+# KEEP, even though the names look like bloat:
+# - com.haier.appmanager.dispatcher, com.haier.hkcfac, com.haier.tv.hmagicboard, com.haier.gamingbar: Haier system and
+#   key services, not tested disabled.
+# - com.haier.apps: the Kinopoisk, Wink and Evo remote-button activities.
+# - com.mediatek.autopair, com.haier.bt_pair_tips, com.google.android.tv.remote.service: remote pairing.
+# - com.telink.lt.ota: remote firmware.
+# - com.cvte.tv.at, com.cvte.autobacklight, com.cvte.automaticbrightnesscontrol, com.at.factory.*, mediatek.factorymenu.ui:
+#   factory and picture services - never open the factory ones, not even to look.
+# - com.mediatek.wwtv.tvcenter, com.mediatek.tvinput, com.mediatek.tv.service, com.google.android.tv.inputplayer,
+#   com.mediatek.wwtv.mediaplayer: Live TV, HDMI and inputs. com.mediatek.tv.service also routes the Netflix button
+#   (NetflixKeyReceiver).
+# - By owner choice: Assistant (katniss, tv.assistant), Chromecast (mediashell), com.mediatek.androidbox,
+#   Ambient (dreamx), YouTube, Play Store and firmware updates (through Google Play services; no separate Haier updater).
+
+# Telemetry, retail demo, partner content on the stock home
+com.google.android.feedback                      # Google usage feedback
+tv.anoki.acr.anokiacroptin                       # Anoki ACR opt-in: recognises what is on screen, boot receiver
+fusion.android.tv.demo                           # retail demo, boot receiver
+com.mediatek.android.leanbacklauncher.partnercustomizer  # partner rows on the stock home
+com.haier.oemtabprovider                         # the "Haier" tab on the Google TV home; re-enabled at every boot
+
+# Haier content, IoT, cleaner, manual
+com.haierubic.usmartdevice                       # Haier smart-device / IoT service, boot receiver
+it.hon.service                                   # Haier hOn appliance service, boot receiver
+com.haier.tvhousekeeper                          # "TV housekeeper" cleaner
+com.haier.emanual                                # on-TV manual
+ru.haier.evo                                     # Haier Evo (Russia): Yandex Ads, AppMetrica, Firebase push, claims HOME; re-enabled at every boot
+com.haier.apps.evoSmart                          # Evo remote-button receiver; comment out with ru.haier.evo if you use the Evo button; re-enabled at every boot
+
+# By owner choice: apps the owner does not use. This set has these off; uncomment the ones you don't use.
+# com.netflix.ninja                              # Netflix
+# com.amazon.amazonvideo.livingroom              # Prime Video (also feeds the promo row on the stock home)
+# com.google.android.youtube.tvmusic             # YouTube Music
+# com.google.android.play.games                  # Google Play Games
+# com.google.android.marvin.talkback             # TalkBack
+
+# Google TV home handover. setupwraith owned the only saved Wi-Fi network here (dumpsys wifi | grep -o 'cname=[^ ]*');
+# it was forgotten and joined again in Settings first, so it belonged to the system, and tools/disable.sh skips this line
+# while setupwraith still owns the network. On Google TV casting can stop without setupwraith ("Untrusted device"); on
+# this set the Cast receiver signs with MediaDRM credentials (jni_client_auth_creds_mediadrm) and casting from a phone
+# still worked with it off.
+com.google.android.tungsten.setupwraith

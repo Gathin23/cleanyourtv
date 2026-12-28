@@ -22,6 +22,8 @@ Report for a mainland-China Coocaa/Skyworth set (`com.tianci.*` / `com.coocaa.*`
 
 Sibling pcfg directories on the same image: `9R51_F6/G6`, `9R52_V9E`, `9R53_E810S/F6/G6`, `9R58_G6`, `9R59_G7/G910M/V9/V9S`, `9R67_F6`, `9R68_F6` — 9R5x appears to be a whole product generation, but only 9R52_G6 was tested here.
 
+A sibling chassis on Android 5.0.1 is written up beside this note: [`8S70_E6200` (55E6200)](skyworth-8s70-e6200.md) has the same `pm disable-user` refusal and the same `pm hide` lever, plus a package whose hide blanks the Wi-Fi page and a `coocaa_guard` that starts a hidden boot-queue package again within 5 s.
+
 ## Result
 
 21 packages hidden with `pm hide`, surviving reboot. Free RAM went from 129 MB to 300+ MB (443 MB peak right after cleanup). ADB stays usable, and a third-party launcher (Quiet TV) takes over HOME and skips the 15 s boot ad.

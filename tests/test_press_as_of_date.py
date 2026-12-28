@@ -26,6 +26,33 @@ A page that carries no such parenthetical is not judged: README.he.md writes its
 only the parenthetical that follows the link is what keeps that sentence - a statement about a star count,
 not about the press numbers - out of this check.
 
+README.uz.md, added with the Uzbek translation (0102a9a9), dates its numbers too - "(raqamlar 2026-yil
+31-oktabr holatiga)" - and this check read it as dating nothing: the month is the Uzbek "oktabr", which the
+month table did not carry, and the page writes the year before the day rather than after the month, which is
+the only place the year was looked for. So the seventh page sat outside a rule the other six are held to,
+and a sweep that moved the six and left this one would have stayed green. The month table gains the Uzbek
+names and the year is read on either side of the month; the pin and the reader test name the page.
+
+README.fr.md, added with the French translation (d5b8068f), closes the same sentence with "(chiffres au 9
+novembre 2026)" and was read the same way - as dating nothing. French writes the month as "novembre", a name
+the table did not carry, so the ninth page sat outside the rule: a press sweep that moved the eight and left
+this one stayed green, which is what the Uzbek paragraph above describes for the seventh. The month table
+gains the French names; the pin and the reader tests name the page.
+
+README.es.md, added with the Spanish translation (673c4723), closes it with "(datos del 9 de noviembre de
+2026)" and was read the same way again: "noviembre" is not "novembro", so the Spanish page's date parsed to
+nothing and the page sat outside the rule the other eight are held to. The month table gains the Spanish
+names; the pin and the reader tests name the page.
+
+README.he.md, added with the Hebrew translation (4af8a7ee), was the one page outside even that: its coverage
+sentence ended at the press link with no parenthetical at all, where the pages above close theirs with the day
+their numbers were read, so a reader of that page was given 546 articles and 673 videos with no day on them
+and a sweep could move the numbers without anything noticing. Its date is also written the way a Hebrew date
+writes one - the month carries the ב prefix, "נכון ל־14 בנובמבר 2026" - which the month table did not carry, so
+a parenthetical added there alone would still have parsed to nothing. The page closes its coverage sentence
+with that parenthetical now, the table gains the prefixed Hebrew month names, and the pin and the reader tests
+name the page like the nine above it.
+
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
 import re
@@ -47,7 +74,12 @@ ARTICLE_MONTHS = {name: number for number, name in enumerate(
     ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"), 1)}
 
 # The month names a page in each language can date the numbers with, spelled the way a date spells them:
-# German "31. Oktober", Ukrainian "31 жовтня" (genitive), Turkish "31 Ekim", Portuguese "31 de outubro".
+# German "31. Oktober", Ukrainian "31 жовтня" (genitive), Turkish "31 Ekim", Portuguese "31 de outubro",
+# Uzbek "31-oktabr" (README.uz.md writes the day and the month joined by a hyphen), French "9 novembre",
+# Spanish "9 de noviembre" (README.es.md, which is not the Portuguese "novembro"), Hebrew "14 בנובמבר"
+# (README.he.md, where the month carries the ב prefix a Hebrew date puts in front of it), Greek
+# "14 Νοεμβρίου" (README.el.md, the genitive a Greek date uses) and Hungarian "2026. december 6-i"
+# (README.hu.md, year first and the day after the month).
 MONTHS = (
     ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
      "November", "December"),
@@ -61,11 +93,24 @@ MONTHS = (
      "Aralık"),
     ("janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro",
      "novembro", "dezembro"),
+    ("yanvar", "fevral", "mart", "aprel", "may", "iyun", "iyul", "avgust", "sentabr", "oktabr", "noyabr",
+     "dekabr"),
+    ("janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre",
+     "novembre", "décembre"),
+    ("enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre",
+     "noviembre", "diciembre"),
+    # Hebrew writes the month of a date with the ב prefix in front of its name: "14 בנובמבר 2026".
+    ("בינואר", "בפברואר", "במרץ", "באפריל", "במאי", "ביוני", "ביולי", "באוגוסט", "בספטמבר", "באוקטובר",
+     "בנובמבר", "בדצמבר"),
+    ("Ιανουαρίου", "Φεβρουαρίου", "Μαρτίου", "Απριλίου", "Μαΐου", "Ιουνίου", "Ιουλίου", "Αυγούστου",
+     "Σεπτεμβρίου", "Οκτωβρίου", "Νοεμβρίου", "Δεκεμβρίου"),
+    ("január", "február", "március", "április", "május", "június", "július", "augusztus", "szeptember",
+     "október", "november", "december"),
 )
 
 
 def month_numbers():
-    """{month name, casefolded: its number}, the six languages the front pages are written in."""
+    """{month name, casefolded: its number}, for each language the front pages are written in."""
     out = {}
     for names in MONTHS:
         for number, name in enumerate(names, 1):
@@ -92,8 +137,8 @@ def story_paragraph(text):
 def date_clause(text):
     """The parenthetical that follows the press link in the story paragraph, or None.
 
-    Only the text just after the link is read. A page may write "as of" elsewhere in the story - the
-    Hebrew one dates the stars it had on 30 October in the sentence before - and that is not this date.
+    Only the text just after the link is read. A page may date something else in the story - README.he.md
+    dates the stars it had on 30 October in the sentence before - and that is not this date.
     """
     paragraph = story_paragraph(text)
     if paragraph is None:
@@ -112,6 +157,12 @@ def clause_date(clause):
     Read around a month name: the day is the last number before it and the year the first four-digit
     number after it, which covers "31 October 2026", "31. Oktober 2026", "станом на 31 жовтня 2026 року",
     "rakamlar 31 Ekim 2026 itibarıyla" and "dados de 31 de outubro de 2026" without a rule per language.
+    The year is read before the month too when it is not after it: README.uz.md writes
+    "(raqamlar 2026-yil 31-oktabr holatiga)", the year first, so looking only after the month read that
+    page as dating nothing at all. The day is read after the month too when it is not before it:
+    README.hu.md writes "(a számok 2026. december 6-i állapot szerint)", year, month, day. The day
+    before the month may not be the tail of that year: without the lookbehind, the last two digits of
+    "2026. " read as day 26 and the Hungarian clause parsed to 26 December instead of the 6th.
     """
     if not clause:
         return None
@@ -122,8 +173,9 @@ def clause_date(clause):
         if match:
             found.append((match.start(), match.end(), month))
     for start, end, month in sorted(found):
-        day = re.search(r"(\d{1,2})\D{0,8}$", low[:start])
-        year = re.search(r"\d{4}", low[end:])
+        day = (re.search(r"(?<!\d)(\d{1,2})\D{0,8}$", low[:start])
+               or re.search(r"^\D{0,8}?(\d{1,2})(?!\d)", low[end:]))
+        year = re.search(r"\d{4}", low[end:]) or re.search(r"\d{4}", low[:start])
         if day and year:
             return (int(year.group()), month, int(day.group(1)))
     return None
@@ -175,7 +227,7 @@ def stale_pages(root=ROOT, press=None):
 
 
 class TreeTest(unittest.TestCase):
-    """The six pages on main today, and the day their numbers were counted."""
+    """The pages on main that date their numbers today, and the day they state."""
 
     def test_no_page_dates_the_press_numbers_before_the_newest_article(self):
         behind = stale_pages()
@@ -187,7 +239,9 @@ class TreeTest(unittest.TestCase):
 
     def test_the_pages_that_date_the_numbers_today(self):
         self.assertEqual(
-            {"README.md", "README.de.md", "README.nl.md", "README.pt-BR.md", "README.tr.md", "README.uk.md"},
+            {"README.md", "README.de.md", "README.el.md", "README.es.md", "README.fr.md", "README.he.md", "README.hu.md",
+             "README.nl.md",
+             "README.pt-BR.md", "README.tr.md", "README.uk.md", "README.uz.md"},
             {name for name, _ in dated_pages()},
             "the front pages that close the coverage sentence with a date; a translation that copies the "
             "clause is read without being added here, and one that stops dating its numbers is a change")
@@ -206,12 +260,18 @@ class ReaderTest(unittest.TestCase):
 
     def test_each_page_s_clause_parses_to_its_own_day(self):
         expected = {
-            "README.md": (2026, 10, 31),
-            "README.de.md": (2026, 10, 31),
-            "README.nl.md": (2026, 10, 31),
-            "README.uk.md": (2026, 10, 31),
-            "README.tr.md": (2026, 10, 31),
-            "README.pt-BR.md": (2026, 10, 31),
+            "README.md": (2026, 12, 26),
+            "README.de.md": (2026, 12, 26),
+            "README.es.md": (2026, 12, 26),
+            "README.el.md": (2026, 12, 26),
+            "README.fr.md": (2026, 12, 26),
+            "README.he.md": (2026, 12, 26),
+            "README.nl.md": (2026, 12, 26),
+            "README.uk.md": (2026, 12, 26),
+            "README.tr.md": (2026, 12, 26),
+            "README.pt-BR.md": (2026, 12, 26),
+            "README.uz.md": (2026, 12, 26),
+            "README.hu.md": (2026, 12, 26),
         }
         for name, date in expected.items():
             text = (ROOT / name).read_text(encoding="utf-8")
@@ -225,12 +285,17 @@ class ReaderTest(unittest.TestCase):
             ("станом на 31 жовтня 2026 року", (2026, 10, 31)),
             ("rakamlar 31 Ekim 2026 itibarıyla", (2026, 10, 31)),
             ("dados de 31 de outubro de 2026", (2026, 10, 31)),
+            ("raqamlar 2026-yil 31-oktabr holatiga", (2026, 10, 31)),
+            ("chiffres au 31 octobre 2026", (2026, 10, 31)),
+            ("datos del 31 de octubre de 2026", (2026, 10, 31)),
+            ("המספרים נכון ל־31 באוקטובר 2026", (2026, 10, 31)),
+            ("a számok 2026. december 6-i állapot szerint", (2026, 12, 6)),
         ):
             self.assertEqual(date, clause_date(clause), clause)
 
     def test_a_page_that_dates_something_else_is_not_read(self):
-        # README.he.md's story opens "נכון ל־30 באוקטובר 2026" about its star count and closes on the
-        # press link with no parenthetical: no date of the press numbers, so nothing to hold.
+        # A story that dates its star count in the sentence before and closes on the press link with no
+        # parenthetical is dating something else, not the press numbers: nothing to hold.
         text = ("# CleanYourTV\n\nנכון ל־30 באוקטובר 2026 הוא צבר יותר מ־46 אלף כוכבים.\n"
                 "סיקור בתקשורת: 412 כתבות ו־229 סרטונים ב־YouTube. [docs/PRESS.md](docs/PRESS.md)\n\n## Contributing\n")
         self.assertIsNone(date_clause(text))

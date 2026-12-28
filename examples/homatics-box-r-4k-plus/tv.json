@@ -1,0 +1,6 @@
+{
+  "tv": "Homatics Box R 4K Plus (SEI Robotics, SEI804HM, device YYJ, Amlogic S905X4)",
+  "os": "Android TV 14",
+  "brand": "Homatics",
+  "notes": "Google feedback, Privacy Sandbox modules, NES bug reporter, recommendation rows and the NES row config, SEI partner auto-install, two factory tests that run from boot, printing, calendar sync, Play Games and TalkBack; Netflix, Prime Video, YouTube Music, Chromecast and Play Movies off by choice, left commented out; stock launcher `com.google.android.tvlauncher` kept as Home; the Netflix button is handled by the firmware and does nothing once Netflix is off; USB debugging opens 5555 and the unit accepted a new ADB key without a prompt; another owner's first-session report with the reference launcher as Home: [notes](../docs/devices/homatics-box-r-4k-plus.md); 16 packages; reboot-checked"
+}

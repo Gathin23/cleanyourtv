@@ -50,6 +50,9 @@ def answer(command):
         return "".join(f"package:{name}\n" for name in state["disabled"])
     if command.startswith("dumpsys wifi"):
         return state.get("wifi", "")
+    if command.startswith("dumpsys activity"):
+        # What a TV before Android 7 prints for the app holding Home (#795): the line the state names.
+        return state.get("home_process", "")
     if command.startswith("dumpsys package "):
         return dumpsys_package(command.split()[-1])
     if command == "getprop ro.build.version.sdk":
@@ -216,6 +219,21 @@ class DriftCheckTest(unittest.TestCase):
         again = self.run_check(str(self.list_path))
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
 
+    def test_a_name_listed_twice_is_counted_and_disabled_once(self):
+        # disable.sh sends each name once; a hand-merged list that repeats a line must not be reported
+        # as two drifted packages, or have --fix send the same disable twice.
+        self.write_list(["com.example.music", "com.example.store", "com.example.music", STOCK])
+        self.tv(disabled=[STOCK])
+        result = self.run_check(str(self.list_path))
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("(3 packages)", result.stdout)
+        self.assertIn("back on (2): com.example.music, com.example.store\n", result.stdout)
+        self.assertIn("drift: 2 of 3", result.stdout)
+        fixed = self.run_check("--fix", str(self.list_path))
+        self.assertEqual(fixed.returncode, 0, fixed.stderr)
+        self.assertEqual(self.sent(), ["pm disable-user --user 0 com.example.music",
+                                       "pm disable-user --user 0 com.example.store"])
+
     def test_fix_reports_a_package_the_firmware_pins(self):
         self.tv(disabled=[STOCK], pinned=["com.example.store"])
         result = self.run_check("--fix", str(self.list_path))
@@ -276,6 +294,19 @@ class DriftCheckTest(unittest.TestCase):
         self.assertIn(f"Home: set to {CUSTOM}/.MainActivity", result.stdout)
         again = self.run_check(str(self.list_path))
         self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+
+    def test_fix_does_not_call_a_disabled_launcher_fixed_by_switching_to_stock(self):
+        # Our launcher is installed but disabled, so it answers no HOME activity and the stock
+        # launcher (which the list leaves out) holds Home. Switching Home to stock cannot clear
+        # this drift: the next check still expects our launcher. --fix must say so and change
+        # nothing, not set Home to stock and exit 0.
+        self.write_list(["com.example.music", "com.example.store"])
+        self.tv(disabled=["com.example.music", "com.example.store", CUSTOM],
+                home=f"{STOCK}/.MainActivity", home_activities=[f"{STOCK}/.MainActivity"])
+        result = self.run_check("--fix", str(self.list_path))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"{CUSTOM} is installed but answers no HOME activity", result.stdout)
+        self.assertEqual(self.sent(), [])
 
     def test_stock_home_without_our_launcher_is_not_drift(self):
         # Debloat only, no launcher installed: the stock launcher on Home is the intended state, and
@@ -436,6 +467,30 @@ class DriftCheckTest(unittest.TestCase):
         self.assertEqual(result.returncode, 2)
         self.assertIn("could not reach the TV", result.stderr)
 
+    def test_a_firmware_without_cmd_reads_home_from_dumpsys(self):
+        # `cmd` arrived with Android 7. Before it the Home query answers the shell's own error, and every
+        # run reported "Home is nothing" as drift, exit 1 (#795). `dumpsys activity` names the app on Home.
+        self.tv(home=NO_CMD, home_process=home_process(CUSTOM))
+        result = self.run_check(str(self.list_path))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn(f"Home is {CUSTOM}", result.stdout)
+        self.assertEqual(self.sent(), [])
+
+    def test_a_home_read_from_dumpsys_is_drift_when_the_list_disables_it(self):
+        self.tv(home=NO_CMD, home_process=home_process(STOCK))
+        result = self.run_check(str(self.list_path))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn(f"Home is {STOCK}, which this list disables", result.stdout)
+        self.assertEqual(self.sent(), [])
+
+    def test_a_tv_whose_cmd_says_nothing_answers_home_is_still_drift(self):
+        # The TV's own "No activity found" is an answer, not a failure to read, and dumpsys does not
+        # overrule it: Home is nothing, drift, exit 1.
+        self.tv(home="No activity found", home_process=home_process(CUSTOM))
+        result = self.run_check(str(self.list_path))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("Home is nothing (no component answers HOME)", result.stdout)
+
     def test_a_hand_edited_list_stops_before_the_tv(self):
         self.write_list(["com.example.music", "com.example.store; reboot"])
         self.tv(disabled=[STOCK])
@@ -458,6 +513,14 @@ BASE = ["com.example.music", "com.example.store", STOCK, CUSTOM]
 FALLBACK = "com.tcl.keycustomfunctionservice/.FallbackHome"
 # Xiaomi's factory test, which answers HOME on a Mi TV 4A.
 FACTORY = "com.duokan.factorytest/.FactoryLauncher"
+# Android before 7 has no `cmd`: the shell answers its own error to the Home query (#795).
+NO_CMD = "/system/bin/sh: cmd: not found"
+
+
+def home_process(package):
+    """The line `dumpsys activity` prints for the app holding Home; the pid has letters, as in
+    tests/test_home_guard.py."""
+    return f"  mHomeProcess: ProcessRecord{{52f4a5c8 2f4b:{package}/u0a56}}\n"
 
 
 if __name__ == "__main__":

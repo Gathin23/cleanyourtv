@@ -49,10 +49,11 @@ Con `"library_button": true` la libreria ha anche un pulsante rotondo nella barr
 `"show_library_pill": false` per togliere la pillola dopo l'ultima riga; il pulsante è allora l'unico accesso, e Giù
 dall'ultima riga e Destra dall'ultima app (Sinistra in ebraico) restano dove sono.
 
-Con `tile_menu` attivo, tenendo premuto OK su un riquadro della Home si ha anche Rimuovi da Home, accanto a Sposta e a
-Info app. Il tasto Menu del telecomando apre lo stesso menu sul riquadro con il focus. Con `tile_menu` spento, Menu
-mantiene il suo comportamento normale. Le assegnazioni del tasto Impostazioni hanno la precedenza; Menu viene lasciato
-stare sui pulsanti dell'intestazione, mentre è aperto un altro menu e durante il riordino.
+Con `tile_menu` attivo, tenendo premuto OK su un riquadro della Home si ha anche Rimuovi da Home, accanto ad Aggiungi
+al dock (con `dock_row`), Sposta e Info app. Il tasto Menu del telecomando apre lo stesso menu sul riquadro con il
+focus. Con `tile_menu` spento, Menu mantiene il suo comportamento normale. Le assegnazioni del tasto Impostazioni
+hanno la precedenza; Menu viene lasciato stare sui pulsanti dell'intestazione, mentre è aperto un altro menu e durante
+il riordino.
 Ogni app spuntata si può togliere dalla Home, comprese le app predefinite del tema. Resta installata e resta nella
 libreria, dove una pressione la riporta indietro. Non c'è una sezione delle app nascoste né un'azione di
 disinstallazione.

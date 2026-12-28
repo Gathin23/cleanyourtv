@@ -1,0 +1,6 @@
+{
+  "tv": "RockTek G2 Next (RT-G2 Next)",
+  "os": "Google TV 14",
+  "brand": "RockTek",
+  "notes": "Firmware URO4.260304.046.15466781. Six packages for feedback, ad services and partner auto-install stayed disabled after reboot. Google TV Home and setupwraith kept with the [Home redirect](rocktek-g2-next/README.md#working-alternative). One session, reboot-checked."
+}

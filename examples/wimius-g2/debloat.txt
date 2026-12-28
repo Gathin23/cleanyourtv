@@ -1,0 +1,61 @@
+# WiMiUS G2 projector (SDMC-built, device coorg, MediaTek), Google TV on Android 14 (SDK 34), build UKN7.260716.024
+# Fingerprint: WiMiUS/WiMiUS_G2/coorg:14/UKN7.260716.024/16109326:user/release-keys
+# Stock Home: com.google.android.apps.tv.launcherx. Live TV: com.mediatek.tv.oneworld.tvcenter (arrived disabled; no tuner).
+# Network ADB: Developer options > Wireless debugging only (pair with a code, then adb connect to the port it shows;
+# set TV_ADB_BINARY to Google's adb). It switches itself off at every restart and comes back on a new port.
+# Close it again when done: switch Wireless debugging off, then tools/adb-closed.py <tv ip> <port> reports it closed.
+# Tested on: one unit (Germany), Wi-Fi, USB hub with a remote dongle plugged in, 2026-12-03: this list, then the
+# Clean Your TV launcher. Rebooted once after applying: every package below stayed disabled, Home came back on the
+# launcher, Wi-Fi reconnected. Provisional: no multi-day follow-up yet.
+#
+# Apply:   TV_HOST=<tv ip> TV_PORT=<port> TV_ADB_BINARY=<path to adb> tools/disable.sh examples/wimius-g2/debloat.txt
+# Undo:    TV_HOST=<tv ip> TV_PORT=<port> TV_ADB_BINARY=<path to adb> tools/restore.sh examples/wimius-g2/debloat.txt
+# Everything is DISABLED for user 0, never uninstalled. Comment out any line you want to keep.
+#
+# Keep enabled (load-bearing on this projector): com.mediatek.trapezoidapp and com.mediatek.autoadjustmentservice
+# (keystone and auto picture adjustment), com.sdmc.projectsettings (projector settings), com.sdmc.service,
+# com.sdmc.remotecontrolservice and com.sdmc.btservice (remote, pairing, speaker), com.sdmc.tvwizard (setup),
+# com.mediatek.wwtv.mediaplayer (USB player "IMPlayer": asks for TV_INPUT_HARDWARE, hidden from Home instead).
+# Factory and test packages (com.sdmc.sdmcfactory, com.sdmc.keyburn, com.sdmc.test.servicemanagertest): never
+# launched, left alone.
+#
+# Launcher: on this build `cmd package set-home-activity` prints Success but Home stays on launcherx while
+# launcherx is enabled, and setupwraith owns the Wi-Fi network saved at setup (dumpsys wifi: cname=...setupwraith),
+# so disabling setupwraith would drop Wi-Fi and may break casting (examples/benq-gv32). Kept both enabled instead:
+# STOCK_LAUNCHER=none HOME_KEY_SERVICE=1 launcher/build-and-install.sh, theme with
+# "stock_home_redirect": "com.google.android.apps.tv.launcherx". With the key filter on, a held Volume Up moved one
+# step per press on the real remote; "key_filter": false brought the ramp back and Home from an app still lands on
+# the launcher (launcherx opens and is sent straight back). The firmware's click sound came 1-2 s late on D-pad
+# moves; the owner turned system sounds off (settings put system sound_effects_enabled 0).
+# Screensaver: dreamx was the default. Point it at another one before disabling it:
+#   settings put secure screensaver_components com.android.dreams.basic/.Colors
+# Private DNS: not set on this unit (the owner filters on the router).
+# Already disabled when we started, not by this list: com.google.android.youtube.tvmusic,
+# com.mediatek.tv.oneworld.tvcenter.
+
+# Telemetry and ads
+com.google.android.feedback                     # Market Feedback Agent
+com.android.tv.feedbackconsent                  # feedback consent prompt
+com.google.android.partnersetup                 # partner-app attribution
+com.android.adservices.api                      # Privacy Sandbox ad services
+com.android.ondevicepersonalization.services    # on-device ad personalisation
+com.android.federatedcompute.services           # federated learning for the above
+com.mediatek.tv.launcher.partner                # partner rows for the stock home
+com.mediatek.tv.retaildemo                      # retail demo mode
+
+# Unused services
+com.google.android.syncadapters.calendar        # calendar sync
+com.android.healthconnect.controller            # Health Connect
+com.android.health.connect.backuprestore        # Health Connect backup
+com.android.hotspot2.osulogin                   # Passpoint hotspot sign-in
+com.android.cts.ctsshim                         # Android test shim
+com.android.cts.priv.ctsshim                    # Android test shim
+com.android.wallpaperbackup                     # wallpaper backup agent
+mediatek.factorymenu.ui                         # factory menu: disabled, never launched
+# com.google.android.marvin.talkback              # TalkBack screen reader: keep it if anyone uses it
+com.google.android.play.games                   # Play Games
+
+# This set has these off as the owner's choice; uncomment the ones you don't use
+# com.google.android.katniss                    # Google Assistant / voice search
+# com.google.android.apps.tv.dreamx             # ambient screensaver; switch the screensaver first (header)
+# com.mediatek.miracast                         # Miracast (Chromecast is separate and stays)

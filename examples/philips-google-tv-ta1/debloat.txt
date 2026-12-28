@@ -28,6 +28,11 @@
 #   upgrade), org.droidtv.xtv (purpose unclear), org.droidtv.sam (service mode: not touched).
 # - Remote buttons and the eARC "Switching to audio system" toast: see README.md in this folder.
 #
+# Keep org.droidtv.eum (Philips Help) enabled: the Source button's panel (org.droidtv.channels/.sources.SourcesActivity)
+# binds to its service. On a TA1 with build UKN2.241117.001/3000281 it was off from 2026-11-22 to 2026-12-27, and the
+# panel crashed as it opened (NullPointerException in bindToEumService), so the Source button did nothing.
+# `pm enable --user 0 org.droidtv.eum` brought it back. To lose only its tile, put it in the launcher's hidden_apps.
+#
 # Batch 1: vendor analytics, retail demo, auto-installs and apps the owner does not use.
 org.droidtv.candeebug
 org.droidtv.gel
@@ -127,3 +132,95 @@ com.google.android.apps.tv.launcherx
 # com.netflix.tokenmanager                    # goes with Netflix
 # com.boosteroidtv.streaming                  # Boosteroid cloud gaming
 # tv.wuaki.apptv                              # Rakuten TV
+#
+# ---------------------------------------------------------------------------------------------------------------
+# Fourth set, Philips 65OLED818/12 (OLED, "Philips Google TV TA1", PH1M_WW_9972, UKN2.241117.001), Italy, Wi-Fi,
+# no tuner in use. Applied 2026-11-24 in four batches with a screenshot after each and two reboots; not yet lived
+# with for days.
+# Same as the third set where it matters: setupwraith owned the saved Wi-Fi network, so setupwraith and launcherx
+# stayed enabled and the launcher went on with STOCK_LAUNCHER=none HOME_KEY_SERVICE=1, home_long_press_home true
+# and stock_home_redirect set to launcherx (README.md). Every remote button worked after that, the owner checked.
+# Differences on that set:
+# - Batches 1 and 2 above, without com.google.android.tts (kept with the Assistant), the AirPlay packages, Matter,
+#   dreamx (ambient mode) and Mimi (personalisedsound and io.mimi.sdk.service), all kept by choice.
+# - Also off there, from the commented lines in this file: com.google.android.feedback,
+#   org.droidtv.tv.frameworklogger, com.netflix.tokenmanager (with Netflix), org.droidtv.contentexplorer,
+#   org.droidtv.dlna, and the whole broadcast group except the two below.
+# - org.droidtv.demome: skipped by tools/disable.sh's input-driver check, as on the third set.
+# - com.mediatek.dtv.tvinput.dvbtuner: disabled without TVINPUT_ALLOW, then enabled again by the firmware at every
+#   boot. Leave it in the list commented out; disabling it again after each boot does nothing lasting.
+# - HDMI inputs, Component and Composite listed in the launcher's Inputs menu after both reboots; HDMI 2 played.
+#
+# ---------------------------------------------------------------------------------------------------------------
+# Fifth set, Philips 55OLED849/12 (OLED, "Philips Google TV TA5", PH1M_WW_9972, UKN2.241117.001/3000669, security
+# patch 2026-07-05, Philips SW TPM231WW_R.201.100.228.214), France, Wi-Fi, broadcast TV watched through the tuner.
+# Applied 2026-12-01 in six small batches with a screenshot after each and two cold reboots; every package stayed
+# disabled and Home came back on this launcher each time. Not yet lived with for days.
+# The saved Wi-Fi networks belonged to android.uid.system, not setupwraith, so setupwraith went off first (launcherx
+# still Home) and launcher/build-and-install.sh then took Home and disabled launcherx; no network was re-added.
+# Differences on that set (README.md has the details):
+# - Kept by choice: Netflix and Prime Video (batch 1), the three AirPlay packages. Kept because the tuner is in use:
+#   org.droidtv.hbbtvopapp (batch 2) and the whole broadcast group.
+# - org.droidtv.demome: skipped by tools/disable.sh's input-driver check, as on the third and fourth sets.
+#   ru.ivi.client was already disabled from the factory; com.google.android.onetimeinitializer is not on that set.
+# - dreamx off after the screensaver was set to com.gathin.tvhome/.ClockDream, as on the third set.
+# - Also off there, from the commented lines in this file: com.google.android.feedback,
+#   org.droidtv.tv.frameworklogger, com.google.android.katniss (the mic button then does nothing),
+#   com.google.android.apps.mediashell and com.mediatek.dialservice (Chromecast, by choice),
+#   org.droidtv.contentexplorer, org.droidtv.dlna, com.disney.disneyplus, com.apple.atve.androidtv.appletv and
+#   com.boosteroidtv.streaming.
+# Also disabled on that set, beyond this list. Uncomment what you want too:
+# org.droidtv.oemtabprovider                  # "Philips" promo tab of the Google TV home; nothing to show once launcherx is off
+# org.droidtv.ipcontrol                       # LAN control of volume and Ambilight; JointSpace (1925/1926) is org.droidtv.xtv. Keep it for Home Assistant
+# fr.m6.m6replay                              # M6+
+# fr.tf1.mytf1                                # TF1+
+# tv.arte.plus7                               # ARTE
+# com.plexapp.android                         # Plex
+# com.spotify.tv.android                      # Spotify
+# com.nousguide.android.rbtv                  # Red Bull TV
+#
+# ---------------------------------------------------------------------------------------------------------------
+# Sixth set, Philips 65OLED818/12 (OLED, "Philips Google TV TA1", PH1M_WW_9972, UKN2.241117.001), Slovakia,
+# wired Ethernet, no tuner in use. Applied 2026-12-03 in four batches with a screenshot after each.
+# Rebooted cold two hours later: everything still disabled the next day (com.google.android.onetimeinitializer
+# was removed by a firmware update meanwhile), back to Home and on the network with ADB; HDMI inputs listed and
+# played. Lived with for two days so far.
+# Same Home setup as the third and fourth sets: setupwraith owned the saved Wi-Fi networks, so setupwraith and
+# launcherx stayed enabled and the launcher went on with STOCK_LAUNCHER=none HOME_KEY_SERVICE=1,
+# home_long_press_home, power_on_home_always and stock_home_redirect set to launcherx.
+# Differences on that set:
+# - Kept by choice: Netflix, the Vewd browser (the only browser there), Google TTS with the Assistant, Chromecast
+#   and DIAL, AirPlay (all three packages), dreamx, Mimi, the USB player and DLNA, the HID wizard.
+# - Also off there: com.google.android.youtube.tv (SmartTube in its place), com.google.android.feedback,
+#   org.droidtv.tv.frameworklogger, org.droidtv.alhuewizard (Ambilight + Hue wizard; Ambilight itself kept and
+#   working), and the broadcast group except dvbtuner, which was not touched (see the fourth set).
+# - org.droidtv.demome: not touched, as on the third and fourth sets.
+# - Prime Video, YouTube Music, Play Games, ivi and Rakuten TV came disabled from the factory on that set.
+# - The remote's YouTube and Prime Video buttons were mapped with app_keys (to SmartTube and Kodi). With the
+#   stock app disabled, Philips' own key handler still opens that app's Play Store page over the mapped app, a
+#   second or two later.
+# - A held volume key kept ramping with volume_pauses_filter true.
+#
+# ---------------------------------------------------------------------------------------------------------------
+# Seventh set, Philips 65OLED718/12 (OLED, "Philips Google TV TA1", PH1M_WW_9972, UKN2.241117.001/3000518, security
+# patch 2026-01-05, Philips SW TPM231WW_R.201.100.228.212), Spain, Wi-Fi, no tuner in use. Applied 2026-12-16 in five
+# batches with a screenshot after each and several cold reboots; every package stayed disabled. Not yet lived with
+# for days. README.md has the details.
+# Same Home setup as the third, fourth and sixth sets (Chromecast kept, setupwraith owned four saved networks):
+# setupwraith and launcherx stayed enabled, STOCK_LAUNCHER=none HOME_KEY_SERVICE=1, home_long_press_home,
+# stock_home_redirect set to launcherx and volume_pauses_filter true.
+# Differences on that set:
+# - Kept by choice: Prime Video, AirPlay (all three packages), Chromecast and DIAL, Mimi (personalisedsound and
+#   io.mimi.sdk.service, for HBO Max as on the third set), the USB player and DLNA.
+# - Netflix, YouTube Music, ivi, the Vewd browser and Play Games came disabled from the factory.
+# - org.droidtv.demome: skipped by tools/disable.sh's input-driver check, as on the other sets.
+#   org.droidtv.m7opapp went off without TVINPUT_ALLOW there; com.mediatek.dtv.tvinput.dvbtuner was not touched.
+# - Also off there, from the commented lines in this file: com.google.android.feedback,
+#   org.droidtv.tv.frameworklogger, com.google.android.katniss (the mic button then does nothing),
+#   com.netflix.tokenmanager, org.droidtv.oemtabprovider, org.droidtv.alhuewizard (Ambilight itself kept) and the
+#   broadcast group except dvbtuner.
+# - com.google.android.youtube.tv was disabled, then enabled again for the second profile's owner.
+# - org.droidtv.aurora (ambient screen) hidden with hidden_apps, not disabled: see the 50PUS8517 notes on xtv.
+# - Chromecast went missing that day because of a Google Play services beta, not this list (README.md).
+# Also disabled on that set, beyond this list. Uncomment it if you don't use it:
+# com.tpv.moments                             # Philips Moments: phone photos to the TV by QR code or PIN

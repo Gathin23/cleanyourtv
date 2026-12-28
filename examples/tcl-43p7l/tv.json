@@ -1,0 +1,6 @@
+{
+  "tv": "TCL 43P7L, Slovakia (G10, G10_4K_GB_32BIT, Realtek RTD2875P)",
+  "os": "Google TV 12",
+  "brand": "TCL",
+  "notes": "Same G10 build as `tcl-g10-google-tv/`; 20 packages: Samba TV ACR, logkit, TCL Channel/Live/push/partner rows, gtvpai, demo, TGuard, T-Solo; ttvs (firmware updater and AirPlay key; AirPlay error 903 if it goes before the key downloads), Netflix, Prime Video and the phone remote were off on this set but are left commented out; setupwraith owned the saved Wi-Fi (re-join first) and disabling it costs casting; app buttons work on Home from `app_keys` with no key helper, which on this set costs the held-volume ramp; reboot-checked"
+}

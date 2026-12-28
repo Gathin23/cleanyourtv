@@ -1,0 +1,6 @@
+{
+  "tv": "Telia TV box (SDMC DV8919X-LT, Amlogic S905X4, 4 GB), Lithuania",
+  "os": "Google TV 14",
+  "brand": "Telia",
+  "notes": "Telia TV operator streaming box (shown as Telia TV 984): Google feedback, partner setup, onetime initializer, calendar sync, Android 14 ad services and Health Connect, printing and unused calendar/contacts/user-dictionary providers, stock recommendation rows, Play Games, SDMC device data export / bug tracker / stock-launcher partner customiser, and the Play auto-install stub; stock launcher com.google.android.tvlauncher is disabled by the installer after the new Home is verified; no tuner or HDMI inputs; streaming apps, Assistant/TTS/TalkBack, DLNA, hardware info, the ABUpdater and the boot auto-run hook left commented out; SDMC middleware, remote bridge and Chromecast kept; reboot-checked"
+}

@@ -3,14 +3,18 @@ package com.gathin.photodream;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Random;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /** Which files the screensaver shows and FilesProvider accepts, and how big a picture is decoded. */
 final class Media {
     static final String PICTURES = "pictures";
+    /** Where the web photos option keeps what it downloaded (WebPhotos). The provider never writes here. */
+    static final String WEB = "web";
     static final String SECONDS = "seconds.txt";
     static final int DEFAULT_SECONDS = 20;
     static final int MAX_FILES = 100;
@@ -77,6 +81,19 @@ final class Media {
         return files.get(0);
     }
 
+    /**
+     * The files in a random order, for one round of the shuffle option. The picture named {@code last} is
+     * never first, so a new round does not open with the picture the round before closed on.
+     */
+    static List<File> shuffled(List<File> files, String last, Random random) {
+        List<File> round = new ArrayList<>(files);
+        Collections.shuffle(round, random);
+        if (round.size() > 1 && round.get(0).getName().equals(last)) {
+            Collections.swap(round, 0, 1 + random.nextInt(round.size() - 1));
+        }
+        return round;
+    }
+
     /** seconds.txt's number, 5 to 3600; 20 when it is missing or not a number. */
     static int seconds(String text) {
         if (text == null) return DEFAULT_SECONDS;
@@ -86,6 +103,31 @@ final class Media {
         } catch (NumberFormatException e) {
             return DEFAULT_SECONDS;
         }
+    }
+
+    /** {left, top, right, bottom}: the centred part of a w x h picture that has the target's shape. */
+    static int[] cover(int w, int h, int targetW, int targetH) {
+        if ((long) w * targetH > (long) h * targetW) {
+            int cw = (int) ((long) h * targetW / targetH);
+            int left = (w - cw) / 2;
+            return new int[]{left, 0, left + cw, h};
+        }
+        int ch = (int) ((long) w * targetH / targetW);
+        int top = (h - ch) / 2;
+        return new int[]{0, top, w, top + ch};
+    }
+
+    /**
+     * The sample size for decoding a cw x ch region toward a target: the largest power of two that still
+     * covers the target, then raised until the decode holds no more than maxPixels. A region just under
+     * twice the target cannot be halved without falling short of it, and would otherwise decode to almost
+     * four times the target's pixels.
+     */
+    static int regionSample(int cw, int ch, int targetW, int targetH, long maxPixels) {
+        int sample = 1;
+        while (cw / (sample * 2) >= targetW && ch / (sample * 2) >= targetH) sample *= 2;
+        while ((long) (cw / sample) * (ch / sample) > maxPixels) sample *= 2;
+        return sample;
     }
 
     private static final Pattern NAME_DATE = Pattern.compile("-(\\d{4})(\\d{2})(\\d{2})?\\.[A-Za-z0-9]+$");

@@ -1,0 +1,53 @@
+# METZ 40MTC6120Z (METZ 2K TV, Skyworth shinagawa, MediaTek), Android TV 11, firmware RTO9.250817.002 (Metz_EU)
+# Same Skyworth board as examples/visio-32 (newer build, Metz EU firmware). ~900 MB RAM, 1280x720.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/metz-40mtc6120z/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/metz-40mtc6120z/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# USB debugging opens network ADB on port 5555 on this set: switch it off again when you are done.
+#
+# Stock launcher: com.google.android.tvlauncher (Leanback), disabled by launcher/build-and-install.sh once the
+# new launcher is Home. Live TV / HDMI: com.mediatek.wwtv.tvcenter (kept; it also opens at every cold boot).
+#
+# Kept on purpose:
+# - com.mediatek.wwtv.tvcenter, com.mediatek.wwtv.mediaplayer, com.mediatek.tvinput, com.mediatek.tv.service
+#   (also dispatches the remote's Netflix and YouTube buttons), mtktvapi.agent, com.mediatek.network,
+#   com.skyworth.backligthadjust (backlight).
+# - com.google.android.tungsten.setupwraith: on this set it owned the Wi-Fi network saved at first setup
+#   (dumpsys wifi | grep -o 'cname=[^ ]*'), so disabling it would delete the network. It does not claim HOME on
+#   this Android TV 11 build, so there is no need to touch it.
+# - com.heyzqt.wifimonitor ("MetzFirewall"): Metz's GDPR data-privacy dialog. Declining it switches Android's
+#   network firewall on; accepting switches it off. Disassembled: no HTTP, no upload, only ICMP pings to public
+#   time servers at first setup. Harmless to keep; see README.md.
+# - com.coocaa.factory: factory menu. Do not open it, not even to look.
+# - Play Store, Play Services, Gboard, Bluetooth, com.google.android.tv.remote.service.
+# - Netflix and Chromecast (com.google.android.apps.mediashell) by the owner's choice.
+#
+# Already disabled from the factory on this unit: com.cltv.fast, com.google.android.marvin.talkback.
+
+# Telemetry and ads
+tv.anoki.acr.controller                       # Anoki ACR: automatic content recognition, boot receiver
+com.google.android.feedback                   # Google feedback reporter
+com.smartdevice.leanbacklauncher.customizer   # Skyworth partner rows on the stock home
+android.autoinstalls.config.skyworth          # partner app auto-installer config
+com.google.android.partnersetup               # partner setup / customisation
+
+# Demos, manuals, popups
+com.smartdevice.common.demonow                # "Demo Now" shop demo
+fusion.android.tv.demo                        # retail demo service
+com.Smartdevice.emanual                       # e-manual
+com.mstar.android.tv.disclaimercustomization  # disclaimer popups
+com.google.android.boot.appsplashscreen       # boot app splash
+com.google.android.syncadapters.calendar      # calendar sync
+
+# Streaming apps and services. The owner also disabled Prime Video, YouTube, YouTube Music and the remote updater;
+# they stay on unless you remove the #. Comment out the rest if you use them.
+# com.amazon.amazonvideo.livingroom             # Prime Video
+# com.google.android.youtube.tv                 # YouTube; the remote's YouTube button then does nothing (README.md)
+# com.google.android.youtube.tvmusic            # YouTube Music
+com.google.android.katniss                    # Google Assistant / voice search (~74 MB RAM on this set)
+# com.airoha.ble.ota                            # "RC Upgrade": remote firmware updater; pairing still works
+com.google.android.play.games                 # Play Games
+
+# Stock home recommendations (apply after the new launcher is Home)
+com.google.android.tvrecommendations          # recommendation rows for the stock home

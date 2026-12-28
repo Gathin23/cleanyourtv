@@ -1,6 +1,8 @@
 # TCL 43EP660, Europe (Croatia) (ro.product.model BeyondTV, board rtd285o, software V8-R851T02-LF1V378 / AP04),
 # Android TV 9 (API 28), build PPR1.180610.011, security patch 2020-06-05, 2 GB RAM.
-# Same platform family as examples/tcl-beyondtv-rt2851/ (older AP04 software); that list's notes apply too.
+# Same platform family as examples/tcl-beyondtv-rt2851/, which runs the later software (AP06,
+# V8-R851T02-LF1V606, security patch 2020-09-05) where this set is on AP04 / LF1V378; that list's
+# notes apply too.
 #
 # Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-43ep660/debloat.txt
 # Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-43ep660/debloat.txt

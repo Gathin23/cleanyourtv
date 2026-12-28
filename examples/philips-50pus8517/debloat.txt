@@ -176,6 +176,122 @@
 #   TV key sends Philips keycode 779 (KEYCODE_RAKUTEN_TV) and does nothing with no Rakuten app on the set;
 #   `app_keys` 779:org.smarttube.stable with HOME_KEY_SERVICE=1 opens SmartTube instead. Checked on the
 #   real remote: Home, SOURCES, Settings, TV guide, Rakuten -> SmartTube, and holding Volume + still ramps.
+#
+# SIXTH UNIT: Philips 70PUS8506/12 (Germany), same board and build (ro.product.model "2021/22 Philips UHD
+# Android TV", PH1M_EA_9970A, RTT2.211108.001/21029, security patch 2025-10-01), so this list applies.
+# Applied on 22 October 2026 in small batches with tools/disable.sh, a screenshot after each, then in daily
+# use for three weeks with nothing missed.
+# - Disabled from this list: candeebug, gel, usagelogger, nettvrecommender, recommendation, nettv.market,
+#   demome, m7opapp, partnersetup, onetimeinitializer, feedback, sss.authbridge, syncadapters.calendar,
+#   videos, Netflix, Prime Video and Apple TV, then tvlauncher once the new launcher was Home. Nothing came
+#   back after a reboot, checked with `pm list packages -d`.
+# - Disabled there beyond this list: org.droidtv.nettvapps (the gallery's preload installer), as on the
+#   fifth unit.
+# - Kept there (owner's choice): katniss, amazonalexa, stock YouTube, YouTube Music, play.games, dlna,
+#   ipcontrol, Play-Fi, mediashell and the firmware updaters; eum, fastip and nettvbrowser stay as above.
+# - disable.sh's TV-input guard held back usagelogger and demome. `pm query-services --components -a
+#   android.media.tv.TvInputService` names neither, so both were disabled with TVINPUT_ALLOW=1, as on the
+#   third unit; HDMI was checked after each.
+# - aurora was off from the factory here too (enabled=2 before the list).
+# - Launcher: Live TV package org.droidtv.playtv, hidden from the grid with hidden_apps;
+#   build-and-install.sh ran through on its own. The Inputs menu lists HDMI 1-4, Component, Composite,
+#   SCART, VGA and Live TV, and a console on HDMI 1 works.
+#
+# SEVENTH UNIT: Philips 58PUS8506/12 (Denmark), same board and build (ro.product.model "2021/22 Philips UHD
+# Android TV", PH1M_EA_9970A, RTT2.211108.001/21029, security patch 2025-10-01), so this list applies.
+# Applied on 15 November 2026 in five batches with tools/disable.sh, a screenshot after each, with several
+# reboots that day; not yet lived with for days, so nothing below changes the list.
+# - Disabled from this list: candeebug, gel, usagelogger, nettvrecommender, recommendation, nettv.market,
+#   nettvapp1814, demome, m7opapp, the five Google telemetry/setup entries, katniss, amazonalexa, play.games,
+#   videos, youtube.tvmusic, Prime Video and Apple TV, then tvlauncher once the new launcher was Home. All
+#   still disabled after each reboot, checked with `pm list packages -d`.
+# - Kept there (owner's choice): Netflix, Disney+, stock YouTube, dlna, ipcontrol, talkback, mediashell
+#   (quirk 4) and the firmware updaters. Not installed on that unit: the other nettvapp* web apps, Fitness
+#   Buddy, WhaleLive, Boosteroid, Vodafone TV, Sweet TV and Rakuten. Disabled from the factory:
+#   tvrecommendations, org.droidtv.aurora, org.droidtv.freeviewplayers and 15 uk.co.freeview.* apps.
+# - disable.sh's TV-input guard held back usagelogger and demome. `pm query-services --components -a
+#   android.media.tv.TvInputService` names neither, so both were disabled with TVINPUT_ALLOW=1, as on the
+#   third and sixth units. SOURCES and the Inputs menu switch inputs; nothing was plugged in, so a picture
+#   on HDMI or the tuner was not checked.
+# - Idle log after the last batch (quirk 5's method): no handleConnectAurora or connectCotextService loop.
+# - Launcher: Live TV package org.droidtv.playtv, hidden from the grid with hidden_apps. The firmware opens
+#   org.droidtv.playtv at every power-on; power_on_home with HOME_KEY_SERVICE=1 sent it to Home about 10 s
+#   after boot. Unlike the second, third and fifth units, holding Volume + then moved one step only: the
+#   key filter dropped the repeats. consume_volume_keys did not change that; volume_pauses_filter true gave
+#   the ramp back after one tap (tap Volume, then hold). Checked on the real remote: Home, SOURCES,
+#   Settings and the app keys.
+#
+# EIGHTH UNIT: Philips 50PUS8507/62 (Turkey), same board and build (ro.product.model "2021/22 Philips UHD
+# Android TV", PH1M_EA_9970A, RTT2.211108.001/21029, security patch 2025-10-01), so this list applies.
+# Debloated on 30 August 2026 in six batches of at most ten, with the SOURCES drawer opened after every
+# package (am start -n org.droidtv.channels/.sources.SourcesDrawerActivity), then in daily use for almost
+# three months with Projectivy as Home. Status, 24 November 2026: all still disabled (`pm list packages -d`).
+# - Disabled from this list: candeebug, gel, usagelogger, nettvrecommender, recommendation, nettv.market,
+#   nettvapp20004410, amazonalexa, dlna, demome, feedback, onetimeinitializer, play.games, videos,
+#   youtube.tvmusic, talkback, Boosteroid and tvrecommendations, then tvlauncher once Projectivy was Home.
+# - Disabled there beyond this list, nothing missed in three months: android.autoinstalls.config.tpv.device,
+#   org.droidtv.nettvapps and nettv_launcherapp (the gallery's preload installer and its entry),
+#   philipstvdrawer, dropboxprovider, usbbreakin, com.phorus.playfi.softap, com.google.android.tts, a few AOSP
+#   leftovers (printspooler, dynsystem, the two CTS shims) and the Turkish preloads com.exxen.android,
+#   com.trt.tabii.android, com.turkcell.ott, com.rma.speedtesttv and tv.twitch.android.app.
+# - Also off there, on a set whose owner uses none of these features, so no reason to move them out of the
+#   DO NOT DISABLE block below: nettvbrowser and com.vewd.core.browserui (no HbbTV, no gallery),
+#   contentexplorer (no USB media), teletext, hbbtvopapp, sunrise, calmancalibrator, and nettvregistration
+#   with icp. HDMI, the tuner, Ambilight, standby and the remote kept working. No firmware update has arrived
+#   since, so the update path with nettvregistration off is untested.
+# - org.droidtv.fastip has to stay on this board too (as on examples/philips-75pus8505): with it disabled the
+#   SOURCES drawer crashes at once, org.droidtv.channels logging FATAL EXCEPTION ActivityNotFoundException for
+#   act=org.droidtv.fastip.START_INSTALLATION_FAST_PROMO_PAGE (SourcesDrawerActivity$LaunchPromoVideoTask).
+#   eum broke the drawer here as in quirk 5; aurora is enabled.
+# - Re-enabled by the firmware at every boot, as quirk 4 and the fourth unit say: mediashell,
+#   com.phorus.playfi.tv and io.mimi.tvapp.
+# - org.droidtv.tv.frameworklogger (not on this list; leave it off it) leaks threads on this firmware: about
+#   250 a day, never freed. Near 1,100 threads the 32-bit process cannot start another ("pthread_create
+#   failed ... Try again") and Netflix stops at 86% on its loading circle; standby does not clear it, a power
+#   cycle does for a few days. pm disable-user is undone at boot and floods the log while it holds, and
+#   pm suspend leaves the service running. `am force-stop org.droidtv.tv.frameworklogger` restarts it with a
+#   few threads and nothing else notices. Check the count with
+#   adb shell 'grep Threads /proc/$(pidof org.droidtv.tv.frameworklogger)/status'
+# - Launcher: tvlauncher's HOME filter has priority 2 here too, so set-home-activity alone did not move Home.
+#   Projectivy's accessibility service took the Home key until tvlauncher was disabled; then HOME resolved to
+#   Projectivy on its own and its HDMI tiles appeared without setup.
+#
+# NINTH UNIT: Philips 58PUS8546/12 "The One" (France, bought in 2022), same board and build (ro.product.model
+# "2021/22 Philips UHD Android TV", PH1M_EA_9970A, RTT2.211108.001/21029, security patch 2025-10-01), so this
+# list applies. Wired Ethernet, no aerial and nothing on HDMI: live TV comes through the OQEE app. Applied on
+# 7 November 2026 in five batches with tools/disable.sh, a screenshot after each, then rebooted twice that day:
+# all 37 packages still disabled (`pm list packages -d`), Home on launcher/ and the network back on its own.
+# In daily use since then, about five weeks.
+# - Disabled from this list: candeebug, gel, usagelogger, nettvrecommender, recommendation, nettv.market,
+#   android.fitness, amazonalexa, dlna, demome, m7opapp, the five Google telemetry/setup entries, katniss,
+#   play.games, youtube.tvmusic, talkback, Netflix and Apple TV, then tvlauncher once launcher/ was Home.
+# - Disabled there beyond this list, nothing missed: android.autoinstalls.config.tpv.device, org.droidtv.nettvapps,
+#   nettv_launcherapp, leanbackcustomizer, astrahdplus, dropboxprovider, com.phorus.playfi.softap,
+#   io.mimi.sdk.service, the two ANT+ packages (com.dsi.ant.plugins.antplus, com.dsi.ant.service.socket),
+#   youtube.tvkids, Canal+ (com.canal.android.canal) and NewPipe, plus the two below that the eighth unit
+#   could not keep off.
+# - org.droidtv.fastip disabled, and on this unit the SOURCES drawer still opens on the real remote, lists TV
+#   and the HDMI inputs and stays on screen, with no crash in the log. Unlike the eighth unit; a picture on an
+#   input was not checked (nothing plugged in), so it stays in the DO NOT DISABLE block below.
+# - org.droidtv.tv.frameworklogger disabled, and it stayed disabled through both reboots, unlike the eighth unit.
+# - Kept there (owner's choice): ipcontrol, stock YouTube, Prime Video, videos, mediashell (quirk 4) and the
+#   firmware updaters. Disabled from the factory: tvrecommendations, org.droidtv.aurora,
+#   org.droidtv.freeviewplayers and 15 uk.co.freeview.* apps.
+# - disable.sh's TV-input guard held back usagelogger and demome again, as on the third, sixth and seventh
+#   units: false positives. Each was then disabled in a run of its own with TVINPUT_ALLOW=1, held through both
+#   reboots, and HDMI/SOURCES were unaffected.
+# - Idle log after the last batch (quirk 5's method, 30 s): no handleConnectAurora or connectCotextService loop.
+# - Launcher: the firmware reopens the last source at power-on. With key_filter false, power_on_home did not bring
+#   Home back on either of two restarts; power_on_home_always with HomeKeyService filtering does it every time,
+#   after a short glimpse of the last source. The trade: with HomeKeyService on, holding Volume + moved one step
+#   per press instead of ramping, as on the seventh unit (its volume_pauses_filter note applies); switching the
+#   service off gives the ramp back and boots to the last source again.
+# - The TV's clock: auto_time was 0 from the factory (the firmware sets the time itself). The TV's date was once
+#   found at 3 December 2025, cause unknown, and every HTTPS certificate was then refused: TF1+
+#   (fr.tf1.mytf1) stayed on "Il semblerait qu'une erreur soit survenue" and Private DNS resolved nothing. No
+#   disabled package was involved, and the app's log named no missing component.
+#   `settings put global auto_time 1` fixed it and has held since. If an app or DNS stops answering on this
+#   board, check `tools/tv.py date` before blaming the list.
 
 # TP Vision telemetry. org.droidtv.gel runs inside the candeebug process
 # (android:process="org.droidtv.candeebug"), so disabling candeebug alone leaves a process with
@@ -267,6 +383,8 @@ com.google.android.youtube.tv
 #   Browser engine             com.vewd.core.browserui plus org.droidtv.nettvbrowser — HbbTV and
 #                              the app gallery run on it
 #   USB media                  org.droidtv.contentexplorer ("Media")
+#   Sources promo              org.droidtv.fastip -- the SOURCES drawer starts its FAST promo page
+#                              when it opens and crashes if the package is gone (eighth unit)
 #   Contextual help            org.droidtv.eum -- see quirk 5. It looks like a pure e-manual
 #                              and it is not: persistent xtv binds its EUMService and retries
 #                              forever without it, which costs you the sources drawer

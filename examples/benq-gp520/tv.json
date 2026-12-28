@@ -1,0 +1,7 @@
+{
+  "tv": "BenQ GP520 projector (SDMC, BenQGP01, khandala, MediaTek m7632)",
+  "os": "Google TV launcher on Android TV 11",
+  "readme_os": "Google TV 11",
+  "brand": "BenQ",
+  "notes": "6 packages: Google feedback, partner setup, ambient mode, print spooler, Play Games, setupwraith; katniss can't stay disabled (the Input button re-enables it), so the owner revoked its mic instead (undo in the header); `com.mediatek.wwtv.tvcenter` kept for Input; full RCI079 remote button map in the folder's README; wait 15 s after a change before rebooting; Dangbei DBOX02 base; reboot-checked"
+}

@@ -12,6 +12,7 @@
     <string-array name="settings_fallback_components" translatable="false">
         <item>com.xiaomi.mitv.settings/com.xiaomi.mitv.settings.entry.MainActivity</item>
         <item>com.tcl.settings/com.tcl.settings.ui.MainActivity</item>
+        <item>com.tcl.settings/com.tcl.settings.MainActivity</item>
         <item>com.amazon.tv.launcher/com.amazon.tv.launcher.ui.MainSettingsActivity</item>
     </string-array>
 
@@ -38,7 +39,9 @@
 
     <!-- Open the Live TV app above the first time Home comes up after the TV is switched on, for sets that are
          mostly used for broadcast TV. Once per boot: Home after that stays Home. Can also be set with
-         "boot_to_live_tv": true in a theme's config.json. -->
+         "boot_to_live_tv": true in a theme's config.json. When launch_actions below gives live_tv_package an
+         "input:<id>" target, that input opens instead, as the tile does: for a Live TV app that starts on the
+         empty tuner at every boot ("please scan channels") while the set is used on an HDMI input. -->
     <bool name="boot_to_live_tv">false</bool>
 
     <!-- An "Open on start" row in Launcher settings: pick any app on the TV, and the first time Home comes up
@@ -77,7 +80,7 @@
     <!-- Tiles that open a screen of the app instead of its start screen: "package=action", sent to that package.
          A tile whose action no longer resolves opens the app normally. MagentaTV's program guide:
          com.telekom.onetv.tv.pl=com.telekom.onetv.tv.pl.action.PROGRAM_GUIDE. "package=input:<input id>" makes
-         the tile switch to that TV input instead (ids from dumpsys tv_input), e.g. a Live TV tile straight to
+         the tile (and a top_bar_apps button) switch to that TV input instead (ids from dumpsys tv_input), e.g. a Live TV tile straight to
          HDMI 1: com.mediatek.wwtv.tvcenter=input:com.mediatek.tvinput/.hdmi.HDMIInputService/HW5. "package=view:uri"
          opens that URI in the package instead (ACTION_VIEW): Bbox TV's live channels are
          fr.bouyguestelecom.tv.bbui=view:bbox://live. -->
@@ -141,6 +144,14 @@
          the helper's own. Leave it off where a tap is one step. A theme can set it ("consume_volume_keys"). -->
     <bool name="consume_volume_keys">false</bool>
 
+    <!-- With key_filter on, a volume change stops HomeKeyService and InputKeyService filtering keys for 4 s. For
+         firmware that changes volume once per press while any service filters keys, so a held volume key never
+         repeats, and the helpers never see the volume keys (Xiaomi MOEU0, Google TV 14): the first press steps
+         once, a press or hold within those 4 s repeats as usual, and the remote buttons below work again once the
+         pause ends. With gamepad_passthrough on too, filtering stays off while a gamepad is connected. A theme can
+         set it ("volume_pauses_filter"). -->
+    <bool name="volume_pauses_filter">false</bool>
+
     <!-- true: Channel Up/Down do nothing while Home is in front. Unhandled, they open the TV's Live TV app (Sony
          BRAVIA, Android 9: com.sony.dtv.tvx), which is a stray press on a set nobody watches broadcast on. Inside any
          other app the keys go on as before, and no key helper is needed. A theme can set it
@@ -159,9 +170,11 @@
     <!-- Remote buttons that open Settings, by Linux scancode (HOME_KEY_SERVICE=1 build-and-install.sh). Remotes
          that send KEYCODE_SETTINGS need no entry. Some send a code Android does not map: the Xiaomi/Fengmi
          projector remote's gear button is scancode 384 (KEY_TAPE). Find yours with
-         `tools/tv.py 'getevent -lt'` while pressing the button - but a HID consumer-control usage prints an
-         evdev MSC_SCAN there, which is not always the scanCode the framework reports, so a number that takes
-         nothing is no proof the press never arrived. Leave empty to omit. -->
+         `tools/tv.py 'getevent -t'` while pressing the button: the hex number after 0001 on the press's line,
+         written in decimal (0180 is 384), since -l prints the key's name in place of that number. A HID
+         consumer-control usage also prints an evdev MSC_SCAN (a 0004 0004 line), which is not always the scanCode
+         the framework reports, so a number that takes nothing is no proof the press never arrived. Leave empty
+         to omit. -->
     <integer-array name="settings_key_scancodes">
     </integer-array>
     <!-- The same by Android keycode, for buttons whose scancode is shared. TCL Google TV remotes send their
@@ -177,11 +190,23 @@
          with TV settings, Display, Network, Apps (re-enable an app) and Launcher settings, over whatever is on screen.
          Both keys can also be set from a theme's config.json ("settings_key_keycodes": [83]). -->
     <bool name="settings_key_panel">false</bool>
+    <!-- true: the on-screen Settings button on Home opens the same quick settings panel too, instead of the TV's
+         Settings (hold OK on it still opens the launcher menu). Off by default; independent of settings_key_panel,
+         which covers the remote's keys only. Also "settings_button_panel" in a theme's config.json. -->
+    <bool name="settings_button_panel">false</bool>
     <!-- true: those Settings buttons clear the TV Settings task before opening Settings (with settings_key_panel off).
          On some MediaTek boards KEYCODE_SETTINGS is also a global key: com.mediatek.tv.service opens Display & Sound in
          the same task before the helper sees the press, so Settings stacked on it and Back landed there (Skyworth
          2K NSTV, Google TV 14). Also "settings_key_clear_task" in a theme's config.json. -->
     <bool name="settings_key_clear_task">false</bool>
+
+    <!-- The Restart row in the launcher settings menu opens com.android.tv.settings About page (which
+         holds Restart and Power off) instead of the system power dialog (GLOBAL_ACTION_POWER_DIALOG).
+         Use on NVIDIA SHIELD (Android TV 11) and other firmware where GLOBAL_ACTION_POWER_DIALOG
+         crashes SystemUI in a loop, leaving no dialog on screen (#4932). Off by default: the system
+         power dialog is used. No effect unless HomeKeyService is on. Can also be set with
+         "power_menu_via_settings": true in a theme's config.json. -->
+    <bool name="power_menu_via_settings">false</bool>
 
     <!-- A force stop of the launcher (Settings, a cleaner app, am force-stop) takes HomeKeyService and InputKeyService
          off the enabled list. true: Home puts the helpers that were running back when it starts; one turned off in
@@ -203,28 +228,36 @@
          get a chooser on every press. Also "handle_view_inputs": true in a theme's config.json. -->
     <bool name="handle_view_inputs">false</bool>
     <!-- Remote buttons that open an app, as "keycode:package" or "KEYCODE_NAME:package" (INPUT_KEY_SERVICE=1 or
-         HOME_KEY_SERVICE=1; both read this one list, and a theme's config.json can set it too). On Google TV the
+         HOME_KEY_SERVICE=1; both read this one list, and a theme's config.json can set it too). Keycodes from 1000
+         up, the vendor app buttons such as TCL's Netflix (4062), Prime Video (4099) and TCL TV (4184), are also
+         answered while Home is in front with no helper at all, so a set that needs only those from Home keeps
+         held volume repeating (TCL 75QM7K, G08, Android 12). On Google TV the
          YouTube button sends 190 (KEYCODE_BUTTON_3) to the stock launcher, so it does nothing once launcherx
          is disabled (Chromecast with Google TV, Xiaomi MiTV-AXFR2): 190:com.google.android.youtube.tv brings
          it back. The KTC LUMIO VISION remote (Realtek Google TV) sends Netflix 191, YouTube 190, Prime Video 195
          and TL;DR 200. Some remotes send several app buttons as one keycode and tell them apart only by scancode
          (Sony BRAVIA: YouTube, Prime Video and Disney+ are all keycode 196, scancodes 485, 490 and 491); list those
-         as "scan:scancode:package", e.g. scan:490:com.wbd.hbomax, found with `tools/tv.py 'getevent -lt'` (the
-         EV_KEY code, in hex). A scancode entry wins over a keycode. In place of a package, "input:<input id>"
+         as "scan:scancode:package", e.g. scan:490:com.wbd.hbomax, found with `tools/tv.py 'getevent -t'` (the
+         EV_KEY code: the hex number after 0001 on the button's line, written in decimal, so 01ea is 490). A
+         scancode entry wins over a keycode. In place of a package, "input:<input id>"
          switches to that TV input, e.g. scan:227:input:com.tcl.tvinput/.passthroughinput.TvPassThroughService/HW1413744640
          for HDMI 3 on a TCL Smart TV Pro; the ids are in `tools/tv.py 'dumpsys tv_input'` (hdmi_port=N under
          TvInputHardwareInfo). An action word in place of a package runs that action instead: back, home, recents,
          mute (toggles the sound, with the TV's volume bar), sleep (standby, Android 9 and later), screensaver (the
          one chosen in the TV's settings, or the launcher's clock), settings, wifi, library (Home with the App
          library open; with app_library off it only brings Home forward, so a remote's Apps button, which sends
-         284 KEYCODE_ALL_APPS, can open it: 284:library) or ignore (swallows the button: it
-         does nothing, for a shortcut pressed by accident; find its scancode with `tools/tv.py 'getevent -t'`);
+         284 KEYCODE_ALL_APPS, can open it: 284:library), ignore (swallows the button: it
+         does nothing, for a shortcut pressed by accident; find its scancode with `tools/tv.py 'getevent -t'`) or
+         notifications (the system's notification panel, over the app in front: on Google TV the dashboard with the
+         audio output, Wi-Fi and sources tiles. An "action:" target cannot open it, as that activity needs a system
+         permission);
          e.g. KEYCODE_PROG_YELLOW:mute, scan:586:ignore and hold:KEYCODE_PROG_YELLOW:sleep. "package/.Activity" opens that activity instead of the app's launcher
          entry, e.g. hold:191:io.github.maxhayim.brightness/.QuickActivity for an add-on's quick bar. Prefix an
          entry with "hold:" for the same button's long press:
          "hold:KEYCODE_BUTTON_8:org.xbmc.kodi" opens Kodi when held for half a second, while the unprefixed entry
          still opens on a tap; "hold:scan:490:..." works for scancodes. A key with only a hold entry does nothing
-         on a tap. A listed app that is not installed leaves the button doing nothing. Prefix an entry with "front:"
+         on a tap, except Home with home_long_press_home, where a tap still opens Home: "hold:KEYCODE_HOME:notifications"
+         there gives a held Home the Google TV dashboard back. A listed app that is not installed leaves the button doing nothing. Prefix an entry with "front:"
          for what a tap does while the button's own app is already in front (HOME_KEY_SERVICE=1), and use
          "guide:<package>" as a target to open that Live TV app's program guide: "172:com.vt.tv.tvcenter" with
          "front:172:guide:com.vt.tv.tvcenter" makes the Hisense hengshan Live TV button open Live TV, then its guide,
@@ -250,6 +283,12 @@
          for TVs that come back to the last source, like Philips. Needs HOME_KEY_SERVICE=1; a key pressed first
          wins. Ignored with boot_to_live_tv or an Open on start app. Can also be set with "power_on_home_always". -->
     <bool name="power_on_home_always">false</bool>
+    <!-- Wait for external/adopted USB storage to mount before the first tile build, so apps that live on that
+         storage appear from the start. Home still comes up at once; tiles are added when storage reports mounted,
+         or after a 10-second timeout. The existing PACKAGE_ADDED broadcast still refreshes tiles as packages
+         arrive. For TVs that announce storage before the launcher starts, this has no effect.
+         Can also be set with "wait_storage": true in a theme's config.json. -->
+    <bool name="wait_storage">false</bool>
 
     <!-- Every press of the remote's Home button opens this launcher, a held one too. Android turns a Home press held
          past the long-press timeout (400 ms) into its long-press action; on Android TV that is ALL_APPS, sent to the
@@ -257,7 +296,10 @@
          remote does nothing (Philips TPM191E, Android 12). The long_press_timeout setting does not move that limit
          there. HomeKeyService (HOME_KEY_SERVICE=1) then takes the Home key itself and opens Home on release. Needs
          key_filter, so held keys such as Volume Up/Down stop repeating (confirmed on that Philips; single presses
-         still step). A theme's config.json can set it too. Off by default. -->
+         still step). An app_keys hold entry for Home, as hold:KEYCODE_HOME:notifications, runs on a press held for
+         half a second instead, and a tap still opens Home unless Home has a tap entry too (Philips TA1, Google TV 14,
+         where the helper has to take Home and the held press used to open the dashboard with its audio output tile).
+         A theme's config.json can set it too. Off by default. -->
     <bool name="home_long_press_home">false</bool>
 
     <!-- Show the Solar Hijri (Shamsi) date used in Iran and Afghanistan, e.g. "27 Mehr 1405", above the

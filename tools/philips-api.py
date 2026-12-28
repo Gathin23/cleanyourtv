@@ -2,13 +2,21 @@
 """Check that a Philips TV's JointSpace control API still answers, before and after a debloat.
 
     philips-api.py [tv ip]      the IP defaults to TV_HOST
+    philips-api.py --help       this text; needs no TV
 
-Exits 0 when the API answers; 1 when a port answered and it is not the JointSpace API (the package to
-check is named); and 2 when this run could not tell - nothing answered on either port, so the TV may be
-off, asleep, at another address or out of reach from here - or the command line was not one address:
+Exits 0 when the API answers, or when --help printed this text; 1 when a port answered and it is not
+the JointSpace API (the package to check is named); and 2 when this run could not tell - nothing
+answered on either port, so the TV may be off, asleep, at another address or out of reach from here -
+or the command line was not one address:
 a URL; an address carrying a port of its own; one whose colon has nothing after it, or something that
-is not a port number; or an IPv6 written without its brackets. The two ports this asks are the ones
+is not a port number; an IPv6 written without its brackets; or a path after the address (`192.168.1.50/`,
+the tail of a pasted URL). The two ports this asks are the ones
 below, and they go after an address and nothing else.
+
+Spaces and newlines around the address - what a copy out of a page or a chat message carries - are
+ignored, as tools/tv.py strips TV_HOST and tools/adb-closed.py and tools/relay.py do the same: they
+built `https:// 192.168.1.50 :1926/6/system`, which urllib refused for the space in it, and the run
+then answered "nothing answered on 1926 and 1925" about a TV that was named correctly.
 
 A port that refuses the connection is the TV answering: nothing listens there, which is what a disabled
 org.droidtv.xtv looks like. A port that times out, answers "No route to host", a name that does not
@@ -60,9 +68,11 @@ PROBE = ("ambilight/topology", "ambilight/power", "ambilight/mode", "ambilight/c
 # EINVAL is the address rather than the route - a bracketed link-local IPv6 with no zone index, an
 # address family this computer does not have - and it is answered here too, because it comes from the
 # local socket layer and never from the set: what the port said in those cases is about the route, not
-# the TV.
+# the TV. Descriptor limits and socket memory/buffer exhaustion also fail here, before a connection
+# can reach the set; they must not suggest that org.droidtv.xtv was disabled.
 UNREACHED = (errno.EHOSTUNREACH, errno.ENETUNREACH, errno.EHOSTDOWN, errno.ENETDOWN, errno.ETIMEDOUT,
-             errno.ECONNABORTED, errno.EACCES, errno.EPERM, errno.EINVAL)
+             errno.ECONNABORTED, errno.EACCES, errno.EPERM, errno.EINVAL,
+             errno.EMFILE, errno.ENFILE, errno.ENOMEM, errno.ENOBUFS)
 
 
 def answered(failure):
@@ -91,7 +101,13 @@ def get(url, timeout=8):
         with urllib.request.urlopen(url, timeout=timeout, context=ctx) as r:
             return r.status, r.read().decode("utf-8", "replace"), None
     except urllib.error.HTTPError as e:
-        return e.code, "", None
+        # The error *is* the answer: urllib hands back the response - status line, headers and body -
+        # as the exception. Returning the code without closing it leaves the connection to the garbage
+        # collector, and Python 3.14's addbase then prints `ResourceWarning: Implicitly cleaning up
+        # <HTTPError 404: ...>` at exit, next to the report this tool printed (3.12 says nothing).
+        status = e.code
+        e.close()
+        return status, "", None
     except Exception as failure:
         return None, str(failure), failure
 
@@ -153,8 +169,9 @@ def address_problem(host):
     """Why `host` is not an address this check can probe, or None.
 
     tv.py's TV_HOST takes IP:port, and that port is the ADB one; a JointSpace API is on 1926 (Android
-    TV) or 1925 (older sets), which find_api() tries itself. A URL is the other copy-paste shape. Both
-    are named rather than probed, and so is anything else that leaves the host unusable in the URLs
+    TV) or 1925 (older sets), which find_api() tries itself. A URL is the other copy-paste shape, and
+    a path - `192.168.1.50/` - is the same paste without its scheme. Those are named rather than
+    probed, and so is anything else that leaves the host unusable in the URLs
     below - a colon with nothing after it, a port that is not a number, an IPv6 without its brackets -
     because each of them builds a name that does not resolve, and the run then answered "nothing
     answered on 1926 and 1925, the set may be off": a diagnosis of the TV's network for an argument it
@@ -163,6 +180,20 @@ def address_problem(host):
     if URL_SCHEME.match(host):
         return (f"{host} is a URL, not the TV's address: this check asks the address itself on "
                 f"{PORTS[0][0]} and {PORTS[1][0]}, so pass it alone, without http:// or https://.")
+    # `192.168.1.50/` is the other half of a pasted URL: no scheme for the check above to catch, and
+    # urllib then reads `192.168.1.50` as the host and `/:1926/6/system` as the path, so the request
+    # goes to 443. A refusal there is the TV answering, which makes the run name org.droidtv.xtv with
+    # exit 1 - "a port answered and it is not the API" - over an argument that never asked 1926 or
+    # 1925. tools/tv.py refuses a path for the same reason ("that is a path, not the TV's address"),
+    # and this check takes the address form it documents.
+    if "/" in host:
+        head = host.split("/", 1)[0]
+        address, port = split_address(head)
+        # `tv.local:1926/` carries a port as well as the path, and this check adds its own two, so the
+        # address to pass is the part before that port - the same sentence the port rule gives below.
+        alone = address if port is not None and port.isdigit() else head
+        return (f"{host} has a / in it, so it is a path or the tail of a URL, not the TV's address: "
+                f"pass the TV's address alone: {alone or host}.")
     address, rest = split_address(host)
     if rest is None:
         if ":" in address and not address.startswith("["):
@@ -182,8 +213,35 @@ def address_problem(host):
 
 
 def main(argv):
+    # A console code page such as cp1252 cannot print every name; print a replacement character instead of
+    # stopping. The report is printed as the set's own API answers it, and `name` is what the owner called the
+    # TV in its settings: a Chinese or Japanese name ended the run in a UnicodeEncodeError traceback after the
+    # four requests had already been answered, and every line after it - the version, the ambilight features and
+    # the endpoints - was lost. The tools that talk to a TV over ADB inherit this from tools/tv.py, which sets
+    # the same two streams when it is imported; this one speaks HTTP and never loads it.
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.reconfigure(errors="replace")
+        except (AttributeError, ValueError):
+            pass
     args = argv[1:]
-    host = args[0] if args else os.environ.get("TV_HOST", "")
+    # -h/--help is a reader asking what the tool does, not an address it cannot use: the other tools
+    # in tools/ answer it at 0 with the note on stdout (adb-closed.py is the exception, pinned by
+    # tests/test_adb_closed_address_words.py). This one read `--help` as a host, found a leading dash
+    # and printed the second paragraph of this note on stderr with 2 - the status above for "this run
+    # could not tell" - so `tools/philips-api.py --help | less` showed nothing, and neither the exit
+    # codes nor the 1926-versus-1925 paragraph reached the reader who asked.
+    if args[:1] in (["-h"], ["--help"]):
+        print((__doc__ or "").strip())
+        return 0
+    # Stripped as tools/tv.py strips TV_HOST and tools/adb-closed.py and tools/relay.py strip their
+    # address: a copied address with a space or newline around it is still that address, not a host
+    # philips-api.py builds `https:// 192.168.1.50 :1926/6/system` from - a URL urllib refuses for the
+    # space in it, so the run reported "nothing answered on 1926 and 1925 ... the set may be off,
+    # asleep" and sent the owner after the TV's network and power over a word that named it correctly.
+    # The shape is judged after this, so a word of only whitespace is the usage line and the shapes
+    # address_problem() already refuses - a URL, a path, IP:port - keep their own sentence.
+    host = (args[0] if args else os.environ.get("TV_HOST", "")).strip()
     if len(args) > 1 or not host or host.startswith("-"):
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2

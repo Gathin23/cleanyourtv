@@ -32,7 +32,7 @@ try {
 } finally {
     Pop-Location
 }
-if ($LASTEXITCODE) { throw 'build failed (JDK 17 and Android SDK 34 needed; see launcher\README)' }
+if ($LASTEXITCODE) { throw 'build failed (JDK 17 and Android SDK 34 needed; see CONTRIBUTING.md#2-improve-the-launcher)' }
 $ErrorActionPreference = 'Stop'
 & $py -I (Join-Path $tools 'b64push.py') (Join-Path $here 'app\build\outputs\apk\release\app-release.apk') /data/local/tmp/tvstatic.apk | Out-Null
 if ($LASTEXITCODE) { throw 'sending the APK failed; run this again' }

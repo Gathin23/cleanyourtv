@@ -1,0 +1,53 @@
+# Sber Salute TV (model SaluteTV, CVTE board, Amlogic t5d, 1.5 GB RAM), Russia
+# StarOS (Salute TV) on Android 13 (SDK 33), build TP1A.220905.004.A2.eng.tuz_st.20260922.200035
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sber-salute-tv-t5d/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sber-salute-tv-t5d/debloat.txt ru.sberdevices.starlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# This is the owner's run (issue #3550), not ours: he sent these ten packages by hand with
+# `pm disable-user --user 0` because the TV and his PC were on different networks, then lived with the
+# result for a month. Two reboots after applying: everything below stayed disabled, Home, Settings, the
+# remote and HDMI came back, and his provider's IPTV app (HLS live) played without a buffering event.
+# Nothing was uninstalled, so every line here is undone by the restore command above.
+#
+# Stock launcher: ru.sberdevices.starlauncher (kept). No replacement launcher was installed on this set,
+# so Home stayed on Sber's own launcher and this list is debloat only. If you do install launcher/ here,
+# pass STOCK_LAUNCHER=ru.sberdevices.starlauncher to launcher/build-and-install.sh.
+#
+# Keep: ru.sberdevices.starmarket (Sber's app catalogue; the owner installs apps from it, so it has to
+# stay), ru.sberdevices.services and .services.core with .assistant (Sber's platform service hosts the
+# Salute voice assistant), ru.sberdevices.tvinputs (HDMI/AV playback), ru.sberdevices.app.starkeyboard
+# (the IME), ru.sberdevices.webview, ru.sberdevices.settings and com.sberbank.settings,
+# ru.sberdevices.location.provider, ru.sberdevices.SberDevicesServiceSystem, every ru.sberdevices.rro.*
+# overlay, every com.cvte.* and com.droidlogic.* package (factory apps, panel, hotkeys, DTV: do not open
+# them), and com.android.bluetooth (the remote may be Bluetooth). Work in README.md.
+
+# Sber background services
+ru.sberdevices.survey                        # surveys
+ru.sberdevices.openbeta                      # beta programme
+ru.sberdevices.bugreporter                   # StarBugReporter
+ru.sberdevices.starcleaner                   # StarCleaner, the "Очистка памяти" screen
+ru.sberdevices.gamepad.service               # gamepad service stub, no gamepad was used
+
+# Promo
+ru.sberdevices.smarthome.promo               # smart home promo entry
+
+# Screen sharing receivers (Chromecast is not part of this firmware)
+ru.sberdevices.huaweicast                    # Huawei Cast Plus
+com.maxhub.screenshare.server.tv             # MHshare
+com.screenshare.platform                     # ScreenShare platform under MHshare
+com.cvte.dssshare.dlna                       # DLNA renderer (Jetty on a random port)
+
+# Sber content apps: all of these work and were left ENABLED on purpose. Uncomment the ones you don't use.
+# ru.sberdevices.startube                    # Sber's own YouTube wrapper
+# ru.sberdevices.videos                      # "Видео" catalogue
+# ru.sberdevices.sberplay                    # SberPlay games
+# ru.sberdevices.subscriptions               # SberPrime subscriptions
+# ru.sberdevices.starkidsroom.prod           # "Детская комната" (kids room)
+# ru.sberdevices.parentcontrol               # parental control
+# ru.sberdevices.starprofile                 # user profiles
+# com.salute.star                            # "Умный дом" smart home app
+# com.zvuk.tvsalute                          # Zvuk music
+# ru.sberdevices.starbrowser                 # Salute browser
+# ru.sberdevices.tv                          # "Настройка провайдеров", channel guide setup; HDMI unaffected

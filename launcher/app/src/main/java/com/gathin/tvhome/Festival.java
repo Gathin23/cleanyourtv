@@ -10,7 +10,8 @@ import java.util.Locale;
  * A festive skin set by a theme's config.json: {@code festival} (or {@code seasonal_skin}), {@code festival_until},
  * {@code greeting} and {@code accent_color}. While it is active the pills get festive icons (a diya for the
  * network, a bell for Inputs, a marigold for Settings; for {@code halloween} a jack-o'-lantern, a bat and a
- * ghost), the greeting is replaced and the focus glow takes the accent colour. It switches itself off after
+ * ghost; for {@code christmas} fairy lights, the bell and a tree; for {@code new-year} gold fairy lights, the bell
+ * and a star), the greeting is replaced and the focus glow takes the accent colour. It switches itself off after
  * {@code festival_until}, so nobody has to remember to undo it.
  */
 final class Festival {
@@ -22,6 +23,9 @@ final class Festival {
 
     /** The festival with its own skin (jack-o'-lantern, bat, ghost, bats on the first Home) instead of the diya's. */
     static final String HALLOWEEN = "halloween";
+
+    /** The winter skins: fairy lights, the bell, and a tree (Christmas) or a star (New Year), with snow or confetti. */
+    static final String CHRISTMAS = "christmas", NEW_YEAR = "new-year";
 
     /** Pumpkin orange, Halloween's accent when the theme names no colour. */
     static final int PUMPKIN = 0xFFFF7A1A;
@@ -76,6 +80,10 @@ final class Festival {
                 return res.getString(R.string.festival_diwali_greeting);
             case HALLOWEEN:
                 return res.getString(R.string.festival_halloween_greeting);
+            case CHRISTMAS:
+                return res.getString(R.string.festival_christmas_greeting);
+            case NEW_YEAR:
+                return res.getString(R.string.festival_new_year_greeting);
             default:
                 return "";
         }
@@ -89,6 +97,16 @@ final class Festival {
     /** Whether this is the Halloween skin rather than the diya, bell and marigold. */
     boolean isHalloween() {
         return HALLOWEEN.equals(name);
+    }
+
+    /** Whether this is a winter skin (Christmas or New Year) rather than the diya, bell and marigold. */
+    boolean isWinter() {
+        return CHRISTMAS.equals(name) || NEW_YEAR.equals(name);
+    }
+
+    /** Whether this is the New Year skin: gold lights, a star and confetti. */
+    boolean isNewYear() {
+        return NEW_YEAR.equals(name);
     }
 
     /** {@code #RRGGBB} to an opaque colour, anything else to 0. */

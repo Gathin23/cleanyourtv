@@ -9,6 +9,10 @@
 # default: pass it as the second argument).
 # Live TV / input app: com.sony.dtv.tvx. Keep it: it also plays every HDMI input. Hide it in config.xml;
 # the launcher's Inputs menu lists HDMI 1-4 and AV 1/2 correctly through it.
+# That config.xml note assumes a launcher running on this set, and the published one cannot: it is minSdk 26
+# (Android 8) and `pm install` answers INSTALL_FAILED_OLDER_SDK on this API 24 TV (#576,
+# docs/TROUBLESHOOTING.md), so it takes a build with a lower minSdk - docs/devices/mtek-mk32cs1nb.md has the
+# four changes such a build needs. The debloat half applies as it is, from the stock home screen.
 # Keep: com.sony.dtv.tvinput.*, braviasync* (HDMI-CEC), remotepairing, uinputservice, imeproxy,
 # leanback.ime (default keyboard), settingsprovider, mtktvapi.agent, com.mediatek.*.
 # Left alone on purpose: com.sony.dtv.b2b.* other than vendorprotocol (hotel/pro mode plumbing),

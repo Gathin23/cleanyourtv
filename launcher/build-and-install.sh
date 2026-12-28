@@ -21,6 +21,37 @@ if [ -n "$MIN_SDK" ] && [ -n "$TV_SDK" ] && [ "$TV_SDK" -lt "$MIN_SDK" ]; then
   echo "half would need your own build with a lower minSdk (docs/TROUBLESHOOTING.md)." >&2
   exit 1
 fi
+# The applicationId the APK is built under. Empty leaves app/build.gradle's default (com.gathin.tvhome),
+# which is what every set but the ones below wants. LAUNCHER_APPLICATION_ID=<pkg> overrides it, for firmware
+# that only hands HOME to a launcher installed under a name on its allowlist: Xiaomi China sets on Android 14
+# (HyperOS TV 3) want com.ts.launcher, and the same APK under the default falls through to
+# com.xiaomi.mitv.settings/.entry.FallbackHome with a black picture
+# (docs/devices/xiaomi-mitv-mftr0-hyperos3.md). Opt-in on purpose: nothing here can tell a China set from a
+# global one before the launcher is installed - the allowlist is a property of the installed launcher, not
+# something the TV reports - so guessing would rebuild working sets under a name they do not need.
+LAUNCHER_APPLICATION_ID="${LAUNCHER_APPLICATION_ID:-}"
+# The default in app/build.gradle, read from the file so this script does not keep a second copy of it. Every
+# step below (build, start, verify, grants) addresses this one value.
+DEFAULT_APPLICATION_ID=$(sed -n "s/.*gradleProperty('launcherApplicationId').getOrElse('\([^']*\)').*/\1/p" app/build.gradle 2>/dev/null | head -n 1 || true)
+[ -n "$DEFAULT_APPLICATION_ID" ] || DEFAULT_APPLICATION_ID=com.gathin.tvhome
+APP_ID="${LAUNCHER_APPLICATION_ID:-$DEFAULT_APPLICATION_ID}"
+# The activity and service classes stay in the Java namespace, which does not follow the applicationId.
+# With the default identity the two are the same package, and the shorthand component
+# "com.gathin.tvhome/.MainActivity" is what every existing doc and log shows. Under an allowlisted id they
+# differ, and the shorthand expands to a class that does not exist - `am start -n com.ts.launcher/.MainActivity`
+# answers "Error type 3: Activity class {com.ts.launcher/com.ts.launcher.MainActivity} does not exist" - so
+# the class has to be spelled out. Prefixing with this one value gives "$APP_ID/.MainActivity" in the default
+# case and "$APP_ID/com.gathin.tvhome.MainActivity" otherwise, and the same for the accessibility services.
+APP_CLASS_PKG=$(sed -n "s/^[[:space:]]*namespace[[:space:]]*['\"]\([^'\"]*\)['\"].*/\1/p" app/build.gradle 2>/dev/null | head -n 1 || true)
+[ -n "$APP_CLASS_PKG" ] || APP_CLASS_PKG=$DEFAULT_APPLICATION_ID
+if [ "$APP_ID" = "$APP_CLASS_PKG" ]; then
+  APP_CLASS_PREFIX=.
+else
+  APP_CLASS_PREFIX="$APP_CLASS_PKG."
+fi
+if [ -n "$LAUNCHER_APPLICATION_ID" ]; then
+  echo "Building under applicationId $APP_ID (LAUNCHER_APPLICATION_ID; classes stay in $APP_CLASS_PKG)"
+fi
 # SKIP_BUILD=1 installs the APK already built (tools/docker-build.sh builds it in Docker, with no JDK here).
 if [ "${SKIP_BUILD:-}" != 1 ]; then
 # macOS: java_home or Homebrew; Linux: the java on PATH.
@@ -55,7 +86,16 @@ export PATH="$JAVA_HOME/bin:$PATH"
 # syntax is incorrect"), and since the file is only written when missing, build-and-install.ps1 kept failing
 # on it too. Forward slashes work everywhere.
 [ -f local.properties ] || echo "sdk.dir=$(printf '%s' "$ANDROID_HOME" | tr '\\' '/')" > local.properties
-./gradlew assembleRelease -q --console=plain
+# BOOT_LISTING=1 builds the do-nothing BootListing receiver enabled, so Hisense's Launch Management (Device Assistant >
+# App Manager > Self-launched applications) lists the launcher and it can be switched on there; on songshan
+# (Android 11) that is what lets the remote's helpers bind after a restart (#3304). Off, the receiver is built disabled.
+# Gradle reads the property from the environment, so the build lines below stay as they are.
+if [ "${BOOT_LISTING:-0}" = 1 ]; then export ORG_GRADLE_PROJECT_bootListing=true; else export ORG_GRADLE_PROJECT_bootListing=false; fi
+if [ -n "$LAUNCHER_APPLICATION_ID" ]; then
+  ./gradlew assembleRelease -q --console=plain -PlauncherApplicationId="$APP_ID"
+else
+  ./gradlew assembleRelease -q --console=plain
+fi
 elif [ ! -f app/build/outputs/apk/release/app-release.apk ]; then
   echo "ERROR: SKIP_BUILD=1 but there is no app/build/outputs/apk/release/app-release.apk; build it first (tools/docker-build.sh)." >&2
   exit 1
@@ -68,7 +108,10 @@ fi
 # ColorOS TV's com.heytap.tv.launcher stays out of the list below: recognising it would disable
 # the stock home, and the default applicationId is refused as Home on that firmware.
 # docs/devices/oppo-k9-55-oppocnm632.md.
-KNOWN_STOCK_LAUNCHERS="com.google.android.tvlauncher com.google.android.apps.tv.launcherx com.google.android.leanbacklauncher com.mitv.tvhome"
+KNOWN_STOCK_LAUNCHERS="com.google.android.tvlauncher com.google.android.apps.tv.launcherx com.google.android.leanbacklauncher com.mitv.tvhome com.droidlogic.mboxlauncher"
+# A STOCK_LAUNCHER=none passed in keeps the stock launcher as Home on purpose (stock_home_redirect), so the Home
+# check after the install accepts it (#4070). The none picked below when Home is already ours does not.
+if [ "${STOCK_LAUNCHER:-}" = none ]; then KEEP_STOCK_HOME=1; else KEEP_STOCK_HOME=0; fi
 if [ -z "${STOCK_LAUNCHER:-}" ]; then
   HOME_PKG=$("$PY" -I ../tools/tv.py 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME' \
     | tail -n 1 | tr -d '\r' | cut -d/ -f1) || {
@@ -77,7 +120,7 @@ if [ -z "${STOCK_LAUNCHER:-}" ]; then
   case " $KNOWN_STOCK_LAUNCHERS " in
     *" $HOME_PKG "*) STOCK_LAUNCHER=$HOME_PKG ;;
     *)
-      if [ "$HOME_PKG" = com.gathin.tvhome ]; then
+      if [ "$HOME_PKG" = "$APP_ID" ]; then
         STOCK_LAUNCHER=none; echo "Home already belongs to this launcher; nothing will be disabled."
       elif [ "$HOME_PKG" = android ]; then
         # Android's chooser: two or more launchers tie and no default is set, which is where a TV lands
@@ -93,18 +136,49 @@ if [ -z "${STOCK_LAUNCHER:-}" ]; then
           STOCK_LAUNCHER=$FOUND; echo "Home is Android's chooser; the stock launcher among the candidates is $STOCK_LAUNCHER."
         else
           echo "ERROR: Home is Android's launcher chooser and $N known stock launchers claim Home: pick a default on the TV first," >&2
-          echo "or run again with STOCK_LAUNCHER=<package to disable> or STOCK_LAUNCHER=none." >&2; exit 1
+          echo "or run again with STOCK_LAUNCHER=<package to disable> or STOCK_LAUNCHER=none." >&2
+          echo "HOME candidates on this TV: $(printf '%s' "$CLAIMANTS" | tr '\n' ' ')" >&2; exit 1
         fi
       else
+        # List the TV's actual HOME claimants so the message names the packages that could be passed as
+        # STOCK_LAUNCHER=, instead of leaving the reader to find them by hand (#3471).
+        CLAIMANTS=$("$PY" -I ../tools/tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME' \
+          | tr -d '\r' | grep -o '[A-Za-z0-9_.]*/' | tr -d / | sort -u 2>/dev/null) || CLAIMANTS=""
         echo "ERROR: Home currently resolves to '${HOME_PKG:-nothing}', which is not a stock launcher this script knows." >&2
         echo "  android                                  = Android's launcher chooser (two launchers tie); pick a default on the TV first" >&2
         echo "  com.google.android.tungsten.setupwraith  = Google TV's setup wizard; see README, Troubleshooting" >&2
         echo "  anything else                            = another launcher is the default" >&2
+        if [ -n "$CLAIMANTS" ]; then
+          echo "HOME candidates on this TV: $(printf '%s' "$CLAIMANTS" | tr '\n' ' ')" >&2
+        fi
         echo "Run again with STOCK_LAUNCHER=<package to disable> or STOCK_LAUNCHER=none." >&2; exit 1
       fi ;;
   esac
 fi
 echo "Stock launcher: $STOCK_LAUNCHER"
+# Skyworth/Coocaa Google TV boards ship a persistent key service that, once a second Android user exists,
+# queries launcherx's content provider on every app button. With launcherx disabled that throws until
+# RescueParty resets settings (#2973, docs/TROUBLESHOOTING.md), so stop before anything is pushed.
+if [ "$STOCK_LAUNCHER" = com.google.android.apps.tv.launcherx ]; then
+  # Both probes chain with && so the marker prints only if both queries succeeded: a failed call must stop, not pass.
+  PROBE=$("$PY" -I ../tools/tv.py 'pm list packages --user 0 com.smartdevice.global.service && pm list users && echo launcherx-guard-probed') || PROBE=""
+  PROBE=$(printf '%s\n' "$PROBE" | tr -d '\r')
+  if ! printf '%s\n' "$PROBE" | grep -qx 'launcherx-guard-probed'; then
+    echo "ERROR: could not check this TV for a second Android user and com.smartdevice.global.service." >&2
+    if [ -n "$PROBE" ]; then printf '%s\n' "$PROBE" | tail -n 5 >&2; fi
+    echo "Nothing was pushed or disabled. Run again, or use STOCK_LAUNCHER=none to keep launcherx and skip the check." >&2
+    exit 1
+  fi
+  KEY_SERVICE=$(printf '%s\n' "$PROBE" | grep -x 'package:com.smartdevice.global.service' || true)
+  USERS=$(printf '%s\n' "$PROBE" | grep -c 'UserInfo{' || true)
+  if [ -n "$KEY_SERVICE" ] && [ "${USERS:-0}" -gt 1 ]; then
+    echo "ERROR: this TV has $USERS Android users and com.smartdevice.global.service, which crashes on the remote's" >&2
+    echo "app buttons once launcherx is disabled, until RescueParty resets settings (#2973). Nothing was pushed or disabled." >&2
+    echo "Keep launcherx and run again with STOCK_LAUNCHER=none (stock_home_redirect), or remove a profile nobody uses" >&2
+    echo "with 'pm remove-user <id>' first; docs/TROUBLESHOOTING.md has both." >&2
+    exit 1
+  fi
+fi
 HOME_QUERY='cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
 if [ "$STOCK_LAUNCHER" = none ]; then DISABLE_STOCK="echo stock launcher left alone"
 else DISABLE_STOCK="pm disable-user --user 0 $STOCK_LAUNCHER"; fi
@@ -129,7 +203,7 @@ esac
 # HDMI picture on screen (#1101). `am start` below would only reuse it, so stop it first; the start
 # then creates a fresh one. A force stop also takes the key helpers off the enabled list, so a helper
 # that was on is written back (cleared first: Android binds again only when the list changes).
-"$PY" -I ../tools/tv.py 's=$(settings get secure enabled_accessibility_services); a=$(settings get secure accessibility_enabled); am force-stop com.gathin.tvhome; case "$s" in *com.gathin.tvhome*) settings put secure enabled_accessibility_services ""; settings put secure enabled_accessibility_services "$s"; settings put secure accessibility_enabled "$a" ;; esac' >/dev/null
+"$PY" -I ../tools/tv.py "s=\$(settings get secure enabled_accessibility_services); a=\$(settings get secure accessibility_enabled); am force-stop $APP_ID; case \"\$s\" in *$APP_ID*) settings put secure enabled_accessibility_services ''; settings put secure enabled_accessibility_services \"\$s\"; settings put secure accessibility_enabled \"\$a\" ;; esac" >/dev/null
 # Start the launcher on its own, before the stock Home is touched. In the batch below a start that
 # fails only prints an "Error:" line, and the stock launcher would be disabled anyway, leaving the TV
 # with no usable Home (#239). "Status: ok" from `am start -W` means the activity really came up;
@@ -138,9 +212,9 @@ esac
 # make this launcher the home process until a restart, and Android then blocks the stock launcher's
 # remote-button launches (BAL_BLOCK, #1274). The component alone still proves the activity comes up.
 if [ "$STOCK_LAUNCHER" = none ]; then
-  START_CMD='am start -W -n com.gathin.tvhome/.MainActivity'
+  START_CMD="am start -W -n $APP_ID/${APP_CLASS_PREFIX}MainActivity"
 else
-  START_CMD='am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n com.gathin.tvhome/.MainActivity'
+  START_CMD="am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $APP_ID/${APP_CLASS_PREFIX}MainActivity"
 fi
 START_OUT=$("$PY" -I ../tools/tv.py "$START_CMD")
 echo "$START_OUT"
@@ -151,11 +225,20 @@ if ! printf '%s' "$START_OUT" | grep -qF 'Status: ok' || printf '%s' "$START_OUT
   exit 1
 fi
 printf '%s\n' \
-  "pm grant com.gathin.tvhome android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted" \
-  "cmd package compile -m speed -f com.gathin.tvhome" \
+  "pm grant $APP_ID android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted" \
+  "cmd package compile -m speed -f $APP_ID" \
   "$DISABLE_STOCK" \
-  "cmd package set-home-activity --user 0 com.gathin.tvhome/.MainActivity" \
   | "$PY" -I ../tools/tv.py --batch
+
+# set-home-activity on its own, so its result is read: our launcher is a HOME candidate whenever it
+# is installed, so the chooser check below cannot tell a successful switch from a failed one on its
+# own (#4068). `cmd package set-home-activity` prints "Success" when the preference took; anything
+# else (a SecurityException, "Failure", an empty answer from a dropped link) means it did not.
+SET_HOME_OUT=$("$PY" -I ../tools/tv.py "cmd package set-home-activity --user 0 $APP_ID/${APP_CLASS_PREFIX}MainActivity" 2>/dev/null || true)
+case "$SET_HOME_OUT" in
+  *Success*) SET_HOME_OK=yes ;;
+  *) SET_HOME_OK=no ;;
+esac
 
 # Home's owner, or an empty string when the TV cannot be reached (pipefail would otherwise make a
 # lost connection abort the script with no explanation).
@@ -197,20 +280,43 @@ rollback_home() {
 # system_server (see examples/xiaomi-tv-a-pro-2026). So check where Home ended up, and put the
 # stock launcher back if it is not ours.
 HOME_NOW=$(query_home)
+# A second launcher (e.g. Projectivy at HOME priority 0) can keep claiming Home, so with no user
+# default resolve-activity answers with Android's chooser ("android") even though set-home-activity
+# succeeded. That is a correct handover, not a failure, as long as our launcher is a HOME claimant;
+# rolling back there undid a good state on a Haier MatrixTV EE (#4068). But our launcher is a HOME
+# candidate whenever it is installed, so "ours is a claimant" alone would also accept a chooser left
+# by a set-home-activity that did not take. Keep the handover only when set-home-activity answered
+# Success (SET_HOME_OK above) and our launcher is among the claimants; otherwise fall through to the
+# rollback below.
+if [ "$HOME_NOW" = android ] && [ "$SET_HOME_OK" = yes ]; then
+  CLAIMANTS=$("$PY" -I ../tools/tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME' \
+    | tr -d '\r' | grep -o '[A-Za-z0-9_.]*/' | tr -d / | sort -u)
+  if printf '%s\n' "$CLAIMANTS" | grep -qx "$APP_ID"; then
+    HOME_NOW=$APP_ID/chooser
+    echo "Home is Android's chooser; set-home-activity reported Success and $APP_ID is a registered HOME candidate (a second launcher also claims Home), so the handover is kept."
+  fi
+fi
 case "$HOME_NOW" in
-  com.gathin.tvhome/*) echo "Home now resolves to $HOME_NOW" ;;
+  "$APP_ID"/*) echo "Home now resolves to $HOME_NOW" ;;
   *)
-    if [ -z "$HOME_NOW" ]; then
-      echo "ERROR: the TV stopped answering while Home was being switched, so the outcome is unknown." >&2
+    if [ -n "$HOME_NOW" ] && [ "$KEEP_STOCK_HOME" = 1 ]; then
+      echo "Home stays $HOME_NOW, as STOCK_LAUNCHER=none disabled nothing (stock_home_redirect)."
+      if [ "${HOME_KEY_SERVICE:-0}" != 1 ]; then
+        echo "Without HOME_KEY_SERVICE=1 nothing sends Home here; run again with it for stock_home_redirect."
+      fi
     else
-      echo "ERROR: Home resolves to $HOME_NOW, not to the new launcher." >&2
-    fi
-    rollback_home || true
-    if [ -n "$HOME_NOW" ]; then
-      echo "On Google TV this usually means com.google.android.tungsten.setupwraith also claims Home: add it to" >&2
-      echo "your debloat list (see README, Troubleshooting), apply the list, then run this script again." >&2
-    fi
-    exit 1 ;;
+      if [ -z "$HOME_NOW" ]; then
+        echo "ERROR: the TV stopped answering while Home was being switched, so the outcome is unknown." >&2
+      else
+        echo "ERROR: Home resolves to $HOME_NOW, not to the new launcher." >&2
+      fi
+      rollback_home || true
+      if [ -n "$HOME_NOW" ]; then
+        echo "On Google TV this usually means com.google.android.tungsten.setupwraith also claims Home: add it to" >&2
+        echo "your debloat list (see README, Troubleshooting), apply the list, then run this script again." >&2
+      fi
+      exit 1
+    fi ;;
 esac
 
 # Optional accessibility services. Off unless asked for, and Android switches them off again on
@@ -230,8 +336,9 @@ esac
 # already listed was refused while the APK was replaced, and binds again only once the list changes, so clear it,
 # switch accessibility off and write it back (as tools/theme.sh does).
 enable_service() {   # appends to enabled_accessibility_services without dropping other services
-  svc=com.gathin.tvhome/.$1
-  "$PY" -I ../tools/tv.py "cmd appops set com.gathin.tvhome AUTO_START allow 2>/dev/null; cmd appops set com.gathin.tvhome APP_AUTO_START allow 2>/dev/null; appops write-settings 2>/dev/null; s=\$(settings get secure enabled_accessibility_services); case \"\$s\" in *$1*) settings put secure enabled_accessibility_services ''; settings put secure accessibility_enabled 0; sleep 1; settings put secure enabled_accessibility_services \"\$s\" ;; null|'') settings put secure enabled_accessibility_services $svc ;; *) settings put secure enabled_accessibility_services \"\$s:$svc\" ;; esac; settings put secure accessibility_enabled 1; echo $1 enabled"
+  svc=$APP_ID/$APP_CLASS_PREFIX$1
+  full=$APP_ID/$APP_CLASS_PKG.$1
+  "$PY" -I ../tools/tv.py "cmd appops set $APP_ID AUTO_START allow 2>/dev/null; cmd appops set $APP_ID APP_AUTO_START allow 2>/dev/null; appops write-settings 2>/dev/null; s=\$(settings get secure enabled_accessibility_services); case \":\$s:\" in *:$svc:*|*:$full:*) settings put secure enabled_accessibility_services ''; settings put secure accessibility_enabled 0; sleep 1; settings put secure enabled_accessibility_services \"\$s\" ;; :null:|::) settings put secure enabled_accessibility_services $svc ;; *) settings put secure enabled_accessibility_services \"\$s:$svc\" ;; esac; settings put secure accessibility_enabled 1; echo $1 enabled"
 }
 if [ "${INPUT_KEY_SERVICE:-0}" = 1 ]; then enable_service InputKeyService; fi
 if [ "${HOME_KEY_SERVICE:-0}" = 1 ]; then enable_service HomeKeyService; fi
@@ -244,12 +351,12 @@ if [ "${HOME_KEY_SERVICE:-0}" = 1 ]; then enable_service HomeKeyService; fi
 # not list the permission at all, fails, or ran out of time (it says DUMP TIMEOUT and still exits 0, cut off
 # before the granted line) prints nothing.
 SECURE=android.permission.WRITE_SECURE_SETTINGS
-READ="s=\$(dumpsys package com.gathin.tvhome) && case \"\$s\" in *\"DUMP TIMEOUT\"*) ;; *\"$SECURE: granted=true\"*)"
+READ="s=\$(dumpsys package $APP_ID) && case \"\$s\" in *\"DUMP TIMEOUT\"*) ;; *\"$SECURE: granted=true\"*)"
 if [ "${RESTORE_KEY_SERVICES:-0}" = 1 ]; then
-  STEP="pm grant com.gathin.tvhome $SECURE && $READ echo restore-granted ;; esac"; MARK=restore-granted
+  STEP="pm grant $APP_ID $SECURE && $READ echo restore-granted ;; esac"; MARK=restore-granted
   HINT="the launcher does not hold it, so restore_key_services cannot put the helpers back"
 else
-  STEP="pm revoke com.gathin.tvhome $SECURE; $READ ;; *\"$SECURE\"*) echo secure-settings-revoked ;; esac"
+  STEP="pm revoke $APP_ID $SECURE; $READ ;; *\"$SECURE\"*) echo secure-settings-revoked ;; esac"
   MARK=secure-settings-revoked
   HINT="the launcher may still hold it; run again with RESTORE_KEY_SERVICES=1 to keep it on purpose"
 fi
@@ -263,7 +370,7 @@ while IFS= read -r line; do
 done <<< "$OUT"
 if [ "$ACK_FOUND" != 1 ]; then
   echo "ERROR: WRITE_SECURE_SETTINGS is not in the state this install asked for ($MARK missing): $HINT." >&2
-  echo "The launcher is installed and is Home. Check by hand: tools/tv.py 'dumpsys package com.gathin.tvhome' | grep $SECURE" >&2
+  echo "The launcher is installed and is Home. Check by hand: tools/tv.py 'dumpsys package $APP_ID' | grep $SECURE" >&2
   exit 1
 fi
 echo "Installed. Press Home on the remote to see it."

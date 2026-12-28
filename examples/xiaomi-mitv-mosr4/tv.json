@@ -2,5 +2,5 @@
   "tv": "Xiaomi MiTV-MOSR4 (irobot, MediaTek)",
   "os": "Google TV 11",
   "brand": "Xiaomi",
-  "notes": "Mi ad rows and PatchWall, Mi analytics, TV Manager, Miracast sink, OTA off by choice; setup wizard off so a third-party launcher can own Home; `overseaservice` hosts the Netflix key and must stay; second unit: setupwraith before launcherx, remote buttons need both key services and `config.json`, and those services cost the volume's live repeat; [notes](../docs/devices/xiaomi-mitv-mosr4.md)"
+  "notes": "Mi ad rows and PatchWall, Mi analytics, TV Manager, Miracast sink, OTA off by choice; setup wizard off so a third-party launcher can own Home; `overseaservice` hosts the Netflix key and must stay; second unit: setupwraith before launcherx, remote buttons need both key services and `config.json`, and those services cost the volume's live repeat; Android 14 profile `debloat-android14.txt` (build V816): the owner's short first-use set, Mi analytics, home ad rows, PatchWall, Mi Music and Play Games off, MI button still opens the tuner; [notes](../docs/devices/xiaomi-mitv-mosr4.md)"
 }

@@ -21,7 +21,9 @@ tools\docker-build.ps1 -Project launcher -Tasks testReleaseUnitTest,lintRelease,
 
 The first run builds the image from `tools/docker/Dockerfile` (a few minutes, about 1.5 GB) and Gradle downloads its
 distribution into the `cleanyourtv-gradle` volume; later builds reuse both. On Linux and macOS the container runs as
-your user, so the build output is not owned by root.
+your user, so the build output is not owned by root. The Dockerfile pins its base image by digest and checks the
+command-line tools zip against the SHA-256 Google published for it, so every computer builds the same image and a
+download that was cut short or changed stops the build.
 
 | Variable | Default | What it changes |
 |---|---|---|

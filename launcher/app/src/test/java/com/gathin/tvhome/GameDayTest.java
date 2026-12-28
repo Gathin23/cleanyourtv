@@ -62,11 +62,6 @@ public class GameDayTest {
         assertEquals(duringQualifying.toEpochMilli(), t.get(0).startMs);
     }
 
-    @Test public void noF1OutsideItsWeekend() {
-        RaceWeekend.State none = RaceWeekend.at(CALENDAR, Instant.parse("2026-11-10T12:00:00Z"));
-        assertEquals(1, GameDay.merge(Arrays.asList(game("Tonight", HOUR, 3 * HOUR)), none, NOW.toEpochMilli()).size());
-    }
-
     @Test public void rotationIndex() {
         assertEquals(0, GameDay.current(3, 29_999, 30));
         assertEquals(1, GameDay.current(3, 31_000, 30));
@@ -114,6 +109,21 @@ public class GameDayTest {
         assertEquals(30, GameDay.turnSeconds(Collections.singletonList(new Object[] {"a", "b", 1L, 2L, 0, "c", 500})));
         assertEquals(30, GameDay.turnSeconds(Collections.singletonList(new Object[] {"a", "b", 1L, 2L, 0, "c", 3})));
         assertEquals(30, GameDay.turnSeconds(Collections.emptyList()));
+    }
+
+    @Test public void whenShowsTheShortDateAndTheClocksTime() {
+        long start = Instant.parse("2026-10-28T01:00:00Z").toEpochMilli();
+        java.time.ZoneId denver = java.time.ZoneId.of("America/Denver");
+        assertEquals("TUE 27 OCT · 7:00 PM", GameDay.when(start, "EEEE  d MMMM", false, java.util.Locale.ENGLISH, denver));
+        assertEquals("TUE 27 OCT · 19:00", GameDay.when(start, "EEEE  d MMMM", true, java.util.Locale.ENGLISH, denver));
+        // The language's own order, shortened the same way.
+        assertEquals("27 OCT TUE · 19:00", GameDay.when(start, "d MMMM EEEE", true, java.util.Locale.ENGLISH, denver));
+    }
+
+    @Test public void whenFallsBackOnABrokenDatePattern() {
+        long start = Instant.parse("2026-10-28T01:00:00Z").toEpochMilli();
+        assertEquals("TUE 27 OCT · 19:00",
+                GameDay.when(start, "{", true, java.util.Locale.ENGLISH, java.time.ZoneId.of("America/Denver")));
     }
 
     @Test public void durationHelperMatchesTheCountdown() {

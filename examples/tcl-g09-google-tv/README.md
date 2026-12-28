@@ -12,6 +12,7 @@ the AS24 list and install sequence that follow.
 |---|---|
 | `debloat.txt` | The 35 packages that were disabled, grouped and commented |
 | `config.json` | Dock order, hidden apps, Live TV app, columns; push it with `tools/theme.sh` |
+| `debloat-50p7k.txt` | A TCL 50P7K on AS23 with its owner's choices: see [below](#tcl-50p7k-g09-as23) |
 
 All commands run from the repo root, with the TV's IP in `TV_HOST`. USB debugging must be on while you
 run them (Settings → System → Developer options).
@@ -82,6 +83,8 @@ no helper.
 | Disney+ | | | keeps working on its own |
 | TCL Channel | 4020 | 456 | opens `com.tcl.waterfall.overseas`, which the list disables; map it to any app you like |
 | Shield (TCL Guard) | 4140 | 660 | opens TGuard, which the list disables; free to map |
+| TV | 4001 | 365 | `app_keys`; Chile remote (50C6KS); the firmware also sends a Guide key with it |
+| WEB | 4159 | 651 | `app_keys`; Chile remote (50C6KS); opens TCL's browser where it is installed |
 
 Found with `logcat` while pressing each button: TCL logs every press as `handleKeyBeforeQueueing event=KeyEvent
 { ... keyCode=..., scanCode=... }` from `WindowManager`. Keys injected over ADB never reach `InputKeyService`,
@@ -160,6 +163,136 @@ com.tcl.hotelmenu
 Voice assistants, casting, HDMI, tuner, keyboard, remote/Bluetooth, Play Store/Services and updates
 were preserved. The owner kept Netflix, YouTube, UniTV, Prime Video, F1 TV, Globoplay, YouTube Music,
 Moonlight and Downloader. No measured performance improvement is claimed.
+
+## TCL 50P7K (G09, AS23)
+
+A **TCL 50P7K** in Brazil: system model `Smart TV Pro`, device `G09`, product `G09_4K_GB`, Google TV /
+Android 12 (SDK 31), firmware `STT2.230203.001.AS23`, on Wi-Fi. Set up on 19 November 2026 with
+[`debloat-50p7k.txt`](debloat-50p7k.txt) and the Clean Your TV launcher as Home (launcherx and setupwraith
+disabled), through two reboots, with every remote button below pressed on the real remote.
+
+```bash
+TV_HOST=<tv ip> tools/disable.sh examples/tcl-g09-google-tv/debloat-50p7k.txt
+INPUT_KEY_SERVICE=1 TV_HOST=<tv ip> launcher/build-and-install.sh
+TV_HOST=<tv ip> tools/theme.sh examples/tcl-g09-google-tv
+TV_HOST=<tv ip> tools/venv/bin/python -I tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.ClockDream'
+```
+
+Undo: `TV_HOST=<tv ip> tools/restore.sh examples/tcl-g09-google-tv/debloat-50p7k.txt com.google.android.apps.tv.launcherx`.
+
+- **setupwraith owned the saved Wi-Fi network** (`cname=com.google.android.tungsten.setupwraith`), and
+  `tools/disable.sh` refused it until the network was forgotten and joined again in Settings, which moved it to
+  `com.android.tv.settings`. The TV came back on a new DHCP address after the re-join, so look the address up
+  again before reconnecting. setupwraith was then disabled while launcherx was still Home, and
+  `launcher/build-and-install.sh` handed Home over at the first run.
+- **`com.tcl.ttvs` is kept**: on this unit it holds `SystemUpdateActivity`, so it is the firmware updater as
+  well as TCL's analytics.
+- **Remote:** Netflix (4062, scan 472), Prime Video (4099, scan 473) and YouTube (4065, scan 569) work through
+  `InputKeyService` with the `app_keys` in this folder's `config.json`. The gear sends `KEYCODE_NOTIFICATION`
+  (83, scan 561) and does nothing until `"83:settings"` is added to `app_keys`; then it opens Settings. Input
+  opens TCL's own source panel with no entry.
+- **Volume:** with `InputKeyService` bound, a held Volume Up reached the window manager as one key down with
+  `repeatCount=0` and its key up only at release, 3.7 s later: one step. `"consume_volume_keys": true` did not
+  change that on AS23. `"volume_pauses_filter": true` did: the first press still moves one step, and a press or
+  hold within the next 4 s ramps, both directions, with Netflix and the gear still working. This unit's config
+  was this folder's `config.json` with its own dock and these two changes:
+
+  ```json
+  "app_keys": [
+    "4062:com.netflix.ninja",
+    "4099:com.amazon.amazonvideo.livingroom",
+    "4065:com.google.android.youtube.tv",
+    "83:settings"
+  ],
+  "volume_pauses_filter": true
+  ```
+- **Power-on:** after a full reboot the launcher was Home and `com.tcl.tv` did not come to the front by itself
+  (`logcat -b events | grep wm_set_resumed_activity`), so neither `power_on_home` nor `boot_to_live_tv` is set.
+- With Location off (the default here), the Wi-Fi pill says "Wi-Fi" rather than the network name.
+
+## Smart TV Pro (G09, AS23, Brazil): HDMI-only, no key helper
+
+Another AS23 unit: system model `Smart TV Pro`, product `G09_4K_GB`, Google TV / Android 12 (SDK 31), firmware
+`STT2.230203.001.AS23`, TCL software version `V8-0013T02-LF1V144` (Settings → About), on Wi-Fi. Set up on
+4 December 2026 with this folder's `debloat.txt` minus `com.tcl.ttvs` (the firmware updater here, as on the
+50P7K above) and the Clean Your TV launcher as Home, through two reboots, with Home, Input, the gear and a held
+volume checked on the real remote. Used for HDMI only, so the owner had no use for the app buttons and chose the
+volume ramp: `launcher/build-and-install.sh` ran without `INPUT_KEY_SERVICE` or `HOME_KEY_SERVICE`, and
+`enabled_accessibility_services` stayed empty.
+
+- **The gear works with no helper bound.** `"settings_key_keycodes": [83]` in the theme lets the launcher's own
+  window take the gear (`KEYCODE_NOTIFICATION`, scan 561) on Home and open Settings, while holding Volume Up or
+  Down still ramps, since no key-filtering service is bound. Only on Home: inside an HDMI input the press goes to
+  `com.tcl.tv`. The app buttons (Netflix, Prime Video, YouTube) stay dead on this route.
+- **`com.tcl.channelplus` came back enabled after each of the two reboots**; nothing else did. The 50P7K above
+  saw nothing come back on the same firmware, so it differs between units. Leave it rather than
+  disabling it after every boot.
+- **HDMI tiles in the dock.** `launch_actions` turns a tile into an input switch, one input per package, so three
+  TCL packages that are on screen anyway carry the three HDMI ports, renamed with `app_labels`. On this board
+  `HW15`, `HW16` and `HW17` are HDMI 1, 2 and 3: `com.tcl.tv` logs `label='HDMI 3'` for `HW17` when switching.
+  The `com.tcl.suspension` and `com.tcl.dashboard` tiles are given up for it; the Input button still opens the
+  source panel.
+
+  ```json
+  "dock_apps": ["com.tcl.tv", "com.tcl.suspension", "com.tcl.dashboard", "com.android.tv.settings"],
+  "launch_actions": [
+    "com.tcl.tv=input:com.tcl.tvinput/.TvPassThroughService/HW15",
+    "com.tcl.suspension=input:com.tcl.tvinput/.TvPassThroughService/HW16",
+    "com.tcl.dashboard=input:com.tcl.tvinput/.TvPassThroughService/HW17"
+  ],
+  "app_labels": ["com.tcl.tv=HDMI 1", "com.tcl.suspension=HDMI 2", "com.tcl.dashboard=HDMI 3"],
+  "app_banners": ["com.tcl.tv=banner_tv", "com.tcl.suspension=banner_tv", "com.tcl.dashboard=banner_tv"],
+  "hidden_apps": [],
+  "settings_key_keycodes": [83]
+  ```
+- **Usage & Diagnostics is blank with setupwraith disabled** (Settings → Privacy): the page is a slice from
+  setupwraith's `com.google.android.settings.usage` provider, like the Accounts panel on the Chile units below.
+  To reach it, `pm enable com.google.android.tungsten.setupwraith`, change the setting without pressing Home,
+  then disable the wizard again. The Wi-Fi network has to belong to `com.android.tv.settings` first, as above.
+- **"Microphone ... enabled" at power-on** is the TV's built-in far-field mic: TCL's `TclMicStatusManager` in
+  system_server reads the hardware slide switch (`tcl_speech_switch`, kept in `persist.tcl.far_field_mic_status`)
+  at boot. No package controls it and the shell cannot change it; sliding the switch on the set to off does, and
+  the property reads `0` afterwards.
+- Also off on this unit, the owner's choices and not in `debloat.txt`: `com.tcl.miracast`, `com.tcl.airplay2`,
+  `com.amlogic.airplay`, `com.netflix.tokenmanager` (Netflix itself unused), `com.android.printspooler`,
+  `com.google.android.syncadapters.calendar`, `com.android.dreams.basic` and `com.droidlogic.imageplayer`
+  (a full-screen image viewer only). HDMI and Settings worked afterwards; checked over one evening, not several days.
+
+## TCL 50C6KS and 50P7L (G09, AS24, Chile)
+
+Two more units, set up on 13 and 14 November 2026 and reboot-checked: a **TCL 50C6KS** (product `G09_4K_GB`)
+and a **TCL 50P7L** (product `G09_4K_GB_32BIT`), both board `TC8000`, SoC `AMLT963D4`, Google TV 12, firmware
+`STT2.230203.001.AS24` (the build fingerprint ends in AS25 on the 50C6KS and AS10 on the 50P7L). Both took the
+same route as the install above: this list applied with these lines kept enabled, launcherx disabled once the
+new Home was confirmed, nothing re-enabled by the firmware after a reboot. Unlike the AS23 55P7L above, the 50P7L
+on AS24 needed no stock-home redirect.
+
+Kept enabled by the owner: `com.tcl.initsetup` (channel scan), `com.google.android.tv.remote.service` (phone
+remote and mic), `com.tcl.gamebar`, `com.google.android.apps.tv.dreamx` (Ambient screensaver kept),
+`com.google.android.apps.mediashell` (Chromecast), `com.tcl.ui_mediaCenter` and
+`com.mirakulo.astrotv.service`. Alexa (`com.tcl.smartalexa`) was disabled because TCL does not offer it in
+Chile: `sys.showalexa` was already `false` before any change, the app reads country `CL` and says it is not
+available in the current country, and re-enabling `com.tcl.ttvs` did not change that.
+
+Home was the owner's own launcher, a port of this repo's launcher with `InputKeyService` and `VolumeKeys`
+carried over, not `com.gathin.tvhome` itself. What they found:
+
+- **Chromecast still works with setupwraith disabled** on the 50C6KS, as on [the G08 EU unit](../tcl-g08-eu-android12/README.md);
+  [the TCL 65C6K](../tcl-65c6k-google-tv/README.md) lost casting with it.
+- **Wi-Fi:** on the 50C6KS one saved network belonged to setupwraith (`dumpsys wifi`), and it was forgotten
+  before the wizard was disabled; the network in use already belonged to `android.uid.system`. On the 50P7L
+  it did too, so setupwraith went with no re-join.
+- **Volume repeat on the 50C6KS:** with the key-filtering service bound, holding Volume Up sent one DOWN and,
+  2.7 s later, one UP in `handleKeyBeforeQueueing`, with no repeats, and the volume keys never reached the
+  accessibility service. So `consume_volume_keys` could not help on this unit, unlike the India AS24 unit
+  [above](#input_key_service1-and-volume-repeat). Measured with the port, not with `com.gathin.tvhome`.
+  `volume_pauses_filter`, which gave the [50P7K above](#tcl-50p7k-g09-as23) a ramp on AS23, was not tried on
+  these units. The owner kept the app buttons (both units) and stepwise volume.
+- **Live TV with an HDMI-CEC device:** `com.tcl.tv` opened on its own resumes the last source, so with a
+  CEC player switched on it lands on that HDMI input, not the antenna. Opening
+  `TvContract.buildChannelUriForPassthroughInput()` for the system tuner input (`TunerInputService/HW2`)
+  lands on the tuner. Match only a `TYPE_TUNER` input of a system app: VLC registers a `TYPE_TUNER` input of its own.
+- With setupwraith disabled, Settings → Accounts & sign-in is empty: that panel is drawn by the wizard.
 
 ## Notes for this set
 

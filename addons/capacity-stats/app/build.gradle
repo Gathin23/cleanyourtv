@@ -3,7 +3,7 @@ android {
     namespace 'com.lionlev.tv.capacity'
     compileSdk 34
     buildFeatures { aidl false }
-    defaultConfig { applicationId 'com.lionlev.tv.capacity'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+    defaultConfig { applicationId 'com.lionlev.tv.capacity'; minSdk 26; targetSdk 34; versionCode 4; versionName '1.3' }
     buildTypes { release {
         minifyEnabled true
         shrinkResources true

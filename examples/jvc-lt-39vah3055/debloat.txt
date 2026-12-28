@@ -1,0 +1,55 @@
+# JVC LT-39VAH3055, 39" HD Ready (Vestel board, device tokyo, MediaTek; firmware brand string "My"), Android TV 11 (SDK 30), build RTOC.250820.001, firmware V2.14.0.0
+# Fingerprint: My/Ata/tokyo:11/RTOC.250820.001/13968254:user/release-keys
+# Stock Home: com.google.android.tvlauncher (Google TV-style UI on Android TV 11). Live TV: com.mediatek.wwtv.tvcenter.
+# Network ADB: Developer options > USB debugging opens port 5555 on this set (wired Ethernet, no USB adapter).
+# Close it again when done: switch USB debugging off, then tools/adb-closed.py <tv ip> reports 5555 closed.
+# Tested on: one unit (Germany), 2026-12-03, end to end: this list, then the Clean Your TV launcher as Home. Rebooted once after applying: every package below stayed disabled, Home
+# (the Clean Your TV launcher) came back on its own, Ethernet and HDMI inputs worked. Provisional: no multi-day
+# follow-up yet.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/jvc-lt-39vah3055/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/jvc-lt-39vah3055/debloat.txt
+# Everything is DISABLED for user 0, never uninstalled. Comment out any line you want to keep.
+#
+# Keep enabled: every com.mediatek.* and com.vestel.* package not listed (Live TV, HDMI, tuner, picture settings,
+# remote updater). com.mediatek.wwtv.mediaplayer (MultiMediaPlayer) asks for TV_INPUT_HARDWARE, so disable.sh
+# skips it; it was hidden from Home instead. The uk.co.freeview.* apps came disabled by the system on this
+# (German-market) unit.
+
+# Vestel telemetry and extras
+com.vestel.vestelreporter                   # Vestel reporter: INTERNET + BOOT_COMPLETED, no UI
+com.vestel.tv.speedup                       # "speed up" cleaner
+com.vestel.tv.eib                           # E-User Manual (E-Benutzerhandbuch)
+fusion.android.tv.demo                      # retail demo mode
+com.mstar.android.tv.disclaimercustomization  # disclaimer screen used only by first-run setup
+
+# Ads and recommendations
+# com.cltv.fast                               # FAST ad-supported channel rows (a TV input of its own: TVINPUT_ALLOW=1)
+com.google.android.tvrecommendations        # recommendation rows for the stock launcher
+com.google.android.leanbacklauncher.partnercustomizer  # partner rows for the launcher
+com.google.android.partnersetup             # partner-app attribution
+com.google.android.feedback                 # Market Feedback Agent
+
+# Android leftovers
+com.google.android.onetimeinitializer       # one-time setup leftovers
+com.android.printspooler                    # printing
+com.google.android.syncadapters.calendar    # calendar sync
+com.android.providers.calendar              # calendar provider
+com.android.cts.ctsshim                     # Android test shim
+com.android.cts.priv.ctsshim                # Android test shim
+com.android.dynsystem                       # Dynamic System Updates
+com.android.htmlviewer                      # internal HTML viewer
+com.android.hotspot2.osulogin               # Passpoint hotspot sign-in
+com.android.backupconfirm                   # backup confirmation dialogs
+com.android.wallpaperbackup                 # wallpaper backup agent
+
+# Google apps
+com.google.android.play.games               # Play Games
+
+# This set has these off; uncomment the ones you don't use
+# com.google.android.videos                 # Play Movies & TV (a TV input of its own: TVINPUT_ALLOW=1)
+# com.google.android.youtube.tvmusic        # YouTube Music
+# com.disney.disneyplus                     # Disney+
+# com.google.android.katniss                # Google Assistant / voice search: the remote's mic stops working
+# com.google.android.backdrop               # Google ambient screensaver; set another one first:
+#                                           # settings put secure screensaver_components com.android.dreams.basic/.Colors

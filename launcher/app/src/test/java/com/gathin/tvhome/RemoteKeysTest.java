@@ -36,6 +36,23 @@ public class RemoteKeysTest {
         assertFalse(RemoteKeys.inFront("input:com.vt.source.external/.HdmiInputService/HW2", "com.vt.source.external"));
     }
 
+    // Both helpers pick a tap's target here, so InputKeyService cannot open the usual app over a "front:" entry.
+    @Test public void tapPicksTheFrontEntryOnlyWhileTheButtonsAppIsInFront() {
+        String before = RemoteKeys.frontPackage;
+        try {
+            RemoteKeys.frontPackage = "com.vt.tv.tvcenter";
+            assertEquals("guide:com.vt.tv.tvcenter", RemoteKeys.tap("com.vt.tv.tvcenter", "guide:com.vt.tv.tvcenter"));
+            assertEquals("com.vt.tv.tvcenter", RemoteKeys.tap("com.vt.tv.tvcenter", null));
+            RemoteKeys.frontPackage = "com.gathin.tvhome";
+            assertEquals("com.vt.tv.tvcenter", RemoteKeys.tap("com.vt.tv.tvcenter", "guide:com.vt.tv.tvcenter"));
+            RemoteKeys.frontPackage = "";
+            assertEquals("com.vt.tv.tvcenter", RemoteKeys.tap("com.vt.tv.tvcenter", "guide:com.vt.tv.tvcenter"));
+            assertNull(RemoteKeys.tap(null, "guide:com.vt.tv.tvcenter"));
+        } finally {
+            RemoteKeys.frontPackage = before;
+        }
+    }
+
     @Test public void frontEntriesAreReadApartFromTheRest() {
         List<String> entries = Arrays.asList("172:com.vt.tv.tvcenter", "front:172:guide:com.vt.tv.tvcenter",
                 "front:scan:490:com.wbd.hbomax", "hold:172:a.b");
@@ -86,6 +103,8 @@ public class RemoteKeysTest {
         assertEquals(2, scans.size());
         assertEquals("com.wbd.hbomax", scans.get(490));
         assertEquals("e.f", scans.get(491));
+        // scancodes are decimal: getevent's hex form is skipped
+        assertTrue(RemoteKeys.parseAppScancodes(Arrays.asList("scan:1ea:a.b")).isEmpty());
         // and the keycode parser leaves scancode entries alone
         assertEquals(1, parse(entries.toArray(new String[0])).size());
     }
@@ -136,7 +155,7 @@ public class RemoteKeysTest {
         assertEquals("mute", keys.get(190));
         assertEquals("screensaver", keys.get(195));
         assertEquals("sleep", parseHold("hold:190:sleep").get(190));
-        for (String word : new String[] {"back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore"}) {
+        for (String word : new String[] {"back", "home", "recents", "mute", "sleep", "screensaver", "settings", "wifi", "library", "ignore", "notifications"}) {
             assertTrue(word, RemoteKeys.isAction(word));
         }
         assertFalse(RemoteKeys.isAction("com.netflix.ninja"));
@@ -148,6 +167,8 @@ public class RemoteKeysTest {
         assertEquals(AccessibilityService.GLOBAL_ACTION_BACK, RemoteKeys.globalAction("back", 26));
         assertEquals(AccessibilityService.GLOBAL_ACTION_HOME, RemoteKeys.globalAction("home", 26));
         assertEquals(AccessibilityService.GLOBAL_ACTION_RECENTS, RemoteKeys.globalAction("recents", 26));
+        // The system opens its own notification panel (the Google TV dashboard): an app may not start that activity.
+        assertEquals(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS, RemoteKeys.globalAction("notifications", 26));
         assertEquals(AccessibilityService.GLOBAL_ACTION_LOCK_SCREEN, RemoteKeys.globalAction("sleep", 28));
         // No lock-screen action before Android 9: the key is consumed and nothing happens.
         assertEquals(0, RemoteKeys.globalAction("sleep", 27));
@@ -240,6 +261,60 @@ public class RemoteKeysTest {
         assertTrue(remote.opened.isEmpty());
     }
 
+    @Test public void aTapIsNotHeld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.up("1:3:0", 1217, 1000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+    }
+
+    @Test public void aPressIsHeldOnceItsHoldRanWhateverItsReleaseReports() {
+        // Home held, its hold runs, then a D-pad key goes down at 1550: Home's UP can report that down time.
+        Remote chorded = new Remote();
+        chorded.down("1:3:0", 1000, "hold");
+        assertFalse(chorded.presses.held("1:3:0"));
+        chorded.holdTimeout();
+        assertTrue(chorded.presses.held("1:3:0"));
+        chorded.up("1:3:0", 1600, 1550, null, "hold");
+        assertTrue(chorded.presses.held("1:3:0"));
+        // Released after 490 ms, but the timer ran before that UP was delivered.
+        Remote late = new Remote();
+        late.down("1:3:0", 1000, "hold");
+        late.holdTimeout();
+        late.up("1:3:0", 1490, 1000, null, "hold");
+        assertTrue(late.presses.held("1:3:0"));
+        assertEquals(Arrays.asList("hold"), late.opened);
+    }
+
+    @Test public void aReleaseAtTheDeadlineAheadOfTheTimerIsHeld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.up("1:3:0", 1000 + RemoteKeys.HOLD_MS, 1000, null, "hold");
+        assertTrue(remote.presses.held("1:3:0"));
+        assertEquals(Arrays.asList("hold"), remote.opened);
+    }
+
+    @Test public void theNextPressStartsUnheld() {
+        Remote remote = new Remote();
+        remote.down("1:3:0", 1000, "hold");
+        remote.holdTimeout();
+        remote.up("1:3:0", 1800, 1000, null, "hold");
+        remote.down("1:3:0", 2000, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+        remote.up("1:3:0", 2100, 2000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+    }
+
+    @Test public void aReleaseWithoutItsDownIsHeldByTheEventsDownTime() {
+        Remote remote = new Remote();
+        assertFalse(remote.presses.held("1:3:0"));
+        remote.up("1:3:0", 1700, 1000, null, "hold");
+        assertTrue(remote.presses.held("1:3:0"));
+        // The earlier held press must not make this tap read as held.
+        remote.up("1:3:0", 2100, 2000, null, "hold");
+        assertFalse(remote.presses.held("1:3:0"));
+    }
+
     @Test public void aHelperUnboundBeforeTheHoldCancelsIt() {
         Remote remote = new Remote();
         remote.down("home", "1:190:0", 1000, "hold");
@@ -327,5 +402,29 @@ public class RemoteKeysTest {
         assertTrue(RemoteKeys.isChannelKey(167));   // KEYCODE_CHANNEL_DOWN
         assertFalse(RemoteKeys.isChannelKey(170));  // KEYCODE_TV
         assertFalse(RemoteKeys.isChannelKey(24));   // KEYCODE_VOLUME_UP
+    }
+
+    @Test public void aHoldRightAfterAReleaseRunsOnce() {
+        // When the DOWN of a new press has the same event time as the previous UP, the old
+        // press.downAt > press.upAt guard read "DOWN not seen" and opened the hold a second time
+        // using the stale downAt from the prior press (#4920). The sawDown flag fixes it.
+        Remote remote = new Remote();
+        remote.down("1:190:0", 1000, "hold");
+        remote.holdTimeout();
+        remote.up("1:190:0", 1800, 1000, "tap", "hold");
+        remote.down("1:190:0", 1800, "hold");   // same time as the UP above
+        remote.holdTimeout();
+        remote.up("1:190:0", 2600, 1800, "tap", "hold");
+        assertEquals(Arrays.asList("hold", "hold"), remote.opened);
+    }
+
+    @Test public void aTapRightAfterAReleaseRunsOnce() {
+        // Same edge case for a tap: DOWN at the same time as the previous UP should open once.
+        Remote remote = new Remote();
+        remote.down("1:190:0", 1000, "hold");
+        remote.up("1:190:0", 1100, 1000, "tap", "hold");
+        remote.down("1:190:0", 1100, "hold");   // same time as the UP above
+        remote.up("1:190:0", 1200, 1100, "tap", "hold");
+        assertEquals(Arrays.asList("tap", "tap"), remote.opened);
     }
 }

@@ -12,8 +12,10 @@ while keeping casting and firmware-update services enabled. It also leaves strea
 Assistant, ambient mode, the phone remote, Bluetooth, keyboard, Play Store and Play Services enabled.
 
 The original `debloat.txt` documents a different Home handover, including disabling setupwraith
-and restoring Cast credentials after receiver restarts. I did not use that handover during this
-test. Do not apply both lists if you want to keep setupwraith enabled.
+and restoring Cast credentials after receiver restarts, and the `com.google.android.audioproxy`
+crash loop that disabling the wizard brings with it (its header has the trace and the way out).
+I did not use that handover during this test. Do not apply both lists if you want to keep
+setupwraith enabled.
 
 Apply and undo commands are in each list's header. Only disable packages that were enabled in
 your backup. I left the factory-disabled recommendations stub unchanged; it is not in this list.

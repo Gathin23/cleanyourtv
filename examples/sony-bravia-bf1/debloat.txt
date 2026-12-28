@@ -24,12 +24,34 @@
 # Applied group by group on 2026-10-19 (voice search kept). Stock vs after, ~15 min after boot:
 # Home p90 frame time 31 -> 15 ms, janky frames 2.41% -> 0.07%, Home memory ~96 MB (with its helper)
 # -> ~46 MB, MemAvailable 1.09 -> 1.14 GB.
+#
+# Also Sony BRAVIA BF1 K-55S20M2 (ro.boot.product.hardware.sku; 55-inch BRAVIA 2 II), US, the same
+# BRAVIA_BF1_4K_A product and STT2.230811.001 build (security patch 2026-09-05): every package below exists on it
+# except com.google.android.play.games, and eight packages (the UK broadcaster apps and two tuners) ship
+# disabled. Applied on 2026-12-21 with tools/disable.sh in two batches, a screenshot and crash-log check after each:
+# the tracking and demo-mode lines plus com.sony.dtv.sonytab, then the two commented-out help lines. The preloaded apps
+# (Google TV / Play Movies, YouTube Music, Sony Pictures Core), voice search and the ambient screensaver were kept by
+# the owner's choice. Home went another way than the steps below: setupwraith owned the Wi-Fi network in use and the
+# owner kept it, so launcherx and setupwraith stayed enabled and the launcher took Home by the redirect route,
+# STOCK_LAUNCHER=none HOME_KEY_SERVICE=1 launcher/build-and-install.sh with stock_home_redirect
+# com.google.android.apps.tv.launcherx and live_tv_package com.mediatek.tv.oneworld.tvcenter (pushed as a theme
+# config.json). With launcherx on, the ambient screensaver keeps working. The TV has a second user profile, but
+# com.smartdevice.global.service is not installed. Private DNS works on this unit. Reboot-checked twice with a 30 s
+# wait and `svc power reboot`: nothing came back on, the IP stayed the same, and at power-on the helper hands Home
+# from launcherx to the launcher within half a second. On the real remote, Home from inside an app, gear, Input and
+# the app buttons worked. The mic did nothing at first, with launcherx in front and the helper off as well: the
+# remote (SONY TV VRC 001) was bonded but not connected over Bluetooth, so its keys arrived over IR, and the mic came
+# in as KEYCODE_BUTTON_15 (scancode 87), which only opens and closes remotecontrolsettings' TPRCSetupActivity. With
+# the remote's Bluetooth link back (batteries reseated or re-paired under Settings > Remotes & Accessories) the mic
+# worked; not a debloat effect. `getevent -pl | grep name:` lists the remote only while it is connected. Same-day
+# test, not lived with for days yet.
 
 # tracking / ads / promos
 tv.samba.ssm                    # Samba TV: recognises what's on screen for ad targeting (10 MB, always running)
 com.sony.dtv.promos             # Sony promotions
 com.sony.dtv.sonyselect         # Sony Select: promoted-app picks
 com.google.android.feedback     # Google feedback reporter
+com.sony.dtv.sonytab            # Sony content tab / partner rows; added from the K-55S20M2 unit
 
 # shop demo mode
 com.sony.dtv.demosupport
@@ -38,6 +60,10 @@ com.sony.dtv.multiscreendemo
 # Not disableable (applicationdisabler turns them back on at boot):
 # com.sony.dtv.m2.seeds.iot
 # com.sony.dtv.m2.seeds.iot.remotestart
+
+# Sony help (off on the K-55S20M2 unit by the owner's choice; uncomment to disable)
+# com.sony.dtv.helpguidecontents  # built-in help guide
+# com.sony.dtv.smarthelp          # Smart Help tile
 
 # preloaded apps (reinstall or re-enable any time)
 com.google.android.videos       # Google TV / Play Movies

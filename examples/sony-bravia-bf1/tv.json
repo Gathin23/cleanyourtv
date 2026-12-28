@@ -2,5 +2,5 @@
   "tv": "Sony BRAVIA BF1 (BRAVIA 2 II class, BRAVIA_BF1_4K_A, MediaTek)",
   "os": "Google TV 12",
   "brand": "Sony",
-  "notes": "Samba TV, Sony promos/Select, demo mode, preloaded apps; Home switch in steps (setupwraith), ambient screensaver, applicationdisabler re-enables IoT"
+  "notes": "Samba TV, Sony promos/Select, demo mode, preloaded apps; Home switch in steps (setupwraith), ambient screensaver, applicationdisabler re-enables IoT; a US K-55S20M2 unit took Home by the redirect route instead (setupwraith owned its Wi-Fi), and its mic was dead until the remote's Bluetooth link came back"
 }

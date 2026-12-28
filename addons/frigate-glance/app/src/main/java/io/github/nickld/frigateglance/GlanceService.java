@@ -332,13 +332,13 @@ public class GlanceService extends Service {
         List<String> topics = List.of(p + "/reviews", p + "/events", p + "/available");
         for (int attempt = 0; running && gen == generation; ) {
             fetchFrigateConfig();
-            boolean[] connected = {false};
+            long[] connectedAt = {-1};
             MqttClient client;
             try {
                 client = new MqttClient(c.mqttUrl, clientId, topics, new MqttClient.Listener() {
                 @Override
                 public void onConnected() {
-                    connected[0] = true;
+                    connectedAt[0] = SystemClock.elapsedRealtime();
                     mqttUp = true;
                     mqttSince = System.currentTimeMillis();
                     mqttError = "";
@@ -367,7 +367,7 @@ public class GlanceService extends Service {
             }
             mqtt = client;
             client.run(SocketFactory.getDefault());
-            if (connected[0]) attempt = 0;
+            if (MqttClient.resetsBackoff(connectedAt[0], SystemClock.elapsedRealtime())) attempt = 0;
             if (!running || gen != generation) break;
             try {
                 Thread.sleep(MqttClient.backoffMs(attempt++));

@@ -40,6 +40,11 @@ It exits with `0` when the TV still matches the list, `1` when something drifted
 could not check at all: the TV did not answer, nobody accepted the "Allow USB debugging?" prompt in
 time, the list path is not there, the list disables Android's core packages, or, under `--fix`, the
 recovery record for this TV and list cannot be read or updated (nothing is changed on the TV then).
+A set that cannot say which app owns Home exits 2 as well: `cmd package` does not exist before
+Android 7, and when `dumpsys activity` names no Home process either, the run has no report to make
+and changes nothing ([#795](https://github.com/Gathin23/cleanyourtv/issues/795)). Those sets are read
+from `dumpsys activity`, the same line `tools/disable.sh` already reads, so one that names its Home
+process there is checked as usual.
 Only 1 is drift, so
 a job that mails on 1 alone stays quiet while the check never ran; mail on anything but 0, or on 2 as
 well, and a weekly job on a home server or a Pi is enough to hear about it:
@@ -107,3 +112,56 @@ list disables cannot be the one Home stays on.
 
 Lists that also disable the updater get no updates at all. To install one, re-enable the updater on
 the TV, let it update, run `check.py --fix`, and disable the updater again.
+
+## When the update does not boot
+
+Everything above assumes the update installs. There is a case where it does not: the TV downloads
+it, reboots, and does not come up.
+
+One report of that, [#4619](https://github.com/Gathin23/cleanyourtv/issues/4619), on a Xiaomi TV S
+Pro 100 Mini LED 2025 (MiTV-MFFU0, `finch`, China firmware `OS3.0.115.0.UFFMATV`, HyperOS 3) cleaned
+with `examples/xiaomi-mitv-mffu0/debloat.txt`, a list that keeps the updater on: the OTA to HyperOS 4
+did not boot, and the set came back only after clearing the user data from the recovery menu. The
+owner's way through it, and the part worth planning for, is a factory reset *before* the update: boot
+the set, reset it, then take the update, which then completed.
+
+The report names no package and carries no log, so nothing here says which line of a list did it, or
+that a list did. A `pm list packages` and the `logcat` from a set that fails this way are what would
+answer it, and the issue is the place to put them.
+
+A factory reset costs the cleanup as well as the data: every package comes back, and a launcher this
+repo installed is gone with it, so install it again and apply the list again afterwards. On this set
+that means rebuilding under the allowlisted application id its folder's header describes. Where the
+TV still answers over ADB after a failed update, `tools/restore.sh <list>` puts the system back
+without the recovery menu, as [the restore page](restore.md) describes.
+
+## A newer Android version
+
+Cleanup does not change the version: `tools/disable.sh` only disables packages and the launcher is an
+APK, so a TV stays on the Android release its firmware carries. An owner asking whether the set can be
+moved to Android 8 or 9 ([#4625](https://github.com/Gathin23/cleanyourtv/issues/4625), a Realtek ATV on
+7.1.1) is asking for firmware its manufacturer has to ship for that exact model, and what a vendor's
+support page or update tool takes is the model and the build string, which `tools/tv.py --probe` prints.
+Nothing in this repository flashes firmware, and a list leaves the updater alone unless its header says
+otherwise, so a set that still receives updates takes them as usual (see above).
+
+On a set below Android 8.0 (API 26) the launcher cannot be installed at all - the APK's `minSdk` is a
+compile-time floor, not a setting - while the lists still apply wherever the firmware lets the shell
+disable packages. The `INSTALL_FAILED_OLDER_SDK` bullet in [Troubleshooting](TROUBLESHOOTING.md) has the
+two numbers to read before anything is changed.
+
+## When the updater says the system is up to date
+
+"Up to date" is what the vendor offered that unit, not the newest build another set of the same model
+runs, so two TVs can sit on different builds and both be told there is nothing to install. One folder
+here records it: [`examples/xiaomi-mitv-moor2`](../examples/xiaomi-mitv-moor2/debloat.txt) holds the
+same MiTV-MOOR2 (venom, MediaTek) on `RTM5.220609.003.2674` and, as its fourth unit, on the older
+`RTM5.220609.003.1917`, where the list went on unchanged and three of its lines were skipped because
+that build does not ship those packages. [#4760](https://github.com/Gathin23/cleanyourtv/issues/4760)
+is an owner of that model left on `.1917` by an updater that reports the software is up to date.
+
+Nothing here changes which build a set is offered: a list only disables packages, so a unit its vendor
+has not updated is not waiting on anything from this page. What is worth sending is the model, the
+codename and the build, which `tools/tv.py --probe` prints as `ro.product.model`, `ro.product.device`
+and `ro.build.display.id`: the three a vendor's support page and update tool ask for, and the three a
+note for another unit of the same model needs.

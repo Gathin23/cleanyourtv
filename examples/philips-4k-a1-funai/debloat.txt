@@ -1,0 +1,63 @@
+# Philips 4K A1 (built by Funai, device queenstown, MediaTek), US
+# Android TV 11 (API 30), build RTM8.240401.161. About 1.7 GB RAM, 512 MB swap.
+# ro.product.manufacturer=Funai, ro.product.model=Philips 4K A1. Stock Home is the Google TV launcher
+# com.google.android.apps.tv.launcherx; Live TV (com.mediatek.wwtv.tvcenter) was already disabled at the factory.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/philips-4k-a1-funai/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/philips-4k-a1-funai/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# ADB: Settings > System > About > Android TV OS build 7 times, then Developer options > USB debugging. There is
+# no separate network-debugging toggle: USB debugging alone opens 5555. Switch USB debugging off when you are done
+# and check with tools/adb-closed.py <tv ip>.
+#
+# Status: applied 2026-11-26 over Wi-Fi with nothing in the USB ports, then the launcher installed with
+# launcher/build-and-install.sh. Rebooted three times: the list stayed disabled, Home came back on the new launcher,
+# Wi-Fi reconnected on its own, user_setup_complete stayed 1. Still working after three weeks (2026-12-18).
+#
+# Order matters on this set:
+# - setupwraith owned the Wi-Fi networks saved at setup (dumpsys wifi | grep -o 'cname=[^ ]*'). Forget and re-add
+#   each network in Settings > Network & Internet before the setupwraith line runs, or the TV leaves Wi-Fi. A
+#   network you do not re-add stays owned by setupwraith and stops working once it is off.
+# - setupwraith also answers HOME with .RecoveryActivity: launcher/build-and-install.sh rolled back while it was
+#   enabled. Apply this list (setupwraith included), then install the launcher.
+# - Settings > Privacy > Usage & diagnostics crashes TvSettings (IllegalStateException in a SliceFragment) while
+#   setupwraith is off. To change it, enable launcherx first (`pm enable --user 0
+#   com.google.android.apps.tv.launcherx`), then `pm enable` setupwraith, flip the switch, `pm disable-user --user 0`
+#   setupwraith again, `pm disable-user --user 0` launcherx and confirm Home is back on the new launcher. Never
+#   reboot with setupwraith on and launcherx off: Home resolves to RecoveryActivity there, and that state
+#   factory-reset a TV (#3578).
+#
+# Anoki ACR: tv.anoki.acr.controller is a PERSISTENT priv-app (/system/priv-app/AnokiController) here, so the
+# system starts it at every boot although it is disabled (enabled=3). No socket of its uid was open after a reboot
+# (/proc/net/tcp*, udp*). vendor.anoki.acrdaemon@1.0-service keeps running too and cannot be disabled without root.
+# The set also has a second, never-started user 10 ("new_user") where the controller was still enabled:
+#   tools/tv.py 'pm disable-user --user 10 tv.anoki.acr.controller'
+# tools/restore.sh only handles user 0; undo that one with tools/tv.py 'pm enable --user 10 tv.anoki.acr.controller'.
+
+# Tracking and ads
+tv.anoki.acr.controller                         # Anoki automatic content recognition (PERSISTENT, see above)
+com.google.android.partnersetup                 # Google partner setup / RLZ pings
+android.autoinstalls.config.google.gtvpai       # Play auto-installs of partner apps
+com.google.android.feedback                     # Google feedback bug reporter
+fusion.android.tv.demo                          # retail demo mode
+fusion.android.tv.overlay.demo                  # retail demo overlay
+
+# Kept: com.cltv.cltv (Funai/Anoki free ad-supported channels). tools/disable.sh refuses it here because the TV
+# opens its HDMI inputs and channels with it.
+# com.cltv.cltv
+
+# Launcher swap (needs the Wi-Fi step above first)
+com.google.android.apps.tv.dreamx               # ambient screensaver, about 190 MB; point screensaver_components at
+                                                # com.gathin.tvhome/.ClockDream (or com.android.dreams.basic) first
+com.google.android.tungsten.setupwraith         # setup wizard; owns the setup Wi-Fi, claims Home, holds the Cast keys
+
+# This set has these off; uncomment the ones you don't use.
+# Disabling katniss stopped the Cast receiver (mediashell) from starting at boot on this set: 8008/8009 stayed
+# closed until katniss was enabled again. With setupwraith off casting is gone anyway (CastInfoProvider lives in it).
+# com.google.android.katniss                    # Google Assistant / voice search
+# com.google.android.apps.mediashell            # Chromecast receiver
+# com.google.android.apps.nbu.smartconnect.tv   # Smart Connect
+# com.google.android.play.games                 # Play Games
+# com.google.android.videos                     # Google TV / Play Movies app
+# com.google.android.youtube.tvmusic            # YouTube Music
+# com.tubitv                                    # Tubi

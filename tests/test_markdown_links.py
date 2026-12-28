@@ -20,8 +20,26 @@ What counts: markdown links and images, reference definitions and `href`/`src` i
 does not: `http(s)`, `mailto:`, `data:` and the insides of fenced code blocks, where a path is an
 example rather than a link. An anchor on a link that leaves the repository is not ours to judge.
 
+A link to a folder carries its section in the README.md GitHub renders inside that folder, and that
+shape was read by nothing: `dangling_anchors()` asked only whether a link's file gives the anchor, so
+a destination that is a folder was skipped whole. `examples/README.md` carried one -
+`examples/tcl-55c7k-uk/#compatibility-report-tcl-50c805-wi-fi`, the only `#section` in that table's
+100 relative note links that sat on a folder rather than a file - and its fragment could be changed
+to a heading the README does not have with every test still green. A folder link is now followed into
+its README.md, which is where the heading has to be, and a folder with no README.md is reported
+because nothing there can give the section.
+
+One page in this tree is written somewhere else: the TV tables' Notes cell is a `notes` string in an
+`examples/*/tv.json`, rendered as markdown where `tools/gen_tables.py` puts it, and `markdown_files()`
+walks `.md` only, so no check above ever read one. Those cells are 100-odd links a reader clicks in the
+tallest table on the site, and a broken one was invisible: changing the folder-and-section link in
+`examples/tcl-55c7k-uk/tv.json` to a section its README does not have left the whole suite green.
+`table_note_links()` holds every note cell to the same two rules, resolved from the table's own folder
+because that is where the text is rendered.
+
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
+import json
 import os
 import re
 import tempfile
@@ -34,8 +52,11 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 
 # Not part of the documentation: the checkout's git data, the tools venv CI builds before this job
-# runs (site-packages ships its own .md files), Gradle's output and a theme's node_modules.
-SKIP = {".git", "venv", "node_modules", "build", ".gradle", "__pycache__"}
+# runs (site-packages ships its own .md files), Gradle's output, a theme's node_modules, and the folders
+# .gitignore keeps out of a checkout - a person's backups, screenshots, notes, traces and bench results,
+# whose links are their own.
+SKIP = {".git", "venv", "node_modules", "build", ".gradle", "__pycache__", "shots", "backup", "work",
+        "traces", "bench-results", "adbkey"}
 
 MARKDOWN_LINK = re.compile(r"\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 REFERENCE_DEF = re.compile(r"^\[[^\]]+\]:\s*(\S+)", re.M)
@@ -124,6 +145,9 @@ def dangling_anchors(root):
 
     A destination whose file is not there is left to broken_links(): this asks only whether the
     section a reader is sent to is one the page has. A link that leaves the repository is not ours.
+    A destination that is a folder is read as its README.md - the page GitHub shows there, and the
+    one whose headings a `folder/#section` link lands on - and a folder with no README.md gives no
+    section at all, so it is reported rather than skipped.
     """
     root = Path(root)
     out = []
@@ -136,10 +160,51 @@ def dangling_anchors(root):
             if not anchor:
                 continue
             page = (path.parent / unquote(local)).resolve() if local else path
+            if not page.exists():
+                continue
+            if page.is_dir():
+                page = page / "README.md"
             if not page.is_file():
+                out.append((path.relative_to(root).as_posix(), target))
                 continue
             if anchor.lower() not in anchors(page):
                 out.append((path.relative_to(root).as_posix(), target))
+    return out
+
+
+def table_note_links(root):
+    """(folder, destination) for every link in a TV table's Notes cell that leads nowhere.
+
+    The cell is a `notes` string in `examples/<folder>/tv.json`, rendered as markdown in
+    `examples/README.md`, so a relative destination is resolved from that page's folder - not from the
+    TV's own folder, which is where the file it sits in lives. The rules are the two above: the file
+    has to be there (a folder counts as its README.md) and the section has to be one that page gives.
+    """
+    root = Path(root)
+    table = root / "examples" / "README.md"
+    out = []
+    for path in sorted((root / "examples").glob("*/tv.json")):
+        try:
+            notes = json.loads(path.read_text(encoding="utf-8")).get("notes") or ""
+        except (OSError, ValueError):
+            continue
+        for target in MARKDOWN_LINK.findall(FENCE.sub("", notes)):
+            if target.startswith(EXTERNAL):
+                continue
+            local, _, anchor = target.partition("#")
+            if not local:
+                continue
+            page = (table.parent / unquote(local)).resolve()
+            anchor = unquote(anchor).strip()
+            if not page.exists():
+                out.append((path.parent.name, target))
+                continue
+            if not anchor:
+                continue
+            if page.is_dir():
+                page = page / "README.md"
+            if not page.is_file() or anchor.lower() not in anchors(page):
+                out.append((path.parent.name, target))
     return out
 
 
@@ -177,6 +242,42 @@ class RepositoryLinksTest(unittest.TestCase):
                 if "#" in target and not target.startswith(("http://", "https://", "mailto:", "data:", "<")):
                     anchors_checked += 1
         self.assertGreaterEqual(anchors_checked, 40, f"only {anchors_checked} in-repository anchors")
+
+
+class TableNotesTest(unittest.TestCase):
+    def test_every_note_cell_link_resolves(self):
+        # The Notes cell is markdown written in examples/*/tv.json and rendered in examples/README.md,
+        # so its links are relative to that page's folder, not to the TV's own folder.
+        broken = table_note_links(ROOT)
+        message = "\n".join(f"{folder} -> {target}" for folder, target in broken)
+        self.assertEqual([], broken, "note cell links that lead nowhere:\n" + message)
+        # A glob that stopped matching would pass this silently; count what was actually read.
+        links = 0
+        for path in (ROOT / "examples").glob("*/tv.json"):
+            notes = json.loads(path.read_text(encoding="utf-8")).get("notes") or ""
+            links += len([t for t in MARKDOWN_LINK.findall(notes) if not t.startswith(EXTERNAL)])
+        self.assertGreaterEqual(links, 60, f"only {links} relative note links read")
+
+    def test_a_note_cell_link_to_a_missing_section_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            folder = root / "examples" / "some-tv"
+            folder.mkdir(parents=True)
+            (root / "examples" / "README.md").write_text("# Tested lists\n", encoding="utf-8")
+            (folder / "README.md").write_text("## Compatibility report: a second set\n", encoding="utf-8")
+            (folder / "tv.json").write_text(json.dumps({
+                "tv": "Some TV",
+                "os": "Android TV 11",
+                "brand": "Some",
+                "notes": "a [report](some-tv/#compatibility-report-a-second-set), a "
+                         "[gone section](some-tv/#compatibility-report-a-third-set), a "
+                         "[moved list](some-tv/debloat-moved.txt) and [the web](https://example.com/#x)",
+            }), encoding="utf-8")
+            self.assertEqual(
+                [("some-tv", "some-tv/#compatibility-report-a-third-set"),
+                 ("some-tv", "some-tv/debloat-moved.txt")],
+                table_note_links(root),
+            )
 
 
 class AnchorTest(unittest.TestCase):
@@ -279,6 +380,58 @@ class AnchorTest(unittest.TestCase):
                 "## Điều khiển\n\n[từ xa](#%C4%90i%E1%BB%81u-khi%E1%BB%83n)\n",
                 encoding="utf-8")
             self.assertEqual([], dangling_anchors(root))
+
+
+class FolderLinkTest(unittest.TestCase):
+    """A link to a folder carries the section its README.md gives.
+
+    `examples/README.md` builds its rows from the folders' tv.json notes, and one note wrote
+    `tcl-55c7k-uk/#compatibility-report-tcl-50c805-wi-fi`: a folder and the heading inside the
+    README GitHub shows there. The anchor check asked only whether a *file* gives the anchor, so the
+    destination was skipped and no heading was ever read - the shape is now judged like the rest.
+    """
+
+    def test_the_readme_inside_the_folder_gives_the_anchor(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "examples" / "tv").mkdir(parents=True)
+            (root / "examples" / "tv" / "README.md").write_text(
+                "# TCL C7K\n\n## Compatibility report: TCL 50C805, Wi-Fi\n", encoding="utf-8")
+            (root / "examples" / "README.md").write_text(
+                "| `tv/` | ... a [50C805 report](tv/#compatibility-report-tcl-50c805-wi-fi) records ... |\n",
+                encoding="utf-8")
+            self.assertEqual([], dangling_anchors(root))
+            self.assertEqual([], broken_links(root))
+
+    def test_a_heading_the_readme_does_not_give_is_reported(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "examples" / "tv").mkdir(parents=True)
+            (root / "examples" / "tv" / "README.md").write_text(
+                "# TCL C7K\n\n## Compatibility report: TCL 50C805, Wi-Fi\n", encoding="utf-8")
+            (root / "examples" / "README.md").write_text(
+                "[report](tv/#compatibility-report-tcl-55c61k)\n", encoding="utf-8")
+            self.assertEqual([], broken_links(root))
+            self.assertEqual([("examples/README.md", "tv/#compatibility-report-tcl-55c61k")],
+                             dangling_anchors(root))
+
+    def test_a_folder_with_no_readme_gives_no_section(self):
+        # Nothing there can give the heading, and the folder exists, so broken_links() is quiet:
+        # only this check can say that the jump lands nowhere.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "examples" / "tv").mkdir(parents=True)
+            (root / "examples" / "tv" / "debloat.txt").write_text("com.example.tv\n", encoding="utf-8")
+            (root / "examples" / "README.md").write_text("[report](tv/#second-unit)\n", encoding="utf-8")
+            self.assertEqual([], broken_links(root))
+            self.assertEqual([("examples/README.md", "tv/#second-unit")], dangling_anchors(root))
+
+    def test_a_folder_that_is_not_there_is_left_to_the_link_check(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "README.md").write_text("[gone](examples/moved/#second-unit)\n", encoding="utf-8")
+            self.assertEqual([], dangling_anchors(root))
+            self.assertEqual([("README.md", "examples/moved/#second-unit")], broken_links(root))
 
 
 if __name__ == "__main__":

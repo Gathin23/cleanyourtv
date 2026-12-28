@@ -38,7 +38,7 @@ $tmp = '/data/local/tmp/cyt-news'
 $before = '/data/local/tmp/cyt-news-before'
 function Tv([string]$cmd) { & $py -I tv.py $cmd; if ($LASTEXITCODE) { throw "tv.py failed: $cmd" } }
 
-if ($IdleMinutes -lt 0 -or $IdleMinutes -gt 1440) { throw '-IdleMinutes takes 1 to 1440' }
+if ($IdleMinutes -lt 0 -or $IdleMinutes -gt 1440) { throw "-IdleMinutes takes 0 to 1440 (0 keeps the TV's own idle timeout)" }
 if ($Seconds -ne 0 -and ($Seconds -lt 5 -or $Seconds -gt 600)) { throw '-Seconds takes 5 to 600' }
 if (-not ((Tv "pm path $pkg; true") -match 'package:')) { throw 'the news screensaver is not on the TV: run addons\news-screensaver\build-and-install.ps1 first' }
 

@@ -9,25 +9,68 @@
 # and restore.sh brings it back). Applied on a real unit on 2026-10-19/20 and rebooted twice; in daily
 # use for about a day when this was written, so treat it as a short-test list.
 #
+# Second unit (MoGo 2 Pro by its Cast name, same model MoGo, device xgimiapollo and the same build
+# RTT0.211222.001.2.13.192, patch 2024-06-05), 2026-12-06: the "Factory and test", "Preloads" (Play Games)
+# and "Idle background services" groups were added from it. Applied in four batches with
+# tools/disable.sh, then the Clean Your TV launcher installed with launcher/build-and-install.sh; one
+# session of a few hours with two reboots, so short-test too. After each reboot every listed package
+# stayed disabled, Home came up on the new launcher (FallbackHome, then com.gathin.tvhome; the firmware
+# opens no Live TV app at power-on) and Wi-Fi reconnected by itself. On that unit Chromecast, Smart
+# Connect and the firmware updater (the "Off by choice" group) were kept on.
+#
 # Notes:
 # - ADB: Developer options -> USB debugging AND Network debugging (both, or port 5555 stays closed).
+#   Close it the same way when done: switch both off, revoke the USB debugging authorisations, reboot,
+#   and check with tools/adb-closed.py <projector ip> that port 5555 refuses the connection. Wireless
+#   debugging is off on this firmware by default.
 # - Short list on purpose: only packages found on this firmware and actually disabled are here.
 # - The XGIMI hardware and input services were all left enabled (auto keystone, ToF autofocus, HDMI
 #   input player, Bluetooth remote, key handling), as on examples/xgimi-horizon-s-pro; see its header.
-# - Voice (com.google.android.katniss) is NOT disabled here: the remote's mic button works with it.
+# - setupwraith owns the Wi-Fi network saved during first setup on this firmware
+#   (`dumpsys wifi | grep -o 'cname=[^ ]*'`), so it stays enabled; it does not claim HOME here.
+# - Voice (com.google.android.katniss) is NOT disabled on the first unit: the remote's mic button works
+#   with it. The second unit turned it off by choice (commented out below); the mic button then does nothing.
 # - The Play Store reports the Netflix TV app (com.netflix.ninja) as "not compatible" on this model.
 #   Netflix's regular Android app (com.netflix.mediaclient) installs and runs, browser-style.
+# - Launcher (second unit): the Inputs menu lists one HDMI input (com.droidlogic.tvinput Hdmi1InputService),
+#   and the standard channel-URI VIEW opens it in com.droidlogic.android.tv, so no input_action is needed.
+#   Checked with no source attached ("No Signal" screen); picture and sound from a live source not tested.
+#   The firmware also registers an ADTV tuner input, but the projector has no tuner: config.json sets
+#   live_tv_package empty and hides the droidlogic Live TV tile
+#   (TV_HOST=<projector ip> tools/theme.sh examples/xgimi-mogo-2 pushes it). With the stock launcher off, the owner
+#   pressed every remote button: all did what they did before, without a key helper, except the mic
+#   (voice was off). getevent showed YouTube as KEY_F4, Prime Video as KEY_F8, the mic as KEY_SEARCH,
+#   plus KEY_F11 and one KEY_UNKNOWN.
 
 # Telemetry, bug reports and feedback
 com.xgimi.datareporter                 # XGIMI usage reporting
 com.xgimi.bugreportsender              # XGIMI bug report uploader
 com.google.android.feedback            # Google feedback
 
+# Factory and test apps (second unit). Checked with dumpsys package only, never started.
+com.xgimi.burnin                       # burn-in test; has a BOOT_COMPLETED receiver, so it ran at every boot
+com.xgimi.minitvfactory                # XGIMI factory menu and autotest services
+com.xgimi.atvwifiverify                # factory Wi-Fi verification screen
+
 # Preloads
 com.ted.android.tv                     # TED
 com.xgimi.doubanfm                     # XGIMI music app, speaker-mode screen
+com.google.android.play.games          # Play Games (second unit)
+
+# Idle background services (second unit)
+com.google.android.partnersetup        # partner customisation, only used at first setup
+com.google.android.onetimeinitializer  # one-time first-boot initialiser
+com.android.printspooler               # print spooler; nothing prints from a projector
+com.google.android.syncadapters.calendar  # Google Calendar sync; no calendar app on the set
+com.google.android.marvin.talkback     # TalkBack screen reader; comment out if you use it
 
 # Off by choice
 com.google.android.apps.mediashell     # Chromecast built-in; re-enable to cast from phones
 com.google.android.apps.nbu.smartconnect.tv  # Google phone-to-TV connect service
 com.xgimi.upgrade                      # XGIMI firmware updater; re-enable to receive updates
+
+# The second unit has these off; uncomment the ones you don't use.
+# com.amazon.amazonvideo.livingroom    # Prime Video
+# com.google.android.youtube.tvmusic   # YouTube Music
+# com.google.android.videos            # Google Play Movies & TV
+# com.google.android.katniss           # Google Assistant voice; the remote's mic button then does nothing

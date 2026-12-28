@@ -54,7 +54,7 @@
 # - Checked the same day; the set has not been restarted since, so persistence across a reboot is
 #   not confirmed for this unit.
 #
-# Fourth unit: Philips 55OLED854/12 (OLED, not LED like the other three units here), Poland, on
+# Fourth unit: Philips 55OLED854/12 (OLED, not LED like the three units above it), Poland, on
 # Ethernet. Same firmware as the lead unit above: STT2.230526.001, security patch 2025-11-01,
 # fingerprint Philips/PH9M_EA_5599/PH9M_EA_5599:12/STT2.230526.001/4215:user/release-keys. A
 # single session, not a several-day test. Like the lead unit, only an owner-selected subset of the
@@ -241,6 +241,72 @@
 #   opportunistic and restarting twice brought the clock and the network back.
 # - Not compared package by package after the restarts, so persistence is not confirmed for this unit beyond
 #   Play-Fi coming back.
+#
+# Eleventh unit: Philips 50PUS7354/12 (LED), Czech Republic, on Ethernet. Same firmware as the lead unit:
+# STT2.230526.001, fingerprint Philips/PH9M_EA_5599/PH9M_EA_5599:12/STT2.230526.001/4215:user/release-keys.
+# One session on 21 Nov 2026 with three restarts, not a several-day test. Launcher notes are in README.md.
+# - From the list below: all of batches 1 and 2; all of batch 3 except dlna (kept by choice; music is not
+#   installed); batch 4 after the launcher took Home. usagelogger and demome were skipped by the
+#   TV_INPUT_HARDWARE guard; `dumpsys tv_input` showed inputs only from com.mediatek.tvinput,
+#   com.mediatek.tv.agent, org.droidtv.fastip, com.google.android.videos and org.videolan.vlc, so both were
+#   disabled with TVINPUT_ALLOW=1, as on the sixth unit.
+# - Also disabled, none used here: org.droidtv.amazonalexa, org.droidtv.android.fitness, com.zeasn.whalelive,
+#   com.boosteroidtv.streaming, and the web-app tiles nettvapp1814 (arte), 4546 (Megogo), 4655 (Deezer),
+#   5326 (Toon Goggles), 5512 (Fishing TV), 20004410 (itsmy.tv), 4771 and 4931 (both open only
+#   verification.nettvservices.com). After the last restart that was checked: tv.wuaki.apptv (Rakuten TV),
+#   nl.streamgroup.skylinkcz (Skylink) and cz.tmobile.tvgo (T-Mobile TV GO), so their persistence is not
+#   confirmed. Kept: Chromecast, both firmware updaters, dlna, the tuner, Netflix, YouTube, Disney+, HBO Max,
+#   Apple TV, Oneplay and VLC.
+# - Every other entry, tvrecommendations included, stayed disabled through a restart (`pm list packages -d`
+#   compared before and after). The same 15 Freeview packages and org.droidtv.freeviewplayers were disabled
+#   from the factory.
+# - Some tiles the Philips store installed (installer org.droidtv.nettvapps) are only stubs. homedia.sky.sport,
+#   label "Sky", versionName 2.0.0, has one activity, bumper.homedia.demobumper.MainActivity, which opens the
+#   Play Store page for Sky Switzerland ("not available in your country"). About 25 s after the tile was
+#   opened, the Play Store uninstalled it (Finsky "IQ: Attempting uninstall", then deletePackageX), with no
+#   uninstall sent over ADB; whether a remote press or the Store itself started it is not known, and it cannot
+#   be put back with tools/restore.sh. Read `dumpsys package <name>` rather than opening an unknown tile.
+# - net.cme.voyo.cz.tvapp, Voyo's package, now shows the Oneplay banner.
+#
+# Twelfth unit: Philips 65OLED894/12 (OLED), Austria, on the built-in Ethernet port. Same firmware as the lead
+# unit: STT2.230526.001, security patch 2025-11-01, fingerprint
+# Philips/PH9M_EA_5599/PH9M_EA_5599:12/STT2.230526.001/4215:user/release-keys. One session on 30 Nov 2026 with
+# one restart, not a several-day test; an owner-selected subset, applied in three small batches.
+# - From the list below: all of batch 1 except usagelogger and demome, which the TV_INPUT_HARDWARE guard skipped
+#   and which were left on (no override); all of batch 2; from batch 3 only youtube.tvmusic and dlna. Assistant,
+#   Prime Video, Play Movies, Play Games, TalkBack and the Play-Fi soft AP were kept by choice, and batch 4 was
+#   not applied: tvrecommendations stays on. The stock launcher was disabled after the reference launcher took Home.
+# - After the restart `pm list packages -d` matched the list from before it exactly.
+# - The firmware put org.droidtv.playtv on screen at power-on; power_on_home_always with HOME_KEY_SERVICE=1 had
+#   Home in front about four seconds later.
+# - Home Assistant's Android TV Remote integration (port 6466) came back about a minute after the restart and
+#   reported the new launcher as the current app; a notification from the Notifications for Android TV app
+#   (de.cyberdream.androidtv.notifications.google) showed over Home. Both apps were left enabled.
+# - The OLED logo (tvsystemui's GFXCaptureService, see the fourth unit) also covers the launcher's own idle
+#   clock: with home_idle_clock_minutes 4 the ClockActivity was in front, but the logo was drawn over it.
+#
+# Thirteenth unit: Philips 65OLED855/12 (OLED), Europe, on the built-in Ethernet port. Same firmware as the lead unit:
+# STT2.230526.001, security patch 2025-11-01, fingerprint
+# Philips/PH9M_EA_5599/PH9M_EA_5599:12/STT2.230526.001/4215:user/release-keys. One session on 24 Dec 2026 with one
+# checked restart, not a several-day test.
+# - From the list below: all of batches 1 and 2; batch 3 except katniss (Assistant, kept by choice; music is not
+#   installed); batch 4 after the launcher took Home.
+# - usagelogger and demome: the TV_INPUT_HARDWARE false positive again (`pm query-services` lists com.mediatek.tvinput,
+#   com.mediatek.tv.agent, org.droidtv.fastip and com.google.android.videos), disabled with TVINPUT_ALLOW=1 for those
+#   two alone. `dumpsys tv_input` listed the same HDMI, component and tuner hardware inputs after each of batches 1 to 3
+#   and after the restart; a picture on them was not checked over ADB.
+# - Also disabled, none used here: org.droidtv.tv.frameworklogger, org.droidtv.amazonalexa, com.vewd.core.browserui,
+#   com.apple.atve.androidtv.appletv and de.telekom.magentatv.tv (a user install, which its owner uninstalled after
+#   the session). Kept: Netflix, YouTube, Chromecast, both firmware updaters, com.phorus.playfi.tv.
+# - The same 15 Freeview packages and org.droidtv.freeviewplayers were disabled from the factory. All 41 disabled
+#   packages, the stock launcher and tvrecommendations included, stayed disabled through the restart
+#   (`pm list packages -d` compared before and after).
+# - Launcher installed without the key helpers, by choice, to keep Volume Up/Down repeating on hold: cold start in
+#   1.9 s, and the Inputs menu listed HDMI 1 to 4, YPbPr and Live TV. The firmware puts org.droidtv.playtv on screen
+#   after a restart, and an injected Home from there opened the launcher.
+# - The OLED logo (see the fourth unit) came up during the session here too.
+# - Port 5555 answered with adb_wifi_enabled at 0. With USB debugging off, after a restart, tools/adb-closed.py
+#   reported it closed.
 
 # Batch 1: telemetry and retail demo
 org.droidtv.candeebug                     # "DAC" analytics uploader

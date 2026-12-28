@@ -70,12 +70,17 @@ com.wbd.stream                             # Max
 com.apple.atve.amazon.appletv              # Apple TV app (AirPlay is separate and stays)
 
 # Other Amazon devices, smart home, screensaver (owner's choice)
+# Screensaver first: read `settings get secure screensaver_enabled`. If it is 1, put it to 0 and read
+# it back as 0 before this group: with com.amazon.ftv.screensaver off and screensaver_components still
+# naming it, the idle screen can come up black. Undo by hand with `settings put secure
+# screensaver_enabled 1`; restore.sh does not record this setting (docs/restore.md). The
+# amazon-fire-tv-afttiff43/ units already read 0.
 com.amazon.whisperjoin.middleware.v2.np    # frustration-free setup of other Amazon devices
 com.amazon.tv.ffsprovisioneeclient
 com.amazon.ods.kindleconnect               # "show on Fire TV" from Echo / Fire tablet
 com.amazon.smarthomemapviewapp             # smart home dashboard
 com.amazon.tv.mattercohost                 # Matter smart-home controller (com.amazon.tv.matter stays for casting)
-com.amazon.ftv.screensaver                 # Amazon Photos screensaver
+com.amazon.ftv.screensaver                 # Amazon Photos screensaver (screensaver check above first)
 
 # Protected on this build: pm disable-user answered "Cannot disable a protected package" for all seven, so they stay on:
 # com.amazon.device.metrics

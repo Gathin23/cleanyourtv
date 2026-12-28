@@ -1,0 +1,13 @@
+<resources>
+    <string name="remote_hours">"Uren"</string>
+    <string name="remote_minutes">"Minuten"</string>
+    <string name="remote_day">"Dag"</string>
+    <string name="remote_month">"Maand"</string>
+    <string name="remote_year">"Jaar"</string>
+    <string name="remote_hint">"Links / Rechts: veld · Omhoog / Omlaag: waarde · OK: volgende · Terug: annuleren"</string>
+    <string name="remote_page_hint">"Kies een rij met de pijlen en druk op OK. Wijzigingen gelden na Opslaan."</string>
+    <string name="remote_events">"WEKELIJKSE GEBEURTENISSEN"</string>
+    <string name="remote_exclusions">"PERIODES ZONDER AUTOMATISCH WEKKEN"</string>
+    <string name="remote_wake_time">"Wektijd"</string>
+    <string name="remote_sleep_time">"Slaaptijd"</string>
+</resources>

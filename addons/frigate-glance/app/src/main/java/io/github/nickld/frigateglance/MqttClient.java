@@ -98,6 +98,11 @@ public final class MqttClient {
         return attempt >= 6 ? 60_000 : Math.min(60_000, 1000L << attempt);
     }
 
+    /** True when a session lasted at least one ping interval, so the next reconnect starts the backoff over. */
+    static boolean resetsBackoff(long connectedAt, long endedAt) {
+        return connectedAt >= 0 && endedAt - connectedAt >= PING_EVERY_MS;
+    }
+
     /** The protocol, over any pair of streams. Reports the end through onDisconnected. */
     void session(InputStream rawIn, OutputStream out) {
         try {

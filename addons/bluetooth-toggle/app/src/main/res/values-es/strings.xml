@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bluetooth Toggle</string>
+
+    <string name="state_on">Bluetooth activado</string>
+    <string name="state_off">Bluetooth desactivado</string>
+    <string name="state_turning_on">Activando Bluetooth</string>
+    <string name="state_turning_off">Desactivando Bluetooth</string>
+    <string name="state_none">Este TV no tiene Bluetooth</string>
+
+    <string name="turn_on">Activar</string>
+    <string name="turn_off">Desactivar</string>
+    <string name="pair">Vincular accesorio</string>
+    <string name="settings">Ajustes de Bluetooth</string>
+
+    <string name="need_permission">Permite el acceso al Bluetooth para cambiarlo desde aquí.</string>
+    <string name="settings_only">Esta versión de Android solo permite desactivar el Bluetooth desde Ajustes.</string>
+    <string name="not_switched">No se pudo cambiar el estado del Bluetooth.</string>
+</resources>

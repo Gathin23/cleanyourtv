@@ -1,0 +1,45 @@
+# Supersonic SC-4350GTV (model "SC-4350GTV", manufacturer ExpressLUCK, MediaTek), China
+# Android TV (Android 14, SDK 34), firmware UKNV.260923.001
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/supersonic-sc-4350gtv/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/supersonic-sc-4350gtv/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.tvlauncher.
+#
+# Keep: com.mediatek.*, com.expressluck.*, com.express.*, com.ctve.*, mediatek.factorymenu.ui (unless installing custom ui)
+#
+# Notes:
+# - package:com.cltv.fast - This is LiveTVx and StreamTVx, it is a sticky package and won't stay disabled upon reboot.
+# - Using this setup; Wifi, Bluetooth, HDMI inputs, and Stream Casting all work as expected.
+
+# Retail demo / store mode
+fusion.android.tv.demo
+
+# Google feedback / recommendations
+com.google.android.feedback
+com.google.android.tvrecommendations
+
+# Optional Google Apps
+com.google.android.videos
+com.google.android.play.games
+com.google.android.youtube.tvmusic
+com.google.android.backdrop
+
+# Unused Google / Android system utils
+com.android.printspooler
+com.android.htmlviewer
+com.google.android.marvin.talkback
+com.android.settings.intelligence
+
+# Calendar services 
+com.android.providers.calendar
+com.google.android.syncadapters.calendar
+
+# Manufacturer apps / Service utils
+com.expressluck.tvhelpmanual
+com.at.factory.factorymanager
+com.at.factory.androidtvaidlservice
+
+# Unwanted apps
+air.com.vudu.air.DownloaderTablet

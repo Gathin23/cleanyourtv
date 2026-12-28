@@ -1,0 +1,6 @@
+{
+  "tv": "T-Mobile TV Box HY44G (Skyworth HY4403-DT-CZ-SK)",
+  "os": "Android TV 12",
+  "brand": "T-Mobile",
+  "notes": "Czech/Slovak set-top box with DVB-T/T2 and USB 2.0 (nothing attached during testing), not a TV: Skyworth partner layer, operator auto-installer and Google extras (11 packages); Assistant and preloaded streaming apps are owner choices left commented; Netflix cannot be disabled because the firmware re-enables it at boot. See [the folder notes](t-mobile-hy44g/README.md)"
+}

@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  Okuyun: <a href="README.md">English</a> · <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · Türkçe · <a href="README.uz.md">Oʻzbekcha</a>
+  Okuyun: <a href="README.md">English</a> · <a href="README.he.md" lang="he" dir="rtl">עברית</a> · <a href="README.zh-CN.md">简体中文</a> · <a href="README.zh-TW.md">正體中文</a> · <a href="README.vi.md">Tiếng Việt</a> · <a href="README.ja.md">日本語</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt-BR.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.de.md">Deutsch</a> · <a href="README.uk.md">Українська</a> · Türkçe · <a href="README.uz.md">Oʻzbekcha</a> · <a href="README.fr.md">Français</a> · <a href="README.es.md">Español</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.th.md">ภาษาไทย</a> · <a href="README.bn.md">বাংলা</a> · <a href="README.hu.md">Magyar</a> · <a href="README.fa.md" lang="fa" dir="rtl">فارسی</a>
 </p>
 
 <p align="center">
@@ -16,11 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="https://trendshift.io/repositories/310225"><img src="docs/trending-badge.png" alt="Haftanın 1 numaralı trend deposu, 19–25 Ekim 2026, trendshift.io'ya göre" width="360"></a>
-</p>
-
-<p align="center">
-  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="457 TV modeli · 122 marka · 31 dil · 572 KB başlatıcı. Yer aldığı yayınlar: TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris, TechPP ve 396 yayın daha: 54 ülkeden 412 makale. Önce: sponsorlu reklam içeren standart Google TV ana ekranı. Sonra: Clean Your TV başlatıcısı." width="800"></a>
+  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="565 TV modeli · 153 marka · 36 dil · 609 KB başlatıcı. Yer aldığı yayınlar: Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris ve 606 yayın daha: 59 ülkeden 622 makale. Önce: sponsorlu reklam içeren standart Google TV ana ekranı. Sonra: Clean Your TV başlatıcısı. Haftanın 1 numaralı trend deposu, 19–25 Ekim 2026, trendshift.io'ya göre." width="800"></a>
 </p>
 
 ## Buradan başlayın
@@ -72,7 +68,7 @@ platform 34 bulunması gerekir (asistan başlatıcıyı orada derler).
 Asistan olmadan [Elle yapmak](#elle-yapmak) aynı iştir, yalnızca siz çalıştırırsınız; kurulum
 komutları da oradadır.
 
-Şunların hepsi çalışır: Claude Code ([0G Private Computer](https://pc.0g.ai/?utm_source=cleanyourtv&utm_medium=github&utm_campaign=readme) veya bir [Anthropic planı](https://claude.com/pricing) üzerinde), [Codex](https://github.com/openai/codex), [Gemini CLI](https://github.com/google-gemini/gemini-cli) veya [Antigravity CLI](https://antigravity.google/product/antigravity-cli).
+Şunların hepsi çalışır: Claude Code ([0G Private Computer](https://pc.0g.ai/?utm_source=cleanyourtv&utm_medium=github&utm_campaign=readme) veya bir [Anthropic planı](https://claude.com/pricing) üzerinde), [Codex](https://github.com/openai/codex), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [Antigravity CLI](https://antigravity.google/product/antigravity-cli) veya [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
 | Nerede | Ne yapılır |
 |---|---|
@@ -122,9 +118,9 @@ analitik yok, hiç istemediğiniz uygulamalar yok.
 | Platform | Ne çalışır |
 |---|---|
 | **Android TV, Google TV** | Gereksiz yazılım temizliği ve başlatıcı. |
-| **Fire TV** | Yalnızca temizlik kısmı, çünkü Fire OS Ana ekranı üçüncü taraf bir başlatıcıya bırakmaz. 2015 Fire TV Box'ta (Fire OS 5) bu kısım bile başarısız olur: her `pm` yolu reddedilir. |
+| **Fire TV** | Temizlik kısmı, çünkü Fire OS Ana ekranı üçüncü taraf bir başlatıcıya bırakmaz. Fire TV Stick 4K'da (AFTKM, Fire OS 8) başlatıcı yine de `stock_home_redirect` ile Amazon'un Ana ekranının üzerinde çalışır: [listesine](examples/amazon-fire-tv-stick-4k-2023/debloat.txt) bakın. 2015 Fire TV Box'ta (Fire OS 5) bu kısım bile başarısız olur: her `pm` yolu reddedilir. |
 | **Çin pazarına yönelik birkaç TCL modeli** | Hiçbir başlatıcının kurulmasına izin vermezler; listelerinin başlığında bu belirtilir. |
-| **Samsung (Tizen), LG (webOS), Roku, Vizio, Hisense VIDAA** | Desteklenmez (ADB yok). Bunun yerine takibi kapatın: [cleanyour.tv/not-android](https://cleanyour.tv/not-android). Dört webOS uyarlaması için [SHOWCASE.md](SHOWCASE.md#other-platforms-fire-tv-and-lg-webos) dosyasına, bir Tizen uyarlaması düşünüyorsanız 2021 model bir Samsung TV'nin Wi-Fi üzerinden neye yanıt verdiği için (ADB yok, dolayısıyla `pm disable-user` da yok) [docs/devices/samsung-tizen.md](docs/devices/samsung-tizen.md) dosyasına bakın. |
+| **Samsung (Tizen), LG (webOS), Roku, Vizio, Hisense VIDAA** | Desteklenmez (ADB yok). Bunun yerine takibi kapatın: [cleanyour.tv/not-android](https://cleanyour.tv/not-android). Dört webOS uyarlaması için [SHOWCASE.md](SHOWCASE.md#other-platforms-fire-tv-and-lg-webos) dosyasına, bir Tizen uyarlaması düşünüyorsanız 2021 model bir Samsung TV'nin Wi-Fi üzerinden neye yanıt verdiği için (ADB yok, dolayısıyla `pm disable-user` da yok) [docs/devices/samsung-tizen.md](docs/devices/samsung-tizen.md) dosyasına bakın. LG webOS 26 bir TV için [docs/devices/lg-webos.md](docs/devices/lg-webos.md), ayarları ve diğer çözümleyicilere karşı bir güvenlik duvarı kuralıyla DNS filtrelemeyi anlatır. |
 
 Katkıda bulunanlardan gelen test edilmiş listeler, her model için bir klasör olarak [`examples/`](examples/)
 içindedir. En çok listesi olan markalar, her biri web sitesindeki modellerine bağlantılı:
@@ -133,23 +129,27 @@ içindedir. En çok listesi olan markalar, her biri web sitesindeki modellerine 
 
 | | | | | | |
 |---|---|---|---|---|---|
-| [TCL](https://cleanyour.tv/tvs?q=TCL) · 83 | [Sony](https://cleanyour.tv/tvs?q=Sony) · 49 | [Xiaomi](https://cleanyour.tv/tvs?q=Xiaomi) · 43 | [Philips](https://cleanyour.tv/tvs?q=Philips) · 23 | [Skyworth](https://cleanyour.tv/tvs?q=Skyworth) · 17 | [Hisense](https://cleanyour.tv/tvs?q=Hisense) · 16 |
-| [SHARP](https://cleanyour.tv/tvs?q=SHARP) · 10 | [Amazon Fire TV](https://cleanyour.tv/tvs?q=Amazon%20Fire%20TV) · 9 | [Panasonic](https://cleanyour.tv/tvs?q=Panasonic) · 7 | [BenQ](https://cleanyour.tv/tvs?q=BenQ) · 6 | [Haier](https://cleanyour.tv/tvs?q=Haier) · 6 | [JVC](https://cleanyour.tv/tvs?q=JVC) · 6 |
-| [Toshiba](https://cleanyour.tv/tvs?q=Toshiba) · 6 | [Acer](https://cleanyour.tv/tvs?q=Acer) · 4 | [Formovie](https://cleanyour.tv/tvs?q=Formovie) · 4 | [Nokia](https://cleanyour.tv/tvs?q=Nokia) · 4 | [OnePlus](https://cleanyour.tv/tvs?q=OnePlus) · 4 | [Thomson](https://cleanyour.tv/tvs?q=Thomson) · 4 |
-| [Artel](https://cleanyour.tv/tvs?q=Artel) · 3 | [FFalcon](https://cleanyour.tv/tvs?q=FFalcon) · 3 | [Google](https://cleanyour.tv/tvs?q=Google) · 3 | [Grundig](https://cleanyour.tv/tvs?q=Grundig) · 3 | [Motorola](https://cleanyour.tv/tvs?q=Motorola) · 3 | [Noblex](https://cleanyour.tv/tvs?q=Noblex) · 3 |
-| [NVIDIA Shield](https://cleanyour.tv/tvs?q=NVIDIA%20Shield) · 3 | [onn](https://cleanyour.tv/tvs?q=onn) · 3 | [RCA](https://cleanyour.tv/tvs?q=RCA) · 3 | [Redmi](https://cleanyour.tv/tvs?q=Redmi) · 3 | [RockTek](https://cleanyour.tv/tvs?q=RockTek) · 3 | [Vu](https://cleanyour.tv/tvs?q=Vu) · 3 |
+| [TCL](https://cleanyour.tv/tvs?q=TCL) · 98 | [Sony](https://cleanyour.tv/tvs?q=Sony) · 54 | [Xiaomi](https://cleanyour.tv/tvs?q=Xiaomi) · 47 | [Philips](https://cleanyour.tv/tvs?q=Philips) · 29 | [Hisense](https://cleanyour.tv/tvs?q=Hisense) · 22 | [Skyworth](https://cleanyour.tv/tvs?q=Skyworth) · 20 |
+| [SHARP](https://cleanyour.tv/tvs?q=SHARP) · 13 | [Haier](https://cleanyour.tv/tvs?q=Haier) · 11 | [Amazon Fire TV](https://cleanyour.tv/tvs?q=Amazon%20Fire%20TV) · 9 | [BenQ](https://cleanyour.tv/tvs?q=BenQ) · 8 | [JVC](https://cleanyour.tv/tvs?q=JVC) · 8 | [Panasonic](https://cleanyour.tv/tvs?q=Panasonic) · 8 |
+| [Toshiba](https://cleanyour.tv/tvs?q=Toshiba) · 7 | [Thomson](https://cleanyour.tv/tvs?q=Thomson) · 6 | [Acer](https://cleanyour.tv/tvs?q=Acer) · 4 | [CHiQ](https://cleanyour.tv/tvs?q=CHiQ) · 4 | [Formovie](https://cleanyour.tv/tvs?q=Formovie) · 4 | [Nokia](https://cleanyour.tv/tvs?q=Nokia) · 4 |
+| [NVIDIA Shield](https://cleanyour.tv/tvs?q=NVIDIA%20Shield) · 4 | [OnePlus](https://cleanyour.tv/tvs?q=OnePlus) · 4 | [RockTek](https://cleanyour.tv/tvs?q=RockTek) · 4 | [Artel](https://cleanyour.tv/tvs?q=Artel) · 3 | [Challenger](https://cleanyour.tv/tvs?q=Challenger) · 3 | [FFalcon](https://cleanyour.tv/tvs?q=FFalcon) · 3 |
+| [Google](https://cleanyour.tv/tvs?q=Google) · 3 | [Grundig](https://cleanyour.tv/tvs?q=Grundig) · 3 | [Homatics](https://cleanyour.tv/tvs?q=Homatics) · 3 | [Master-G](https://cleanyour.tv/tvs?q=Master-G) · 3 | [Motorola](https://cleanyour.tv/tvs?q=Motorola) · 3 | [Noblex](https://cleanyour.tv/tvs?q=Noblex) · 3 |
 
 <details>
-<summary>+78 more brands and 14 projector brands</summary>
+<summary>+105 more brands and 18 projector brands</summary>
 
-**Challenger** 2 · **CHiQ** 2 · **EKO** 2 · **Hitachi** 2 · **Insignia Fire TV** 2 · **Kalley** 2 · **Kogan** 2 ·
-**Lumio** 2 · **Master-G** 2 · **PRISM+** 2 · **Sankey** 2 · **Sber** 2 · **Síragon** 2 · **TIM** 2 · **Vidda** 2 ·
-AiPro2K · AiPro4K · AIWA · AQUA · ASUS · Beko · Bell Canada · BGH · Caxium · Cecotec · Compac · Dcolor · DEXP · Dialog ·
-Durabrand · DYON · Essentiel b · Freebox · HAAM · Hikeen · Home+ · Impex · INCLO · Jio · Karbonn · Kodak · Koryo · KTC ·
-KUNFT · Liberton · LYNCAST · Magyar Telekom · MarQ · MECOOL · MTC · Next · OK. · OPPO · Panavox · PEAQ · Philco ·
-Polytron · PPTV · Prosonic · Salora · SANYO · Seleco · Smarttech · STRONG · SunWind · Super General · TD Systems ·
-Tele System · Tesla · TiVo · Tornado · Turkcell · Tuvio · Verizon · VISIO · Vision · Vityas · X.Vision ·
-Alwtniet, Anker Nebula, BYINTEK, Chihi, Epson, Gadnic, HOTACK, HY320, JMGO, Magcubic, Portronics, Stellamore, Wanbo and XGIMI projectors
+**onn** 3 · **RCA** 3 · **Redmi** 3 · **Sber** 3 · **Vidda** 3 · **Vu** 3 · **BTV** 2 · **Continental Edison** 2 ·
+**DEXP** 2 · **EKO** 2 · **Hitachi** 2 · **Insignia Fire TV** 2 · **Kalley** 2 · **KIVI** 2 · **Kogan** 2 ·
+**Lumio** 2 · **MECOOL** 2 · **Metz** 2 · **Next** 2 · **PRISM+** 2 · **realme** 2 · **Sankey** 2 · **Síragon** 2 ·
+**TIM** 2 · **Verizon** 2 ·
+AiPro2K · AiPro4K · AIWA · AQUA · ASUS · Beko · Bell Canada · BGH · BPL · Caixun · Caxium · Cecotec · Compac · Daewoo ·
+Dcolor · Dialog · Durabrand · DYON · Element · ENGY · Essentiel b · Formuler · Freebox · Glofiish · HAAM · Hikeen ·
+Home+ · Impex · INCLO · Indurama · Jio · KAGIS · Karbonn · Kodak · Koryo · KTC · KUNFT · Liberton · LYNCAST ·
+Magyar Telekom · MarQ · MediaTek · MTC · OK. · OPPO · Panavox · PEAQ · Philco · Polytron · PPTV · Prosonic · Rockchip ·
+Salora · SAMPO · SANYO · Seleco · Smarttech · Snowa · STRONG · SunWind · Super General · Supersonic · T-Mobile · Tanix ·
+TD Systems · Tele System · Telia · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio · VISIO · Vision · Vityas ·
+Vivensis · VSTV · Walton · X.Vision ·
+Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, HY320, JMGO, Magcubic, Nonete, Portronics, Stellamore, Wanbo, WiMiUS and XGIMI projectors
 
 </details>
 
@@ -172,8 +172,12 @@ Asistanın yaptığı her şeyi kendiniz de çalıştırabilirsiniz. Önce bilgi
 
 `tools/tv.py`, 5555 numaralı porttaki ağ ADB'si ile konuşur. Bu port kapalı kalıyorsa ve TV eşleştirme
 koduyla Kablosuz hata ayıklama sunuyorsa (Chromecast with Google TV ve Google TV Streamer bunu yapar),
-[Sorun giderme](docs/TROUBLESHOOTING.md#connecting) belgesinde anlatıldığı gibi standart `adb` ile bir kez
-eşleştirin ve önce `adb tcpip 5555` komutunu çalıştırın.
+standart `adb` ile bir kez eşleştirin. Ardından ya portu açmak için `adb tcpip 5555` komutunu çalıştırın
+(bu genellikle yalnızca TV yeniden başlayana kadar sürer) ya da portu kapalı tutun: `TV_ADB_BINARY`'yi aynı
+`adb`'ye, `TV_HOST`'u da Kablosuz hata ayıklama ekranının gösterdiği porta yönlendirin; araçlar TV'ye
+5555'te hiçbir şey dinlemeden eşleştirilmiş bağlantı üzerinden ulaşır
+([tools/native-adb.md](tools/native-adb.md)). [Sorun giderme](docs/TROUBLESHOOTING.md#connecting) belgesi
+ikisini de eşleştirme adımlarıyla birlikte anlatır.
 
 ```bash
 python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt
@@ -184,8 +188,9 @@ tools/venv/bin/python -I tools/tv.py 'pm list packages'      # TV'de tek bir kab
 tools/disable.sh examples/xiaomi-mi-tv-4a/debloat.txt        # bir temizlik listesini uygula
 tools/restore.sh examples/xiaomi-mi-tv-4a/debloat.txt        # geri al, standart başlatıcı geri gelir
 tools/venv/bin/python -I tools/check.py examples/xiaomi-mi-tv-4a/debloat.txt   # bir bellenim güncellemesinin neyi geri aldığı
-TV_HOST=192.168.1.50 launcher/build-and-install.sh           # başlatıcıyı derle ve Ana ekran yap
+launcher/build-and-install.sh                                # başlatıcıyı derle ve Ana ekran yap (yukarıdaki TV_HOST export'u gerekir)
 tools/theme.sh themes/aurora                                 # bir tema gönder; --reset onu kaldırır
+tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpapers   # fotoğraflarınız, TV için boyutlandırılıp koyulaştırılır
 ```
 
 | Araç | Ne yapar |
@@ -197,17 +202,19 @@ tools/theme.sh themes/aurora                                 # bir tema gönder;
 | [`tools/disable.sh`](tools/disable.sh), [`restore.sh`](tools/restore.sh) | Bir temizlik listesini uygular veya geri alır; geri alma, değişiklikten önce kaydedilen durumdan yapılır. |
 | [`tools/recovery.py`](tools/recovery.py) | `disable.sh`'nin kendini geri alabilmesi için gereken kaydı yazar ve geri yükleme komut grubunu yazdırır. |
 | [`tools/check.py`](tools/check.py) | Bir bellenim güncellemesinin neyi geri aldığını görmek için TV'yi uygulanan listeyle karşılaştırır; `--fix` eski hâline getirir. |
+| [`tools/match.py`](tools/match.py) | Kaydedilmiş bir `pm list packages` çıktısını okur ve her paket için `examples/` içindeki kaç listenin onu devre dışı bıraktığını, kaçının yorum satırı olarak tuttuğunu ve en sık geçen notlarını yazdırır; Android'in çekirdek paketleri `never` olarak görünür. Çevrimdışı çalışır, hiçbir şeyi değiştirmez (`tools/venv/bin/python -I tools/match.py packages.txt`). |
 | [`tools/adb-closed.py`](tools/adb-closed.py) | Hata ayıklama kapatıldıktan sonra TV'nin ağ ADB portunun kapalı olduğunu kontrol eder: TV bağlantıyı reddederse 0, port hâlâ açıksa 1, hiçbir şey yanıt vermezse veya kontrolün kendisi çalışamazsa 2 ile çıkar. `nc` gerekmez. |
 | [`tools/philips-api.py`](tools/philips-api.py) | Yalnızca Philips: Home Assistant'ın kullandığı JointSpace kontrol API'sinin temizlikten önce ve sonra hâlâ yanıt verdiğini kontrol eder (`tools/venv/bin/python -I tools/philips-api.py <tv ip>`). Önce HTTPS üzerinden 1926 portu, sonra 1925; yalnızca eşleştirme olmadan yanıt verenleri okur. |
 | [`tools/privacy.py`](tools/privacy.py) | TV'yi ses, ACR ve telemetri adayları için denetler ve her biri için kanıtı yazdırır; `--write`, bulguları `disable.sh` ve `restore.sh`'nin zaten anladığı bir listeye dönüştürür. |
 | [`tools/theme.sh`](tools/theme.sh), [`theme_restart.py`](tools/theme_restart.py) | [`themes/`](themes/) içindeki bir klasörü başlatıcıya gönderir ve Ana ekranı yeniden başlatır. |
+| [`tools/wallpaper_prep.py`](tools/wallpaper_prep.py) | Kendi fotoğraflarınızın bulunduğu bir klasörü (JPEG, PNG, WebP, HEIC), bir temanın `wallpapers/` klasörü için 300 KB'ın altında, koyulaştırılmış 1280×720 JPEG'lere dönüştürür. Pillow, HEIC için ayrıca pillow-heif gerekir (`tools/requirements-photos.txt`). Asıl dosyalara asla dokunmaz. [Nasıl kullanılır](#başlatıcı). |
 | [`tools/manage.py`](tools/manage.py) | Her eklentiyi, temayı ve anahtarı ekran görüntüsüyle listeler, TV'de neyin olduğunu gösterir ve oluşturucusunun kendi betiğini çalıştırarak birini kurar, günceller veya kaldırır. |
 | [`tools/bench.py`](tools/bench.py) | HOME'a yanıt veren başlatıcıyı ölçer: tuş gecikmesi, odağın ne kadar ilerlediği, takılan kareler, soğuk başlatma, Ana ekrana dönüş ve boştayken harcadığı CPU ile PSS. TV'de hiçbir şeyi değiştirmez ve tuş başına ham değerleri JSON'a yazar; ek kurulum gerekmez. |
 | [`tools/trace.py`](tools/trace.py), [`trace_report.py`](tools/trace_report.py) | Başlatıcının Perfetto izlerini (Ana ekrana dönüş, soğuk başlatma, D-pad) kaydeder ve zamanın nereye gittiğini, çalıştırma başına ve önce/sonra karşılaştırmalı olarak raporlar. İsteğe bağlı: [`requirements-perf.txt`](tools/requirements-perf.txt) gerekir. [Kılavuz](tools/trace.md). |
 | [`tools/flamechart.py`](tools/flamechart.py) | Bir pull request için bu izlerden önce/sonra alev grafiği çizer: ortak bir zaman ölçeğinde iş parçacığı başına bir şerit; bir değişikliğin hedeflediği iş, toplamıyla birlikte macenta renkte. İz araçları gibi isteğe bağlıdır. [Kılavuz](tools/flamechart.md). |
 | [`tools/screendiff.py`](tools/screendiff.py) | Önce ve sonra ekran görüntülerini piksel piksel karşılaştırır; saati veya maskelediğiniz her şeyi dışarıda bırakır ve çifti Wi-Fi adınız bulanıklaştırılmış olarak yazar. İz araçları gibi isteğe bağlıdır. [Kılavuz](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Yarış hafta sonu modu için bu sezonun F1 takvimini ücretsiz Jolpica API'sinden bir temaya yazar. |
-| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Küçültülmüş bir sürüm (yaklaşık 572 KB) derler, kurar, Ana ekranı değiştirir ve Ana ekran ona geçmezse geri alır. |
+| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Küçültülmüş bir sürüm (yaklaşık 609 KB) derler, kurar, Ana ekranı değiştirir ve Ana ekran ona geçmezse geri alır. |
 
 Betikler TV'yi asla Ana ekran uygulaması olmadan bırakmaz: yalnızca tanıdıkları standart bir başlatıcıyı devre
 dışı bırakırlar ve başka bir başlatıcı HOME'a yanıt verene kadar listedeki Ana ekran uygulamasını atlarlar.
@@ -239,9 +246,10 @@ Son ikisi geri alma ve tema gönderimidir; yukarıdaki bölümlerin bash ile ver
 <summary><b>Betikler Ana ekranı nasıl korur</b></summary>
 
 Kurulum betikleri TV'ye Ana ekranın hangi başlatıcıya ait olduğunu sorar ve yalnızca tanıdıklarını devre dışı
-bırakır; bunlar `KNOWN_STOCK_LAUNCHERS` içindeki dört pakettir: `com.google.android.tvlauncher`,
-`com.google.android.apps.tv.launcherx`, `com.google.android.leanbacklauncher` ve Xiaomi'nin
-`com.mitv.tvhome` (PatchWall) paketi. Bunu geçersiz kılmak için `STOCK_LAUNCHER=<package>`
+bırakır; bunlar `KNOWN_STOCK_LAUNCHERS` içindeki beş pakettir: `com.google.android.tvlauncher`,
+`com.google.android.apps.tv.launcherx`, `com.google.android.leanbacklauncher`, Xiaomi'nin
+`com.mitv.tvhome` (PatchWall) paketi ve Amlogic'in `com.droidlogic.mboxlauncher` paketi (MECOOL yapımı
+Next NEK7 ve diğer Droidlogic kutuları). Bunu geçersiz kılmak için `STOCK_LAUNCHER=<package>`
 (`-StockLauncher`) verin; dokunulmamasını istiyorsanız `none` yazın.
 
 `tools/disable.sh` (`disable.ps1`), herhangi bir şeyi devre dışı bırakmadan önce aynı kuralı uygular:
@@ -272,7 +280,7 @@ açıklıyor.
 
 ## Başlatıcı
 
-Android TV için küçük, yerel bir ana ekran: **yaklaşık 572 KB**, düz Java, 1 GB RAM'li TV'ler için yapıldı.
+Android TV için küçük, yerel bir ana ekran: **yaklaşık 609 KB**, düz Java, 1 GB RAM'li TV'ler için yapıldı.
 Bulanıklık yok, video yok, ağ izni yok, arka plan hizmeti yok. **TV**'nin Android 8.0 (API 26) veya daha yeni
 olması gerekir; bu, [`launcher/app/build.gradle`](launcher/app/build.gradle) içindeki `minSdk` değeridir. Daha eski
 bir cihazda neyin kaldığı [Sorun giderme](docs/TROUBLESHOOTING.md) belgesindedir.
@@ -281,10 +289,10 @@ bir cihazda neyin kaldığı [Sorun giderme](docs/TROUBLESHOOTING.md) belgesinde
 |---|---|
 | **Yapılandırma** | Dock sırası, gizli uygulamalar, Canlı TV uygulaması, satır başına 4 ile 7 arası kutucuk, azaltılmış hareket. Hepsi [`config.xml`](launcher/app/src/main/res/values/config.xml) içinde |
 | **TV'deki ayarlar** | Başlatıcı ayarları için Ayarlar üzerinde OK'u basılı tutun. İsteğe bağlı `launcher_settings_button`, normal bir tıklamanın onları doğrudan açmasını sağlar; TV ayarları ayarlar sayfasında ve kendi uygulama kutucuğunda kalır. |
-| **Temalar** | Wi-Fi üzerinden gönderilen bir `config.json` ile arka plan, duvar kâğıdı ve düzen, yeniden derleme yok. Yerleşik `default/` dahil 28 tema [`themes/`](themes/) içinde gelir |
-| **31 dil** | TV'nin diline uyar; İbranice için tamamen aynalanmış, sağdan sola bir düzen sunar |
+| **Temalar** | Wi-Fi üzerinden gönderilen bir `config.json` ile arka plan, duvar kâğıdı ve düzen, yeniden derleme yok. Yerleşik `default/` dahil 37 tema [`themes/`](themes/) içinde gelir |
+| **36 dil** | TV'nin diline uyar; İbranice için tamamen aynalanmış, sağdan sola bir düzen sunar |
 | **Uygulama kitaplığı** | İsteğe bağlı: yüklü tüm uygulamalara göz atın ve Ana ekran kısayolları ekleyin veya kaldırın. Bkz. [uygulama kitaplığı kılavuzu](docs/app-library.md) |
-| **Kutucuk menüsü** | Varsayılan olarak açık (`tile_menu`): Taşı ve Uygulama bilgisi için bir kutucukta OK'u basılı tutun; uygulama kitaplığı açıksa Ana ekrandan kaldır da çıkar. Kapalıyken OK'u basılı tutmak Uygulama bilgisini açar |
+| **Kutucuk menüsü** | Varsayılan olarak açık (`tile_menu`): Dock'a ekle (`dock_row` ile), Taşı ve Uygulama bilgileri için bir kutucukta OK'u basılı tutun; uygulama kitaplığı açıksa Ana ekrandan kaldır da çıkar. Kapalıyken OK'u basılı tutmak Uygulama bilgilerini açar |
 | **Modül kartları** | Herhangi bir TV uygulaması kendi kutucuğunu sunabilir; her birini bir kez onaylarsınız. Bkz. [`docs/modules.md`](docs/modules.md) |
 | **Eklentiler** | Modül kartı olarak bağlanan isteğe bağlı uygulamalar; [`addons/`](addons/) içinde tutulur ve asla başlatıcıya derlenmez |
 | **Saat ekran koruyucusu** | Ekran izi kalmasın diye ışıltının üzerinde kayan bir saat |
@@ -295,6 +303,61 @@ Temalar, anahtarlar ve eklentiler bir arada, ekran görüntüleriyle: [cleanyour
 **Daha fazlası:** [docs/launcher.md](docs/launcher.md) başlatıcı ayarları sayfasını satır satır, varsayılan
 ana ekranı değiştirmeyi, dilleri, kumanda tuşlarını, Saat ekran koruyucusunu, gezinmeyi ve kendiniz derlemeyi
 anlatır.
+
+<details>
+<summary><b>Arka plan olarak kendi fotoğraflarınız</b></summary>
+
+Bir tema, yeniden derlemeye gerek kalmadan bir klasördeki resimleri Ana ekranın arkasında döndürebilir. Depoyla
+birlikte hiçbir resim gelmez: resimleri siz getirirsiniz ve onları gösterme hakkınız olduğuna siz karar verirsiniz.
+
+1. **Bir tema klasörü başlatın.** [Temalar klasöründen](themes/) beğendiğiniz bir temayı, örneğin
+   `themes/aurora`'yı, `mytheme/` gibi yeni bir klasöre kopyalayın veya boş bir `config.json` ile başlayın.
+2. **Fotoğrafları hazırlayın.** Parlak bir 12 MP fotoğraf, 1-2 GB'lık bir TV için ağırdır ve saati ile kutucukları
+   bastırır. `tools/wallpaper_prep.py` resmi ortadan 16:9 kırpar, 300 KB'ın altında 1280×720 JPEG'ler olarak
+   kaydeder ve resmin kendisini koyulaştırır; böylece `wallpaper_dim` 0'da kalabilir. HEIC telefon fotoğrafları da
+   çalışır. Asıl dosyalarınıza asla dokunulmaz. Pillow, sistem Python'una değil, hızlı başlangıcın oluşturduğu
+   `tools/venv` içine kurulur; sistem Python'unda ne bu paket vardır ne de (Ubuntu'da) onu kurmaya izin veren bir pip.
+
+   ```bash
+   tools/venv/bin/pip install -r tools/requirements-photos.txt
+   tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpapers
+   ```
+
+   Seçenekler: `--brightness 0.25` (0.1 ile 1.0 arası), `--gradient 0.6` (dock'a doğru ek siyahlık), `--size 1280x720`,
+   `--max-kb 300`.
+3. **Döndürmeyi ayarlayın**, `mytheme/config.json` içinde:
+
+   ```json
+   { "wallpaper": true, "wallpaper_rotation_minutes": 1, "wallpaper_order": "shuffle", "wallpaper_dim": 0 }
+   ```
+
+   | Anahtar | Notlar |
+   |---|---|
+   | `wallpaper_rotation_minutes` | Tam dakika, 0 ile 1440 arası. **En hızlısı 1'dir.** `0` döndürme yok demektir; `0.25` gibi bir kesir `0` olarak okunur ve döndürmeyi durdurur. |
+   | `wallpaper_order` | `shuffle` aynı resmi asla arka arkaya iki kez göstermez; `sequential` dosya adlarını izler. |
+   | `wallpaper_dim` | Yüzde olarak siyah kaplama. Resimler zaten koyulaştırılmışsa 0'da bırakın. |
+   | `dock_glass`, `dock_opacity` | Resmin kutucukların arkasında görünmesi için buzlu cam bir dock bandı (%30 ile %100 arası). |
+   | `greeting_name` | Selamlamadan sonra bir ad: "İyi akşamlar, Sam". |
+   | `show_stats`, `app_library`, `reduced_motion` | Saatin altında bir istatistik satırı, bir Uygulama kitaplığı düğmesi, zayıf GPU'lar için daha sakin hareket. |
+
+4. **TV'ye gönderin** (bu, Ana ekranı bir kez yeniden başlatır ve Ana ekran tuşu yardımcısını çalışır durumda tutar):
+
+   ```bash
+   tools/theme.sh mytheme            # Windows: tools\theme.ps1 -TvHost 192.168.1.50 mytheme
+   ```
+
+   TV'de **Başlatıcı ayarları → Duvar kâğıdı**, tek bir resim, **Yok** veya yeniden döndürmeye başlayan
+   **Tema varsayılanı** seçeneklerini sunar.
+5. **Kaldırmak için** `tools/theme.sh --reset` kullanın.
+
+Yapamadıkları: geçiş efekti yoktur (resim kesmeyle değişir), bir dakikadan hızlı döndürme yoktur ve Saat ekran
+koruyucusu yalnızca saati ve tarihi gösterir; tema `clock_wallpaper` anahtarını açarsa Ana ekranın resimleri saatin
+arkasında görünür. `wallpapers/` klasörü olmadan da tema çalışır
+ve Ana ekran düz rengini korur. Ana ekran bir resmi gösterirken o resim belleğe açılır: varsayılan 16 bit renkte
+1080p'de yaklaşık 4 MB, `wallpaper_true_color` ile 8 MB (bkz. [themes/README.md](themes/README.md)); bu yüzden
+1 GB'lık bir TV'de resimleri küçük tutun.
+
+</details>
 
 ## TV'nizi geri yükleme
 
@@ -334,12 +397,12 @@ dışı bırakan listeleri anlatır.
 Başımıza gelen her şeyin tam listesi [docs/TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) içinde. En
 önemli üçü:
 
-- 🍎 **macOS, Yerel Ağ gizliliği altında `adb connect` komutunu engeller** ("No route to host"). `tools/tv.py` bu ikili dosyayı kullanmaz.
+- 🍎 **macOS, port açık olduğu hâlde "No route to host" bildirir**: Yerel Ağ gizliliği terminal uygulamasını yerel alt ağın dışında tutar ve izin istemciye değil o uygulamaya aittir; bu yüzden standart `adb` de `tools/tv.py` de aynı şekilde başarısız olur (macOS 26'da görüldü). Sistem Ayarları → Gizlilik ve Güvenlik → Yerel Ağ altında Terminal, iTerm2 veya VS Code'a izin verin, ardından uygulamadan çıkıp yeniden açın ([Sorun giderme](docs/TROUBLESHOOTING.md#connecting)).
 - ⚠️ **Standart başlatıcıyı yalnızca yenisi kurulup çalıştıktan sonra devre dışı bırakın**, aksi hâlde Ana ekran bir fabrika test uygulamasına düşer. Kurulum betiği bu sırayı sizin için ayarlar.
 - 🔁 **Google TV'de kurulum sihirbazı** (`com.google.android.tungsten.setupwraith`), standart başlatıcı devre dışı bırakıldıktan sonra Ana ekranı ele geçirip sistemi çökme döngüsüne sokabilir. Onu da devre dışı bırakın ve geri yüklemenin onu geri getirmesi için `debloat.txt` dosyanıza ekleyin.
   - Ama önce `dumpsys wifi | grep -o 'cname=[^ ]*'` komutunu kontrol edin: Wi-Fi ağı kurulum sırasında kaydedildiyse setupwraith'e aittir ve onu devre dışı bırakmak ağı siler (önce Ayarlar'dan ağa yeniden katılın; siz bunu yapana kadar `tools/disable.sh` setupwraith'i atlar).
   - Google'ın kendi Chromecast'inde ve Google TV Streamer'da telefondan yayın yapmayı da bozar, bkz. [Sorun giderme](docs/TROUBLESHOOTING.md).
-  - Zaten takıldınız mı? `tools/tv.py 'pm enable --user 0 com.google.android.apps.tv.launcherx'`.
+  - Zaten takıldınız mı? `tools/tv.py 'pm enable --user 0 com.google.android.apps.tv.launcherx'`. Bazı cihazlarda (TCL Smart TV Pro, Android 14'te görüldü) bu tek yönlüdür: bu başlatıcıya geri dönmek için o zaman ADB gerekir; ya da launcherx'i tutup `stock_home_redirect` kullanın, bkz. [Sorun giderme](docs/TROUBLESHOOTING.md#working-on-the-tv).
 
 ## Sık sorulan sorular
 
@@ -352,10 +415,10 @@ devre dışı bırakır ve her şeyi geri alabilir:
 
 | Uygulama | Platform | Geliştiren |
 |---|---|---|
-| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
+| [**CleanMyTV**](https://github.com/wingedpanther/cleanmytv) | Mac, Windows ve Linux | [@wingedpanther](https://github.com/wingedpanther) |
 | [Tellyscope](https://github.com/man15h/tellyscope) | Android telefon | [@man15h](https://github.com/man15h) |
+| [Clean Your TV app](https://github.com/udhaykumarbala/cleanyourtv-app) | Android telefon | [@udhaykumarbala](https://github.com/udhaykumarbala) |
 | [TidyTV](https://github.com/jolan94/tidytv) | Android telefon, Google Play | [@jolan94](https://github.com/jolan94) |
-| [CleanMyTV](https://github.com/wingedpanther/cleanmytv) | Mac ve Windows | [@wingedpanther](https://github.com/wingedpanther) |
 
 Bu uygulamalar bağımsız projelerdir; CleanYourTV veya bakımcısıyla bağlantılı değildir ve onlar tarafından
 onaylanmamıştır. Her biri kendi lisansıyla, olduğu gibi sunulur. Bir uygulamayla ilgili sorunları o uygulamanın deposuna
@@ -397,9 +460,9 @@ Başlatıcı yalnızca yüklü olanları listeler ve onları on yıldır değiş
 <details>
 <summary><b>Uygulamalarımı nasıl yeniden düzenlerim?</b></summary>
 
-**Ayarlar** (sağ üstte) üzerinde OK'u basılı tutun ve **Uygulamaları yeniden sırala**'yı seçin. OK bir uygulamayı
-alır, oklar onu taşır, Geri yerine koyar ve tekrar Geri bitirir. `tile_menu` açıkken bir kutucukta OK'u basılı
-tutmak, o uygulamayı hemen alan **Taşı** seçeneğini sunar. Daha fazlası: [docs/launcher.md](docs/launcher.md#launcher-settings-and-the-default-home)
+**Ayarlar** (sağ üstte) üzerinde OK'u basılı tutun ve **Uygulamaları sırala**'yı seçin. OK bir uygulamayı
+alır, oklar onu taşır, Geri yerine koyar ve tekrar Geri bitirir. Bir kutucukta OK'u basılı tutmak da o
+uygulamayı hemen alan **Taşı** seçeneğini sunar (`tile_menu`, varsayılan olarak açık). Daha fazlası: [docs/launcher.md](docs/launcher.md#launcher-settings-and-the-default-home)
 
 </details>
 
@@ -480,9 +543,9 @@ ulaştı, insanlar aynısını kendi TV'lerine yapmaya başladı ve yanıtları 
 bağlantılar çalışır.
 
 İki hafta sonra, 19–25 Ekim haftasında GitHub'ın 1 numaralı trend deposu oldu; 46 binden fazla yıldız, 5,7 bin
-fork, 14 günde 1,4 milyon görüntülenme ve 260 bin klon. Listeler artık 457 TV modelini ve 122 markayı kapsıyor.
-Basındaki karşılığı: 412 makale (54 ülkeden) ve YouTube ile Bilibili'de 229 video, hepsi [docs/PRESS.md](docs/PRESS.md)
-içinde (rakamlar 31 Ekim 2026 itibarıyla).
+fork, 14 günde 1,4 milyon görüntülenme ve 260 bin klon. 20 Kasım itibarıyla 59 bin yıldız ve 7,8 bin fork. Listeler artık 565 TV modelini ve 153 markayı kapsıyor.
+Basındaki karşılığı: 622 makale (59 ülkeden) ve YouTube ile Bilibili'de 944 video, hepsi [docs/PRESS.md](docs/PRESS.md)
+içinde (rakamlar 26 Aralık 2026 itibarıyla).
 
 ## Katkıda bulunma
 

@@ -1,0 +1,6 @@
+{
+  "tv": "JVC LT-39VAH3055 (Vestel tokyo, MediaTek), build RTOC.250820.001",
+  "os": "Android TV 11",
+  "brand": "JVC",
+  "notes": "Vestel reporter, speed-up cleaner, demo mode, FAST ad channels (commented out), recommendation rows, Google feedback and partner setup; `com.mediatek.wwtv.mediaplayer` kept (TV_INPUT_HARDWARE guard); stock Home com.google.android.tvlauncher; one reboot held; provisional"
+}

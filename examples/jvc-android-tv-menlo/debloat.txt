@@ -23,6 +23,19 @@
 # Checked by the owner on the real remote on Android 14: new launcher as Home, Input key, HDMI switching,
 # composite input and Live TV all work; stable in daily use for twelve days, with a cold boot every night.
 #
+# Third unit: Telefunken (Serbia), the same Vestel menlo board under the Telefunken badge: product BARTU_Telefunken,
+# 1 GB RAM. Cleaned on Android TV 11 (RTMA.250416.176), then updated via OTA to Android 14 (UKNV.260914.002).
+# - Unlike the Finlux update above, all disabled packages and the replacement launcher stayed in place after the OTA
+#   update here, and the unit ran daily for 2+ weeks with no issues.
+# - com.mediatek.wwtv.mediaplayer must stay enabled: disabling it caused com.vestel.tv.service to poll AutoPlayService
+#   every 4.5 s in logcat.
+# - com.vestel.tv.speedup was kept by choice (runs as uid 1000 only when launched to clear stuck media processes).
+# - Android 14 OTA added com.mediatek.androidbox (MediaTek Wi-Fi Display / Miracast sink), which works with Windows Win+K.
+# - Bluetooth note: when using the stock IR remote with a Bluetooth A2DP speaker, com.mediatek.autopair (~64 MB RAM)
+#   continuously runs GATT scans for "MTK BLE Remote", causing A2DP underflows and video stutter; see its commented
+#   optional line below. In deep standby, /vendor/firmware/woble_setting_7663.bin filters Wake-on-BLE to Vestel's
+#   factory "CRKTM" packet, so generic 3rd-party Bluetooth remotes cannot wake the TV from deep sleep without IR Power.
+#
 # Stock launcher:  com.google.android.tvlauncher (classic Android TV, not Google TV)
 # Live TV app:     com.mediatek.wwtv.tvcenter
 # Updates:         no separate firmware-update package on this firmware; updates live in Settings.
@@ -60,10 +73,13 @@ com.vestel.smartcenter                           # no UI, holds GET_TASKS (sees 
                                                  # it kept running while disabled, so disabling gains nothing.
 
 # Ad-funded FAST channels (left on, as in other shared lists: TV middleware)
-# com.cltv.fast                                  # Finlux: "Live TVx" by iWedia, its own TvInputService, not
-                                                 # the tuner. On Android 14 it came back enabled once after a
-                                                 # reboot while disabled (cause not found), as firmware does on
-                                                 # examples/anker-nebula-d2426.
+# com.cltv.fast                                  # Finlux/Telefunken: "Live TVx" by iWedia (~112 MB RAM), its own
+                                                 # TvInputService, not the tuner. On Finlux Android 14 it came back
+                                                 # enabled once after a reboot while disabled; stayed off on Telefunken.
+# com.mediatek.autopair                          # Telefunken (optional, IR remote + BT speaker only): continuous GATT
+                                                 # scan for "MTK BLE Remote" (~64 MB RAM) caused A2DP audio/video stutter
+                                                 # with a Bluetooth speaker; cycle Bluetooth off/on after disabling to
+                                                 # clear stale GATT filters. Keep enabled if pairing an OEM MTK BLE remote.
 
 # Google/partner attribution, feedback, auto-installs, setup leftovers
 com.google.android.partnersetup                  # partner/OEM attribution

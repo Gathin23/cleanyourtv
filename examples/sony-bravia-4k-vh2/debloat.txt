@@ -163,6 +163,105 @@
 #  - The Audio button closes the tuner app (com.sony.dtv.tvx) while watching TV. That is a crash in TVX
 #    itself, not this list: it still crashed with b2b.hotelmode and b2b.rs232csupport enabled again. Same note.
 
+# Reported 9 November 2026 (#3608), on an adapter in the TV's USB port, product BRAVIA_VH2_M_PA, build
+# STT2.230505.001.S136 682241 - the build number every unit above reports: after the list was applied and
+# the set restarted, Ethernet through the adapter stopped working while Wi-Fi stayed up. Disabling
+# com.sony.dtv.sonybugreportsys alone broke it; with that one back on, disabling
+# com.sonyericsson.idd.agent broke it again; with both kept, the rest of the list ran over several
+# restarts with Ethernet up. Both sit in the shared system UID beside com.sony.dtv.networksettings and
+# com.android.networkstack.inprocess, both hold NETWORK_SETTINGS, and idd.agent has a BOOT_COMPLETED
+# receiver. They are commented out below for that reason: a set that reaches the network without a USB
+# adapter can uncomment them, and one where they are off gets Ethernet back with
+# `pm enable com.sony.dtv.sonybugreportsys` and the same for idd.agent, one package per call.
+
+# Eighth unit, EU M variant on a newer firmware: product BRAVIA_VH2_M_EU, Android 12/API 31,
+# build BRAVIA_VH2_M_EU-user 12 STT2.230505.001.S158 682461 (every unit above reports S136 682241),
+# ro.adb.secure=1, on the built-in Ethernet port, with a USB drive set up as extra internal storage.
+# Status: applied on 26 November 2026 in small batches with this repo's launcher; one evening, not lived with
+# for days. After a restart, taken before the last of the extras, `pm list packages -d` matched the list read
+# before it and Home stayed on the new launcher. The extras went in afterwards; the owner restarted the TV and
+# reported all good (the disabled list was not read again). ADB debugging was then switched off and
+# `tools/adb-closed.py <tv ip>` reported port 5555 closed. The TV menu calls the switch "ADB debugging".
+#
+#  - Factory-disabled here: seeds.iot, sonypicturescore, homekit, b2b.softap, youview.poa, the
+#    my5/itv/ard/all4/iplayer/sounds launchers and de.hdplus.tvapp.androidtv. Shipped enabled, unlike the first
+#    EU unit: promos and b2b.vendorprotocol; sonyselect and seeds.iot.remotestart were enabled too. Not
+#    installed: the India preloads (Amazon Music, Gaana, iTuner).
+#  - The shell cannot disable the factory-disabled seeds.iot: pm answers "SecurityException: Shell cannot
+#    change component state" for that line, it stays off, and the rest of the list carries on.
+#  - Disabled from the list: the tracker, telemetry, demo, preloaded and promo groups (youtube.tvmusic kept by
+#    the owner), the whole Asia-Pacific agent group, osat.music, google.android.videos and setupwraith. From the
+#    commented groups: the DLNA packages, b2b.hotelmode, b2b.rs232csupport, accessibility.tutorial,
+#    gestureapp, ecodashboard, launcherx and launcherxcustomizer. Also, by the owner's choice, the Assistant
+#    packages and Sony's Media Player (the last commented group). Chromecast built-in, AirPlay and firmware
+#    updates kept.
+#  - qterics.da.product, autoinstalls and launcherxcustomizer disabled without TVINPUT_ALLOW, unlike on the
+#    sixth unit.
+#  - launcherx registers HOME at priority=2 here too; launcher/build-and-install.sh disabled it and Home
+#    resolved to the new launcher.
+#  - Wi-Fi: setupwraith owned some of the saved networks. The TV was on Ethernet, so it was disabled with
+#    FORCE_SETUPWRAITH=1 and the owner's agreement; those saved networks were deleted, and Ethernet stayed up.
+#    Casting was not tried.
+#  - No key service enabled: the owner reports that Home, Input, the gear button, the app buttons and held
+#    volume all work with the real remote.
+#  - The launcher's Inputs menu lists HDMI 1-4, AV and Live TV; HDMI 3 opens through com.sony.dtv.tvx.
+
+# Ninth unit, EU firmware again: XR-55X90J, build BRAVIA_VH2_EU-user 12 STT2.230505.001.S136 682241 (the first
+# unit's build), ro.adb.secure=1, on the built-in Ethernet port with Wi-Fi not used. Applied on 11 November 2026
+# in seven batches with a screenshot between them, then this repo's launcher; three restarts, then lived with for 17
+# days to 28 November with nothing re-enabled. What this unit adds:
+#
+#  - Already disabled before the list ran (factory or an earlier choice, not established): promos, seeds.iot,
+#    b2b.vendorprotocol, b2b.softap, sonytab, livingfit, smarthelp, homekit, calibrationmonitor, smartmediaapp,
+#    sonypicturescore, youtube.tvmusic, the my5/itv/ard/all4/iplayer/sounds launchers, com.youview.poa and
+#    de.hdplus.tvapp.androidtv.
+#  - Disabled from the list: the tracker, telemetry, demo and preloaded groups, sonyselect,
+#    seeds.iot.remotestart, autoinstalls, lastaccess, usercontext, vewd, helpguidecontents, osat.music,
+#    google.android.videos, and from the commented groups hotelmode, rs232csupport, accessibility.tutorial,
+#    gestureapp, the three DLNA packages and ecodashboard. disable.sh did not skip com.qterics.da.product or
+#    android.autoinstalls.config.sony.bravia here, as it did on the sixth unit.
+#  - com.sonyericsson.idd.agent and com.sony.dtv.sonybugreportsys were disabled too. This set uses the built-in
+#    Ethernet port, not a USB adapter (#3608), and Ethernet was up after each of the three restarts.
+#  - launcherx registers HOME at priority=2 on this EU build as well, with setupwraith at priority=1. setupwraith
+#    was disabled from the list, then build-and-install.sh disabled launcherx, and launcherxcustomizer went with
+#    it. Leaving launcherx enabled, as the first unit did, was not tried.
+#  - With launcherx and setupwraith off and no key helper, the real remote's Home, Input, gear and app buttons
+#    all worked. The Help button says its app is disabled (com.sony.dtv.customersupport). This remote has no
+#    Apps button.
+#  - Chromecast built-in kept: casting from a desktop Chromium worked with setupwraith and the Assistant off.
+#    Firmware updates kept. com.sony.dtv.timers kept: it holds the sleep timer of the quick settings menu.
+#  - Off by the owner's choice and not in the groups above: AirPlay, the HbbTV player and the Apple TV app (the
+#    commented "ninth unit" group at the end), and the Assistant packages of the "eighth unit" group.
+#  - A key helper costs the volume ramp here too. With HomeKeyService bound for one app_keys entry (scan 377,
+#    the remote's TV button, which then opened the mapped app instead of TVX), holding Volume Up moved one step.
+#    consume_volume_keys did not bring the ramp back; volume_pauses_filter did. Sound goes to a soundbar.
+
+# Tenth unit, EU firmware on the newer build: XR-75X90J, build BRAVIA_VH2_EU-user 12 STT2.230505.001.S158 682461
+# (the eighth unit's build number, without the M), ro.adb.secure=1, on Ethernet with no Wi-Fi network saved.
+# Status: applied on 17 December 2026 in seven batches with a screenshot between them, then this repo's launcher;
+# one evening, not lived with for days. Restarted once after the batches and once after the launcher: every
+# disabled package stayed disabled and the TV booted to the new launcher. Nothing was re-enabled. ADB debugging was
+# then switched off and `tools/adb-closed.py <tv ip>` reported port 5555 closed. What this unit adds:
+#
+#  - Already disabled before the list ran (factory or an earlier choice, not established): b2b.vendorprotocol,
+#    b2b.softap, livingfit, osat.music, calibrationmonitor, sonypicturescore, youtube.tvmusic, the
+#    my5/itv/ard/all4/iplayer/sounds launchers and com.youview.poa. Enabled, unlike on the ninth unit: promos,
+#    sonytab, smarthelp, seeds.iot and de.hdplus.tvapp.androidtv.
+#  - Disabled from the list: the tracker, telemetry and demo groups, customersupport, smarthelp, play.games,
+#    promos, sonyselect, sonytab, autoinstalls, lastaccess, usercontext and setupwraith, and from the commented
+#    groups b2b.hotelmode, gestureapp, ecodashboard, launcherx and launcherxcustomizer. disable.ps1 skipped none.
+#  - com.sonyericsson.idd.agent and com.sony.dtv.sonybugreportsys were disabled too (#3608); Ethernet was up after
+#    both restarts.
+#  - Also disabled, named by no unit above: the commented "tenth unit" group at the end.
+#  - Kept by the owner's choice: AirPlay, the DLNA packages, HbbTV, Assistant, Chromecast built-in, seeds.iot, vewd,
+#    Timers & Clock and firmware updates. With the batches applied and the stock launcher still on, the owner
+#    reports that casting, AirPlay, the red button and Home Assistant's control of the TV worked.
+#  - launcherx registers HOME at priority=2 here too, setupwraith at priority=1. setupwraith was disabled first, with
+#    FORCE_SETUPWRAITH=1 and the owner's agreement: with no saved Wi-Fi network `dumpsys wifi` shows no owner, so
+#    the check skips it. build-and-install.ps1 then disabled launcherx and Home resolved to the new launcher.
+#  - No key service enabled: the owner reports that Home, Input, settings, the app buttons and the mic button
+#    all work with the real remote, and HDMI 4 and Live TV open from the launcher's Inputs menu.
+
 # ACR viewing tracker
 tv.samba.ssm                                   # Samba TV fingerprints what's on screen
 tv.samba.ssm.ui
@@ -170,8 +269,10 @@ tv.samba.ssm.ui
 # telemetry and remote support
 com.qterics.da.product
 com.sony.dtv.da.service
-com.sonyericsson.idd.agent
-com.sony.dtv.sonybugreportsys
+# Kept enabled, both: on BRAVIA_VH2, disabling either one stopped Ethernet through a USB-to-Ethernet
+# adapter (#3608, the report at the top of this list). Uncomment on a set that has no such adapter.
+# com.sonyericsson.idd.agent
+# com.sony.dtv.sonybugreportsys
 com.google.android.feedback
 
 # demo / shop mode
@@ -222,6 +323,28 @@ com.google.android.videos                      # Google TV Movies & TV
 # com.sony.huey.dlna.renderersettings
 # com.sony.dtv.ecodashboard                    # Eco dashboard; seventh unit only, lived with six days
 
+# Ninth unit (XR-55X90J, EU): off by the owner's choice there, lived with for 17 days. Uncomment the ones you
+# don't use. The first unit's Apple TV app is factory-disabled. That owner also disabled the Assistant packages
+# of the "eighth unit" group below.
+# com.sony.dtv.airplayapp                      # AirPlay
+# com.sony.dtv.hbbtvplayer                     # HbbTV red-button player for broadcast channels
+# com.apple.atve.sony.appletv                  # Apple TV app
+
+# Tenth unit (XR-75X90J, EU): off there as well, one evening only. Uncomment the ones you don't use.
+# com.android.printspooler
+# com.google.android.syncadapters.calendar
+# com.google.android.partnersetup              # install-attribution provider
+# com.google.android.marvin.talkback           # TalkBack screen reader; keep it if anyone in the house needs it
+# com.sony.dtv.QuickSetupCustomizer
+# com.sony.dtv.b2b.noderuntime.normal          # hotel/pro mode runtime, with the three below
+# com.sony.dtv.b2b.noderuntime.privilege
+# com.sony.dtv.b2b.noderuntimeextension.bpk
+# com.sony.dtv.b2b.noderuntimeextension.node_20_11_1
+# com.sony.dtv.distancealert                   # BRAVIA CAM, with the two below; no camera on this set
+# com.sony.dtv.sensingcamera.fwupdate
+# com.sony.dtv.sensingcamera.settings
+# com.sony.dtv.notificationcenter              # "BRAVIA notifications" inbox
+
 # Google TV setup wizard: claims HOME and takes over once the stock launcher is disabled
 # On the A80L (VH22) with it off, com.sony.dtv.sonysystemservice asks for its provider every 500 ms and logcat
 # repeats "Failed to find provider info for ...setupwraith": harmless, see docs/TROUBLESHOOTING.md (#2853).
@@ -235,3 +358,10 @@ com.google.android.tungsten.setupwraith
 # disable.sh's Home guard refuses it otherwise, and restore.sh puts it back.
 # com.google.android.apps.tv.launcherx
 # com.sony.dtv.launcherxcustomizer             # Sony's add-on for launcherx; disabled with it on the PA unit
+
+# Eighth unit: Assistant and Sony's Media Player, off by that owner's choice, one evening only. With the
+# Assistant off, voice search and the microphone button have nothing to answer them. Uncomment if you use neither.
+# com.google.android.katniss                   # Google Assistant
+# com.sony.dtv.voicesearch
+# com.sony.dtv.assistantadapter
+# com.sony.dtv.smartmediaapp                   # Sony Media Player (USB and network files)

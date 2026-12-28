@@ -1,0 +1,94 @@
+# TCL 55C7L Google TV, 2025, Italy (device G08, model "Smart TV Pro", MediaTek MT9653, EU firmware)
+# Android 14 (Google TV), firmware UTT2.250416.001 AU02, product G08_4K_GB, TCL version V8-0012T01-LF1V643,
+# fingerprint TCL/G08_4K_GB/G08:14/UTT2.250416.001/AU02. Same build as debloat.txt in this folder (the 65"
+# Australian unit), on a European set in Google TV "basic TV" mode: no Google account, and the stock home
+# (launcherx) is kept, so nothing here needs the custom launcher.
+# Not installed on this unit, so not lines below: com.tcl.usercenter, com.tcl.messagebox, com.tcl.hotelmenu,
+# com.tcl.smartalexa, com.tcl.gallery, com.google.android.play.games and au.com.stan.and; Chromecast
+# (mediashell) and the Assistant (katniss) are not there in basic TV mode either.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-65c7l-google-tv/debloat-55c7l.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-65c7l-google-tv/debloat-55c7l.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# ADB: Developer options > Network debugging (port 5555) and Wireless debugging; the TV asks once to allow
+# the PC. Close it when you are done: switch both off, choose Revoke USB debugging authorisations, restart,
+# and check with tools/adb-closed.py <tv ip> that the port is closed.
+# Stock launcher: com.google.android.apps.tv.launcherx (kept). Live TV / HDMI app: com.tcl.tv.
+#
+# Tested from 2026-11-30 on one set on Wi-Fi, applied by hand in four batches (pm disable-user --user 0,
+# one package per command), with logcat, a Home screenshot and checks after each: the Home button, the
+# Input button's source panel, HDMI 1 and 2, Jellyfin and YouTube, the keyboard, the phone-remote
+# integration of Home Assistant (Android TV Remote). Live TV not checked (no aerial). After a reboot every
+# package below stayed disabled, Wi-Fi came back on its own, Home and the TCL keyboard worked and the tuner
+# and HDMI inputs were registered; nothing is re-enabled at boot on this firmware.
+#
+# Known effects on this unit:
+# - With com.tcl.channelplus off, the TV Live IPTV input goes away; at boot Android TV Settings logs about 170
+#   "E Channel : fromCursor ... com.tcl.channelplus" lines for the TCL Live channels left in the TV database.
+#   Harmless, no crash.
+# - With com.google.android.tts off the system clears the default speech recognizer and voice input
+#   (voice_recognition_service, default_voice_input_method). The mic button did nothing in basic TV mode
+#   anyway; TalkBack would be silent.
+# - The remote's Netflix (and Prime Video) button does nothing while those apps are off.
+#
+# Kept enabled on this unit, unlike debloat.txt:
+# - com.tcl.ttvs: besides Samba TV ACR and TCL analytics it carries the firmware updater, the
+#   Settings > System > About > System update screens and (probably) the factory-reset path. On this
+#   firmware its app-controller module, the part that re-enables packages, is switched off in the configs
+#   it ships for MT9653 and for unknown chips. Its traffic is limited here with DNS blocking instead.
+# - com.tcl.partnercustomizer: also serves the config the Input panel (com.tcl.suspension) reads; not tried
+#   off yet on this unit.
+# - com.tcl.interactive: the HbbTV bridge for broadcaster apps.
+# - com.tcl.guard: not tried off yet on this unit.
+# - com.google.android.partnersetup: two lists say YouTube and the Play Store need it, and YouTube is used.
+# - com.google.android.apps.tv.dreamx: kept, the screensaver is off instead (settings secure
+#   screensaver_enabled 0).
+
+# Retail demo
+com.tcl.exhibit                        # store demo mode
+com.tcl.esticker                       # store demo sticker
+
+# TCL help apps
+com.tcl.repairguide
+com.tcl.ocean.instructions             # e-manual and tips
+
+# Telemetry and feedback
+com.tcl.logkit                         # log capture and upload to TCL
+com.google.android.feedback
+com.android.tv.feedbackconsent
+
+# TCL content, ads and promos
+com.tcl.waterfall.overseas             # TCL movie/show recommendation browser
+com.tcl.tv.tclhome_passive             # pushes TCL content to the home screen at boot
+com.tcl.dashboard                      # TCL HOME push messages on the home screen
+android.autoinstalls.config.google.gtvpai   # silently installs partner apps
+
+# TCL features this owner does not use
+com.tcl.channelplus                    # TCL Live FAST channels; removes its IPTV input
+com.tcl.magiconnectfree                # T-Cast phone app
+com.tcl.UpdatePeripheral               # TCL soundbar/speaker firmware updates (no TCL audio gear here)
+com.tcl.hearaid                        # hearing test that tunes the sound
+com.tcl.eva                            # TCL layer behind the mic button
+com.google.android.tts                 # Google text-to-speech, also the default speech recognizer (see above)
+
+# Google services with no use in basic TV mode
+com.google.android.syncadapters.calendar   # ran (~70 MB) with no Google account on the TV
+com.android.federatedcompute.services      # Android 14 ad services
+com.android.ondevicepersonalization.services
+com.android.adservices.api
+
+# This set has these off; uncomment the ones you don't use
+# com.netflix.ninja                    # Netflix, together with the next line
+# com.netflix.tokenmanager
+# com.amazon.amazonvideo.livingroom    # Prime Video
+
+# Kept on this unit: uncomment if you don't use them
+# com.tcl.airplay2                     # AirPlay, together with the next two lines
+# com.mediatek.AirplayAPK
+# com.mediatek.airplaydaemon
+# com.tcl.miracast                     # Miracast screen mirroring
+# com.tcl.t_solo                       # T-Solo, TV sound to Bluetooth headphones
+# com.tcl.gamebar                      # game bar
+# com.tcl.ui_mediaCenter               # USB and network media player
+# com.google.android.youtube.tv

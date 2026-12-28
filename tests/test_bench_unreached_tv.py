@@ -23,13 +23,18 @@ HOME activity keeps 1: it was reached, and the docstring's 1 covers it.
 
 Run from the repository root: python3 -m unittest discover -s tests -v
 """
+import contextlib
+import importlib.util
+import io
 import os
 import shutil
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 TOOLS = ROOT / "tools"
@@ -160,6 +165,97 @@ class StubClientTest(Base):
         result = self.run_bench("--host", "192.0.2.9", "--out-dir", "results")
         self.assertEqual(1, result.returncode, result.stdout + result.stderr)
         self.assertIn("no component answers HOME on this TV", result.stderr)
+
+
+class VenvReexecTest(Base):
+    """When adb_shell is missing, bench.py re-execs once under tools/venv even if it symlinks to sys.executable."""
+
+    MARKER = "CLEANYOURTV_BENCH_PY_VENV"
+
+    def load_bench(self):
+        spec = importlib.util.spec_from_file_location("cyt_bench_venv_under_test", self.script)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        return module
+
+    def create_venv_file(self):
+        venv = self.tools / "venv" / "bin" / "python"
+        venv.parent.mkdir(parents=True, exist_ok=True)
+        venv.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+        return venv
+
+    def test_symlinked_venv_still_reexecs_with_isolated_flag_on_posix(self):
+        venv = self.create_venv_file()
+        module = self.load_bench()
+        no_packages = types.SimpleNamespace(util=types.SimpleNamespace(find_spec=lambda name: None))
+        argv = [str(self.script), "--host", "192.0.2.9", "--out-dir", "results"]
+        env = {k: v for k, v in os.environ.items() if k != self.MARKER}
+        venv_resolved = str(venv.resolve())
+        orig_realpath = os.path.realpath
+
+        def fake_realpath(path, **kwargs):
+            if os.fspath(path) in (str(venv), venv_resolved, sys.executable):
+                return "/usr/bin/python3"
+            return orig_realpath(path, **kwargs)
+
+        class Reexeced(BaseException):
+            pass
+
+        with mock.patch.object(module, "importlib", no_packages), \
+             mock.patch.object(module, "venv_python", return_value=venv_resolved), \
+             mock.patch.object(module.os, "name", "posix"), \
+             mock.patch.object(module.os.path, "realpath", side_effect=fake_realpath), \
+             mock.patch.object(module.os, "execv", side_effect=Reexeced) as execv, \
+             mock.patch.object(sys, "argv", argv), \
+             mock.patch.dict(os.environ, env, clear=True), \
+             contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(Reexeced):
+                module.main()
+            self.assertEqual(os.environ.get(self.MARKER), "1")
+        execv.assert_called_once_with(
+            venv_resolved,
+            [venv_resolved, "-I", os.path.abspath(module.__file__), "--host", "192.0.2.9", "--out-dir", "results"],
+        )
+
+    def test_windows_uses_subprocess_call_instead_of_execv(self):
+        venv = self.create_venv_file()
+        venv_resolved = str(venv.resolve())
+        module = self.load_bench()
+        no_packages = types.SimpleNamespace(util=types.SimpleNamespace(find_spec=lambda name: None))
+        argv = [str(self.script), "--host", "192.0.2.9", "--out-dir", "results"]
+        env = {k: v for k, v in os.environ.items() if k != self.MARKER}
+        with mock.patch.object(module, "importlib", no_packages), \
+             mock.patch.object(module, "venv_python", return_value=venv_resolved), \
+             mock.patch.object(module.os, "name", "nt"), \
+             mock.patch.object(module.os, "execv") as execv, \
+             mock.patch("subprocess.call", return_value=7) as call, \
+             mock.patch.object(sys, "argv", argv), \
+             mock.patch.dict(os.environ, env, clear=True), \
+             contextlib.redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit) as caught:
+                module.main()
+            self.assertEqual(os.environ.get(self.MARKER), "1")
+        self.assertEqual(caught.exception.code, 7)
+        execv.assert_not_called()
+        call.assert_called_once_with(
+            [venv_resolved, "-I", os.path.abspath(module.__file__), "--host", "192.0.2.9", "--out-dir", "results"]
+        )
+
+    def test_marker_prevents_reexec_loop_for_broken_venv(self):
+        self.create_venv_file()
+        self.stub("raise ModuleNotFoundError(\"No module named 'adb_shell'\", name='adb_shell')\n")
+        result = self.run_bench(
+            "--host", "192.0.2.9", "--out-dir", "results",
+            python_flags=("-S",),
+            **{self.MARKER: "1"},
+        )
+        self.assert_nothing_measured(result)
+        self.assertIn("bench.py needs adb_shell", result.stderr)
+
+    def test_venv_python_ignores_directory_at_candidate_path(self):
+        (self.tools / "venv" / "bin" / "python").mkdir(parents=True)
+        module = self.load_bench()
+        self.assertIsNone(module.venv_python())
 
 
 if __name__ == "__main__":

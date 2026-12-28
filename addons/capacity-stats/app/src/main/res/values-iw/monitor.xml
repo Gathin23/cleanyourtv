@@ -1,0 +1,17 @@
+<resources>
+    <string name="monitor_title">ניטור זיכרון</string>
+    <string name="processor">מעבד / קושחה</string>
+    <string name="processor_cores">%1$d ליבות · %2$s</string>
+    <string name="app_abi">יישום %1$d סיביות · %2$s</string>
+    <string name="cpu_restricted">Android מגביל את קריאת עומס המעבד.</string>
+    <string name="ram_summary">RAM בשימוש: %1$d / %2$d MiB</string>
+    <string name="ram_note">הזיכרון הזמין כולל מטמון שניתן לשחרור.</string>
+    <string name="top_title">צריכת RAM · תהליכי Android · דגימת PSS אחרונה</string>
+    <string name="pss">PSS MiB</string>
+    <string name="sample_age">גיל</string>
+    <string name="process">תהליך</string>
+    <string name="monitor_note">קריאה בלבד · PSS אינו RSS · רענון: 10 שניות</string>
+    <string name="monitor_status">%1$d תהליכים · קריאה %2$s · רענון: 10 שניות\nPSS = זיכרון יחסי; גיל = הזמן מאז הדגימה.</string>
+    <string name="permission_needed">דירוג RAM דורש גישת אבחון. עיינו בהגדרות Capacity Stats.</string>
+    <string name="no_samples">Android עדיין לא דיווח על דגימות PSS.</string>
+</resources>

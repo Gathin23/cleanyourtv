@@ -18,6 +18,8 @@
     <string name="festival_dussehra_greeting">Зі святом Дашахра!</string>
     <string name="festival_diwali_greeting">Зі святом Дівалі!</string>
     <string name="festival_halloween_greeting">Щасливого Гелловіну!</string>
+    <string name="festival_christmas_greeting">З Різдвом</string>
+    <string name="festival_new_year_greeting">З Новим роком</string>
     <string name="ethernet">Ethernet</string>
     <string name="offline">Не в мережі</string>
     <string name="not_available">Недоступно на цьому телевізорі</string>
@@ -50,6 +52,7 @@
     <string name="native_settings">Налаштування виробника</string>
     <string name="columns_label">Застосунків у рядку</string>
     <string name="rows_below_dock_label">Рядків під доком</string>
+    <string name="dock_opacity_label">Непрозорість панелі дока</string>
     <string name="wallpaper_label">Шпалери</string>
     <string name="wallpaper_state">Шпалери: %1$s</string>
     <string name="wallpaper_none">Немає</string>

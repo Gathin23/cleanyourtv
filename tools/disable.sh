@@ -9,11 +9,34 @@ set -euo pipefail
 # Live TV and Settings handler lookups matched nothing (#3286). Match bytes, not the user's alphabet.
 export LC_ALL=C
 LIST="${1:?usage: disable.sh <debloat list>}"
+# One word, the list. A dash-led word (--help, -h, --reset copied over from theme.sh) went to dirname
+# as an option and came back as coreutils' own help inside a cd error; a word after the list was
+# dropped while the list went to the TV. restore.sh refuses both the same way.
+USAGE="usage: TV_HOST=<tv ip> tools/disable.sh <debloat list>"
+case "$LIST" in
+  -*)
+    echo "disable.sh takes a debloat list, and $LIST is a flag it does not have. Nothing was sent to the TV." >&2
+    echo "$USAGE" >&2
+    exit 2 ;;
+esac
+if [ "$#" -gt 1 ]; then
+  shift
+  echo "disable.sh takes one debloat list: $* would not have been used. Nothing was sent to the TV." >&2
+  echo "$USAGE" >&2
+  exit 2
+fi
 # Resolve the list against the caller's directory before moving into the repo. Git Bash's pwd says
 # /c/Users/..., which the Windows Python cannot open with MSYS_NO_PATHCONV=1 set; pwd -W gives
 # C:/Users/..., the same path (and so the same record) as the PowerShell scripts.
-LIST_DIR="$(cd "$(dirname "$LIST")" && { pwd -W 2>/dev/null || pwd; })"
-LIST="$LIST_DIR/$(basename "$LIST")"
+# A folder that is not there keeps the path as typed, relative to where the script was run (so the
+# checkout's own file of that name is not read instead), as in restore.sh: a list path one folder short
+# used to stop here on bash's "cd: <folder>: No such file or directory", and the "cannot read the
+# list" check below, written for exactly this, was never reached.
+if LIST_DIR="$(cd "$(dirname "$LIST")" 2>/dev/null && { pwd -W 2>/dev/null || pwd; })"; then
+  LIST="$LIST_DIR/$(basename "$LIST")"
+else
+  case "$LIST" in /* | [A-Za-z]:/*) ;; *) LIST="$(pwd -W 2>/dev/null || pwd)/$LIST" ;; esac
+fi
 cd "$(dirname "$0")/.."
 # The safety overrides are read from the environment. `FORCE_HOME=1 tools/disable.sh ...` lasts one
 # command, but an exported value stays set for the shell and reaches child processes (check.py --fix).
@@ -28,13 +51,26 @@ done
 PY=tools/venv/bin/python
 [ -x "$PY" ] || PY=tools/venv/Scripts/python.exe
 export MSYS_NO_PATHCONV=1
-[ -x "$PY" ] || { echo "run: python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt"; exit 1; }
+[ -x "$PY" ] || { echo "run: python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt" >&2; exit 1; }
 # Lists come from contributors, and the package name is pasted into a shell command on the TV.
 # Refuse the whole list unless every entry is a bare package name (#165).
 # A list read from a directory that is not there dies in the `cd` above; one whose file is not
 # readable only made awk complain, so say it in the script's own words, next to the empty-list
 # message below rather than as a stray awk line.
 [ -r "$LIST" ] || { echo "cannot read the list: $LIST" >&2; exit 1; }
+# A UTF-16 list is what a Windows editor's "Unicode" save and PowerShell 5.1's `>` write, BOM included,
+# and read as bytes it is a NUL between every letter: the pipeline below finds no package line and the
+# run stopped with "no package names in it (every line is a comment or blank)", which blames the list's
+# content for its encoding. recovery.read_list refuses the same file in the same words, and
+# tools/tv.py --batch names a plan it cannot decode the same way (#3718): name it here, before the TV
+# is asked anything, so every entry point to disable answers it alike.
+UTF16=$(LC_ALL=C awk 'NR==1{ if (substr($0,1,2)=="\377\376" || substr($0,1,2)=="\376\377") print "utf-16" }' "$LIST")
+if [ -n "$UTF16" ]; then
+  echo "refusing $LIST: saved as UTF-16, which is what a Windows editor's \"Unicode\" and PowerShell 5.1's" >&2
+  echo "redirection write, so it holds no package name this run can read: save it as UTF-8 (Notepad: File," >&2
+  echo "Save As, Encoding UTF-8) and run the list again. Nothing was sent to the TV." >&2
+  exit 1
+fi
 # Normalise first: Notepad on Windows saves a BOM and CRLF, and without this the first "# TV" line
 # arrives as a package name and every entry keeps a trailing \r (#208).
 # `|| true`: an empty result is not a failure of this pipeline. Under pipefail the grep exits 1 when
@@ -42,7 +78,7 @@ export MSYS_NO_PATHCONV=1
 # so a list whose entries are all commented out (what CONTRIBUTING asks for while one is untested)
 # read exactly like a run that died halfway.
 PKGS=$(LC_ALL=C awk 'NR==1{sub(/^\357\273\277/,"")} {sub(/\r$/,""); print}' "$LIST" \
-  | grep -vE '^\s*(#|$)' | sed -E 's/[[:space:]]+#.*$//' | awk '{print $1}' || true)
+  | grep -vE '^\s*(#|$)' | sed -E 's/#.*$//' | awk '{print $1}' || true)
 BAD=$(printf '%s\n' "$PKGS" | grep -vE '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$' || true)
 if [ -n "$BAD" ]; then
   { echo "refusing $LIST: not a package name:"; printf '%s\n' "$BAD" | sed 's/^/  /'; } >&2
@@ -69,7 +105,7 @@ fi
 # Keep CORE_RE and CORE_OK the same in disable.ps1 and recovery.py (tests/test_core_packages.py).
 # Protect the exact SDK sandbox package (#2557); the reported boot-failure cause is unconfirmed.
 # And com.android.location.fused: a TCL 43S5400A (V325) boot-looped into recovery with only it off (#2803).
-CORE_RE='^(android|android\.ext\.(services|shared)|com\.android\.sdksandbox|com\.android\.location\.fused|com\.android\.systemui|com\.android\.shell|com\.android\.phone|com\.android\.settings|com\.android\.tv\.settings|com\.(google\.)?android\.(permissioncontroller|packageinstaller|ext\.services|ext\.shared|modulemetadata)|com\.google\.android\.overlay\.modules.*|com\.android\.providers\..*|com\.cltv\.mal|com\.mediatek\.(tis|tv\.service|tv\.agent))$'
+CORE_RE='^(android|android\.ext\.(services|shared)|com\.(google\.)?android\.sdksandbox|com\.android\.location\.fused|com\.android\.systemui|com\.android\.shell|com\.android\.phone|com\.android\.settings|com\.android\.tv\.settings|com\.(google\.)?android\.(permissioncontroller|packageinstaller|ext\.services|ext\.shared|modulemetadata)|com\.google\.android\.overlay\.modules.*|com\.android\.providers\..*|com\.cltv\.mal|com\.mediatek\.(tis|tv\.service|tv\.agent))$'
 CORE_OK='^com\.android\.providers\.(calendar|contacts|userdictionary|blockednumber)$'
 CORE=$(printf '%s\n' "$PKGS" | grep -E "$CORE_RE" | grep -vE "$CORE_OK" || true)
 if [ -n "$CORE" ]; then
@@ -115,7 +151,7 @@ ADB_SECURE="$("$PY" -I tools/tv.py "getprop ro.adb.secure" 2>/dev/null | tr -d '
 HOME_QUERY='cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
 CLAIM_QUERY='cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME'
 # Launchers the install script knows as stock Home; the last resort when the TV cannot say who answers HOME.
-KNOWN_LAUNCHERS="com.google.android.tvlauncher com.google.android.apps.tv.launcherx com.google.android.leanbacklauncher com.mitv.tvhome"
+KNOWN_LAUNCHERS="com.google.android.tvlauncher com.google.android.apps.tv.launcherx com.google.android.leanbacklauncher com.mitv.tvhome com.droidlogic.mboxlauncher"
 PKG_RE='^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$'
 drop_pkg() { PKGS="$(printf '%s\n' "$PKGS" | grep -vxF "$1" || true)"; }
 # Every package with a usable HOME activity the TV can start now (disabled packages do not answer, so
