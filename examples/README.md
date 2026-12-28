@@ -595,6 +595,7 @@ are indexed further down this page.
 
 Notes for models that have no tested list yet live in [`docs/devices/`](../docs/devices/):
 
+- [CHIMEI 4K Smart TV](../docs/devices/chimei-4k-smart-tv-elliniko.md) (KTC `elliniko`, `KTC_CHIMEI_4K_EU_24GV1`, Google TV 14, `UKN4.250714.142`), Taiwan: pairing over Wireless debugging, and the gear key on scancode 240 where the JVC on the same board uses 397; no tested debloat list.
 - [Alwtniet HY350MAX projector](../docs/devices/alwtniet-hy350max.md) (Android 14, `Projector_20260821.111618`) — paired Wireless debugging and a Direct Boot build that opens CleanYourTV on restart while keeping the stock projection controls.
 - [HD+ IP TV-Stick](../docs/devices/hdplus-ip-tv-stick-sei900hdplus.md) (`SEI900HDPLUS`, SEI Robotics, Amlogic/Droidlogic with the NES `com.nes.*` stack, Android TV 14 `UKG3.250826.001`): the app matched no profile and left the Home switch blocked (`WIZARD_STAYS_ON`), with Home on `com.google.android.tvlauncher` at priority 2 and only `FallbackHome` behind it; the preload and operator apps the box carries, and the `pm disable-user` refusal its NES siblings hit; an observed-state note, no packages disabled and no tested list.
 - [DALTON 85" CS2560U / Noah7](../docs/devices/dalton-85-cs2560u-noah7.md) (HiSilicon Hi3751V553, Android 14): Source-key mapping and Hikeen/Zeasn panel; picture and sound verified on TV, AV and HDMI1–3.
