@@ -27,9 +27,18 @@ public class MemInfoTest {
         assertArrayEquals(new long[]{1024, 2048},
                 MemInfo.usedOfTotalMb(Arrays.asList("MemTotal: 2097152 kB", "MemFree: 1048576 kB")));
     }
-    @Test public void neverReportsMoreAvailableThanTotal() {
+    @Test public void nullWhenMemAvailableExceedsTotal() {
+        // A Skyworth SW4H kernel reports MemAvailable ~2600x MemTotal (#5333).
+        // Capping it would read "0 / 1683 MB"; omit the figure instead.
+        assertNull(MemInfo.usedOfTotalMb(Arrays.asList(
+                "MemTotal:        1724336 kB",
+                "MemAvailable:   4494683996 kB")));
+    }
+    @Test public void fallbackEstimateStillCapsAtTotal() {
+        // The pre-3.14 estimate is ours, not the kernel's, so it still caps.
         assertArrayEquals(new long[]{0, 1024},
-                MemInfo.usedOfTotalMb(Arrays.asList("MemTotal: 1048576 kB", "MemAvailable: 2097152 kB")));
+                MemInfo.usedOfTotalMb(Arrays.asList(
+                        "MemTotal: 1048576 kB", "MemFree: 1048576 kB", "Cached: 1048576 kB")));
     }
     @Test public void nullWithoutTotalOrAnyAvailableFigure() {
         assertNull(MemInfo.usedOfTotalMb(Collections.emptyList()));
