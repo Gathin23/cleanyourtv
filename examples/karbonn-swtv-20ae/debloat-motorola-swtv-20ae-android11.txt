@@ -15,7 +15,7 @@
 #
 # Status: applied 2026-12-12 over Wi-Fi in four batches with a screenshot after each, then the CleanYourTV
 # launcher. One reboot: every disable held, Home came back on the launcher and Wi-Fi on its own (a reboot
-# sent over ADB came back by itself in about 50 s). Used daily from 12 to 23 December with nothing
+# sent over ADB came back by itself in about 50 s). Used daily from 12 to 28 December with nothing
 # re-enabled. The Input key, the Netflix and other app buttons and a held volume key work on the real remote,
 # and HDMI 1 switches from the launcher's Inputs menu. Private DNS (dns.adguard-dns.com) works; YouTube played.
 #
