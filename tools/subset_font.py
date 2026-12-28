@@ -5,6 +5,7 @@
     subset_font.py --check           write nothing; exit 1 unless the committed font is a faithful trim
     subset_font.py --check --verify-outlines   also compare every outline against the original, by weight
     subset_font.py --from X          trim a different original, e.g. a newer Outfit release
+                                     (not read with --check, which always compares the pinned original)
 
 Always trimmed from `launcher/fonts/outfit-original.ttf`, never from the trimmed file itself: a re-run that
 started from the current face could only ever remove more, and a character dropped once could never be
@@ -285,8 +286,9 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="verify the committed font; write nothing")
     parser.add_argument("--verify-outlines", action="store_true",
                         help="with --check: compare every outline and advance against the original")
-    parser.add_argument("--from", dest="source", default=SOURCE,
-                        help="the untrimmed face to trim (default: launcher/fonts/outfit-original.ttf)")
+    parser.add_argument("--from", dest="source", default=None,
+                        help="the untrimmed face to trim (default: launcher/fonts/outfit-original.ttf); "
+                             "it is not read with --check")
     args = parser.parse_args()
 
     # `--verify-outlines` only reaches check(): the rewrite below never compares an outline, so the flag on
@@ -296,6 +298,13 @@ def main() -> int:
     if args.verify_outlines and not args.check:
         parser.error("--verify-outlines compares the committed font and needs --check; it writes nothing, "
                      "so nothing was rewritten. Run with no flags to trim the font.")
+    # check() reads the pinned original, never a file named on the command line: `--check --from
+    # /nonexistent.ttf` printed the same OK and exit 0 as `--check`, saying nothing about the face it was
+    # handed. Refused for the same reason and at the same point as the flags above.
+    if args.check and args.source is not None:
+        parser.error("--from names the untrimmed face to trim, and --check writes nothing: --check compares "
+                     "the committed font with the pinned launcher/fonts/outfit-original.ttf, so it would not "
+                     f"read {args.source}. Nothing was checked; drop one of the two flags.")
 
     try:
         import fontTools  # noqa: F401
@@ -305,11 +314,12 @@ def main() -> int:
     if args.check:
         return check(args.verify_outlines)
 
-    if not os.path.exists(args.source):
-        raise SystemExit(f"no untrimmed face at {os.path.relpath(args.source, ROOT)} - pass --from with an "
+    source = args.source if args.source is not None else SOURCE
+    if not os.path.exists(source):
+        raise SystemExit(f"no untrimmed face at {os.path.relpath(source, ROOT)} - pass --from with an "
                          f"unmodified Outfit (github.com/Outfitio/Outfit-Fonts); the committed font is "
                          f"already trimmed, and trimming it again can only lose characters")
-    return rewrite(args.source)
+    return rewrite(source)
 
 
 if __name__ == "__main__":
