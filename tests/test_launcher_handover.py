@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[1]
 STOCK_HOME = "com.google.android.tvlauncher/.MainActivity"
 NEW_HOME = "com.gathin.tvhome/.MainActivity"
 FOREIGN_HOME = "com.unknown.oem.launcher/.Home"
+CHOOSER_HOME = "android/com.android.internal.app.ResolverActivity"
 
 # Stands in for tools/tv.py: a TV that answers shell commands and keeps the state the script changes.
 FAKE_TV = r'''
@@ -99,14 +100,14 @@ def run(command):
         # A second registered HOME app ties with ours and no default is set, so resolve-activity
         # answers with Android's chooser even though set-home-activity succeeded (#4068).
         if state["second_home"] and state["home"] == NEW:
-            return "android\n"
+            return state.get("chooser_answer", CHOOSER) + "\n"
         # An unknown third-party launcher owns Home: initial detection cannot match a known stock
         # launcher and must refuse with the candidates listed (#3471).
         if state["foreign_home"]:
             return FOREIGN + "\n"
         # A disabled package is not a HOME candidate, so the answer falls back to the chooser.
         if state["stock_disabled"] and state["home"] == STOCK:
-            return "android\n"
+            return state.get("chooser_answer", CHOOSER) + "\n"
         return state["home"] + "\n"
     return ""
 
@@ -137,7 +138,7 @@ def main():
 
 
 sys.exit(main())
-'''.replace("STOCK", repr(STOCK_HOME)).replace("NEW", repr(NEW_HOME)).replace("FOREIGN", repr(FOREIGN_HOME))
+'''.replace("STOCK", repr(STOCK_HOME)).replace("NEW", repr(NEW_HOME)).replace("FOREIGN", repr(FOREIGN_HOME)).replace("CHOOSER", repr(CHOOSER_HOME))
 
 
 class HandoverTest(unittest.TestCase):
@@ -290,15 +291,23 @@ class HandoverTest(unittest.TestCase):
 
     def test_second_launcher_tie_is_not_rolled_back(self):
         # A second launcher (e.g. Projectivy) keeps claiming HOME, so after a successful handover
-        # resolve-activity answers with Android's chooser. That must not be read as failure (#4068).
-        result, state = self.handover(second_home=True)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Installed.", result.stdout)
-        self.assertTrue(state["stock_disabled"], "a correct handover must not be rolled back")
-        self.assertEqual(state["home"], NEW_HOME)
-        self.assertFalse(any("pm enable --user 0" in c for c in state["commands"]),
-                         "the stock launcher must not be re-enabled when our launcher is a HOME claimant")
-        self.assertIsNone(self.record())
+        # resolve-activity answers with Android's chooser (android/com.android.internal.app.ResolverActivity
+        # on real TVs, or bare android). That must not be read as failure (#4068).
+        for chooser in (CHOOSER_HOME, "android"):
+            with self.subTest(chooser=chooser):
+                result, state = self.handover(second_home=True, chooser_answer=chooser)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("Installed.", result.stdout)
+                self.assertTrue(state["stock_disabled"], "a correct handover must not be rolled back")
+                self.assertEqual(state["home"], NEW_HOME)
+                self.assertFalse(any("pm enable --user 0" in c for c in state["commands"]),
+                                 "the stock launcher must not be re-enabled when our launcher is a HOME claimant")
+                self.assertIsNone(self.record())
+
+    def test_ps1_matches_android_chooser_component(self):
+        ps1 = (ROOT / "launcher" / "build-and-install.ps1").read_text(encoding="utf-8")
+        code = "\n".join(line for line in ps1.splitlines() if not line.lstrip().startswith("#"))
+        self.assertIn("$homeNow -like 'android/*'", code)
 
     def test_chooser_after_a_failed_set_home_is_rolled_back(self):
         # Our launcher is a HOME candidate whenever it is installed, so a chooser answer appears both

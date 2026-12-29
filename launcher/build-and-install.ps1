@@ -234,7 +234,7 @@ $homeNow = Get-HomeNow
 # A second launcher (e.g. Projectivy) can keep claiming Home, so resolve-activity answers with the
 # chooser ("android") even though set-home-activity took. Keep the handover only when set-home-activity
 # reported Success and our launcher is among the claimants; otherwise fall through to the rollback (#4068).
-if ($homeNow -eq 'android' -and $setHomeOk) {
+if (($homeNow -eq 'android' -or $homeNow -like 'android/*') -and $setHomeOk) {
     $claimants = (& $py -I ..\tools\tv.py 'cmd package query-activities --brief -a android.intent.action.MAIN -c android.intent.category.HOME') -join "`n"
     if ($claimants -match ([regex]::Escape($appId) + '/')) {
         $homeNow = "$appId/chooser"
