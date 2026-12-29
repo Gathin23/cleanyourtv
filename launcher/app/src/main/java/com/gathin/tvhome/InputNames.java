@@ -12,6 +12,15 @@ final class InputNames {
     private InputNames() {
     }
 
+    /**
+     * An HDMI-CEC device's own name, or null when it has none. Android then answers with the label of the TV's
+     * input service, so a Sony BRAVIA listed a nameless device as "ExternalTvInput · HDMI 3".
+     */
+    static CharSequence device(CharSequence label, CharSequence serviceLabel) {
+        if (label == null || label.toString().trim().isEmpty()) return null;
+        return serviceLabel != null && label.toString().contentEquals(serviceLabel) ? null : label;
+    }
+
     static String tidy(CharSequence raw) {
         if (raw == null) return null;
         String s = raw.toString().trim();
