@@ -24,6 +24,12 @@ To build only, run `gradlew assembleRelease` from `addons/continue-watching`.
 
 Tested on TCL 55QM51L (Google TV 14, SDK 34).
 
+## Undo
+
+```bash
+TV_HOST=<ip> addons/continue-watching/install.sh --uninstall
+```
+
 ## Limits
 
 Watch Next support depends on what apps publish and on future TV-provider changes. Rows show the app's banner or icon, not the title's own poster art.
