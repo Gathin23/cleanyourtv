@@ -1,0 +1,86 @@
+# Sansui Google TV (Skyworth OEM, ro.product.model="SANSUI TV", vendor model SWTV-24AE-4K, product SW10_SANSUI,
+# device eleonas, MediaTek merak), India. Google TV 14 (API 34), build UKN5.251016.083 (incremental 14549138),
+# security patch 2025-11-01. ~1.8 GB RAM, armeabi-v7a. Retail model number not known.
+# Same eleonas board as examples/motorola-swtv-24ae-4k and examples/skyworth-swtv-24ae-4k-nf; this list is theirs,
+# checked package by package against this unit.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sansui-google-tv-swtv-24ae-4k/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sansui-google-tv-swtv-24ae-4k/debloat.txt com.google.android.apps.tv.launcherx
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Applied 2026-12-30 from Windows (tools/disable.ps1, with TV_ADB_BINARY set to Google's adb) in five batches with
+# a screenshot after each, then the CleanYourTV launcher installed and confirmed as Home (mFocusedApp). The TV then
+# restarted: every package below stayed disabled, Home stayed on the new launcher and Wi-Fi came back on its own.
+#
+# ADB: Wireless debugging was on, and plaintext port 5555 also answered until that restart (service.adb.tcp.port=5555);
+# after it, 5555 refused and only Wireless debugging answered. Close both when done: Developer options > Wireless
+# debugging off and USB debugging off, revoke the authorisations, then tools/adb-closed.py <tv ip> <port> for the
+# Wireless debugging port and tools/adb-closed.py <tv ip> for 5555.
+#
+# Stock launcher:   com.google.android.apps.tv.launcherx
+# Setup wizard:     com.google.android.tungsten.setupwraith (.RecoveryActivity claims HOME at priority 1)
+# Live TV / tuner:  com.cltv.hybrid (iWedia CanaliTV), with com.cltv.mal; set it as live_tv_package
+# HDMI/AV inputs:   com.mediatek.tis
+#
+# Before launcherx goes, run `pm list users`: this unit had a dormant second Google TV profile
+# (UserInfo{10:new_user}, never logged in) next to com.smartdevice.global.service, the case in
+# docs/TROUBLESHOOTING.md#app-buttons-crash-the-tvs-own-key-service-on-a-set-with-a-second-user-skyworthcoocaa.
+# It was removed with `pm remove-user 10` first. A profile someone uses: keep launcherx and see that entry.
+# Wi-Fi owner checked before setupwraith: `dumpsys wifi | grep -o 'cname=[^ ]*'` named only android.uid.system.
+#
+# Firmware quirk: com.netflix.ninja is turned back on at every boot, as on the Motorola SW10_TG build.
+# The Google TV "art" screen at idle and wake is the Ambient mode screensaver (dreamx); it is a setting, not a
+# package: Settings > System > Ambient mode, or `settings put secure screensaver_enabled 0` (undo: 1).
+#
+# Disabled from the factory on this unit, so NOT listed here (restore.sh would turn them ON):
+#   com.mediatek.dtv.tvinput.isdbtuner, com.mediatek.dtv.tvinput.atsctuner, com.mediatek.tv.retaildemo,
+#   com.mediatek.opapp, com.mediatek.tv.oneworld.tvcenter, com.sky.market
+#
+# Kept on purpose: com.mediatek.tis (HDMI/AV), com.cltv.hybrid and com.cltv.mal (Live TV), com.mediatek.tv.agent,
+#   com.smartdevice.global.service and com.mediatek.autopair (remote, hot keys, pairing),
+#   com.smartdevice.dailyshortcut (quick menu), com.smartdevice.duplebluetooth, com.smartdevice.factory,
+#   com.tianci.localmedia (USB media), com.mediatek.tv.systemupdater (firmware updates), keyboards,
+#   Play Store, Play Services.
+# Kept by owner's choice: Google Assistant, Chromecast and DIAL, screen mirroring (com.smartdevice.dtv.icast),
+#   the Ambient screensaver package, Prime Video, YouTube Music and the owner's own apps.
+
+# Skyworth telemetry and Google feedback
+com.smartdevice.recordactivation             # records first activation, phones home on boot
+com.smartdevice.aftersale                    # "after-sale" service: boot + network receivers, can install APKs
+com.google.android.feedback
+com.android.tv.feedbackconsent
+
+# Android ad and personalisation services
+com.android.adservices.api
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+
+# Skyworth content rows and regional broadcast extras
+com.smartdevice.recommendation               # promo rows, bundles Sensors Data analytics
+com.smartdevice.leanbacklauncher.customizer  # partner config that injects sponsored rows into the home screen
+tv.mopa.ginga                                # Brazilian Ginga interactive TV, not used in India
+org.obs.mhegservice                          # UK MHEG interactive TV, not used in India
+
+# Not needed on a TV
+com.Smartdevice.emanual                      # on-screen manual
+com.android.healthconnect.controller
+com.android.health.connect.backuprestore
+com.smartdevice.dailymanage                  # TV Guard / cleaner
+com.smartdevice.myapp                        # Skyworth app manager
+com.google.android.play.games                # Google Play Games
+
+# This set has these off; uncomment the ones you don't use
+# com.netflix.ninja                          # Netflix; the firmware turns it back on at every boot
+# com.netflix.tokenmanager                   # Netflix sign-in helper, goes with Netflix
+# com.amazon.amazonvideo.livingroom          # Prime Video (kept on this set)
+# com.google.android.youtube.tvmusic         # YouTube Music (kept on this set)
+# com.google.android.katniss                 # Google Assistant: the remote's mic button stops working
+# com.google.android.apps.mediashell         # Chromecast built-in
+# com.mediatek.dialservice                   # DIAL, used with Chromecast to start apps from a phone
+# com.smartdevice.dtv.icast                  # screen mirroring (Miracast / DLNA)
+# com.google.android.apps.tv.dreamx          # Google screensaver / Ambient mode
+
+# Stock Google TV home and setup wizard
+# Disable only after installing and verifying the new launcher, after the `pm list users` and Wi-Fi owner checks above.
+com.google.android.tungsten.setupwraith      # setup wizard; re-enable it before a factory reset
+com.google.android.apps.tv.launcherx         # stock Google TV launcher
