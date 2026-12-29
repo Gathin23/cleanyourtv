@@ -72,6 +72,7 @@ rule sit on its wanted list until a screenshot arrives.
 | `glow_snap` | <img src="switches/glow_snap.jpg" width="320" alt="glow_snap on a TV: the glow in Netflix red behind the dock"> |
 | `settings_key_clear_task` | <img src="switches/settings_key_clear_task.jpg" width="320" alt="settings_key_clear_task on a TV: the TV Settings screen the gear opens"> |
 | `settings_button_panel` | <img src="switches/settings_button_panel.jpg" width="320" alt="settings_button_panel on a TV: the quick settings panel opened from the on-screen Settings button"> |
+| `settings_sound_bluetooth` | <img src="switches/settings_sound_bluetooth.jpg" width="320" alt="Quick settings with Sound below Display and Bluetooth below Network"> |
 
 `icon_tiles` is a `config.xml` key rather than a theme key, as its type cell in the Keys table says: the
 launcher reads its package list from the built-in array (`AppAdapter.java` reads
