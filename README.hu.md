@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="565 tévémodell · 153 márka · 37 nyelv · 609 KB-os launcher. Megjelent a Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris oldalain és további 606 helyen: 622 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
+  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="568 tévémodell · 156 márka · 37 nyelv · 609 KB-os launcher. Megjelent a Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris oldalain és további 606 helyen: 622 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
 </p>
 
 ## Kezdd itt
@@ -133,7 +133,7 @@ Közreműködőktől származó tesztelt listák, modellenként egy mappa az [`e
 | [Google](https://cleanyour.tv/tvs?q=Google) · 3 | [Grundig](https://cleanyour.tv/tvs?q=Grundig) · 3 | [Homatics](https://cleanyour.tv/tvs?q=Homatics) · 3 | [Master-G](https://cleanyour.tv/tvs?q=Master-G) · 3 | [Motorola](https://cleanyour.tv/tvs?q=Motorola) · 3 | [Noblex](https://cleanyour.tv/tvs?q=Noblex) · 3 |
 
 <details>
-<summary>+105 more brands and 18 projector brands</summary>
+<summary>+107 more brands and 19 projector brands</summary>
 
 **onn** 3 · **RCA** 3 · **Redmi** 3 · **Sber** 3 · **Vidda** 3 · **Vu** 3 · **BTV** 2 · **Continental Edison** 2 ·
 **DEXP** 2 · **EKO** 2 · **Hitachi** 2 · **Insignia Fire TV** 2 · **Kalley** 2 · **KIVI** 2 · **Kogan** 2 ·
@@ -142,11 +142,11 @@ Közreműködőktől származó tesztelt listák, modellenként egy mappa az [`e
 AiPro2K · AiPro4K · AIWA · AQUA · ASUS · Beko · Bell Canada · BGH · BPL · Caixun · Caxium · Cecotec · Compac · Daewoo ·
 Dcolor · Dialog · Durabrand · DYON · Element · ENGY · Essentiel b · Formuler · Freebox · Glofiish · HAAM · Hikeen ·
 Home+ · Impex · INCLO · Indurama · Jio · KAGIS · Karbonn · Kodak · Koryo · KTC · KUNFT · Liberton · LYNCAST ·
-Magyar Telekom · MarQ · MediaTek · MTC · OK. · OPPO · Panavox · PEAQ · Philco · Polytron · PPTV · Prosonic · Rockchip ·
-Salora · SAMPO · SANYO · Seleco · Smarttech · Snowa · STRONG · SunWind · Super General · Supersonic · T-Mobile · Tanix ·
-TD Systems · Tele System · Telia · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio · VISIO · Vision · Vityas ·
-Vivensis · VSTV · Walton · X.Vision ·
-Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, HY320, JMGO, Magcubic, Nonete, Portronics, Stellamore, Wanbo, WiMiUS and XGIMI projectors
+Magyar Telekom · MarQ · MediaTek · MTC · NOBEL+ · OK. · OPPO · Panavox · PEAQ · Philco · Polytron · PPTV · Prosonic ·
+Qilive · Rockchip · Salora · SAMPO · SANYO · Seleco · Smarttech · Snowa · STRONG · SunWind · Super General ·
+Supersonic · T-Mobile · Tanix · TD Systems · Tele System · Telia · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio ·
+VISIO · Vision · Vityas · Vivensis · VSTV · Walton · X.Vision ·
+Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, HY320, IMC, JMGO, Magcubic, Nonete, Portronics, Stellamore, Wanbo, WiMiUS and XGIMI projectors
 
 </details>
 
@@ -512,7 +512,7 @@ Ebből a repóból nem. A beépített Chromecast megmarad az Androidos telefonok
 
 2026. október 17-én közzétettem [egy előtte-utána képet](https://x.com/gathint/status/2111379569030939102) a szüleim tévéjéről, amelyet a Claude Code tisztított meg Wi-Fi-n keresztül. 8,6 millió megtekintést ért el, az emberek elkezdték ugyanezt megcsinálni a saját tévéjükkel, és a válaszaikból lettek az itteni listák: több mint 170 tévémodell, több mint 200 közreműködőtől az első négy napban. A repót 19-éig tv-vibehacknek hívták; a régi linkek működnek.
 
-Két héttel később ez volt a GitHub 1. számú felkapott repója az október 19-25-i héten, több mint 46 ezer csillaggal és 5,7 ezer forkkal, valamint 1,4 millió megtekintéssel és 260 ezer klónozással 14 nap alatt. November 20-ára 59 ezer csillagja és 7,8 ezer forkja volt. A listák most 565 tévémodellt fednek le 153 márkától.
+Két héttel később ez volt a GitHub 1. számú felkapott repója az október 19-25-i héten, több mint 46 ezer csillaggal és 5,7 ezer forkkal, valamint 1,4 millió megtekintéssel és 260 ezer klónozással 14 nap alatt. November 20-ára 59 ezer csillagja és 7,8 ezer forkja volt. A listák most 568 tévémodellt fednek le 156 márkától.
 A sajtómegjelenések: 622 cikk 59 országból és 944 videó a YouTube-on és a Bilibili-n, mindez a [docs/PRESS.md](docs/PRESS.md) fájlban
 (a számok 2026. december 26-i állapot szerint).
 
@@ -525,7 +525,7 @@ Kódoló ágensen keresztül járulsz hozzá? Az [AGENTS.md](AGENTS.md) ugyanazo
 |---|---|
 | **A tévéd debloat-listája** | A leghasznosabb: a következő, ugyanazzal a modellel rendelkező ember kihagyja a felfedezést. |
 | **Indító és prompt** | Az indító fejlesztései és az élesebb prompt-megfogalmazások is szívesen látottak. |
-| **Építettél valamit a tetejére?** | Egy indítót, egy portot, egy témát: add hozzá a [SHOWCASE.md](SHOWCASE.md) fájlhoz, ahol már 322 projekt él, kezdőképernyőkre, forkokra, kiegészítőkre, eszközökre és más platformokra rendezve, tévémárka szerinti indexszel. |
+| **Építettél valamit a tetejére?** | Egy indítót, egy portot, egy témát: add hozzá a [SHOWCASE.md](SHOWCASE.md) fájlhoz, ahol már 327 projekt él, kezdőképernyőkre, forkokra, kiegészítőkre, eszközökre és más platformokra rendezve, tévémárka szerinti indexszel. |
 
 Azok az emberek, akiknek a munkája ebben a repóban van:
 

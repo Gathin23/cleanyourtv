@@ -33,7 +33,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="565 tv-modellen · 153 merken · 37 talen · launcher van 609 KB. Genoemd in Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris en nog 606 media: 622 artikelen uit 59 landen. Voorheen: het standaard Google TV-startscherm met een gesponsorde advertentie. Daarna: de Clean Your TV-launcher. #1 trending repository van de week, 19–25 oktober 2026, via trendshift.io." width="800"></a>
+  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="568 tv-modellen · 156 merken · 37 talen · launcher van 609 KB. Genoemd in Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris en nog 606 media: 622 artikelen uit 59 landen. Voorheen: het standaard Google TV-startscherm met een gesponsorde advertentie. Daarna: de Clean Your TV-launcher. #1 trending repository van de week, 19–25 oktober 2026, via trendshift.io." width="800"></a>
 </p>
 
 **De virale tweet:** [x.com/gathint/status/2111379569030939102](https://x.com/gathint/status/2111379569030939102)
@@ -41,7 +41,7 @@
 Op 17 oktober 2026 plaatste ik voor-en-na-beelden van de tv van mijn ouders, die ik via wifi met Claude Code had opgeschoond.
 Het bericht kreeg 8,6 miljoen weergaven. Mensen gingen hetzelfde doen met hun eigen tv's en hun reacties vormden de basis voor de lijsten hier: meer dan 170 tv-modellen, aangeleverd door ruim 200 bijdragers in de eerste vier dagen. Tot en met de 19e heette deze repository tv-vibehack; oude links werken nog.
 
-Twee weken later was het de #1 trending repository op GitHub in de week van 19 tot 25 oktober, met ruim 46.000 sterren en 5.700 forks, en 1,4 miljoen weergaven en 260.000 clones in 14 dagen. Op 18 december waren het 65.000 sterren en 8.700 forks. De lijsten tellen nu 565 tv-modellen van 153 merken. De berichtgeving: 622 artikelen uit 59 landen en 944 video's op YouTube en Bilibili, allemaal in [docs/PRESS.md](docs/PRESS.md) (stand 26 december 2026).
+Twee weken later was het de #1 trending repository op GitHub in de week van 19 tot 25 oktober, met ruim 46.000 sterren en 5.700 forks, en 1,4 miljoen weergaven en 260.000 clones in 14 dagen. Op 18 december waren het 65.000 sterren en 8.700 forks. De lijsten tellen nu 568 tv-modellen van 156 merken. De berichtgeving: 622 artikelen uit 59 landen en 944 video's op YouTube en Bilibili, allemaal in [docs/PRESS.md](docs/PRESS.md) (stand 26 december 2026).
 
 **Thema's, schakelaars en uitbreidingen:** [cleanyour.tv/addons](https://cleanyour.tv/addons)
 
@@ -137,7 +137,7 @@ Tested lists from contributors, one folder per model in [`examples/`](examples/)
 | [Google](https://cleanyour.tv/tvs?q=Google) · 3 | [Grundig](https://cleanyour.tv/tvs?q=Grundig) · 3 | [Homatics](https://cleanyour.tv/tvs?q=Homatics) · 3 | [Master-G](https://cleanyour.tv/tvs?q=Master-G) · 3 | [Motorola](https://cleanyour.tv/tvs?q=Motorola) · 3 | [Noblex](https://cleanyour.tv/tvs?q=Noblex) · 3 |
 
 <details>
-<summary>+105 more brands and 18 projector brands</summary>
+<summary>+107 more brands and 19 projector brands</summary>
 
 **onn** 3 · **RCA** 3 · **Redmi** 3 · **Sber** 3 · **Vidda** 3 · **Vu** 3 · **BTV** 2 · **Continental Edison** 2 ·
 **DEXP** 2 · **EKO** 2 · **Hitachi** 2 · **Insignia Fire TV** 2 · **Kalley** 2 · **KIVI** 2 · **Kogan** 2 ·
@@ -146,11 +146,11 @@ Tested lists from contributors, one folder per model in [`examples/`](examples/)
 AiPro2K · AiPro4K · AIWA · AQUA · ASUS · Beko · Bell Canada · BGH · BPL · Caixun · Caxium · Cecotec · Compac · Daewoo ·
 Dcolor · Dialog · Durabrand · DYON · Element · ENGY · Essentiel b · Formuler · Freebox · Glofiish · HAAM · Hikeen ·
 Home+ · Impex · INCLO · Indurama · Jio · KAGIS · Karbonn · Kodak · Koryo · KTC · KUNFT · Liberton · LYNCAST ·
-Magyar Telekom · MarQ · MediaTek · MTC · OK. · OPPO · Panavox · PEAQ · Philco · Polytron · PPTV · Prosonic · Rockchip ·
-Salora · SAMPO · SANYO · Seleco · Smarttech · Snowa · STRONG · SunWind · Super General · Supersonic · T-Mobile · Tanix ·
-TD Systems · Tele System · Telia · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio · VISIO · Vision · Vityas ·
-Vivensis · VSTV · Walton · X.Vision ·
-Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, HY320, JMGO, Magcubic, Nonete, Portronics, Stellamore, Wanbo, WiMiUS and XGIMI projectors
+Magyar Telekom · MarQ · MediaTek · MTC · NOBEL+ · OK. · OPPO · Panavox · PEAQ · Philco · Polytron · PPTV · Prosonic ·
+Qilive · Rockchip · Salora · SAMPO · SANYO · Seleco · Smarttech · Snowa · STRONG · SunWind · Super General ·
+Supersonic · T-Mobile · Tanix · TD Systems · Tele System · Telia · Tesla · TiVo · Tornado · Turbo-X · Turkcell · Tuvio ·
+VISIO · Vision · Vityas · Vivensis · VSTV · Walton · X.Vision ·
+Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, HY320, IMC, JMGO, Magcubic, Nonete, Portronics, Stellamore, Wanbo, WiMiUS and XGIMI projectors
 
 </details>
 
@@ -296,6 +296,7 @@ Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, 
 | HOTACK L018 Smart Projector (Allwinner H713, reports ADT-3, LuminaOS) | Android 11 |
 | HOTACK SMART2KPJT projector, "Whale TV 95C8" (Amlogic am30b8, WhaleOS S8E, Zeasn firmware) | Android 13 |
 | HY320 projector (t950s_be311, Google-certified Android TV) | Android 13 |
+| IMC660 white-label projector (no-name Ozon listing; firmware reports Askey ADT-3, Allwinner H723 EVB, 1 GB, 1080p) | Android 14 |
 | Impex evoQ 4K (Changhong, GTVU64IP, board alimos, MediaTek mt5896), India | Google TV 14 |
 | INCLO Google TV 4K (KTC, Realtek, khardi, KTC_INCLO_4K_EU_23GV1), Taiwan | Google TV 11 |
 | Indurama Google TV 4K (KTC hongkong, ISDB) | Google TV 14 |
@@ -315,7 +316,7 @@ Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, 
 | KAGIS 4K Android TV (Expressluck yeongdeungpo, MediaTek m7322, CVTE) | Android TV 11 |
 | Kalley 43G200 (device R3_GTV, MOKA, Realtek RTD2841A), Latin America | Google TV 14 |
 | Kalley R10G (device R10G, product ACER_FFM, MOKA, Realtek RTD2875P), Latin America | Google TV 14 |
-| Karbonn / Motorola / Thomson SWTV-20AE and Hyundai TV (Skyworth OEM, SW4H, MediaTek), India and Latin America | Android TV 10 |
+| Karbonn / Motorola / Thomson SWTV-20AE and Hyundai TV (Skyworth OEM, SW4H, MediaTek), India and Latin America | Android TV 10 and 11 |
 | KIVI 43U740NB (MTC, bangbae, MediaTek m7322), Ukraine | Android TV 11 |
 | KIVI 65U710KB (MTC/bangbae, MediaTek m7322, 1.3 GB), sold as "KIVI 4K Android TV" | Android TV 11 |
 | Kodak 55CA0909 (SPPL-built, Skyworth SW3_ATV, MediaTek MT5886), India; also a Coocaa 50S6G on the same build, Indonesia | Android TV 9 |
@@ -346,6 +347,7 @@ Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, 
 | MTC UK 2K Android TV (tabata, MediaTek m5621; JVC-family firmware, `android.autoinstalls.config.JVC` present), UK | Android TV 11 |
 | Next NEK7 (SDT newton, MECOOL-built Amlogic), Turkey, streaming box | Android TV 9 |
 | Next Start Pro 4K TV Box (SDT HPR314-Next, Realtek RTD1325), Turkey, streaming box | Google TV 14 |
+| NOBEL+ (CVTE board, MediaTek m7332, m7332_eu) | Android 9 |
 | Noblex DB58X7550 (Changhong AI PONT, ISDB93CH, sindorim, MediaTek m7322), Argentina | Android TV 11 |
 | Noblex DR55X9500 (Skyworth SW6H, MediaTek m7332, same board and firmware as `prismplus-p4ka-sw6h/`), Argentina | Android TV 11 (Google TV home) |
 | Noblex NoblexTV (Skyworth-built, shinjuku, MediaTek m5621), Argentina | Android TV 11 |
@@ -406,13 +408,14 @@ Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, 
 | Philips Google TV TA7 (TPV, PH3M_AL_T32, MediaTek), Brazil; 55PUD7908/77, Latin America; 50PUD7408/77, Argentina; 55PUG7908/78, Brazil | Google TV 14 |
 | Philips R8G Google TV (MOKA, whitefield, Realtek RTD2851F), US | Google TV 14 |
 | Philips Smart 4K TV (Skyworth, eleonas, MediaTek), India | Google TV 14 |
-| Philips TPM191E / 50PUS8505 / 55OLED854 / 65OLED804 / 50PUS7354 / 43PUS7304 / 50PUS7304/12 / 65PUS8204 / 65PUS7354 / 70PUS8545 / 58PUS8505 / 65OLED894 / 65OLED855 (TP Vision, PH9M_EA_5599, MediaTek MT5887), Europe | Android TV 12 |
+| Philips TPM191E / 50PUS8505 / 55OLED854 / 65OLED804 / 50PUS7354 / 43PUS7304 / 50PUS7304/12 / 65PUS8204 / 65PUS7354 / 70PUS8545 / 58PUS8505 / 65OLED894 / 65OLED855 / 50PUS8804/12 (TP Vision, PH9M_EA_5599, MediaTek MT5887), Europe | Android TV 12 |
 | Polytron 2K (WLTV POLYTRON2K, hayward; Hisense/CVTE board, MediaTek mt5867), Indonesia | Android TV 11 |
 | Portronics Beem 470 Smart LED Projector (Allwinner H713, 1 GB), India | Android 11 |
 | PPTV p34a4p (Suning PPTV, Amlogic board), China | Android 5.1.1 |
 | PRISM+ P4KA 4K AI TV (device SW6H, made by Skyworth/Coocaa) | Android TV 11 |
 | PRISM+ Q65 Ultra 2026 QLED 4K AI Google TV (R10G, PRISMPLUS_FFM, MOKA, Realtek RTD2875 SoC, RTD6748 platform) | Google TV 14 |
 | Prosonic Android TV (Vestel-built, BODRUM, finch, MediaTek m7332), Denmark | Android TV 14 |
+| Qilive FHD Android TV | Android TV 11 |
 | RCA 2K Android TV (KONKA, device lasalle, Realtek RTD2841A, ISDB) | Android TV 11 |
 | RCA AI PONT SA (Changhong, redwood, ISDB92RC; also sold as realme 40-inch, AIWA AW32B4SMG, CHiQ AI PONT DVB92CQ and ERGO DVB92YC) | Android 14 |
 | RCA RC50A21S-4KSM, Zeasn home (Toptech firmware RTK2851P, Realtek RTD2851P, board mac6p) | Android TV 9 |
@@ -720,7 +723,7 @@ Alwtniet, Anker Nebula, Aurzen, BYINTEK, Chihi, Dangbei, Epson, Gadnic, HOTACK, 
 | Xiaomi Smart Projector (C025RGN, tianshan, FORMOVIE ODM, MediaTek T32) | Google TV 14 |
 | Xiaomi Smart Projector L1 Pro (C045RGN, tianshan, FORMOVIE ODM, MediaTek T32) | Google TV 14 |
 | Xiaomi TV A Pro 32" (MiTV-AXFU0, arctictale, Amlogic) | Google TV 14 |
-| Xiaomi TV A Pro 55"/75" 2026 (MiTV-MZTU0, river, MediaTek) | Google TV 14 |
+| Xiaomi TV A Pro 43"/55"/75" 2026 (MiTV-MZTU0, river, MediaTek) | Google TV 14 |
 | Xiaomi TV A43 2025 (MiTV-MOOQ1) | Google TV 11 |
 | Xiaomi TV Box S 3rd gen (MiTV-AFMU0, twilight, Amlogic), streaming box | Google TV 14 |
 | Xiaomi TV EA Pro 55" (MiTV-MTEQ0, baymax, MediaTek), China firmware 23.6.26.4028 | Android TV 10 (CN build) |
@@ -1112,7 +1115,7 @@ De nuttigste bijdrage is de opschoonlijst voor jouw tv, zodat de volgende gebrui
 |---|---|
 | **De opschoonlijst voor jouw tv** | De nuttigste bijdrage: de volgende gebruiker met dat model hoeft de software niet opnieuw te inventariseren. |
 | **Launcher en prompt** | Verbeteringen aan de launcher en duidelijkere promptteksten zijn ook welkom. |
-| **Iets gebouwd op dit project?** | Voeg een launcher, port of thema toe aan [SHOWCASE.md](SHOWCASE.md). Daar staan al 322 projecten, ingedeeld in startschermen, forks, uitbreidingen, hulpmiddelen en andere platforms, met een index per tv-merk. |
+| **Iets gebouwd op dit project?** | Voeg een launcher, port of thema toe aan [SHOWCASE.md](SHOWCASE.md). Daar staan al 327 projecten, ingedeeld in startschermen, forks, uitbreidingen, hulpmiddelen en andere platforms, met een index per tv-merk. |
 
 De volgende mensen hebben bijgedragen aan deze repository:
 

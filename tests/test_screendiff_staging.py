@@ -90,6 +90,43 @@ class ScreenshotOutputTest(unittest.TestCase):
         self.assertEqual([p.read_bytes() for p in (self.before, self.after)], self.originals)
         self.assertFalse(list(self.folder.glob(".picture-*")))
 
+    def test_lossy_diff_name_is_refused_and_both_existing_reports_preserved(self):
+        # A JPEG encoder changes the mask's 0/255 pixels, so the written
+        # picture would no longer describe the comparison's exact result.
+        pair = self.folder / "pair.png"
+        pair.write_bytes(b"previous pair")
+        for suffix in (".jpg", ".webp"):
+            with self.subTest(suffix=suffix):
+                diff = self.folder / ("diff" + suffix)
+                diff.write_bytes(b"previous diff")
+                run = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "screendiff.py"),
+                                      str(self.before), str(self.after), "--out", str(pair),
+                                      "--diff", str(diff)], capture_output=True, text=True, timeout=20)
+                self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+                self.assertIn(f"--diff {diff}", run.stderr)
+                self.assertIn(".png", run.stderr)
+                self.assertIn("Nothing was read or written", run.stderr)
+                self.assertEqual(run.stdout, "")
+                self.assertEqual(pair.read_bytes(), b"previous pair")
+                self.assertEqual(diff.read_bytes(), b"previous diff")
+                self.assertEqual([p.read_bytes() for p in (self.before, self.after)], self.originals)
+
+    def test_jpeg_pair_and_uppercase_png_mask_are_still_supported(self):
+        from PIL import Image
+        pair, diff = self.folder / "pair.jpg", self.folder / "diff.PNG"
+        run = subprocess.run([sys.executable, "-I", str(ROOT / "tools" / "screendiff.py"),
+                              str(self.before), str(self.after), "--out", str(pair), "--diff", str(diff)],
+                             capture_output=True, text=True, timeout=20)
+        self.assertEqual(run.returncode, 1, run.stderr)
+        self.assertIn("1 pixels differ", run.stdout)
+        with Image.open(pair) as image:
+            self.assertEqual(image.format, "JPEG")
+        with Image.open(diff) as image:
+            self.assertEqual(image.format, "PNG")
+            self.assertEqual(image.histogram()[0], 16 * 8 - 1)
+            self.assertEqual(image.histogram()[255], 1)
+            self.assertEqual(image.getbbox(), (3, 2, 4, 3))
+
     @unittest.skipUnless(hasattr(os, "mkfifo"), "POSIX special file")
     def test_a_special_destination_is_refused_before_the_encoder_runs(self):
         from PIL import Image

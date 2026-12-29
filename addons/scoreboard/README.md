@@ -21,3 +21,8 @@ cd addons/scoreboard && ./gradlew assembleRelease
 adb install -r app/build/outputs/apk/release/app-release.apk
 adb shell appops set com.poppy.scoreboard GET_USAGE_STATS allow
 ```
+
+## Tested on
+
+A TiVo Stream 4K (Android TV 12), the set the [add-ons table](../README.md) names for this one and the
+TV its screenshot was taken on.

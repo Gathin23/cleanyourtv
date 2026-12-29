@@ -8,7 +8,7 @@
 # batches with a screenshot after each. The first 35 survived a reboot, none came back (three self-installed
 # apps disabled alongside them are not listed here). launcherx and setupwraith were disabled afterwards, once the
 # new launcher was installed. YouTube, Live TV and the HDMI input list checked.
-# Second unit: TCL 65Q7D Pro, Greece, same build (AU02), on Wi-Fi, one day from 22 October 2026: this list minus
+# Second unit: TCL 65Q7D Pro, Greece, same build (AU02), on Wi-Fi, two months from 22 October 2026: this list minus
 # AirPlay and com.tcl.UpdatePeripheral (kept), plus mediashell; Wireless debugging only. See README.
 # Third unit: TCL 55Q6C (Smart TV Pro, G08_4K_GB), Vietnam, same build (AU02), on Wi-Fi, one day from 23 October 2026:
 # 24 of this list (voice, Chromecast, AirPlay, Miracast, Netflix, the USB player, T-Solo, hearing test and soundbar

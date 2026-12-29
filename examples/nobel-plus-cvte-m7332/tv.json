@@ -1,0 +1,6 @@
+{
+  "tv": "NOBEL+ (CVTE board, MediaTek m7332, m7332_eu)",
+  "os": "Android 9",
+  "brand": "NOBEL+",
+  "notes": "6 packages disabled: CVTE ad screensaver, TV-Assistant cleaner, retail demo, feedback and timing telemetry, customer-service screen recorder. Casting, streaming apps, voice search and the firmware updater are left commented out (owner's choice); stock launcher kept, new Home via set-home-activity plus stock_home_redirect"
+}

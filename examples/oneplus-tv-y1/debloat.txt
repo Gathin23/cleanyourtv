@@ -18,6 +18,17 @@
 # same Skyworth platform, com.coocaa.factory and com.mediatek.tv.factory were disabled and lived with for several
 # days without side effects.
 #
+# Second Y1 43" unit, same firmware RTO9.231122.002, on Wi-Fi with Network debugging (port 5555), 2026-12-28:
+# the non-streaming lines below applied in four small batches, rebooted twice, all stayed disabled, Home,
+# Wi-Fi and ADB came back. Vodafone Play, Voot and JioCinema are not installed on this unit; its owner kept
+# Play Games, Play Movies and the Airoha remote updater. Disabling partnercustomizer takes the Inputs, Wi-Fi and
+# notification icons off the stock tvlauncher's top bar; the remote's Input key still opens
+# com.mediatek.wwtv.tvcenter's InputsPanelActivity, and launcher/ has its own Inputs pill. The firmware opens
+# Live TV (tvcenter TurnkeyUiMainActivity) at every power-on; power_on_home in config.xml with
+# HOME_KEY_SERVICE=1 sends it back to Home, and a held Volume Up on the real remote still ramps with the helper on.
+# Close ADB afterwards: Revoke USB debugging authorisations, Network debugging and USB debugging off, restart,
+# then tools/adb-closed.py <tv ip> must report 5555 closed. This 43" unit reports 213 dpi as well (wm density).
+#
 # Model Y 32": I have lived with the packages in debloat-32-inch.txt disabled for several days without
 # trouble. I checked Home, Live TV/tuner, HDMI, Bluetooth remote/pairing, audio and streaming apps on 2026-10-31.
 # This is one 32" unit; other Y Series sizes should be checked separately.

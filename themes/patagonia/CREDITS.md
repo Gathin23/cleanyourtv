@@ -4,8 +4,8 @@ originals listed there (it checks each file's SHA-256). Changes made to the phot
 original carries another colour profile, cropped to 16:9 (the box is in the script), resized to 1920x1080, darkened
 toward the bottom, the top-left corner and a little under the top-right buttons so the dock, the clock and the
 buttons stay readable, and saved again as JPEG without the original's EXIF or other metadata. Adaptations of the
-CC BY-SA pictures stay under CC BY-SA. `wallpapers/captions.txt` keeps each picture's place and credit, which the
-theme shows under the buttons (`wallpaper_captions`).
+CC BY-SA pictures stay under CC BY-SA. `wallpapers/captions.txt` keeps each picture's place and credit; the theme
+leaves `wallpaper_captions` off, so nothing is written under the buttons.
 
 - `01-paine-sunrise.jpg`: "Sunrise at the End of the Earth (15628242938).jpg" by Christopher Michel, CC BY 2.0
   https://commons.wikimedia.org/wiki/File:Sunrise_at_the_End_of_the_Earth_(15628242938).jpg

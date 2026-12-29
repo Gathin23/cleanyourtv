@@ -14,6 +14,15 @@ board (`6A658B`) and build string `022.008.220`, where a homepage shim does reac
 `pm disable-user` is refused outright. Neither 70A9 unit has an `examples/` folder: the debloat sets
 below are their owners' measurements and have not been through this repository's tests.
 
+**Update, 2026-12-28:** this note was written for #1351 before the launcher knew Coocaa's categories.
+Since [#4313](https://github.com/Gathin23/cleanyourtv/pull/4313) (merged 2026-11-29, fixing #1351),
+`HomeKeyService` looks the stock home up under `CATEGORY_HOME`, `HOME.CC` and `HOME.CC_MAIN`, and adds
+the activity `persist.service.homepage.cls` names when `persist.service.homepage.pkg` is the configured
+stock package. The first two layers under "Why the redirect does nothing" below are therefore handled by
+a current build; that PR still had no `logcat -s HomeKeyService` pass on a Coocaa set, so a `7S70_A9`
+owner with a current build is the one who can confirm it. The `7S86_A9` fails a layer lower either way:
+no accessibility service binds there, so the service has nothing to run in.
+
 ## The two units
 
 `7S70_A9`:
@@ -43,6 +52,8 @@ below are their owners' measurements and have not been through this repository's
 | Stock home | `com.tianci.movieplatform/com.coocaa.homepage.vast.HomePageActivity` |
 
 ## Why the redirect does nothing, on either firmware
+
+Measured in November 2026, before #4313; the update at the top says what a current build does.
 
 Three layers, and none of them logs anything:
 

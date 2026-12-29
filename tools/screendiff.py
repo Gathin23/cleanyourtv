@@ -64,6 +64,10 @@ def output_path(option, path):
         raise ValueError(f"{option} {path}: there is no folder {target.parent} - create it first")
     if not target.suffix:
         raise ValueError(f"{option} {path} has no extension, so its format is unknown: name it {path}.png")
+    # Unlike the illustrated pair, the diff is the comparison's exact 0/255 pixel mask.
+    # A lossy encoder (e.g. JPEG) changes its pixels and can give it a different count and bounding box.
+    if option == "--diff" and target.suffix.lower() != ".png":
+        raise ValueError(f"--diff {path}: name a .png file to preserve the exact white-on-black pixel mask")
     return target
 
 

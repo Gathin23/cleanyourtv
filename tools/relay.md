@@ -50,6 +50,16 @@ tools/venv/bin/python -I tools/tv.py --probe
   off a browser or a page and carries a scheme or a path (`http://192.168.1.50:5555`, `192.168.1.50/6/system`).
   Neither is part of an address, so the relay answers before it starts rather than forwarding to a host named
   for the URL. Give the IP (or IP:port) alone.
+- **"that is not the TV's address: an IPv6 address goes in brackets, closed, with only a port after them"**:
+  the bracketed IPv6 address is missing its `]` or has words after it (`[fe80::1`, `[fe80::1]x:5877`); only a
+  `:port` may follow the closing bracket. Write it as `[fe80::1]:5555`, or give the address alone and pass
+  `--tv-port`.
+- **"give the TV's IP address"**: no address on the command line and no `TV_HOST` exported either (a variable
+  of only spaces counts as unset). Pass the TV's IP, or export `TV_HOST` as the first example does.
+- **"there is no address before the port"**: the address was given as `:5555` (or `[]:5555`), with nothing in
+  front of the colon. Put the TV's IP before the port: `192.168.1.50:5555`.
 - **"--port: not a port number"** / **"--tv-port: not a port number"**: the value is outside 1-65535. `--port 0`
   asks for a free local port instead; `--tv-port` has no such value, since the TV's port is the one its
   debugging listens on.
+- **"not a port number: 'abc'"**, with no option in front of it: the `TV_PORT` exported in this terminal is not
+  a number in 1-65535. `unset TV_PORT`, or give the TV's port with the address (`192.168.1.50:5555`).

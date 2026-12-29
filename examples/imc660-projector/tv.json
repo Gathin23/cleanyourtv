@@ -1,0 +1,6 @@
+{
+  "tv": "IMC660 white-label projector (no-name Ozon listing; firmware reports Askey ADT-3, Allwinner H723 EVB, 1 GB, 1080p)",
+  "os": "Android 14",
+  "brand": "IMC",
+  "notes": "Newer `yccx`-vendor build of the `alwtniet-hy320-mini` Veng.projector family: vendor store, factory/burn-in tests, Google assistant/ads and AOSP junk off; the three persistent `com.yccx.*` daemons (`set_yccx`, `automatic`, `bootscreen`) NOT in the list — disabling them was followed by a no-reason kernel shutdown, though a second shutdown with them enabled leaves the cause open (header has the story); autofocus (`com.org.magic.af`) and BT remote pairing kept; stock launcher `com.feichen.atvlauncher` replaced via `STOCK_LAUNCHER`; firmware updaters off at owner request; wireless debugging does not restart after reboot — re-toggle it and read the new port; `ro.adb.secure=0`"
+}

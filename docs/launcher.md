@@ -155,7 +155,11 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
 ## Remote keys
 
 - An optional accessibility service keeps the remote's **Input** button working on Google TV
-  (`INPUT_KEY_SERVICE=1` at install).
+  (`INPUT_KEY_SERVICE=1` at install). The installer looks for it as the whole component under the
+  application id it is installing - `<id>/.InputKeyService` or `<id>/com.gathin.tvhome.InputKeyService` -
+  so an entry another copy left in `enabled_accessibility_services` (a build under a different
+  application id) does not count as this build's helper already being on: the requested package's
+  component is added beside it.
 - It can bring back other buttons only the stock launcher answered, such as the **YouTube** button
   (`app_keys` and `input_key_keycodes`, in config.xml or a theme; `HOME_KEY_SERVICE=1` reads `app_keys` too).
 - A `hold:` prefix on an `app_keys` entry gives that button a second app: a normal press opens the
@@ -176,6 +180,35 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
   over Home or any app: TV settings, Display, Network, Apps and Launcher settings.
 
 The full `app_keys` format is in the [`themes/README.md` keys table](../themes/README.md#keys), and the step-by-step capture and setup walkthrough is in [Remote hotkeys guide](remote-keys.md).
+
+### A shortcut to the TV's own backlight and brightness
+
+On some TVs the intent action `android.settings.DISPLAY_SETTINGS` opens the picture panel, backlight and
+brightness included. See what yours does with it:
+
+```sh
+TV_HOST=<tv ip> tools/tv.py 'am start -a android.settings.DISPLAY_SETTINGS'
+```
+
+If the picture panel opens, there are three ways to keep it at hand:
+
+- **The quick settings panel**: its Display row starts this action. `settings_key_panel` opens the panel from
+  the remote's gear, `settings_button_panel` from the Settings button on Home.
+- **A spare remote button**: `action:android.settings.DISPLAY_SETTINGS` in `app_keys`, as above.
+- **A tile on Home**: a very small app of your own, with no permissions. Its one activity has the
+  `LEANBACK_LAUNCHER` category and the theme `@android:style/Theme.NoDisplay`, the app has an `android:banner`
+  for the tile, and `onCreate` is:
+
+  ```java
+  super.onCreate(state);
+  startActivity(new Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+  finish();
+  ```
+
+The tile was tried on a CHIMEI 4K Smart TV (KTC `elliniko`, Google TV 14, `UKN4.250714.142`): OK opens the panel
+over Home and Back returns to Home. The other two were not tried on that set. The action differs by firmware: on
+some Xiaomi TVs it opens an empty screen. To dim below the TV's own minimum, or on a schedule, use the
+[Brightness add-on](../addons/brightness/README.md) instead.
 
 ## Navigation and artwork
 

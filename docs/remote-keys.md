@@ -2,7 +2,7 @@
 
 When you disable the stock launcher on Android TV or Google TV, dedicated remote buttons (YouTube, Prime Video, Google Play, Disney+, gear/Settings, Live TV, Input, etc.) often stop responding because the firmware routes them to the stock launcher.
 
-CleanYourTV restores those buttons with optional accessibility helpers (`HomeKeyService` and `InputKeyService`) and the `app_keys` / `settings_key_keycodes` / `settings_key_scancodes` settings in `launcher/app/src/main/res/values/config.xml` or a theme's `config.json`.
+CleanYourTV restores those buttons with optional accessibility helpers (`HomeKeyService` and `InputKeyService`) and the `app_keys` / `settings_key_keycodes` / `settings_key_scancodes` settings in `launcher/app/src/main/res/values/config.xml`. A theme's `config.json` can carry `app_keys` and `settings_key_keycodes` as well; `settings_key_scancodes` it cannot, because `Config.java` reads that array from `config.xml` only, so a theme that sets it is dropped without a word.
 
 ## 1. Check which buttons the firmware handles
 
@@ -57,7 +57,7 @@ Add entries to `launcher/app/src/main/res/values/config.xml` (or a theme's `conf
 Tips:
 
 - Prefer **`scan:<scancode>:<target>`** when multiple buttons share one Android keycode (common on Sony BRAVIA, Hisense/Toshiba, and TCL remotes). Scancode entries take priority over keycode entries.
-- Supported targets include a package name, `package/.Activity`, `input:<input id>`, `guide:<package>`, `action:<intent action>`, or built-in action words (`back`, `home`, `recents`, `mute`, `sleep`, `screensaver`, `settings`, `wifi`, `library`, `ignore`, `notifications`).
+- Supported targets include a package name, `package/.Activity`, `input:<input id>`, `guide:<package>`, `action:<intent action>`, the word `inputs` (opens the Inputs menu, for a source button whose key Android does not map, e.g. `scan:365:inputs`), or built-in action words (`back`, `home`, `recents`, `mute`, `sleep`, `screensaver`, `settings`, `wifi`, `library`, `ignore`, `notifications`).
 - Prefix with `hold:` for a long press (500 ms), or `front:` for what a tap does while that app is already in front (`HOME_KEY_SERVICE=1`).
 
 ## 4. Choose the right helper service (and keep volume repeat working)
@@ -68,7 +68,7 @@ Reinstall with the helper you need:
 TV_HOST=<tv ip> HOME_KEY_SERVICE=1 launcher/build-and-install.sh
 ```
 
-- **`HOME_KEY_SERVICE=1`**: handles `app_keys`, `settings_key_keycodes`, `settings_key_scancodes`, `KEYCODE_ALL_APPS`, and `front:` / `hold:` entries.
+- **`HOME_KEY_SERVICE=1`**: handles `app_keys`, `settings_key_keycodes`, `settings_key_scancodes`, `KEYCODE_SETTINGS` (always, with or without those lists), `KEYCODE_ALL_APPS`, and `front:` / `hold:` entries.
 - **`INPUT_KEY_SERVICE=1`**: additionally handles `KEYCODE_TV`, `KEYCODE_TV_INPUT`, and `input_key_keycodes`.
 - **Volume repeat trade-off**: on some Android TV / Google TV firmware, enabling an accessibility key helper stops held Volume Up/Down from repeating (moving one step per press). On some boards (for example Hisense/Toshiba `songshan` Android 11), binding **only `HomeKeyService`** can handle `app_keys` without enabling `InputKeyService` — always verify held Volume Up on your real remote. See [TROUBLESHOOTING.md](TROUBLESHOOTING.md) for board-specific notes.
 

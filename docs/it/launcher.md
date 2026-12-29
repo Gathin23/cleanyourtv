@@ -165,7 +165,10 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
 ## Tasti del telecomando
 
 - Un servizio di accessibilità facoltativo mantiene funzionante il tasto **Ingressi** del telecomando su Google TV
-  (`INPUT_KEY_SERVICE=1` all'installazione).
+  (`INPUT_KEY_SERVICE=1` all'installazione). L'installer lo cerca come componente intero sotto l'application id
+  che sta installando - `<id>/.InputKeyService` oppure `<id>/com.gathin.tvhome.InputKeyService` - quindi una voce
+  che un'altra copia ha lasciato in `enabled_accessibility_services` (una build con un altro application id) non
+  conta come questo già attivo: il componente del pacchetto richiesto viene aggiunto accanto a quella.
 - Può riportare altri tasti a cui rispondeva solo il launcher originale, come il tasto **YouTube** (`app_keys` e
   `input_key_keycodes`, in config.xml o in un tema; `HOME_KEY_SERVICE=1` legge anche `app_keys`).
 - Un prefisso `hold:` su una voce di `app_keys` dà a quel tasto una seconda app: una pressione normale apre l'app senza
@@ -186,7 +189,7 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
 - Con `settings_key_panel` l'ingranaggio apre un [piccolo pannello di impostazioni rapide](../quick-settings-panel.jpg)
   sopra la Home o qualunque app: Impostazioni TV, Schermo, Rete, App e Impostazioni del launcher.
 
-Il formato completo di `app_keys` è nella [tabella delle chiavi di `themes/README.md`](../../themes/README.md#keys).
+Il formato completo di `app_keys` è nella [tabella delle chiavi di `themes/README.md`](../../themes/README.md#keys), e la guida passo passo per catturare e impostare i tasti è nella [Guida ai tasti del telecomando](../remote-keys.md) (in inglese).
 
 ## Navigazione e immagini
 
