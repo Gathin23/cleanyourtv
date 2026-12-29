@@ -2,7 +2,10 @@
 
 Notes from setting a Chromecast HD dongle (Android TV 14 / SDK 34) to use
 `com.gathin.tvhome` as Home instead of the stock Google TV launcher. This is a
-record of one unit, not a list to apply blindly to every Chromecast HD.
+record of one unit, not a list to apply blindly to every Chromecast HD. The
+tested package list for this model (`boreal`, Chromecast with Google TV HD) is
+[`examples/google-chromecast-gtv-hd/`](../../examples/google-chromecast-gtv-hd/debloat.txt), whose
+header records the setupwraith behaviour in more detail.
 
 ## Identify the device
 
@@ -22,20 +25,29 @@ TV_HOST=<tv ip> tools/venv/bin/python -I tools/tv.py \
 
 ## Make CleanYourTV Home
 
-Build and install the launcher, then disable the stock launchers so the Home
-button lands on CleanYourTV:
-
-```sh
-TV_HOST=<tv ip> TV_PORT=<adb port> TV_ADB_BINARY=<path to adb> \
-  ./launcher/build-and-install.sh
-```
+Before `com.google.android.tungsten.setupwraith` is disabled, check that it does not own the saved
+Wi-Fi network: Android deletes an app's saved networks when the app is disabled, and this dongle has
+no Ethernet, so that takes Wi-Fi and ADB with it. `$ADB` below is `adb -s <tv ip>:<adb port>`:
 
 ```sh
 ADB="adb -s <tv ip>:<adb port>"
-$ADB shell pm disable-user --user 0 com.google.android.apps.tv.launcherx
-$ADB shell pm disable-user --user 0 com.google.android.tvlauncher || true
-$ADB shell pm disable-user --user 0 com.google.android.tungsten.setupwraith
-$ADB shell cmd role add-role-holder --user 0 android.app.role.HOME com.gathin.tvhome
+$ADB shell dumpsys wifi | grep -o 'cname=[^ ]*'
+```
+
+If that names `com.google.android.tungsten.setupwraith`, the network was saved during the first-run
+wizard: forget it in Settings > Network & Internet and join it again (it then reads
+`android.uid.system:1000`). `tools/disable.sh` skips setupwraith while it still owns the network and
+says so; `FORCE_SETUPWRAITH=1` overrides that and drops the network.
+
+Then apply the tested list and run the install script. `tools/disable.sh` disables setupwraith, which
+answers HOME ahead of launcherx, and `launcher/build-and-install.sh` disables
+`com.google.android.apps.tv.launcherx` itself after installing the launcher, re-enabling it if Home
+does not end up on the new one:
+
+```sh
+TV_HOST=<tv ip> tools/disable.sh examples/google-chromecast-gtv-hd/debloat.txt
+TV_HOST=<tv ip> TV_PORT=<adb port> TV_ADB_BINARY=<path to adb> \
+  ./launcher/build-and-install.sh
 ```
 
 Disabling `com.google.android.tungsten.setupwraith` can break casting on
@@ -50,15 +62,8 @@ $ADB shell input keyevent 3
 $ADB shell cmd package resolve-activity -c android.intent.category.HOME
 ```
 
-If another third-party launcher is present and you want it gone, disable it for
-user 0 after checking which package it is:
-
-```sh
-$ADB shell pm list packages | grep -i launcher
-$ADB shell pm disable-user --user 0 <other-launcher-package>
-```
-
-Then re-check the Home button resolves to `com.gathin.tvhome/.MainActivity`.
+If another launcher is the one that answers HOME, the install script stops and names it: pass it as
+`STOCK_LAUNCHER=<package>` and the script disables that package after the handover.
 
 ## Verification checklist
 
@@ -66,8 +71,8 @@ Then re-check the Home button resolves to `com.gathin.tvhome/.MainActivity`.
 # Home resolves to CleanYourTV
 $ADB shell cmd package resolve-activity -c android.intent.category.HOME
 
-# Stock launchers disabled
-$ADB shell pm list packages | grep -E "gathin|launcherx|setupwraith"
+# Stock launchers are in the disabled list
+$ADB shell pm list packages -d | grep -E "launcherx|setupwraith"
 ```
 
 ## Rollback
