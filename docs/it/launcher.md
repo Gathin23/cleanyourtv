@@ -191,6 +191,35 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
 
 Il formato completo di `app_keys` è nella [tabella delle chiavi di `themes/README.md`](../../themes/README.md#keys), e la guida passo passo per catturare e impostare i tasti è nella [Guida ai tasti del telecomando](../remote-keys.md) (in inglese).
 
+### Una scorciatoia per la retroilluminazione e la luminosità della TV
+
+Su alcune TV l'azione di intent `android.settings.DISPLAY_SETTINGS` apre il pannello immagine, retroilluminazione e
+luminosità comprese. Guarda cosa fa sulla tua:
+
+```sh
+TV_HOST=<tv ip> tools/tv.py 'am start -a android.settings.DISPLAY_SETTINGS'
+```
+
+Se il pannello immagine si apre, ci sono tre modi per averlo a portata di mano:
+
+- **Il pannello di impostazioni rapide**: la sua riga Schermo avvia questa azione. `settings_key_panel` apre il pannello
+  dal tasto ingranaggio del telecomando, `settings_button_panel` dal tasto Impostazioni sulla Home.
+- **Un tasto libero del telecomando**: `action:android.settings.DISPLAY_SETTINGS` in `app_keys`, come sopra.
+- **Un riquadro sulla Home**: una piccolissima app tua, senza permessi. La sua unica attività ha la
+  categoria `LEANBACK_LAUNCHER` e il tema `@android:style/Theme.NoDisplay`, l'app ha un `android:banner`
+  per il riquadro, e `onCreate` è:
+
+  ```java
+  super.onCreate(state);
+  startActivity(new Intent(Settings.ACTION_DISPLAY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+  finish();
+  ```
+
+Il riquadro è stato provato su un CHIMEI 4K Smart TV (KTC `elliniko`, Google TV 14, `UKN4.250714.142`): OK apre il
+pannello sopra la Home e Indietro torna alla Home. Gli altri due non sono stati provati su quel televisore. L'azione
+cambia da firmware a firmware: su alcune TV Xiaomi apre una schermata vuota. Per abbassare sotto il minimo della TV, o
+con un programma, usa invece l'[add-on Brightness](../../addons/brightness/README.md).
+
 ## Navigazione e immagini
 
 Su e Giù spostano di una riga. I pulsanti in alto non cadono mai sui riquadri, e Giù da loro riporta al riquadro del
