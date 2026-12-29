@@ -9,6 +9,7 @@
 
     <!-- See installed TV/launcher apps so their banner or icon can be shown on still cards when no local poster is available. -->
     <queries>
+        <package android:name="com.gathin.tvhome" />
         <intent>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
@@ -28,6 +29,10 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar">
+
+        <provider android:name=".HomeProvider"
+            android:authorities="io.github.jain05vaibhav.previewrows.home"
+            android:exported="true" />
 
         <activity
             android:name=".MainActivity"

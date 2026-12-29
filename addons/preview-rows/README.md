@@ -8,6 +8,19 @@ Tested on a Xiaomi Mi TV 4A (MiTV-MOOQ1), Android TV 10, firmware 5283: 14 chann
 
 ![Preview rows on a TV](screenshot.jpg)
 
+## Home rows
+
+Open **Rows** to group channels by publisher. **Visible apps** and **Show first** save
+your choices locally. In **Rows**, choose **Share visible recommendations with Home**
+to enable the optional dock integration. Hold OK on a tile and choose **Recommendations**
+to return here. Choose **Stop sharing with Home** to remove the rows on the next Home resume.
+
+A matching, same-signed launcher with a multi-row dock can read visible titles, publisher
+IDs, local artwork references and launch links. It shows one row per app beneath the dock.
+Prioritised apps come first, followed by dock apps in dock order and then other publishers.
+Cards use publisher-owned local images with an app banner or title fallback. Only apps
+publishing searchable preview programmes can provide cards.
+
 ## Permissions
 
 | Permission | Why |

@@ -104,17 +104,25 @@ public final class MainActivity extends Activity {
     private final LinkedHashMap<String, String> publishers = new LinkedHashMap<>();
 
     private void optionsDialog() {
-        SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+        SharedPreferences prefs = getSharedPreferences("MainActivity", MODE_PRIVATE);
         boolean grouped = prefs.getBoolean("grouped", false);
         String[] actions = {getString(grouped ? R.string.by_channel : R.string.by_app),
-                getString(R.string.visible_apps), getString(R.string.first_apps)};
+                getString(R.string.visible_apps), getString(R.string.first_apps),
+                getString(prefs.getBoolean("home", false) ? R.string.hide_home : R.string.show_home)};
         new AlertDialog.Builder(this).setTitle(R.string.customize_rows)
                 .setItems(actions, (dialog, index) -> {
                     if (index == 0) {
                         prefs.edit().putBoolean("grouped", !grouped).apply();
                         refresh();
                     } else {
-                        pickApps(prefs, index == 1);
+                        if (index == 3) {
+                            boolean share = !prefs.getBoolean("home", false);
+                            prefs.edit().putBoolean("home", share).apply();
+                            android.widget.Toast.makeText(this, share ? R.string.shared : R.string.unshared,
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                        } else {
+                            pickApps(prefs, index == 1);
+                        }
                     }
                 }).show();
     }
@@ -368,7 +376,7 @@ public final class MainActivity extends Activity {
                 if (!row.packageName.isEmpty()) publishers.put(row.packageName, PublisherRows.label(row));
             }
             if (!publishers.isEmpty()) options.setVisibility(View.VISIBLE);
-            SharedPreferences prefs = getPreferences(MODE_PRIVATE);
+            SharedPreferences prefs = getSharedPreferences("MainActivity", MODE_PRIVATE);
             boolean grouped = prefs.getBoolean("grouped", false);
             List<ChannelRow> rows = grouped ? PublisherRows.group(result.rows,
                     prefs.getStringSet("hidden", new HashSet<>()),

@@ -74,6 +74,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     static final class Entry {
         static final int APP = 0, HOME_SETTINGS = 1, CARD = 2, EMPTY = 3;
 
+        HomePreviews.Pick pick;
         final int kind;
         final String label;
         final ComponentName component;
@@ -226,6 +227,21 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     private final boolean uniformTiles;
     /** Packages drawn from their icon and name even when they have a banner (config.xml icon_tiles). */
     private final Set<String> iconTiles;
+    String heading(int pos) {
+        return !reordering && isPick(pos) && pos % dockSize == 0
+                ? items.get(pos).pick.source + " \u00b7 " + ctx.getString(R.string.home_previews) : null;
+    }
+    List<HomePreviews.Pick> picks = Collections.emptyList();
+    private int padPreviewRow(List<Entry> entries, int insert) {
+        while (insert % dockSize != 0) {
+            entries.add(insert, new Entry(Entry.EMPTY, "", new ComponentName(ctx, "preview-gap." + insert),
+                    null, null, null, 0));
+            insert++;
+        }
+        return insert;
+    }
+    String pickProvider(int i){return items.get(i).pick.pkg;}
+    boolean isPick(int i){return i>=0 && i<items.size() && items.get(i).pick!=null;}
     private final List<Entry> items = new ArrayList<>();
 
     AppAdapter(Context ctx, TileListener listener, int dockSize, Config cfg) {
@@ -351,6 +367,27 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         for (int i = 0; i < emptySlots; i++) {
             fresh.add(docked + i, new Entry(Entry.EMPTY, "", new ComponentName(ctx, "empty-dock-slot-" + i),
                     null, null, null, 0));
+        }
+        if (!reordering && !picks.isEmpty() && fresh.size() >= dockSize) {
+            List<String> primary = new ArrayList<>();
+            for (int n = 0; n < dockSize; n++) primary.add(fresh.get(n).pkg);
+            List<HomePreviews.Pick> ordered = new ArrayList<>(picks);
+            ordered.sort(java.util.Comparator.comparingInt(p -> p.priority ? -1 :
+                    primary.contains(p.pkg) ? primary.indexOf(p.pkg) : dockSize));
+            int insert = dockSize;
+            String last = null;
+            for (HomePreviews.Pick pick : ordered) {
+                if (!pick.pkg.equals(last)) {
+                    insert = padPreviewRow(fresh, insert);
+                    last = pick.pkg;
+                }
+                Entry entry = new Entry(Entry.CARD, pick.title, new ComponentName(ctx, "preview." + pick.id),
+                        pick.art != null ? pick.art : new android.graphics.drawable.ColorDrawable(pick.color),
+                        null, null, pick.color);
+                entry.pick = pick;
+                fresh.add(insert++, entry);
+            }
+            padPreviewRow(fresh, insert);
         }
         items.clear();
         items.addAll(fresh);
@@ -535,6 +572,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (isLibraryAt(position)) return;
         Holder h = (Holder) holder;
         Entry e = items.get(position);
+        h.banner.setTag(e.pick);
+        h.recommendation=e.pick!=null;
         if (e.kind == Entry.EMPTY) {
             // A free dock slot keeps its place in the row and the band, but shows nothing and takes no focus.
             h.card.setVisibility(View.INVISIBLE);
@@ -555,7 +594,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         h.name.setVisibility(dockKind && restNameAlpha == 0f ? View.INVISIBLE : View.VISIBLE);
         h.inDock = dockKind;
         boolean focused = h.card.isFocused();   // a rebind after reload() can hit the focused tile
-        h.name.setAlpha(focused ? 1f : restNameAlpha);
+        h.name.setAlpha(focused ? 1f : e.pick!=null ? 0.94f : restNameAlpha);
         h.card.setScaleX(focused && animations ? focusScale() : 1f);
         h.card.setScaleY(focused && animations ? focusScale() : 1f);
         h.card.setTranslationY(focused && advancedEffects && !dockKind ? -4f * ctx.getResources().getDisplayMetrics().density : 0f);
@@ -572,6 +611,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         if (e.banner != null) {
             h.icon.setImageDrawable(null);
             h.banner.setImageDrawable(e.banner);
+            if(e.pick!=null)HomePreviews.bind(h.banner,e.pick);
             h.banner.setVisibility(View.VISIBLE);
             h.icon.setVisibility(View.GONE);
             h.label.setVisibility(View.GONE);
@@ -603,6 +643,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** Opens the tile's activity by explicit component, with no extras: a card can name nothing else. */
     @SuppressWarnings("deprecation")
     private void launch(Entry e) {
+        if(e.pick!=null){e.pick.open(ctx);return;}
         if (e.kind == Entry.HOME_SETTINGS) {
             ctx.startActivity(new Intent(ctx, HomeSettingsActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
@@ -695,7 +736,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         List<String> keys = new ArrayList<>();
         for (int i = 0; i < movableCount(); i++) {
             Entry e = items.get(i);
-            if (e.kind != Entry.EMPTY) keys.add(e.component.flattenToShortString());
+            if (e.pick==null && e.kind != Entry.EMPTY) keys.add(e.component.flattenToShortString());
         }
         return keys;
     }
@@ -997,6 +1038,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         final boolean overshoot;
         /** A dock tile: it grows in place without advanced_effects' lift, which reads as off-centre in the band (#2135). */
         boolean inDock;
+        boolean recommendation;
 
         Holder(View v, TileListener listener, boolean animations, boolean advancedEffects,
                boolean reducedMotion, float restNameAlpha, boolean overshoot) {
@@ -1044,7 +1086,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                     view.setTranslationZ(0f);
                     banner.setScaleX(1f);
                     banner.setScaleY(1f);
-                    name.setAlpha(focused ? 1f : restNameAlpha);
+                    name.setAlpha(focused ? 1f : recommendation ? 0.94f : restNameAlpha);
                     name.setTranslationY(0f);
                 } else if (reducedMotion) {
                     // A short zoom with no hardware layer: building a layer for so short an animation costs more
@@ -1055,7 +1097,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                             .setDuration(focused ? Motion.REDUCED_MS : 60)
                             .setInterpolator(new DecelerateInterpolator())
                             .start();
-                    name.setAlpha(focused ? 1f : restNameAlpha);
+                    name.setAlpha(focused ? 1f : recommendation ? 0.94f : restNameAlpha);
                     // Same place as the full motion's slide ends: the layout's -6dp is only its starting point, and
                     // left there the name overlaps the zoomed tile.
                     // Only on focus: snapping it back to -6dp while it fades out would jump it up over the tile.
@@ -1072,7 +1114,7 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                         banner.animate().scaleX(focused ? 1.035f : 1f).scaleY(focused ? 1.035f : 1f)
                                 .setDuration(280).start();
                     }
-                    name.animate().alpha(focused ? 1f : restNameAlpha)
+                    name.animate().alpha(focused ? 1f : recommendation ? 0.94f : restNameAlpha)
                             .translationY(focused ? density * 4f : -density * 6f)
                             .setDuration(220).start();
                 }

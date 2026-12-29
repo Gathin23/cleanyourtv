@@ -25,5 +25,9 @@
     <string name="apply_grouped">Apply and group by app</string>
     <string name="all_hidden">All apps hidden. Choose Rows to show apps.</string>
     <string name="by_app_status">Grouped by app · OK opens</string>
+    <string name="show_home">Share visible recommendations with Home</string>
+    <string name="hide_home">Stop sharing with Home</string>
+    <string name="shared">Visible apps shared with matching Home builds</string>
+    <string name="unshared">Home sharing off</string>
 </resources>
 
