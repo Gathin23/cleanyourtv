@@ -641,10 +641,14 @@ def redraw(root, font):
     """
     python = card_python(root)
     shown = os.path.relpath(python, root) if python != sys.executable else python
+    # When --root is relative, card_python(root) is relative to the caller's cwd, whereas
+    # subprocess.run runs with cwd=root. Anchor with abspath rather than Path.resolve() so a
+    # venv interpreter symlink is not dereferenced away from its pyvenv.cfg.
+    executable = os.path.abspath(python)
     for script, out in (("tools/readme_stats.py", "docs/stats.png"),
                         ("tools/readme_card.py", "docs/card.jpg")):
         try:
-            done = subprocess.run([python, script, font, out], cwd=root)
+            done = subprocess.run([executable, script, font, out], cwd=root)
         except OSError as e:
             # The interpreter answered the Pillow probe and could not be started for the script itself: the
             # venv's Python removed or replaced between the two calls, a mount that stopped answering. main()
