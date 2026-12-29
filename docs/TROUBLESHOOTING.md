@@ -1665,6 +1665,16 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   `/sys/devices/system/cpu/cpu*/cpuidle/state*/time`. Kernels that ship without `cpuidle` (such as Realtek
   `rtd6748`, where `scaling_governor` also stays locked to `performance` at 1066 MHz) expose no readable non-root
   CPU load counter, so the launcher intentionally leaves CPU % out rather than showing a dead placeholder.
+- **`show_stats` shows CPU and storage, but no memory figure** (Motorola SWTV-20AE on the Skyworth SW4H board,
+  Android TV 11, `RTM5.220609.106`). Its kernel reports a `MemAvailable` far larger than `MemTotal` in
+  `/proc/meminfo` (`MemTotal: 1724336 kB`, `MemAvailable: 4494683996 kB`), and `dumpsys meminfo` repeats the
+  inflated figure (`Free RAM: 4,494,564,235K`). An available figure that large would read as 0 MB used, so
+  `MemInfo.usedOfTotalMb()` answers null when `MemAvailable` exceeds `MemTotal` and the launcher leaves the
+  memory part of the line out rather than print a wrong number (`MemInfoTest.nullWhenMemAvailableExceedsTotal`).
+  The launcher and the debloat did not produce it: the pre-3.14 fallback (`MemFree + Buffers + Cached`) reads the
+  same inflated `Cached`, so the figure is the kernel's own accounting. The
+  [Android 11 list for this set](../examples/karbonn-swtv-20ae/debloat-motorola-swtv-20ae-android11.txt) does not
+  touch it.
 
 ## Accessibility helper enabled but the remote button does nothing
 
