@@ -36,7 +36,7 @@ public final class StatsActivity extends Activity {
     private TextView ram, disk, status;
     private ProgressBar ramBar, diskBar;
     private ScrollView scroll;
-    private Button closeApps, exceptions, back;
+    private Button closeApps, exceptions, forceStop, back;
     private AppCleanup cleanup;
     private List<ProcessMemory.Entry> lastRows = Collections.emptyList();
 
@@ -78,11 +78,20 @@ public final class StatsActivity extends Activity {
         closeApps = new Button(this); closeApps.setText(R.string.close_apps);
         FocusUi.button(closeApps);
         closeApps.setOnClickListener(v -> cleanup.choose());
+        closeApps.setOnLongClickListener(v -> {
+            cleanup.forceStopPicker();
+            return true;
+        });
+        forceStop = new Button(this);
+        forceStop.setText(R.string.force_stop);
+        FocusUi.button(forceStop);
+        forceStop.setOnClickListener(v -> cleanup.forceStopPicker());
         exceptions = new Button(this); exceptions.setText(R.string.exceptions);
         FocusUi.button(exceptions);
         exceptions.setOnClickListener(v -> cleanup.exceptionsDialog());
         actions.addView(closeApps, new LinearLayout.LayoutParams(dp(230), dp(40)));
         actions.addView(exceptions, new LinearLayout.LayoutParams(dp(180), dp(40)));
+        actions.addView(forceStop, new LinearLayout.LayoutParams(dp(180), dp(40)));
         root.addView(actions);
         LinearLayout header = row();
         cell(header, "#", 24, MUTED); cell(header, "PID", 56, MUTED);
@@ -107,7 +116,7 @@ public final class StatsActivity extends Activity {
         if (event.getAction() == KeyEvent.ACTION_DOWN && !lastRows.isEmpty()) {
             View focus = getCurrentFocus();
             int key = event.getKeyCode();
-            if ((focus == closeApps || focus == exceptions) && key == KeyEvent.KEYCODE_DPAD_DOWN
+            if ((focus == closeApps || focus == exceptions || focus == forceStop) && key == KeyEvent.KEYCODE_DPAD_DOWN
                     || focus == back && key == KeyEvent.KEYCODE_DPAD_UP) {
                 scroll.scrollTo(0, 0); rows.getChildAt(0).requestFocus(); return true;
             }
@@ -119,6 +128,11 @@ public final class StatsActivity extends Activity {
             }
         }
         return super.dispatchKeyEvent(event);
+    }
+
+    @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == AppCleanup.DETAILS_REQUEST) cleanup.forceStopPicker();
     }
 
     @Override public void onResume() {

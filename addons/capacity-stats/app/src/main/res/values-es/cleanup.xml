@@ -18,4 +18,5 @@
     <string name="cleanup_playing">Hay audio en reproducción. Detén la reproducción antes de cerrar apps en segundo plano.</string>
     <string name="cleanup_preview">¿Solicitar el cierre de estas apps en segundo plano? Se puede perder el estado no guardado. Algunos firmwares ignoran las solicitudes. Usa Ajustes de apps → Forzar detención para cerrarlas manualmente. Se conservan los datos y la caché en disco.</string>
     <string name="cleanup_result">Solicitudes enviadas: %1$d · Errores de permiso: %2$d\nRAM disponible: %3$d → %4$d MiB\nEl cierre no está confirmado. El firmware puede ignorarlo o reiniciar las apps. Si siguen abiertas, usa Ajustes de apps → Forzar detención. El cambio de RAM es una lectura del sistema, no memoria liberada garantizada.</string>
+    <string name="force_stop">Forzar detención</string>
 </resources>

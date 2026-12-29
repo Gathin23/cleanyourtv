@@ -18,4 +18,5 @@
     <string name="cleanup_playing">Audio playback is active. Stop playback before closing background apps.</string>
     <string name="cleanup_preview">Request background-process closure for these apps? Unsaved state may be lost. Some firmware blocks requests silently. Use App settings → Force stop for a manual closure. Data and disk caches are preserved.</string>
     <string name="cleanup_result">Requests sent: %1$d · Permission errors: %2$d\nAvailable RAM: %3$d → %4$d MiB\nClosure is not confirmed. Firmware may ignore requests or restart apps. If an app remains open, use App settings → Force stop. The RAM change is a system snapshot, not guaranteed memory freed.</string>
+    <string name="force_stop">Force stop</string>
 </resources>

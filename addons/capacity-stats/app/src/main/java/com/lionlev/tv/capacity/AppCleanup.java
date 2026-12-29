@@ -106,6 +106,45 @@ final class AppCleanup {
                 .setMessage(apps.isEmpty() ? activity.getString(R.string.no_candidates) : null).create();
         FocusUi.show(dialog);
     }
+    static final int DETAILS_REQUEST = 41;
+
+    // Returning from Settings is not proof of closure. Read a fresh snapshot on every return.
+    void forceStopPicker() {
+        if (busy) return;
+        if (playing()) { message(activity.getString(R.string.cleanup_playing)); return; }
+        load(current -> {
+            Set<String> excluded = exceptions();
+            List<App> available = new ArrayList<>();
+            for (App app : current) {
+                if (CleanupPolicy.reviewable(app.name, app.direct, excluded)) available.add(app);
+            }
+            if (available.isEmpty()) {
+                message(activity.getString(R.string.no_apps_to_close));
+                return;
+            }
+            String[] labels = new String[available.size()];
+            for (int i = 0; i < labels.length; i++) {
+                App app = available.get(i);
+                labels[i] = app.label + "  (" + app.name + ")";
+            }
+            dialog = new AlertDialog.Builder(activity).setTitle(R.string.settings_title)
+                    .setItems(labels, (d, which) -> openDetails(available.get(which).name))
+                    .setNegativeButton(R.string.back, null).create();
+            FocusUi.show(dialog);
+        });
+    }
+
+    private void openDetails(String name) {
+        if (playing()) { message(activity.getString(R.string.cleanup_playing)); return; }
+        try {
+            Intent details = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.fromParts("package", name, null));
+            activity.startActivityForResult(details, DETAILS_REQUEST);
+        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+            message(activity.getString(R.string.settings_missing));
+        }
+    }
+
     void choose() {
         if (busy) return;
         if (playing()) { message(activity.getString(R.string.cleanup_playing)); return; }
