@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Georgian month and weekday names need two lines (date_format_home has a line break). -->
+    <bool name="date_single_line">false</bool>
+    <!-- Upper-cased, Georgian becomes Mtavruli letters (Android 10+), which a TV's font may not have. -->
+    <bool name="text_all_caps">false</bool>
+</resources>

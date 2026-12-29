@@ -118,6 +118,8 @@ public class GameDayTest {
         assertEquals("TUE 27 OCT · 19:00", GameDay.when(start, "EEEE  d MMMM", true, java.util.Locale.ENGLISH, denver));
         // The language's own order, shortened the same way.
         assertEquals("27 OCT TUE · 19:00", GameDay.when(start, "d MMMM EEEE", true, java.util.Locale.ENGLISH, denver));
+        // Georgian stays in its ordinary letters.
+        assertEquals("სამ, 27 ოქტ · 19:00", GameDay.when(start, "EEEE, d MMMM", true, java.util.Locale.forLanguageTag("ka"), denver));
     }
 
     @Test public void whenFallsBackOnABrokenDatePattern() {

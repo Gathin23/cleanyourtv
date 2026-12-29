@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="568 tévémodell · 156 márka · 36 nyelv · 609 KB-os launcher. Megjelent a Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris oldalain és további 606 helyen: 622 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
+  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="568 tévémodell · 156 márka · 37 nyelv · 609 KB-os launcher. Megjelent a Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris oldalain és további 606 helyen: 622 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
 </p>
 
 ## Kezdd itt
@@ -285,7 +285,7 @@ készüléken, az a [Hibaelhárítás](docs/TROUBLESHOOTING.md) részben van.
 | **Beállítás** | Dock-sorrend, rejtett alkalmazások, Live TV alkalmazás, soronként 4-7 csempe, csökkentett mozgás. Mindez a [`config.xml`](launcher/app/src/main/res/values/config.xml) fájlban |
 | **Beállítások a tévén** | Tartsd lenyomva az OK-t a Beállításokon a launcher beállításaihoz. Az opcionális `launcher_settings_button` beállítással egy sima kattintás közvetlenül megnyitja őket; a tévé beállításai a beállításoldalon és a saját alkalmazáscsempéjükön maradnak. |
 | **Témák** | Háttér, háttérkép és elrendezés egy Wi-Fi-n feltöltött `config.json` fájlból, újrafordítás nélkül. Harminchét érkezik a [`themes/`](themes/) mappában, a beépített `default/` témával együtt |
-| **36 nyelv** | Követi a tévé nyelvét, héberhez teljesen tükrözött, jobbról balra haladó elrendezéssel |
+| **37 nyelv** | Követi a tévé nyelvét, héberhez teljesen tükrözött, jobbról balra haladó elrendezéssel |
 | **Alkalmazáskönyvtár** | Opcionális: böngészd az összes telepített alkalmazást, és adj hozzá vagy távolíts el Home-parancsikonokat. Lásd [az alkalmazáskönyvtár útmutatóját](docs/app-library.md) |
 | **Csempe menü** | Alapból be van kapcsolva (`tile_menu`): tartsd lenyomva az OK-t egy csempén a Hozzáadás a dockhoz (a `dock_row` beállítással), az Áthelyezés és az Alkalmazásinfó opciókhoz, valamint az Eltávolítás a Home-ról opcióhoz, ha az alkalmazáskönyvtár be van kapcsolva. Kikapcsolva az OK lenyomva tartása az Alkalmazásinfót nyitja meg |
 | **Modulkártyák** | Bármelyik tévés alkalmazás felkínálhatja a saját csempéjét; mindegyiket egyszer jóváhagyod. Lásd a [`docs/modules.md`](docs/modules.md) fájlt |

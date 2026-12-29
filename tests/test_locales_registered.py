@@ -55,6 +55,7 @@ NAMES = {
     "it": "Italian",
     "iw": "Hebrew",
     "ja": "Japanese",
+    "ka": "Georgian",
     "ko": "Korean",
     "nb": "Norwegian Bokm\u00e5l",
     "nl": "Dutch",

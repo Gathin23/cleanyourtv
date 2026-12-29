@@ -236,6 +236,6 @@ final class GameDay {
         } catch (IllegalArgumentException badPattern) {
             f = DateTimeFormatter.ofPattern("EEE d MMM '·' " + time, locale);
         }
-        return f.withZone(zone).format(Instant.ofEpochMilli(startMs)).toUpperCase(locale);
+        return LauncherLocale.upper(f.withZone(zone).format(Instant.ofEpochMilli(startMs)), locale);
     }
 }

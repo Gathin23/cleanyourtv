@@ -73,7 +73,7 @@
                     android:textSize="12sp"
                     android:fontFamily="@string/font_medium"
                     android:letterSpacing="0.22"
-                    android:textAllCaps="true" />
+                    android:textAllCaps="@bool/text_all_caps" />
 
                 <!-- game_day: when the game starts, under its top line; the bar grows to cover both. -->
                 <TextView
@@ -216,7 +216,7 @@
                     android:textSize="12sp"
                     android:fontFamily="@string/font_medium"
                     android:letterSpacing="0.22"
-                    android:textAllCaps="true" />
+                    android:textAllCaps="@bool/text_all_caps" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -250,7 +250,7 @@
                         android:textSize="15sp"
                         android:fontFamily="@string/font_medium"
                         android:letterSpacing="0.08"
-                        android:textAllCaps="true" />
+                        android:textAllCaps="@bool/text_all_caps" />
 
                     <View
                         android:id="@+id/clockDivider"
@@ -300,7 +300,7 @@
                             android:textSize="14sp"
                             android:fontFamily="@string/font_regular"
                             android:letterSpacing="0.14"
-                            android:textAllCaps="true" />
+                            android:textAllCaps="@bool/text_all_caps" />
 
                         <!-- Lunar date ("Lunar 13/9 · Year of the Horse"), shown when lunar_date is on. -->
                         <TextView
@@ -315,7 +315,7 @@
                             android:textSize="14sp"
                             android:fontFamily="@string/font_regular"
                             android:letterSpacing="0.14"
-                            android:textAllCaps="true"
+                            android:textAllCaps="@bool/text_all_caps"
                             android:visibility="gone" />
                     </LinearLayout>
                 </LinearLayout>
