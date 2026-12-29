@@ -69,7 +69,9 @@ with open(os.environ["FAKE_LOG"], "a") as log:
         log.write("call " + arguments + "\\n")
     log.write("env " + os.environ.get("LAUNCHER_PACKAGE", "<unset>") + "\\n")
 if "query-activities" in arguments:
+    sys.stderr.write(os.environ.get("FAKE_CLAIMS_STDERR", ""))
     sys.stdout.write(os.environ.get("FAKE_CLAIMS", ""))
+    sys.exit(int(os.environ.get("FAKE_CLAIMS_STATUS", "0")))
 sys.exit(0)
 '''
 
@@ -148,6 +150,21 @@ class ShellSideTest(unittest.TestCase):
         # is not the place to discover that, and the default id is still what the script sends.
         result = self.run_theme(str(self.theme), FAKE_CLAIMS="")
         self.assert_names(result, DEFAULT)
+
+    def test_a_failing_claim_query_keeps_the_default(self):
+        # A query that exits non-zero (even with stdout or stderr) keeps the default id without leaking stderr.
+        result = self.run_theme(str(self.theme), FAKE_CLAIMS=OURS + "\n",
+                                FAKE_CLAIMS_STDERR="cmd: Can't find service: package\n",
+                                FAKE_CLAIMS_STATUS="1")
+        self.assert_names(result, DEFAULT)
+        self.assertEqual("", result.stderr)
+
+    def test_stderr_on_a_successful_claim_query_still_uses_the_reported_id(self):
+        result = self.run_theme(str(self.theme), FAKE_CLAIMS=OURS + "\n",
+                                FAKE_CLAIMS_STDERR="warning: chmod failed\n",
+                                FAKE_CLAIMS_STATUS="0")
+        self.assert_names(result, RENAMED)
+        self.assertEqual("", result.stderr)
 
     def test_launcher_package_names_the_id_without_asking(self):
         # The hand-named id for a set that cannot answer: it is used as typed, and no query is spent on it.
@@ -302,6 +319,86 @@ class PowerShellSessionTest(unittest.TestCase):
         self.assertEqual([], bare, "a bare theme_restart.py call would leave the variable set")
         self.assertEqual(2, len(re.findall(r"^\s*Restart-Home\s*$", self.text, re.M)),
                          "the reset and the push both restart Home")
+
+
+PS_REDIRECT = re.compile(r"\*>\s*\S|(?:^|[^0-9])2>\s*[&$]|&>\s*[12]")
+PS_QUOTED = re.compile(r'"(?:`.|[^"])*"|\'(?:\'\'|[^\'])*\'')
+PS_STOP = "$ErrorActionPreference = 'Stop'"
+PS_CONTINUE = "$ErrorActionPreference = 'Continue'"
+
+
+def powershell_redirects(text):
+    """[(line number, line)] for PowerShell-level stream redirects, ignoring comments and string literals."""
+    found = []
+    for number, line in enumerate(text.splitlines(), start=1):
+        stripped = line.strip()
+        if not stripped or stripped.startswith("#"):
+            continue
+        code = PS_QUOTED.sub("", stripped)
+        if PS_REDIRECT.search(code):
+            found.append((number, stripped))
+    return found
+
+
+class PowerShellClaimQueryTest(unittest.TestCase):
+    """Set-Launcher asks tv.py for HOME claimants under 'Continue', not 'Stop'.
+
+    In Windows PowerShell 5.1, redirecting a native command's stderr (`2>$null`) while
+    `$ErrorActionPreference = 'Stop'` turns any stderr line into a terminating NativeCommandError,
+    stopping a push or `-Reset` before it can fall back to the default launcher id. CI runs no
+    Windows PowerShell 5.1, so the script shape is pinned here (as in test_docker_build_first_run.py).
+    """
+
+    def setUp(self):
+        self.text = SCRIPT.read_text(encoding="utf-8")
+        self.body_lines = [
+            line.strip() for line in function_body(self.text, "Set-Launcher").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+
+    def test_the_only_powershell_redirect_is_the_claim_query(self):
+        redirects = powershell_redirects(self.text)
+        self.assertEqual(1, len(redirects),
+                         f"expected only Set-Launcher's claim query to redirect stderr in PowerShell: {redirects}")
+        self.assertIn("& $py -I tv.py $claimQuery 2>$null", redirects[0][1])
+        self.assertIn(redirects[0][1], self.body_lines)
+
+    def test_the_claim_query_runs_under_continue_and_restores_stop(self):
+        query = next(i for i, line in enumerate(self.body_lines) if "$claimQuery" in line and "2>$null" in line)
+        before = [line for line in self.body_lines[:query] if line.startswith("$ErrorActionPreference")]
+        self.assertTrue(before and before[-1] == PS_CONTINUE,
+                        "Set-Launcher must lower $ErrorActionPreference to 'Continue' before redirecting tv.py stderr")
+        self.assertTrue(any(re.search(r"\btry\b", line) for line in self.body_lines[:query]),
+                        "Set-Launcher must guard the claim query in try/finally so 'Stop' is always restored")
+        status = next((i for i in range(query + 1, len(self.body_lines)) if "$LASTEXITCODE" in self.body_lines[i]),
+                      None)
+        restore = next((i for i in range(query + 1, len(self.body_lines)) if self.body_lines[i] == PS_STOP), None)
+        self.assertIsNotNone(status, "Set-Launcher must read $LASTEXITCODE after the claim query")
+        self.assertIsNotNone(restore, "Set-Launcher must restore $ErrorActionPreference to 'Stop'")
+        self.assertLess(status, restore, "$LASTEXITCODE must be captured before restoring 'Stop'")
+        body = "\n".join(self.body_lines)
+        self.assertRegex(
+            body,
+            r"\bfinally\s*\{\s*\$ErrorActionPreference\s*=\s*'Stop'\s*\}",
+            "Set-Launcher must restore 'Stop' inside a finally block",
+        )
+        switches = [
+            line.strip() for line in self.text.splitlines()
+            if line.strip().startswith("$ErrorActionPreference")
+        ]
+        self.assertEqual([PS_STOP, PS_CONTINUE, PS_STOP], switches,
+                         "theme.ps1 should set 'Stop', lower to 'Continue' for the claim query, and restore 'Stop'")
+
+    def test_failed_claim_query_output_is_not_parsed(self):
+        body = "\n".join(self.body_lines)
+        match = re.search(r"(\$[A-Za-z_]\w*)\s*=\s*\(?\s*\$LASTEXITCODE\s*-eq\s*0\s*\)?", body)
+        self.assertIsNotNone(match, "Set-Launcher must record whether tv.py exited 0")
+        ok_var = match.group(1)
+        self.assertRegex(
+            body,
+            rf"if\s*\(\s*{re.escape(ok_var)}\s*\)\s*\{{\s*foreach\s*\(\$line in ",
+            "claim-parsing loop must be gated on a zero exit code",
+        )
 
 
 if __name__ == "__main__":

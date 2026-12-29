@@ -144,12 +144,24 @@ function Set-Launcher {
     $chosen = $env:LAUNCHER_PACKAGE
     if (-not $chosen) {
         # A read that fails is not a reason to stop here: the default id is what the other builds of the
-        # launcher use, and the push itself reports a TV that does not answer.
-        foreach ($line in @(& $py -I tv.py $claimQuery 2>$null)) {
-            $text = "$line".Trim()
-            if ($text.EndsWith("/$launcherActivity")) {
-                $candidate = $text.Substring(0, $text.Length - $launcherActivity.Length - 1)
-                if ($candidate -match '^[A-Za-z0-9_.]+$') { $chosen = $candidate; break }
+        # launcher use, and the push itself reports a TV that does not answer. Windows PowerShell 5.1 turns
+        # redirected stderr into an error record that 'Stop' throws, so lower the preference around the call.
+        $claims = @()
+        $claimsOk = $false
+        $ErrorActionPreference = 'Continue'
+        try {
+            $claims = @(& $py -I tv.py $claimQuery 2>$null)
+            $claimsOk = $LASTEXITCODE -eq 0
+        } finally {
+            $ErrorActionPreference = 'Stop'
+        }
+        if ($claimsOk) {
+            foreach ($line in $claims) {
+                $text = "$line".Trim()
+                if ($text.EndsWith("/$launcherActivity")) {
+                    $candidate = $text.Substring(0, $text.Length - $launcherActivity.Length - 1)
+                    if ($candidate -match '^[A-Za-z0-9_.]+$') { $chosen = $candidate; break }
+                }
             }
         }
     }
