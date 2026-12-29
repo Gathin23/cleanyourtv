@@ -59,6 +59,7 @@ public class HomeKeyService extends AccessibilityService {
     private int[] settingsScancodes = new int[0];
     private int[] settingsKeycodes = new int[0];
     private boolean settingsPanel;
+    private boolean settingsSoundBluetooth;
     private boolean settingsClearTask;
     /** consume_volume_keys: Volume Up/Down go to VolumeKeys instead of on to the firmware. */
     private boolean consumeVolumeKeys;
@@ -206,6 +207,7 @@ public class HomeKeyService extends AccessibilityService {
         if (repairRecord) ServiceRepair.connected(this, getClass());
         settingsKeycodes = config.settingsKeycodes;
         settingsPanel = config.settingsKeyPanel;
+        settingsSoundBluetooth = config.settingsSoundBluetooth;
         settingsClearTask = config.settingsKeyClearTask;
         consumeVolumeKeys = config.consumeVolumeKeys;
         appKeys = RemoteKeys.parseAppKeys(config.appKeys);
@@ -314,6 +316,7 @@ public class HomeKeyService extends AccessibilityService {
             boolean held = hold != null && event.getEventTime() - event.getDownTime() >= RemoteKeys.HOLD_MS;
             if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled() && !held) {
                 Intent open = settingsPanel ? new Intent(this, QuickSettingsActivity.class)
+                        .putExtra(QuickSettingsActivity.SOUND_BLUETOOTH, settingsSoundBluetooth)
                         : SystemSettings.intent(this, Settings.ACTION_SETTINGS);
                 // settings_key_clear_task: on MediaTek boards KEYCODE_SETTINGS is also a global key that opens Display &
                 // Sound in the Settings task before this helper sees it; cleared, Back from Settings goes Home, not there.

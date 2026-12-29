@@ -68,10 +68,8 @@
     <string name="follow_theme">থিম অনুসরণ করুন (টিভিতে করা পছন্দ মুছে দিন)</string>
     <string name="follow_theme_hint">বর্তমান থিম বা বিল্ট-ইন লেআউট ও মোশন সেটিংস ব্যবহার করে। থিম পাঠালে বা রিসেট করলেও টিভিতে করা আপনার পছন্দ মুছে যায়।</string>
     <string name="tv_settings">টিভির সিস্টেম সেটিংস</string>
-    <string name="quick_picture">ডিসপ্লে</string>
+    <string name="quick_labels">ডিসপ্লে\nশব্দ\nব্লুটুথ\nঅ্যাপ\nআবার চালু করুন</string>
     <string name="quick_network">নেটওয়ার্ক</string>
-    <string name="quick_apps">অ্যাপ</string>
-    <string name="quick_apps_hint">আবার চালু করুন</string>
     <string name="on">চালু</string>
     <string name="off">বন্ধ</string>
     <string name="enable">চালু করুন</string>

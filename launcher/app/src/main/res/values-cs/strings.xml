@@ -76,10 +76,8 @@
     <string name="stats_storage">Volné místo %1$s</string>
     <string name="storage_gb_whole">%1$.0f GB</string>
     <string name="storage_gb_decimal">%1$.1f GB</string>
-    <string name="quick_picture">Obraz</string>
+    <string name="quick_labels">Obraz\nZvuk\nBluetooth\nAplikace\nZnovu zapnout</string>
     <string name="quick_network">Síť</string>
-    <string name="quick_apps">Aplikace</string>
-    <string name="quick_apps_hint">Znovu zapnout</string>
     <string name="dock_edit">Upravit dok</string>
     <string name="power_menu">Restartovat…</string>
     <string name="dock_edit_hint">Vyberte místo v doku, které chcete změnit, a stiskněte OK. Tlačítkem Zpět skončíte.</string>

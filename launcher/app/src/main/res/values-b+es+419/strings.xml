@@ -69,10 +69,8 @@
     <string name="follow_theme">Usar el tema (restablecer configuración)</string>
     <string name="follow_theme_hint">Usa el diseño y los efectos del tema actual o los valores predeterminados. Aplicar o restablecer un tema también borra esta configuración.</string>
     <string name="tv_settings">Configuración del televisor</string>
-    <string name="quick_picture">Imagen</string>
+    <string name="quick_labels">Imagen\nSonido\nBluetooth\nAplicaciones\nReactivar</string>
     <string name="quick_network">Red</string>
-    <string name="quick_apps">Aplicaciones</string>
-    <string name="quick_apps_hint">Reactivar</string>
     <string name="on">Activado</string>
     <string name="off">Desactivado</string>
     <string name="enable">Activar</string>

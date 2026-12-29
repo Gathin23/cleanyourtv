@@ -41,10 +41,8 @@
     <string name="follow_theme">Noudata teemaa (nollaa televisiossa tehdyt valinnat)</string>
     <string name="follow_theme_hint">Käyttää nykyisen teeman tai sisäänrakennettuja asettelu- ja liikeasetuksia. Teeman lähettäminen tai nollaaminen poistaa myös televisiossa tehdyt valinnat.</string>
     <string name="tv_settings">Television järjestelmäasetukset</string>
-    <string name="quick_picture">Näyttö</string>
+    <string name="quick_labels">Näyttö\nÄäni\nBluetooth\nSovellukset\nOta uudelleen käyttöön</string>
     <string name="quick_network">Verkko</string>
-    <string name="quick_apps">Sovellukset</string>
-    <string name="quick_apps_hint">Ota uudelleen käyttöön</string>
     <string name="on">Päällä</string>
     <string name="off">Pois</string>
     <string name="enable">Ota käyttöön</string>

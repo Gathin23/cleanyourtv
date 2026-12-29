@@ -50,10 +50,8 @@
     <string name="follow_theme">Siguir el tema (reestablecer axustes)</string>
     <string name="follow_theme_hint">Usa\'l diseñu y los efeutos del tema actual o los valores integraos. Aplicar o reestablecer un tema tamién desanicia estos axustes.</string>
     <string name="tv_settings">Axustes del televisor</string>
-    <string name="quick_picture">Imaxe</string>
+    <string name="quick_labels">Imaxe\nSoníu\nBluetooth\nAplicaciones\nReactivar</string>
     <string name="quick_network">Rede</string>
-    <string name="quick_apps">Aplicaciones</string>
-    <string name="quick_apps_hint">Reactivar</string>
     <string name="on">Sí</string>
     <string name="off">Non</string>
     <string name="enable">Activar</string>

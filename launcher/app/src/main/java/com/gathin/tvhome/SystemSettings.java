@@ -36,6 +36,26 @@ final class SystemSettings {
         }
     }
 
+    /** Prefer the dedicated TV page. Never substitute the top-level Settings screen for a shortcut. */
+    static Intent shortcut(Context context, String... actions) {
+        PackageManager pm = context.getPackageManager();
+        for (String action : actions) {
+            Intent intent = new Intent(action);
+            ResolveInfo match = pm.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY | PackageManager.MATCH_SYSTEM_ONLY);
+            if (match == null) continue;
+            ActivityInfo info = match.activityInfo;
+            if (info != null && usableShortcut(info.name, info.exported, info.permission == null
+                    || context.checkSelfPermission(info.permission) == PackageManager.PERMISSION_GRANTED)) {
+                return intent.setClassName(info.packageName, info.name);
+            }
+        }
+        return null;
+    }
+
+    static boolean usableShortcut(String name, boolean exported, boolean allowed) {
+        return exported && allowed && !name.contains("CTSDummy") && !name.equals("com.android.internal.app.ResolverActivity");
+    }
+
     private static final ComponentName AOSP_TV_SETTINGS =
             new ComponentName("com.android.tv.settings", "com.android.tv.settings.MainSettings");
 

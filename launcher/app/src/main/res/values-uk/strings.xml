@@ -68,10 +68,8 @@
     <string name="follow_theme">Скинути мої зміни (повернути налаштування теми)</string>
     <string name="follow_theme_hint">Повертає кількість застосунків у рядку, рядки під доком, анімації, розширені ефекти та шпалери до значень із поточної теми. Установка нової теми також скидає ці налаштування.</string>
     <string name="tv_settings">Системні налаштування ТБ</string>
-    <string name="quick_picture">Зображення</string>
+    <string name="quick_labels">Зображення\nЗвук\nBluetooth\nЗастосунки\nУвімкнути знову</string>
     <string name="quick_network">Мережа</string>
-    <string name="quick_apps">Застосунки</string>
-    <string name="quick_apps_hint">Увімкнути знову</string>
     <string name="on">Увімк.</string>
     <string name="off">Вимк.</string>
     <string name="enable">Увімкнути</string>

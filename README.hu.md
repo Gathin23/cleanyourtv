@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="568 tévémodell · 156 márka · 36 nyelv · 609 KB-os launcher. Megjelent a Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris oldalain és további 606 helyen: 622 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
+  <a href="docs/PRESS.md"><img src="docs/card.jpg" alt="568 tévémodell · 156 márka · 36 nyelv · 628 KB-os launcher. Megjelent a Bloomberg, TechCrunch, TechRadar, Tom's Guide, Mashable, Android Authority, XDA, FlatpanelsHD, It's FOSS, Phandroid, GIGAZINE, Xataka, WinFuture, Frandroid, Macitynet, Techaeris oldalain és további 606 helyen: 622 cikk 59 országból. Előtte: gyári Google TV kezdőképernyő szponzorált reklámmal. Utána: a Clean Your TV launcher. A hét 1. számú felkapott repója, 2026. okt. 19-25., a trendshift.io szerint." width="800"></a>
 </p>
 
 ## Kezdd itt
@@ -211,7 +211,7 @@ tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpap
 | [`tools/flamechart.py`](tools/flamechart.py) | Előtte/utána lángdiagramot rajzol ezekből a nyomkövetésekből, egy pull requesthez: szálanként egy sáv közös időskálán, a változás által célzott munka magentával és az összegével. Opcionális, mint a nyomkövető eszközök. [Útmutató](tools/flamechart.md). |
 | [`tools/screendiff.py`](tools/screendiff.py) | Pixelenként összehasonlít egy előtte és egy utána képernyőképet, kihagyva az órát vagy bármit, amit maszkolsz, és kiírja a párost a Wi-Fi-neved elmosásával. Opcionális, mint a nyomkövető eszközök. [Útmutató](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Beírja az idei F1-naptárt egy témába a versenyhétvégi módhoz, az ingyenes Jolpica API-ból. |
-| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Lefordít egy zsugorított kiadást (körülbelül 609 KB), telepíti, átállítja a Home-ot, és visszaáll, ha a Home nem erre érkezik meg. |
+| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Lefordít egy zsugorított kiadást (körülbelül 628 KB), telepíti, átállítja a Home-ot, és visszaáll, ha a Home nem erre érkezik meg. |
 
 A szkriptek soha nem hagyják a tévét Home-alkalmazás nélkül: csak olyan gyári launchert tiltanak le, amelyet felismernek,
 és egy listában kihagyják a Home-alkalmazást, amíg egy másik launcher nem válaszol a HOME-ra. A saját listáid a
@@ -275,7 +275,7 @@ debloat-listát készít belőlük. Amit az audit nem tud, az a szándék bizony
 
 ## A launcher
 
-Egy kicsi, natív kezdőképernyő Android TV-re: **körülbelül 609 KB**, sima Java, 1 GB RAM-os tévékre készült.
+Egy kicsi, natív kezdőképernyő Android TV-re: **körülbelül 628 KB**, sima Java, 1 GB RAM-os tévékre készült.
 Nincs elmosás, nincs videó, nincs hálózati jogosultság, nincsenek háttérszolgáltatások. A **tévének** Android 8.0 (API 26)
 vagy újabb kell, a [`launcher/app/build.gradle`](launcher/app/build.gradle) fájlban lévő `minSdk`; hogy mi marad egy régebbi
 készüléken, az a [Hibaelhárítás](docs/TROUBLESHOOTING.md) részben van.

@@ -256,6 +256,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     /** config settings_key_keycodes / settings_key_panel, so the Settings button works on Home without HomeKeyService. */
     private int[] settingsKeycodes = new int[0];
     private boolean settingsKeyPanel;
+    private boolean settingsSoundBluetooth;
     private boolean settingsKeyClearTask;
     /** Calmer motion for weak GPUs (config.xml, reduced_motion): stiff spring, short fades, no replay. */
     private boolean reducedMotion;
@@ -497,6 +498,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         applyViewInputsHandler(cfg.handleViewInputs);
         settingsKeycodes = cfg.settingsKeycodes;
         settingsKeyPanel = cfg.settingsKeyPanel;
+        settingsSoundBluetooth = cfg.settingsSoundBluetooth;
         settingsKeyClearTask = cfg.settingsKeyClearTask;
         HomeKeyService.powerMenuViaSettings = cfg.powerMenuViaSettings;
         COLUMNS = cfg.columns;
@@ -874,7 +876,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (launcherSettingsButton) startActivityForResult(
                     new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
             // settings_button_panel: the on-screen button opens the same quick panel as settings_key_panel's keys.
-            else if (buttonPanel) open(new Intent(this, QuickSettingsActivity.class));
+            else if (buttonPanel) open(new Intent(this, QuickSettingsActivity.class)
+                        .putExtra(QuickSettingsActivity.SOUND_BLUETOOTH, settingsSoundBluetooth));
             else open(systemIntent(Settings.ACTION_SETTINGS));
         });
         btnReorder = findViewById(R.id.btnReorder);
@@ -1484,6 +1487,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getKeyCode() != code) continue;
             if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
                 Intent settings = settingsKeyPanel ? new Intent(this, QuickSettingsActivity.class)
+                        .putExtra(QuickSettingsActivity.SOUND_BLUETOOTH, settingsSoundBluetooth)
                         : systemIntent(Settings.ACTION_SETTINGS);
                 // settings_key_clear_task, as in HomeKeyService: Back from Settings goes Home, not to a vendor page.
                 if (settingsKeyClearTask && !settingsKeyPanel) settings.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK);

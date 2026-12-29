@@ -40,6 +40,18 @@
             <action android:name="android.settings.DISPLAY_SETTINGS" />
         </intent>
         <intent>
+            <action android:name="com.android.tv.action.VIEW_SOUND_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.SOUND_SETTINGS" />
+        </intent>
+        <intent>
+            <action android:name="com.android.tv.settings.CONNECTED_DEVICES" />
+        </intent>
+        <intent>
+            <action android:name="android.settings.BLUETOOTH_SETTINGS" />
+        </intent>
+        <intent>
             <action android:name="android.settings.MANAGE_APPLICATIONS_SETTINGS" />
         </intent>
         <!-- The tile menu and the app library offer App info only where this resolves (SystemSettings.appInfo). -->

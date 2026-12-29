@@ -68,10 +68,8 @@
     <string name="follow_theme">Uporabi nastavitve teme (ponastavi izbire)</string>
     <string name="follow_theme_hint">Uporabi postavitev in animacije trenutne teme oziroma privzete nastavitve. Uveljavitev ali ponastavitev teme ponastavi tudi vaše ročno izbrane nastavitve zaganjalnika.</string>
     <string name="tv_settings">Sistemske nastavitve televizorja</string>
-    <string name="quick_picture">Zaslon</string>
+    <string name="quick_labels">Zaslon\nZvok\nBluetooth\nAplikacije\nZnova omogoči</string>
     <string name="quick_network">Omrežje</string>
-    <string name="quick_apps">Aplikacije</string>
-    <string name="quick_apps_hint">Znova omogoči</string>
     <string name="on">Vklopljeno</string>
     <string name="off">Izklopljeno</string>
     <string name="enable">Omogoči</string>

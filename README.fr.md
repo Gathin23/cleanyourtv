@@ -207,7 +207,7 @@ tools/venv/bin/python -I tools/wallpaper_prep.py ~/Pictures/trip mytheme/wallpap
 | [`tools/flamechart.py`](tools/flamechart.py) | Dessine un flame chart avant/après à partir de ces traces, pour une pull request : une ligne par thread sur une échelle de temps commune, le travail visé par un changement en magenta avec son total. Facultatif, comme les outils de trace. [Guide](tools/flamechart.md). |
 | [`tools/screendiff.py`](tools/screendiff.py) | Compare pixel par pixel une capture avant et une capture après, en ignorant l'horloge ou tout ce que vous masquez, et écrit la paire avec le nom de votre Wi-Fi flouté. Facultatif, comme les outils de trace. [Guide](tools/screendiff.md). |
 | [`tools/race_calendar.py`](tools/race_calendar.py) | Écrit le calendrier F1 de la saison dans un thème pour le mode week-end de course, à partir de l'API gratuite Jolpica. |
-| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compile une version release allégée (environ 609 Ko), l'installe, bascule l'accueil, et revient en arrière si l'accueil ne pointe pas dessus. |
+| [`launcher/build-and-install.sh`](launcher/build-and-install.sh) | Compile une version release allégée (environ 628 Ko), l'installe, bascule l'accueil, et revient en arrière si l'accueil ne pointe pas dessus. |
 
 Les scripts ne laissent jamais le téléviseur sans application d'accueil : ils ne désactivent qu'un launcher
 d'origine qu'ils reconnaissent, et ignorent l'application d'accueil présente dans une liste tant qu'un autre
@@ -274,7 +274,7 @@ explique pourquoi.
 
 ## Le launcher
 
-Un petit écran d'accueil natif pour Android TV : **environ 609 Ko**, en Java simple, conçu pour des téléviseurs
+Un petit écran d'accueil natif pour Android TV : **environ 628 Ko**, en Java simple, conçu pour des téléviseurs
 avec 1 Go de RAM. Pas de flou, pas de vidéo, pas de permission réseau, pas de services en arrière-plan. Le
 **téléviseur** doit être sous Android 8.0 (API 26) ou plus récent, le `minSdk` de
 [`launcher/app/build.gradle`](launcher/app/build.gradle) ; ce qui reste possible sur un modèle plus ancien est

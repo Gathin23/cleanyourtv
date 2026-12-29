@@ -76,10 +76,8 @@
     <string name="follow_theme">Użyj motywu (zresetuj wybór)</string>
     <string name="follow_theme_hint">Używa układu i animacji bieżącego motywu lub ustawień wbudowanych. Wgranie lub zresetowanie motywu także usuwa wybór na telewizorze.</string>
     <string name="tv_settings">Ustawienia systemowe TV</string>
-    <string name="quick_picture">Obraz</string>
+    <string name="quick_labels">Obraz\nDźwięk\nBluetooth\nAplikacje\nWłącz ponownie</string>
     <string name="quick_network">Sieć</string>
-    <string name="quick_apps">Aplikacje</string>
-    <string name="quick_apps_hint">Włącz ponownie</string>
     <string name="on">Wł.</string>
     <string name="off">Wył.</string>
     <string name="enable">Włącz</string>

@@ -86,10 +86,8 @@
     <string name="card_state_new">חדש</string>
     <string name="card_state_new_key">מפתח חדש</string>
     <string name="card_state_new_label">שם חדש</string>
-    <string name="quick_picture">תצוגה</string>
+    <string name="quick_labels">תצוגה\nצליל\nBluetooth\nאפליקציות\nהפעלת אפליקציות שהושבתו</string>
     <string name="quick_network">רשת</string>
-    <string name="quick_apps">אפליקציות</string>
-    <string name="quick_apps_hint">הפעלת אפליקציות שהושבתו</string>
     <string name="dock_edit">עריכת שורת המועדפים</string>
     <string name="power_menu">הפעלה מחדש…</string>
     <string name="dock_edit_hint">בחרו מקום בשורת המועדפים ולחצו אישור. חזרה לסיום.</string>

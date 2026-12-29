@@ -49,10 +49,8 @@
     <string name="follow_theme">Thema volgen (keuzes op de tv wissen)</string>
     <string name="follow_theme_hint">Gebruikt de indeling en beweging van het huidige thema of de ingebouwde instellingen. Een thema pushen of resetten wist ook je keuzes op de tv.</string>
     <string name="tv_settings">Systeeminstellingen van de tv</string>
-    <string name="quick_picture">Beeld</string>
+    <string name="quick_labels">Beeld\nGeluid\nBluetooth\nApps\nWeer inschakelen</string>
     <string name="quick_network">Netwerk</string>
-    <string name="quick_apps">Apps</string>
-    <string name="quick_apps_hint">Weer inschakelen</string>
     <string name="on">Aan</string>
     <string name="off">Uit</string>
     <string name="enable">Inschakelen</string>

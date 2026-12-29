@@ -194,6 +194,9 @@
          Settings (hold OK on it still opens the launcher menu). Off by default; independent of settings_key_panel,
          which covers the remote's keys only. Also "settings_button_panel" in a theme's config.json. -->
     <bool name="settings_button_panel">false</bool>
+    <!-- Add Sound and Bluetooth to the quick settings panel where supported. Off by default.
+         A theme can set "settings_sound_bluetooth": true. This does not remap any keys. -->
+    <bool name="settings_sound_bluetooth">false</bool>
     <!-- true: those Settings buttons clear the TV Settings task before opening Settings (with settings_key_panel off).
          On some MediaTek boards KEYCODE_SETTINGS is also a global key: com.mediatek.tv.service opens Display & Sound in
          the same task before the helper sees the press, so Settings stacked on it and Back landed there (Skyworth
