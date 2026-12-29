@@ -1526,7 +1526,13 @@ def cmd_show(name):
             instruction = f"TV_HOST=<tv ip> tools/theme.sh themes/{item['id']}"
     else:
         label = "set"
-        instruction = f"TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py set {item['id']} <value> --theme <your theme folder>"
+        if declared_kind(item) == "config-only":
+            # set refuses this key with "only read from config.xml", so the command show printed for it could
+            # never run: name the file the value belongs in, as docs/switches.md tells the reader to.
+            instruction = ("write the value into launcher/app/src/main/res/values/config.xml before the build; "
+                           "a theme cannot set it")
+        else:
+            instruction = f"TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py set {item['id']} <value> --theme <your theme folder>"
     print(f"{label:>12}: {platform_usage(instruction)}")
     return 0
 
