@@ -430,11 +430,11 @@ public class GlanceService extends Service {
             card.setConfig(c);
             card.hide();
         }
-        long snoozed = controller == null ? 0 : controller.snoozedUntil();
+        CardController old = controller;
         KeyService.reloadKeys(this);
         controller = new CardController(card, new ReviewFilter(c), c.cameras, c.dismissSeconds,
                 c.dismissOnStationary, SystemClock::elapsedRealtime);
-        if (snoozed > 0) controller.snooze((int) Math.max(1, (snoozed - SystemClock.elapsedRealtime()) / 60_000));
+        if (old != null) controller.carryOver(old);
         String test = pendingTest;
         pendingTest = null;
         if (test != null) controller.showTest(test.isEmpty() ? firstCamera() : test);

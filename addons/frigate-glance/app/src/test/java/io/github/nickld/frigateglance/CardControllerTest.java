@@ -402,4 +402,63 @@ public class CardControllerTest {
                 + "\"data\":{\"objects\":[\"person-verified\"],\"sub_labels\":[\"Alex\"],\"zones\":[]}}}"));
         assertEquals("Person · Alex", view.lastModel.detail);
     }
+
+    @Test
+    public void detectionThatBecomesAnAlertReplacesTheShownCard() {
+        c.onReview(rev("new", "r1", "porch", "alert"));
+        c.onReview(rev("new", "r2", "driveway", "detection"));
+        c.onReview(rev("update", "r2", "driveway", "alert"));
+        assertEquals("show:r2", view.last());
+    }
+
+    @Test
+    public void wantedObjectAddedLaterReplacesTheShownCard() {
+        GlanceConfig config = GlanceConfig.parse(
+                "{\"mqtt\":\"mqtt://h:1883\",\"frigateUrl\":\"https://h:8971\",\"labels\":[\"person\"]}");
+        c = new CardController(view, new ReviewFilter(config), Map.of(), 8, true, () -> now);
+        c.onReview(rev("new", "r1", "porch", "alert"));
+        c.onReview(Review.parse(reviewJson("new", "r2", "driveway", "alert", "car")));
+        c.onReview(rev("update", "r2", "driveway", "alert"));
+        assertEquals("show:r2", view.last());
+    }
+
+    @Test
+    public void alertThatArrivedDuringSnoozeDoesNotReplaceALaterCard() {
+        c.snooze(60);
+        c.onReview(rev("new", "r1", "porch", "alert"));
+        now += 60 * 60_000L;
+        c.onReview(rev("new", "r2", "driveway", "alert"));
+        c.onReview(rev("update", "r1", "porch", "alert"));
+        assertEquals("show:r2", view.last());
+    }
+
+    @Test
+    public void eventMessagesKeepTheCardPastTheHardLimit() {
+        c.onReview(revWithDetection("r1", "ev1"));
+        for (int i = 0; i < 4; i++) {
+            now += 50_000;
+            c.onDetection(event("update", "ev1", false));
+            c.tick();
+        }
+        assertTrue(c.isShowing());
+        now += 120_001;
+        c.tick();
+        assertFalse(c.isShowing());
+    }
+
+    @Test
+    public void newSettingsKeepDismissedReviewsAndTheSnooze() {
+        c.onReview(rev("new", "r1", "porch", "alert"));
+        c.dismiss();
+        c.snooze(60);
+        long until = c.snoozedUntil();
+        now += 30_500;
+        GlanceConfig config = GlanceConfig.parse("{\"mqtt\":\"mqtt://h:1883\",\"frigateUrl\":\"https://h:8971\"}");
+        CardController next = new CardController(view, new ReviewFilter(config), Map.of(), 8, true, () -> now);
+        next.carryOver(c);
+        assertEquals(until, next.snoozedUntil());
+        next.resume();
+        next.onReview(rev("update", "r1", "porch", "alert"));
+        assertFalse(next.isShowing());
+    }
 }

@@ -42,13 +42,9 @@ public final class CardController {
     private final Set<String> endedIds = new java.util.HashSet<>();
     private long snoozedUntil;
     /** Reviews that had a card which then left (dismissed, ended, replaced): their updates never reopen one. */
-    private final java.util.Set<String> closed = java.util.Collections.newSetFromMap(
-            new java.util.LinkedHashMap<String, Boolean>() {
-                @Override
-                protected boolean removeEldestEntry(Map.Entry<String, Boolean> e) {
-                    return size() > 64;
-                }
-            });
+    private final Set<String> closed = recentIds();
+    /** Reviews refused for severity, camera or objects: an update that passes may still replace a card. */
+    private final Set<String> refused = recentIds();
 
     public CardController(CardView view, ReviewFilter filter, Map<String, String> displayNames, int dismissSeconds,
             boolean dismissOnStationary, LongSupplier clock) {
@@ -60,14 +56,38 @@ public final class CardController {
         this.clock = clock;
     }
 
+    private static Set<String> recentIds() {
+        return java.util.Collections.newSetFromMap(new LinkedHashMap<String, Boolean>() {
+            @Override
+            protected boolean removeEldestEntry(Map.Entry<String, Boolean> e) {
+                return size() > 64;
+            }
+        });
+    }
+
+    /** Takes over from the controller built for the old settings: past reviews and the snooze. */
+    void carryOver(CardController old) {
+        closed.addAll(old.closed);
+        refused.addAll(old.refused);
+        snoozedUntil = old.snoozedUntil;
+    }
+
     public void onReview(Review r) {
         long now = clock.getAsLong();
         boolean isShown = shown != null && shown.id.equals(r.id);
         // An update opens a card too when nothing is up and this review never had one: the add-on connected
-        // mid-event (a reconnect, a reinstall, a Frigate debug replay already running).
-        boolean late = "update".equals(r.type) && !isShown && shown == null && !closed.contains(r.id);
+        // mid-event (a reconnect, a reinstall, a Frigate debug replay already running). A review the filter
+        // refused and now passes (a detection that became an alert) replaces the card that is up.
+        boolean late = "update".equals(r.type) && !isShown && (shown == null || refused.contains(r.id))
+                && !closed.contains(r.id);
         if ("new".equals(r.type) || late) {
-            if (!filter.shows(r, now, snoozedUntil)) return;
+            if (!filter.shows(r, now, snoozedUntil)) {
+                // One that only the snooze keeps away must not replace a card later.
+                if (filter.shows(r, now, 0)) refused.remove(r.id);
+                else refused.add(r.id);
+                return;
+            }
+            refused.remove(r.id);
             if (shown != null) closed.add(shown.id);
             shown = r;
             detections.clear();
@@ -130,7 +150,10 @@ public final class CardController {
         } else {
             detections.put(d.id, d);
         }
-        settle(clock.getAsLong());
+        long now = clock.getAsLong();
+        settle(now);
+        // Frigate can send no review update for minutes while one object stays active.
+        if (!ending && !d.ended && !(dismissOnStationary && d.stationary)) deadline = now + quietLimit(shown);
         view.update(model());
     }
 
