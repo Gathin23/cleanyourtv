@@ -67,10 +67,8 @@
     <string name="follow_theme">Ακολούθηση θέματος (επαναφορά επιλογών TV)</string>
     <string name="follow_theme_hint">Χρησιμοποιεί το τρέχον θέμα ή την ενσωματωμένη διάταξη και τις ρυθμίσεις κίνησης. Η εφαρμογή ή επαναφορά θέματος διαγράφει επίσης τις επιλογές που κάνατε στην TV.</string>
     <string name="tv_settings">Ρυθμίσεις TV</string>
-    <string name="quick_picture">Εικόνα</string>
+    <string name="quick_labels">Εικόνα\nΉχος\nBluetooth\nΕφαρμογές\nΕπανενεργοποίηση</string>
     <string name="quick_network">Δίκτυο</string>
-    <string name="quick_apps">Εφαρμογές</string>
-    <string name="quick_apps_hint">Επανενεργοποίηση</string>
     <string name="on">Ενεργό</string>
     <string name="off">Ανενεργό</string>
     <string name="enable">Ενεργοποίηση</string>

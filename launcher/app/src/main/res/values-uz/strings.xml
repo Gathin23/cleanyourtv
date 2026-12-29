@@ -49,10 +49,8 @@
     <string name="follow_theme">Mavzuga qaytish (TVdagi tanlovlarni bekor qilish)</string>
     <string name="follow_theme_hint">Joriy mavzu yoki standart joylashuv va harakat sozlamalaridan foydalanadi. Mavzuni yuborish yoki qayta tiklash ham TVdagi tanlovlaringizni tozalaydi.</string>
     <string name="tv_settings">TV tizim sozlamalari</string>
-    <string name="quick_picture">Ekran</string>
+    <string name="quick_labels">Ekran\nOvoz\nBluetooth\nIlovalar\nQayta yoqish</string>
     <string name="quick_network">Tarmoq</string>
-    <string name="quick_apps">Ilovalar</string>
-    <string name="quick_apps_hint">Qayta yoqish</string>
     <string name="on">Yoqilgan</string>
     <string name="off">Oʻchiq</string>
     <string name="enable">Yoqish</string>

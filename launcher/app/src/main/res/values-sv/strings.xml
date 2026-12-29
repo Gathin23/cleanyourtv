@@ -53,10 +53,8 @@
     <string name="follow_theme">Följ temat (återställ val på TV:n)</string>
     <string name="follow_theme_hint">Använder det aktuella temats inställningar för layout och rörelse, eller de inbyggda standardinställningarna. Om du skickar eller återställer ett tema rensas också valen du gjort på TV:n.</string>
     <string name="tv_settings">TV:ns systeminställningar</string>
-    <string name="quick_picture">Bild</string>
+    <string name="quick_labels">Bild\nLjud\nBluetooth\nAppar\nAktivera igen</string>
     <string name="quick_network">Nätverk</string>
-    <string name="quick_apps">Appar</string>
-    <string name="quick_apps_hint">Aktivera igen</string>
     <string name="on">På</string>
     <string name="off">Av</string>
     <string name="enable">Aktivera</string>

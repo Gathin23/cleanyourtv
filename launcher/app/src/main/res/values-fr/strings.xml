@@ -100,4 +100,5 @@
     <string name="clock_format_system">Système</string>
     <string name="clock_format_12">12 heures</string>
     <string name="clock_format_24">24 heures</string>
+    <string name="quick_labels">Display\nSon\nBluetooth\nApps\nRe-enable</string>
 </resources>

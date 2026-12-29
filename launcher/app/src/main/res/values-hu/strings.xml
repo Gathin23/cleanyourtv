@@ -57,10 +57,8 @@
     <string name="follow_theme">Téma visszaállítása (a TV-n megadott beállítások törlése)</string>
     <string name="follow_theme_hint">Az aktuális téma vagy a beépített elrendezés és mozgás alapbeállításait használja. Új téma feltöltése vagy visszaállítása is törli a TV-n megadott beállításokat.</string>
     <string name="tv_settings">TV beállítások menüje</string>
-    <string name="quick_picture">Kijelző</string>
+    <string name="quick_labels">Kijelző\nHang\nBluetooth\nAlkalmazások\nÚjra engedélyezés</string>
     <string name="quick_network">Hálózat</string>
-    <string name="quick_apps">Alkalmazások</string>
-    <string name="quick_apps_hint">Újra engedélyezés</string>
     <string name="on">Be</string>
     <string name="off">Ki</string>
     <string name="enable">Engedélyezés</string>

@@ -50,10 +50,8 @@
     <string name="advanced_effects_state">Avancerede effekter: %1$s</string>
     <string name="follow_theme">Følg tema (nulstil valg på TV)</string>
     <string name="tv_settings">TV-systemindstillinger</string>
-    <string name="quick_picture">Billede</string>
+    <string name="quick_labels">Billede\nLyd\nBluetooth\nApps\nAktivér igen</string>
     <string name="quick_network">Netværk</string>
-    <string name="quick_apps">Apps</string>
-    <string name="quick_apps_hint">Aktivér igen</string>
     <string name="on">Til</string>
     <string name="off">Fra</string>
     <string name="enable">Aktivér</string>

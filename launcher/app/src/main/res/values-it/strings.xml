@@ -67,10 +67,8 @@
     <string name="follow_theme">Segui il tema (azzera le scelte fatte sulla TV)</string>
     <string name="follow_theme_hint">Usa il tema corrente o le impostazioni predefinite di layout e animazioni. Applicare o reimpostare un tema cancella anche le scelte fatte sulla TV.</string>
     <string name="tv_settings">Impostazioni di sistema della TV</string>
-    <string name="quick_picture">Schermo</string>
+    <string name="quick_labels">Schermo\nAudio\nBluetooth\nApp\nRiattiva</string>
     <string name="quick_network">Rete</string>
-    <string name="quick_apps">App</string>
-    <string name="quick_apps_hint">Riattiva</string>
     <string name="on">Sì</string>
     <string name="off">No</string>
     <string name="enable">Attiva</string>

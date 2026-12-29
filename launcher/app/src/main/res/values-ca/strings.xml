@@ -81,10 +81,8 @@
     <string name="wallpaper_none">Cap</string>
     <string name="wallpaper_applied">Fons de pantalla canviat</string>
     <string name="wallpaper_theme_default">El del tema</string>
-    <string name="quick_picture">Pantalla</string>
+    <string name="quick_labels">Pantalla\nSo\nBluetooth\nAplicacions\nReactiva</string>
     <string name="quick_network">Xarxa</string>
-    <string name="quick_apps">Aplicacions</string>
-    <string name="quick_apps_hint">Reactiva</string>
     <string name="input_key_service_description">Obre el selector d\'entrades quan prems el botó Input del comandament.</string>
     <string name="home_key_name">Botó d\'inici</string>
     <string name="home_key_description">Fa que el botó d\'inici del comandament obri aquest llançador.</string>

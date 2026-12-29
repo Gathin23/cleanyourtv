@@ -178,6 +178,11 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
   **gear** button, even one Android does not map (scancodes or keycodes in config.xml).
 - With `settings_key_panel` the gear opens a [small quick settings panel](quick-settings-panel.jpg)
   over Home or any app: TV settings, Display, Network, Apps and Launcher settings.
+- To add Sound and Bluetooth from Home, set
+  `"settings_button_panel": true` and `"settings_sound_bluetooth": true` in the theme. The same rows
+  appear if you already open the panel with the remote. Each row needs a matching system screen.
+  Sound prefers the TV's sound menu and Bluetooth prefers Connected Devices. If either is missing,
+  the launcher tries the corresponding Android settings page and hides the row if neither is available.
 
 The full `app_keys` format is in the [`themes/README.md` keys table](../themes/README.md#keys), and the step-by-step capture and setup walkthrough is in [Remote hotkeys guide](remote-keys.md).
 

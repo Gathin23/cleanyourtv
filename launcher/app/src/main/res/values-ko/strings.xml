@@ -67,10 +67,8 @@
     <string name="follow_theme">테마에 맞추기 (TV에서 바꾼 설정 초기화)</string>
     <string name="follow_theme_hint">현재 테마 또는 기본 레이아웃 및 동작 설정을 사용합니다. 테마를 새로 보내거나 초기화하면 TV에서 바꾼 설정도 지워집니다.</string>
     <string name="tv_settings">TV 시스템 설정</string>
-    <string name="quick_picture">디스플레이</string>
+    <string name="quick_labels">디스플레이\n소리\n블루투스\n앱\n다시 활성화</string>
     <string name="quick_network">네트워크</string>
-    <string name="quick_apps">앱</string>
-    <string name="quick_apps_hint">다시 활성화</string>
     <string name="on">켜짐</string>
     <string name="off">꺼짐</string>
     <string name="enable">활성화</string>

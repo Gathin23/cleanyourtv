@@ -67,10 +67,8 @@
     <string name="follow_theme">テーマに従う（TV側の設定をリセット）</string>
     <string name="follow_theme_hint">現在のテーマ、または内蔵のレイアウトと動きの設定を使います。テーマを送信したりリセットしたりすると、TV側で変えた設定も消去されます。</string>
     <string name="tv_settings">システム設定</string>
-    <string name="quick_picture">画面</string>
+    <string name="quick_labels">画面\n音声\nBluetooth\nアプリ\n再度有効にする</string>
     <string name="quick_network">ネットワーク</string>
-    <string name="quick_apps">アプリ</string>
-    <string name="quick_apps_hint">再度有効にする</string>
     <string name="on">オン</string>
     <string name="off">オフ</string>
     <string name="enable">有効にする</string>

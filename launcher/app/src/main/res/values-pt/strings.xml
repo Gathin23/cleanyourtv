@@ -120,10 +120,8 @@
     <string name="follow_theme">Seguir o tema (desfaz as escolhas feitas na TV)</string>
     <string name="follow_theme_hint">Usa o tema atual ou o layout e o movimento padrão. Enviar ou redefinir um tema também apaga as escolhas feitas na TV.</string>
     <string name="tv_settings">Configurações do sistema da TV</string>
-    <string name="quick_picture">Imagem</string>
+    <string name="quick_labels">Imagem\nSom\nBluetooth\nApps\nReativar</string>
     <string name="quick_network">Rede</string>
-    <string name="quick_apps">Apps</string>
-    <string name="quick_apps_hint">Reativar</string>
     <string name="on">Ativado</string>
     <string name="off">Desativado</string>
     <string name="enable">Ativar</string>

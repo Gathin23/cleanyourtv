@@ -89,10 +89,8 @@
     <string name="follow_theme">Temayı izle (TV seçimlerini sıfırla)</string>
     <string name="follow_theme_hint">Geçerli temanın veya yerleşik ayarların düzenini ve hareketini kullanır. Tema uygulamak ya da sıfırlamak TV seçimlerini de temizler.</string>
     <string name="tv_settings">TV sistem ayarları</string>
-    <string name="quick_picture">Ekran</string>
+    <string name="quick_labels">Ekran\nSes\nBluetooth\nUygulamalar\nYeniden etkinleştir</string>
     <string name="quick_network">Ağ</string>
-    <string name="quick_apps">Uygulamalar</string>
-    <string name="quick_apps_hint">Yeniden etkinleştir</string>
     <string name="on">Açık</string>
     <string name="off">Kapalı</string>
     <string name="enable">Etkinleştir</string>

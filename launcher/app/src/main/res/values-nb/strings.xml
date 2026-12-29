@@ -49,10 +49,8 @@
     <string name="follow_theme">Følg temaet (tilbakestill lokale valg)</string>
     <string name="follow_theme_hint">Bruker temaets eller de innebygde innstillingene for oppsett og bevegelse. Hvis du overfører eller tilbakestiller et tema, nullstilles også valgene du har gjort på TV-en.</string>
     <string name="tv_settings">TV-innstillinger</string>
-    <string name="quick_picture">Bilde</string>
+    <string name="quick_labels">Bilde\nLyd\nBluetooth\nApper\nAktiver på nytt</string>
     <string name="quick_network">Nettverk</string>
-    <string name="quick_apps">Apper</string>
-    <string name="quick_apps_hint">Aktiver på nytt</string>
     <string name="on">På</string>
     <string name="off">Av</string>
     <string name="enable">Aktiver</string>
