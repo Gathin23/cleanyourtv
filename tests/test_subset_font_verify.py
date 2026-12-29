@@ -270,6 +270,26 @@ class CommandLineTest(unittest.TestCase):
                          hashlib.sha256(self.FONT.read_bytes()).hexdigest(),
                          "--verify-outlines may not rewrite the committed font")
 
+    def test_from_with_check_is_refused_and_writes_nothing(self):
+        # The defect: `--check --from /nonexistent.ttf` printed the same OK and exit 0 as `--check`,
+        # because check() only ever reads the pinned original. A face named on the command line was
+        # dropped without a word; a typo in its path could not be seen at all.
+        original = self.FONT.read_bytes()
+        self.addCleanup(self.restore, original)
+        stderr = io.StringIO()
+        with mock.patch.object(sys, "argv",
+                               ["subset_font.py", "--check", "--from", "/nonexistent.ttf"]), \
+                redirect_stderr(stderr):
+            with self.assertRaises(SystemExit) as caught:
+                subset_font.main()
+        self.assertEqual(caught.exception.code, 2, stderr.getvalue())
+        self.assertIn("--from", stderr.getvalue())
+        self.assertIn("/nonexistent.ttf", stderr.getvalue())
+        self.assertIn("outfit-original.ttf", stderr.getvalue())
+        self.assertEqual(hashlib.sha256(original).hexdigest(),
+                         hashlib.sha256(self.FONT.read_bytes()).hexdigest(),
+                         "--check may not rewrite the committed font")
+
 
 if __name__ == "__main__":
     unittest.main()
