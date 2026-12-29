@@ -1,0 +1,6 @@
+{
+  "tv": "Sansui Google TV (Skyworth OEM, SWTV-24AE-4K, product SW10_SANSUI, eleonas, MediaTek), India",
+  "os": "Google TV 14",
+  "brand": "Sansui",
+  "notes": "Same eleonas board as [Motorola SWTV-24AE-4K](motorola-swtv-24ae-4k/), build UKN5; Skyworth telemetry (recordactivation, aftersale), ad services, recommendation rows and partner customizer, Ginga/MHEG, Health Connect, e-manual, TV Guard off; a dormant second profile removed before launcherx went; firmware re-enables Netflix at every boot; Assistant, Chromecast, mirroring and OTA kept; reboot-checked"
+}
