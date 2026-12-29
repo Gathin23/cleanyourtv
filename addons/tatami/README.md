@@ -50,6 +50,12 @@ The script builds Tatami, installs it, makes it the TV's screensaver (it keeps t
 says when the screensaver starts, and opens Tatami once so you see it. Then press Home: the launcher asks once
 whether to show the Tatami card.
 
+To build and install without opening Tatami at the end, add `--no-show` (`-NoShow` on Windows):
+
+```bash
+TV_HOST=<tv ip> addons/tatami/install.sh --no-show
+```
+
 ## Use it
 
 - **The card:** press OK on it to see Tatami full screen. Press OK again for the effects, Back to leave.
