@@ -19,4 +19,12 @@
     <string name="cleanup_preview">¿Solicitar el cierre de estas apps en segundo plano? Se puede perder el estado no guardado. Algunos firmwares ignoran las solicitudes. Usa Ajustes de apps → Forzar detención para cerrarlas manualmente. Se conservan los datos y la caché en disco.</string>
     <string name="cleanup_result">Solicitudes enviadas: %1$d · Errores de permiso: %2$d\nRAM disponible: %3$d → %4$d MiB\nEl cierre no está confirmado. El firmware puede ignorarlo o reiniciar las apps. Si siguen abiertas, usa Ajustes de apps → Forzar detención. El cambio de RAM es una lectura del sistema, no memoria liberada garantizada.</string>
     <string name="force_stop">Forzar detención</string>
+    <string name="assist_title">Asistente de cierre</string>
+    <string name="enable_assist">Activar</string>
+    <string name="disable_assist">Desactivar</string>
+    <string name="stop_description">Opcional. Con Accesibilidad, el asistente lee los ajustes del televisor y pulsa Forzar detención y Aceptar para la app elegida o para cada app tras confirmar Detener todas. Se pueden perder cambios sin guardar. Solo funciona en pantallas compatibles en inglés. Puedes revocar el acceso en Accesibilidad.</string>
+    <string name="stop_count">Detenciones confirmadas: %1$d</string>
+    <string name="stop_cancelled">Solicitud interrumpida. Comprueba la app en Ajustes.</string>
+    <string name="stop_all">Detener todas</string>
+    <string name="stop_warning">¿Forzar la detención de estas apps? Se pueden perder cambios sin guardar.</string>
 </resources>

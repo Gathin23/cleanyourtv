@@ -4005,6 +4005,13 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         // Some firmware has no App info page at all; a row that only toasts "can't open" helps nobody.
         Intent info = SystemSettings.appInfo(this, pkg);
         if (info != null) addSettingsMenuRow(rows, popup, R.string.library_app_info, () -> open(info));
+        int[] insertion = {0};
+        StopActions.add(this, pkg, (label, action) -> {
+            addSettingsMenuRow(rows, popup, label, action);
+            View shortcut = rows.getChildAt(rows.getChildCount() - 1);
+            rows.removeView(shortcut);
+            rows.addView(shortcut, insertion[0]++);
+        });
         panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED);
         popup.setWidth(Math.max((int) (200 * density), panel.getMeasuredWidth()));
         // Dock tiles sit near the bottom of the screen: open the menu above the tile when it would not fit below.

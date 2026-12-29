@@ -106,6 +106,73 @@ final class AppCleanup {
                 .setMessage(apps.isEmpty() ? activity.getString(R.string.no_candidates) : null).create();
         FocusUi.show(dialog);
     }
+    static boolean safeTarget(android.content.Context context, String name) {
+        PackageManager pm = context.getPackageManager();
+        try {
+            ApplicationInfo info = pm.getApplicationInfo(name, 0);
+            AudioManager audio = context.getSystemService(AudioManager.class);
+            if (!info.enabled || audio == null || audio.isMusicActive()
+                    || pm.getLeanbackLaunchIntentForPackage(name) == null) return false;
+            Set<String> homes = new HashSet<>();
+            for (ResolveInfo home : pm.queryIntentActivities(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) {
+                homes.add(home.activityInfo.packageName);
+            }
+            boolean system = (info.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+            return CleanupPolicy.eligible(name, system, context.getPackageName(), homes)
+                    && !context.getSharedPreferences("cleanup", Activity.MODE_PRIVATE)
+                    .getStringSet("exceptions", new HashSet<>()).contains(name);
+        } catch (PackageManager.NameNotFoundException | SecurityException missing) {
+            return false;
+        }
+    }
+
+    void configureAssistant() {
+        boolean enabled = StopAssistant.ready(activity);
+        dialog = new AlertDialog.Builder(activity).setTitle(R.string.assist_title)
+                .setMessage(R.string.stop_description)
+                .setPositiveButton(enabled ? R.string.disable_assist : R.string.enable_assist, (d, w) -> {
+                    preferences.edit().putBoolean("assist", !enabled).apply();
+                    if (StopAssistant.active != null) StopAssistant.active.cancel();
+                    if (enabled && StopAssistant.active != null) StopAssistant.active.disableSelf();
+                    if (!enabled && StopAssistant.active == null) {
+                        try {
+                            activity.startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                        } catch (RuntimeException missing) {
+                            preferences.edit().putBoolean("assist", false).apply();
+                            message(activity.getString(R.string.settings_missing));
+                        }
+                    }
+                }).setNegativeButton(android.R.string.cancel, null).create();
+        FocusUi.show(dialog);
+    }
+
+    void quickStop(String pkg) {
+        if (!safeTarget(activity, pkg)) {
+            message(activity.getString(R.string.stop_cancelled));
+        } else if (StopAssistant.ready(activity)) {
+            StopAssistant.active.start(activity, java.util.Collections.singletonList(pkg));
+        } else {
+            openDetails(pkg);
+        }
+    }
+
+    private void confirmAll(List<App> apps) {
+        List<String> names = new ArrayList<>();
+        StringBuilder targets = new StringBuilder(activity.getString(R.string.stop_warning));
+        for (App app : apps) {
+            names.add(app.name);
+            targets.append("\n").append(app.label).append(" (").append(app.name).append(")");
+        }
+        dialog = new AlertDialog.Builder(activity).setTitle(R.string.stop_all).setMessage(targets)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.stop_all, (d, w) -> {
+                    if (StopAssistant.ready(activity)) StopAssistant.active.start(activity, names);
+                }).create();
+        FocusUi.show(dialog);
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();
+    }
+
     static final int DETAILS_REQUEST = 41;
 
     // Returning from Settings is not proof of closure. Read a fresh snapshot on every return.
@@ -127,9 +194,13 @@ final class AppCleanup {
                 App app = available.get(i);
                 labels[i] = app.label + "  (" + app.name + ")";
             }
-            dialog = new AlertDialog.Builder(activity).setTitle(R.string.settings_title)
-                    .setItems(labels, (d, which) -> openDetails(available.get(which).name))
-                    .setNegativeButton(R.string.back, null).create();
+            boolean assisted = StopAssistant.ready(activity);
+            AlertDialog.Builder picker = new AlertDialog.Builder(activity)
+                    .setTitle(assisted ? R.string.force_stop : R.string.settings_title)
+                    .setItems(labels, (d, which) -> quickStop(available.get(which).name))
+                    .setNegativeButton(R.string.back, null);
+            if (assisted) picker.setPositiveButton(R.string.stop_all, (d, w) -> confirmAll(available));
+            dialog = picker.create();
             FocusUi.show(dialog);
         });
     }

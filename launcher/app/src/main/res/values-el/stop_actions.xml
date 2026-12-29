@@ -1,0 +1,4 @@
+<resources>
+    <string name="quick_stop">Αναγκαστική διακοπή</string>
+    <string name="running_apps">Ενεργές εφαρμογές</string>
+</resources>

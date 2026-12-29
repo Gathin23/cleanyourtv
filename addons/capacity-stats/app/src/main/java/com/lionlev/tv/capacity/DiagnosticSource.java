@@ -26,7 +26,7 @@ final class DiagnosticSource implements AutoCloseable {
             try (InputStream in = process.getInputStream(); ByteArrayOutputStream bytes = new ByteArrayOutputStream()) {
                 byte[] buffer = new byte[4096];
                 for (int n; (n = in.read(buffer)) != -1;) {
-                    if (bytes.size() + n > 512 * 1024) throw new IOException("Diagnostic output too large");
+                    if (bytes.size() + n > 2 * 1024 * 1024) throw new IOException("Diagnostic output too large");
                     bytes.write(buffer, 0, n);
                 }
                 return new String(bytes.toByteArray(), StandardCharsets.UTF_8);

@@ -1,0 +1,4 @@
+<resources>
+    <string name="quick_stop">Forzar detención</string>
+    <string name="running_apps">Apps en ejecución</string>
+</resources>

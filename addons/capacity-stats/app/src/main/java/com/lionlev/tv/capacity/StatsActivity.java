@@ -36,7 +36,7 @@ public final class StatsActivity extends Activity {
     private TextView ram, disk, status;
     private ProgressBar ramBar, diskBar;
     private ScrollView scroll;
-    private Button closeApps, exceptions, forceStop, back;
+    private Button closeApps, exceptions, forceStop, assistant, back;
     private AppCleanup cleanup;
     private List<ProcessMemory.Entry> lastRows = Collections.emptyList();
 
@@ -92,6 +92,11 @@ public final class StatsActivity extends Activity {
         actions.addView(closeApps, new LinearLayout.LayoutParams(dp(230), dp(40)));
         actions.addView(exceptions, new LinearLayout.LayoutParams(dp(180), dp(40)));
         actions.addView(forceStop, new LinearLayout.LayoutParams(dp(180), dp(40)));
+        assistant = new Button(this);
+        assistant.setText(R.string.assist_title);
+        FocusUi.button(assistant);
+        assistant.setOnClickListener(v -> cleanup.configureAssistant());
+        actions.addView(assistant, new LinearLayout.LayoutParams(dp(200), dp(40)));
         root.addView(actions);
         LinearLayout header = row();
         cell(header, "#", 24, MUTED); cell(header, "PID", 56, MUTED);
@@ -110,13 +115,20 @@ public final class StatsActivity extends Activity {
         status = text(getString(R.string.monitor_note), 10, MUTED); status.setPadding(dp(15), 0, 0, 0);
         footer.addView(status, new LinearLayout.LayoutParams(0, -2, 1)); root.addView(footer);
         closeApps.requestFocus();
+        String caller = getCallingPackage();
+        if (state == null && "com.gathin.tvhome".equals(caller)
+                && getPackageManager().checkSignatures(caller, getPackageName()) == PackageManager.SIGNATURE_MATCH) {
+            String target = getIntent().getStringExtra("target");
+            if (target != null) root.post(() -> cleanup.quickStop(target));
+            else if (getIntent().getBooleanExtra("running", false)) cleanup.forceStopPicker();
+        }
     }
 
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
         if (event.getAction() == KeyEvent.ACTION_DOWN && !lastRows.isEmpty()) {
             View focus = getCurrentFocus();
             int key = event.getKeyCode();
-            if ((focus == closeApps || focus == exceptions || focus == forceStop) && key == KeyEvent.KEYCODE_DPAD_DOWN
+            if ((focus == closeApps || focus == exceptions || focus == forceStop || focus == assistant) && key == KeyEvent.KEYCODE_DPAD_DOWN
                     || focus == back && key == KeyEvent.KEYCODE_DPAD_UP) {
                 scroll.scrollTo(0, 0); rows.getChildAt(0).requestFocus(); return true;
             }

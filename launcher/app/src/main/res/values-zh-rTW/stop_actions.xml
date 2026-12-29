@@ -1,0 +1,4 @@
+<resources>
+    <string name="quick_stop">強制停止</string>
+    <string name="running_apps">執行中的應用程式</string>
+</resources>

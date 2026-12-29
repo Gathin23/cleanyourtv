@@ -19,4 +19,12 @@
     <string name="cleanup_preview">Richiedere la chiusura delle app in background? Lo stato non salvato potrebbe andare perso. Alcuni firmware ignorano le richieste. Usa Impostazioni app → Forza interruzione per chiuderle manualmente. Dati e cache su disco vengono conservati.</string>
     <string name="cleanup_result">Richieste inviate: %1$d · Errori di permesso: %2$d\nRAM disponibile: %3$d → %4$d MiB\nChiusura non confermata. Il firmware può ignorare le richieste o riavviare le app. Usa Impostazioni app → Forza interruzione se restano aperte. La variazione di RAM non garantisce memoria liberata.</string>
     <string name="force_stop">Forza interruzione</string>
+    <string name="assist_title">Assistente arresto</string>
+    <string name="enable_assist">Attiva</string>
+    <string name="disable_assist">Disattiva</string>
+    <string name="stop_description">Facoltativo. Con Accessibilità, legge le impostazioni TV e preme Forza interruzione e OK per la singola app scelta o per ogni app dopo la conferma di Arresta tutte. Le modifiche non salvate possono andare perse. Solo schermate compatibili in inglese. Puoi revocare l’accesso in Accessibilità.</string>
+    <string name="stop_count">Arresti confermati: %1$d</string>
+    <string name="stop_cancelled">Richiesta interrotta. Controlla l’app nelle Impostazioni.</string>
+    <string name="stop_all">Arresta tutte</string>
+    <string name="stop_warning">Forzare l’arresto di queste app? Le modifiche non salvate possono andare perse.</string>
 </resources>
