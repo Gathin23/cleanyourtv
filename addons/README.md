@@ -136,7 +136,7 @@ accessibility list (`sleep-timer`).
 TV_HOST=<tv ip> addons/tatami/install.sh --uninstall
 TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py remove weather
 ```
-`tv-static`, `wake-app`, `startup-branding` and `sound-check` take `--uninstall` as well; theirs is that same `pm uninstall`.
+`tv-static`, `wake-app`, `startup-branding`, `sound-check` and `continue-watching` take `--uninstall` as well; theirs is that same `pm uninstall`.
 
 ## Rules
 
