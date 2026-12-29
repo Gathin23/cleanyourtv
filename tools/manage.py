@@ -36,7 +36,7 @@ and that button would open nothing. A list of `"package=value"` entries (`app_la
 `launch_actions`) is read one entry at a time too: Config.packageMap() keeps only an entry with a package before
 the '=' and a value after it, so an entry without both halves is refused rather than written as one the tile never
 reads, and so is an `app_banners` name the launcher cannot draw: AppAdapter.bundledBanner() answers null for anything
-bad drawable this checkout ships, so `com.netflix.ninja=magenta` is a banner the theme says is set and
+but a `banner_*` drawable this checkout ships, so `com.netflix.ninja=magenta` is a banner the theme says is set and
 the tile never shows; a `launch_actions` value of `input:` or `view:` with nothing after the prefix is
 refused too, since LaunchActions.inputId() and viewUri() answer null for an empty tail and the tile falls back
 to its normal launch. The two keys the Inputs menu reads a vendor number out of are read the same way:
