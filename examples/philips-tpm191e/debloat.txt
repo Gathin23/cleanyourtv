@@ -329,6 +329,8 @@
 #   answered reject-all; the stock launcher on this firmware has no apps-only mode (its home screen settings,
 #   `am start -a com.google.android.leanbacklauncher.SETTINGS`, only switch channel rows and video previews); the
 #   Philips Location setting (General settings > Location) was already Home, not Shop.
+# - The owner then went through the set with its real remote after the debloat: channel changing, the TV
+#   guide, the Sources menu and the streaming apps all worked (his follow-up on #5349).
 # - Not tested: the replacement launcher, the red-button services, voice (Assistant is off by choice), and
 #   several days of daily use.
 
