@@ -49,6 +49,7 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import subprocess
 import sys
 import tempfile
 import time
@@ -339,7 +340,11 @@ def client_python_or_exit():
     if venv and not os.environ.get(VENV_MARKER):
         os.environ[VENV_MARKER] = "1"
         # -I as in the printed commands, so a module beside the checkout cannot stand in for adb_shell.
-        os.execv(str(venv), [str(venv), "-I", os.path.abspath(__file__), *sys.argv[1:]])
+        cmd = [str(venv), "-I", os.path.abspath(__file__), *sys.argv[1:]]
+        if os.name == "nt":
+            # No exec on Windows: os.execv starts a second process, and the shell takes its prompt back.
+            sys.exit(subprocess.call(cmd))
+        os.execv(str(venv), cmd)
     make = (r"python -m venv tools\venv; tools\venv\Scripts\python.exe -m pip install -r tools\requirements.txt"
             if os.name == "nt" else
             "python3 -m venv tools/venv && tools/venv/bin/pip install -r tools/requirements.txt")
