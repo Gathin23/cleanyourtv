@@ -1,0 +1,80 @@
+# Motorola SWTV-20AE (Skyworth OEM, device SW4H, product SW4_TG, MediaTek), Android TV 11 (API 30),
+# firmware RTM5.220609.106, security patch 2025-06-01.
+# Unit 5 of this folder: the same board as Units 1-4, on the Android 11 firmware they did not have.
+#   ro.product.manufacturer=skyworth, ro.sky.config.brand MOTOROLA, armeabi-v7a, ~1.7 GB RAM
+#   (MemTotal 1724336 kB), 1280x720 at 213 dpi.
+# Stock launcher: com.google.android.tvlauncher (classic Android TV home, not Google TV launcherx).
+# Live TV: com.smartdevice.livetv. Inputs: com.mediatek.tvinput. Never disable a com.mediatek.* package.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/karbonn-swtv-20ae/debloat-motorola-swtv-20ae-android11.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/karbonn-swtv-20ae/debloat-motorola-swtv-20ae-android11.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+# Order: install the launcher first (launcher/build-and-install.sh), then this list; the stock launcher is
+# left to that script and is only named in a comment here.
+# Close ADB afterwards: switch USB debugging off in Developer options and check with tools/adb-closed.py <tv ip>.
+#
+# Status: applied 2026-12-12 over Wi-Fi in four batches with a screenshot after each, then the CleanYourTV
+# launcher. One reboot: every disable held, Home came back on the launcher and Wi-Fi on its own (a reboot
+# sent over ADB came back by itself in about 50 s). Used daily from 12 to 28 December with nothing
+# re-enabled. The Input key, the Netflix and other app buttons and a held volume key work on the real remote,
+# and HDMI 1 switches from the launcher's Inputs menu. Private DNS (dns.adguard-dns.com) works; YouTube played.
+#
+# Seen on this unit:
+# - Arrived with com.sky.market and com.smartdevice.tvworkwithalexa already disabled by the firmware.
+# - Wi-Fi belongs to com.android.tv.settings (dumpsys wifi: cname=com.android.tv.settings); setupwraith does
+#   not claim HOME here, so it stays enabled.
+# - cmd package set-home-activity printed Success while tvlauncher was enabled, and Home stayed on
+#   tvlauncher; it moved to the new launcher once launcher/build-and-install.sh disabled tvlauncher.
+# - com.mediatek.wwtv.tvrecommendation (new on this firmware) asks for TV_INPUT_HARDWARE, so
+#   tools/disable.sh skips it; it only feeds a row to the stock home and stays on (commented out below).
+# - fusion.android.tv.demo is off here and the physical Input key still opens the source menu (on Unit 4 it
+#   was kept for that key). com.mediatek.partner.netflix stays on: it is the Netflix button.
+# - With tvrecommendations off, the 2 s "Slow dispatch ... AlarmManager" freeze Unit 2 saw every 32 s showed
+#   once in 15 minutes.
+# - The launcher's ClockDream screensaver, set in both screensaver_components and
+#   screensaver_default_component, held over the reboot (Unit 2's Android 10 firmware reset it at boot).
+# - The mic button opens Google Assistant's first-run setup, which spins forever when the signed-in account
+#   cannot give consent (logcat: "UDC status: CONSENT_NOT_POSSIBLE"). It did the same with Private DNS off
+#   and with feedback and partnersetup re-enabled: it is the account, not this list.
+# - /proc/meminfo's MemAvailable reads about 4.4 TB on this kernel (dumpsys meminfo's Free RAM too), so
+#   memory has to be judged from PSS: processes used about 970 MB after the list and the launcher.
+# - Animation scales at 0.5 (as in debloat.txt's header) make apps and menus open faster.
+
+# Skyworth content, ads and preloads
+com.smartdevice.acr.recommendation           # ACR - identifies what is on screen for ad targeting
+com.smartdevice.leanbacklauncher.customizer  # partner config that injects ad rows into the stock home
+com.smartdevice.recommendation               # "Daily Play" recommendation app and rows
+com.smartdevice.epopplayer                   # ePop shop demo player
+fusion.android.tv.demo                       # retail shop demo
+com.mstar.android.tv.disclaimercustomization # manufacturer branding/disclaimer screen
+com.Smartdevice.emanual                      # on-screen manual
+com.qjy.browser                              # preloaded third-party browser
+
+# Telemetry, feedback and partner attribution
+com.google.android.feedback
+com.google.android.leanbacklauncher.partnercustomizer  # sponsored partner channels on the stock home
+com.google.android.partnersetup              # partner-app attribution
+android.autoinstalls.config.SW               # Play auto-install config for partner apps
+
+# Not used here
+com.google.android.play.games                # Google Play Games
+com.android.printspooler                     # printing
+
+# This set has these off; uncomment the ones you don't use
+# com.google.android.youtube.tvmusic         # YouTube Music
+# com.google.android.videos                  # Google Play Movies & TV
+
+# Stock home extras, off once the CleanYourTV launcher holds Home
+com.google.android.tvrecommendations         # stock home recommendation rows (see the freeze note above)
+com.google.android.backdrop                  # ambient screensaver; the launcher's ClockDream replaces it
+com.android.dreams.basic                     # stock "colours" screensaver
+# com.google.android.tvlauncher              # stock home: launcher/build-and-install.sh disables it
+
+# Kept on purpose: com.mediatek.tvinput, com.mediatek.tv.agent, com.mediatek.wwtv.setupwizard (HDMI/AV and
+# tuner), com.mediatek.wwtv.tvrecommendation (see the header), com.mediatek.partner.netflix (Netflix button),
+# com.mediatek.OledFuctionService and com.mediatek.network (MediaTek services, unclear), com.smartdevice.livetv
+# (Live TV), com.smartdevice.factory (factory service; never launch it to inspect), com.smartdevice.firewall,
+# com.smartdevice.duplebluetooth (Bluetooth audio), com.smartdevice.dtv.icast (Miracast/DLNA),
+# com.tianci.localmedia (USB media), com.google.android.katniss (Assistant), com.google.android.apps.mediashell
+# (Chromecast built-in), com.google.android.tv.remote.service (phone remote), com.google.android.tungsten.setupwraith,
+# com.android.vending, com.google.android.gms, com.google.android.youtube.tv, com.netflix.ninja.
