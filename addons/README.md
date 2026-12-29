@@ -59,6 +59,7 @@ the core bigger or change how it behaves. You install an add-on only if you want
 | [Preview rows](preview-rows/) | Apps' preview-channel rows (`TvContract.PreviewPrograms`) as still cards; OK opens the item, never autoplays video | [@jain05vaibhav](https://github.com/jain05vaibhav) | Xiaomi Mi TV 4A (MiTV-MOOQ1), Android TV 10; Xiaomi Mi Box 4 (MIBOX4), Android TV 9 | `READ_TV_LISTINGS` (runtime or `pm grant`) | <img src="preview-rows/screenshot.jpg" width="240" alt="Preview rows on a TV"> |
 | [Fireplace](fireplace/) | A wood fire in a brick fireplace filling the screen in pixel art, as the screensaver and a card: a ray-cast 3D firebox with seven logs, three layers of flame lit by the fire, glowing coals and drifting sparks, with a warm glow at the screen edges for Ambilight; drawn on the TV with no network | [@mparuszewski](https://github.com/mparuszewski) | Philips 50PUS8804 (Android TV 12) | None | <img src="fireplace/screenshot.jpg" width="240" alt="Fireplace on a TV"> |
 | [Continue watching](continue-watching/) | In-progress titles from Android TV's Watch Next, as a list: the app's banner or icon, title and app, with OK resuming the item in its app; finished and stale rows are left out | [@kanishk-sachdeva](https://github.com/kanishk-sachdeva) | TCL 55QM51L (Google TV 14) | `READ_TV_LISTINGS` | <img src="continue-watching/screenshot.jpg" width="240" alt="Continue watching on a TV"> |
+| [Sound Check](sound-check/) | Is the sound late, and are left and right the right way round? Drops of light fall into still water at night and ring like bells; you move the bell with the arrows until it rings as the drop lands, or say which side you heard, and get the answer in plain words; drawn and played on the TV with no network and no microphone | [@Betelheize](https://github.com/Betelheize) | Sony XR-65X90K, Google TV 12 | None | <img src="sound-check/screenshot.jpg" width="240" alt="Sound Check on a TV"> |
 
 A widget, an info tile, a storage or smart-home card: if it can live as its own small app, it can live
 here. See the rules below.
@@ -135,7 +136,7 @@ accessibility list (`sleep-timer`).
 TV_HOST=<tv ip> addons/tatami/install.sh --uninstall
 TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py remove weather
 ```
-`tv-static`, `wake-app` and `startup-branding` take `--uninstall` as well; theirs is that same `pm uninstall`.
+`tv-static`, `wake-app`, `startup-branding` and `sound-check` take `--uninstall` as well; theirs is that same `pm uninstall`.
 
 ## Rules
 
