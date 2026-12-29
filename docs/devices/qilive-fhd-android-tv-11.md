@@ -2,8 +2,10 @@
 
 Owner-observed report from 14 November 2026 on one Qilive FHD Android TV. CleanYourTV 3.5
 was installed and used on this set. The package change and launcher handover were checked
-in the same session and after a reboot. This is **not** a several-day-tested debloat list;
-there is no `examples/` list for this unit yet.
+in the same session and after a reboot. At the time of this report there was no several-day-tested
+list. On 28 December 2026, the owner reported 44 days of normal use; a read-only ADB follow-up confirmed Anoki still disabled,
+the same firmware and CleanYourTV 3.5, and the enabled and bound HomeKeyService.
+See the [tested list and follow-up](../../examples/qilive-fhd-android-tv-11/README.md).
 
 ## Verified device identity
 
@@ -28,8 +30,8 @@ safe to disable. This unit's stock launcher was kept enabled.
 
 `tv.anoki.acr.controller` (Anoki automatic content recognition) was disabled for user 0
 with the project's reversible disable workflow. Its original enabled state was recorded
-for restoration. The change was checked in this session and after a reboot; it has not
-been observed for the several days required by `CONTRIBUTING.md` for an `examples/` list.
+for restoration. The change was checked in this session and after a reboot; the initial report
+covered only the installation session.
 The locally drafted first batch also named a partner auto-install configuration and
 Google feedback, but that draft is not a tested public list.
 
