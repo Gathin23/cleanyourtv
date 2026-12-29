@@ -155,7 +155,11 @@ tools/tv.py 'settings put secure screensaver_components com.gathin.tvhome/.Clock
 ## Remote keys
 
 - An optional accessibility service keeps the remote's **Input** button working on Google TV
-  (`INPUT_KEY_SERVICE=1` at install).
+  (`INPUT_KEY_SERVICE=1` at install). The installer looks for it as the whole component under the
+  application id it is installing - `<id>/.InputKeyService` or `<id>/com.gathin.tvhome.InputKeyService` -
+  so an entry another copy left in `enabled_accessibility_services` (a build under a different
+  application id) does not count as this build's helper already being on: the requested package's
+  component is added beside it.
 - It can bring back other buttons only the stock launcher answered, such as the **YouTube** button
   (`app_keys` and `input_key_keycodes`, in config.xml or a theme; `HOME_KEY_SERVICE=1` reads `app_keys` too).
 - A `hold:` prefix on an `app_keys` entry gives that button a second app: a normal press opens the
