@@ -75,7 +75,7 @@ com.nvidia.shield.beta                 # beta programme
 com.nvidia.shieldbeta                  # beta programme
 
 # NVIDIA gaming leftovers
-com.nvidia.tegrazone3                  # "NVIDIA Games" app and row; GeForce NOW is a separate app
+com.nvidia.tegrazone3                  # "NVIDIA Games" app and row; on a third unit it opens com.nvidia.geforcenow.LaunchActivity, so keep it if you use GeForce NOW
 
 # Preloaded apps and services
 com.android.gallery3d                  # legacy photo viewer ("Photos & Videos")
@@ -90,7 +90,7 @@ com.google.android.videos              # Google TV / Play Movies store app (seco
 # com.nvidia.NvCPLUpdater              # control-panel updater, with the above
 # com.nvidia.KeyComboOta               # OTA key combo, with the above
 com.google.android.tv                  # Live Channels; re-enable for a network tuner (HDHomeRun, Channels)
-com.google.android.backdrop            # Ambient mode; screensaver on that unit is Colors, so nothing breaks
+com.google.android.backdrop            # Ambient mode; if it is your screensaver, pick another one first (the first unit was on Colors)
 # com.google.android.speech.pumpkin    # kept: on-device speech, needed by the mic button
 # com.google.android.apps.mediashell   # kept: Chromecast built-in
 # com.nvidia.shield.ask                # kept: Alexa / Google Home control
