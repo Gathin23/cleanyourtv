@@ -471,4 +471,4 @@ Le domande sull'uso delle TV si possono fare su
 
 ## Licenza
 
-Il progetto usa la [licenza MIT](LICENSE). Il font Outfit usa la [SIL Open Font License](launcher/FONT-LICENSE-OFL.txt).
+Il progetto usa la [licenza MITNC-1.0 (nuovi contributi) / MIT (contributi precedenti)](LICENSE). Il font Outfit usa la [SIL Open Font License](launcher/FONT-LICENSE-OFL.txt).

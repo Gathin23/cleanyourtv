@@ -177,7 +177,7 @@ Never do these in a PR:
 - The body is one or two sentences on what changed and the TV it was tried on, then the template's checklist.
   `Fixes #N` or `Closes #N` when it resolves an issue.
 - One topic per PR. Small is fine. Be kind in reviews.
-- Contributions are released under the repo's MIT licence.
+- New original contributions use [MITNC-1.0](LICENSE).
 
 ## Where to ask
 

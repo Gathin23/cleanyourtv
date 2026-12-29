@@ -427,8 +427,8 @@ Google TV 可檢查廣告個人化、位置、使用情況與診斷、持續掃�
 - CleanYourTV 是獨立開放原始碼專案，與任何電視廠商或平台沒有隸屬、背書或贊助關係。品牌與型號僅用來標示已測試的裝置，相關商標仍屬各自權利人所有。
 - 本專案只使用電視提供給擁有者的設定與 Android 工具，不會 root、刷寫韌體或繞過鎖定、DRM 與複製保護；儲存庫不包含廠商軟體、韌體或 APK。
 - 請在自己擁有的電視上操作並自行承擔風險；變更電視軟體可能影響保固或支援。
-- 本專案依 MIT 授權條款按現狀提供，不作任何保證。
+- 本專案依 MITNC-1.0 / MIT 授權條款按現狀提供，不作任何保證。
 
 ## 授權條款
 
-專案採用 [MIT 授權條款](LICENSE)。Outfit 字型採用 [SIL Open Font License](launcher/FONT-LICENSE-OFL.txt)。
+專案採用 [MITNC-1.0 (新增貢獻) / MIT (既有貢獻) 授權條款](LICENSE)。Outfit 字型採用 [SIL Open Font License](launcher/FONT-LICENSE-OFL.txt)。

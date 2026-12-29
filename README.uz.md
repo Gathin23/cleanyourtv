@@ -526,9 +526,9 @@ Ishlari bu omborda joylashgan odamlar:
 - Hech narsa oʻchirib tashlanmaydi va `tools/restore.sh` hamma narsani qaytaradi. Buni egalik qilgan
   televizoringizda, xavf oʻzingizga tegishli holda ishga tushirasiz; televizor dasturini oʻzgartirish kafolat
   yoki qoʻllab-quvvatlashga taʼsir qilishi mumkin.
-- Bu yerdagi hamma narsa quyidagi MIT litsenziyasi ostida, hech qanday kafolatsiz, boricha taqdim etiladi.
+- Bu yerdagi hamma narsa quyidagi MITNC-1.0 / MIT litsenziyasi ostida, hech qanday kafolatsiz, boricha taqdim etiladi.
 
 ## Litsenziya
 
-MIT, qarang [`LICENSE`](LICENSE). Outfit shrifti SIL Open Font License ostida, qarang
+MITNC-1.0 (yangi hissalar) / MIT (avvalgi hissalar), qarang [`LICENSE`](LICENSE). Outfit shrifti SIL Open Font License ostida, qarang
 `launcher/FONT-LICENSE-OFL.txt`.
