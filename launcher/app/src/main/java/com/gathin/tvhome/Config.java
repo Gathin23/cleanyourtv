@@ -292,6 +292,9 @@ final class Config {
     /** With single_row, the band runs behind every app in the row, not only the dock apps (config.xml, dock_band_all). */
     final boolean dockBandAll;
 
+    /** wait_storage: the theme folder could be read; false built this from the copies, and MainActivity looks again. */
+    final boolean storageReady;
+
     private Config(List<String> dockApps, boolean fillDock, List<String> hiddenApps, List<String> libraryApps, List<String> libraryExcludedApps, String liveTvPackage,
                    String liveTvAction, String liveTvInputId, Map<String, String> launchActions, Map<String, String> appLabels,
                    Map<String, String> appBanners, String sourcePanelService, String sourcePanelAction,
@@ -307,7 +310,8 @@ final class Config {
                    boolean handleViewInputs, boolean tileMenu, boolean dockEvenPadding, boolean dockBand, boolean cinematicDots, boolean cinematicWhiteFocus, boolean wifiStatusColor, int cinematicScrim, int cinematicArt,
                    Map<String, Set<String>> wallpaperMoods, boolean gamepadPassthrough, boolean consumeVolumeKeys, boolean volumePausesFilter, boolean homeIgnoreChannelKeys, boolean powerOnHome, boolean waitStorage, boolean homeLongPressHome, boolean wifiStatusWarnings, List<String> topBarApps, boolean showGreeting, boolean headerWhite, boolean clockWallpaper, int clockWallpaperDim, boolean clockGlow, String glassStyle, boolean singleRow, boolean dockBandAll, boolean lunarDate, int lunarUtcOffset, boolean dateBelowClock, boolean vpnPill, String locale, boolean powerOnHomeAlways, boolean inputsConnectedOnly, boolean inputsCecStateOnly,
                    int openOnStartNetworkWait, boolean openOnStartOnWake, boolean iconOnlyVpn, String clockFormat, boolean backOpensClock, boolean glowSnap,
-                   boolean settingsKeyClearTask, boolean powerMenuViaSettings, boolean settingsButtonPanel) {
+                   boolean settingsKeyClearTask, boolean powerMenuViaSettings, boolean settingsButtonPanel, boolean storageReady) {
+        this.storageReady = storageReady;
         this.handleViewInputs = handleViewInputs;
         this.tileMenu = tileMenu;
         this.inputKeycodes = inputKeycodes;
@@ -591,7 +595,14 @@ final class Config {
         File dir = dir(ctx);
         File file = dir != null ? new File(dir, FILE_NAME) : null;
         boolean mounted = Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState());
-        JSONObject json = readOverlay(ctx, file, mounted);
+        // The theme as last read, kept for a start before storage is there. Its wait_storage, or else config.xml's,
+        // says whether to trust Android's "mounted" (off, as before) or to look at the theme folder itself.
+        JSONObject kept = read(new File(ctx.getFilesDir(), FILE_NAME));
+        boolean guard = kept != null ? bool(kept, "wait_storage", waitStorage) : waitStorage;
+        // Android reports "mounted" while its FUSE daemon restarts at boot and nothing can be read: with wait_storage
+        // only a folder that lists counts, or a theme on the card would look removed and its copy would go (ThemeCopy).
+        boolean readable = ThemeCopy.readable(guard, mounted, dir);
+        JSONObject json = readOverlay(ctx, dir, file, readable, guard, kept);
         if (json != null) {
             applied = true;
             dock = stringList(json, "dock_apps", dock);
@@ -714,7 +725,7 @@ final class Config {
         // current theme without clearing choices from an older launcher version.
         SharedPreferences choices = ctx.getSharedPreferences(SETTINGS_NAME, Context.MODE_PRIVATE);
         // Unmounted storage looks like a theme reset; compare only once the file is readable.
-        if (mounted) syncThemeChoices(choices, dir, file);
+        if (readable) syncThemeChoices(choices, dir, file);
         int chosenColumns = choices.getInt("columns", columns);
         if (chosenColumns >= 4 && chosenColumns <= 7) columns = chosenColumns;
         int chosenRows = choices.getInt(ROWS_BELOW_DOCK_KEY, rowsBelow);
@@ -722,6 +733,7 @@ final class Config {
         animations = choices.getBoolean("animations", animations);
         advancedEffects = choices.getBoolean("advanced_effects", advancedEffects);
         File wallpaper = dir != null ? new File(dir, WALLPAPER_NAME) : null;
+        if (!readable && guard) wallpaper = wallpaperCopy(ctx);
         if (wallpaper != null && !(wallpaper.isFile() && wallpaper.length() > 0)) wallpaper = null;
         // A theme can also switch the wallpaper off while the file is still there.
         boolean wallpaperEnabled = json == null || bool(json, "wallpaper", true);
@@ -771,7 +783,7 @@ final class Config {
                 Math.max(0, Math.min(90, clockWallpaperDim)), clockGlow, glassStyle, singleRow && dockRow, dockBandAll, lunar, lunarOffset,
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
-                settingsKeyClearTask, powerMenuViaSettings, settingsButtonPanel);
+                settingsKeyClearTask, powerMenuViaSettings, settingsButtonPanel, readable);
     }
 
     /**
@@ -850,20 +862,58 @@ final class Config {
      * start before the card is mounted (seen at every boot on a Xiaomi MiTV-MTEQ0), and without the copy it comes
      * up with the built-in dock order. A missing file on mounted storage still means no overlay.
      */
-    private static JSONObject readOverlay(Context ctx, File file, boolean mounted) {
+    private static JSONObject readOverlay(Context ctx, File dir, File file, boolean readable, boolean waitStorage,
+                                          JSONObject kept) {
         File copy = new File(ctx.getFilesDir(), FILE_NAME);
-        if (!mounted) return read(copy);
+        if (!readable) return kept;
         JSONObject json = read(file);
-        if (json == null) {
-            copy.delete();
-        } else {
-            try (FileOutputStream out = new FileOutputStream(copy)) {
-                out.write(json.toString().getBytes(StandardCharsets.UTF_8));
-            } catch (IOException e) {
-                Log.w(TAG, "could not keep a copy of " + file + ": " + e.getMessage());
+        if (!waitStorage) {
+            if (json == null) {
+                copy.delete();
+            } else {
+                try (FileOutputStream out = new FileOutputStream(copy)) {
+                    out.write(json.toString().getBytes(StandardCharsets.UTF_8));
+                } catch (IOException e) {
+                    Log.w(TAG, "could not keep a copy of " + file + ": " + e.getMessage());
+                }
             }
+            return json;
         }
+        // wait_storage: the storage can go away between the check and the read.
+        if (json == null && !ThemeCopy.readable(true, dir)) return kept;
+        ThemeCopy.refresh(json == null ? null : file, copy);
         return json;
+    }
+
+    /** The wallpaper kept for a boot whose storage is not readable yet; MainActivity keeps it up to date. */
+    static File wallpaperCopy(Context ctx) {
+        return new File(ctx.getFilesDir(), WALLPAPER_NAME);
+    }
+
+    /** Copies the theme's wallpaper for the next boot, or drops the copy of one the theme no longer has. Slow: off the main thread. */
+    static void keepWallpaper(Context ctx) {
+        File picture = new File(dir(ctx), WALLPAPER_NAME);
+        boolean there = picture.isFile();
+        if (!there && !storageReadable(ctx)) return;
+        ThemeCopy.refresh(there ? picture : null, wallpaperCopy(ctx));
+    }
+
+    /** Whether the theme folder can be read now. Off the main thread: it can wait on a restarting FUSE daemon. */
+    static boolean storageReadable(Context ctx) {
+        return ThemeCopy.readable(Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState()), dir(ctx));
+    }
+
+    /** Whether the copies Home was built from are what the theme folder holds, once that is readable. */
+    static boolean copiesCurrent(Context ctx, Config shown) {
+        File dir = dir(ctx);
+        File file = new File(dir, FILE_NAME), picture = new File(dir, WALLPAPER_NAME);
+        File copy = new File(ctx.getFilesDir(), FILE_NAME), pictureCopy = wallpaperCopy(ctx);
+        boolean config = file.isFile() ? ThemeCopy.same(file, copy) : !copy.isFile();
+        boolean image = !shown.wallpaperEnabled
+                || (picture.isFile() ? ThemeCopy.same(picture, pictureCopy) : !pictureCopy.isFile());
+        // A collection is not copied, so a Home that rotates one, or shows a picked one, is built again.
+        return config && image && shown.wallpaperRotationMinutes == 0
+                && WallpaperRotation.images(new File(dir, "wallpapers")).isEmpty();
     }
 
     private static JSONObject read(File file) {
