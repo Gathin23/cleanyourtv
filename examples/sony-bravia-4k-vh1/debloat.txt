@@ -57,6 +57,27 @@
 # 50% used on the 4 GB partition) all worked cleanly across reboots; com.sony.dtv.b2b.hotelmode stays
 # disabled for user 0 while its persistent process still starts at boot (as on the China X9000H build).
 #
+# Fifth unit, US/Canada firmware (S137 build): Sony XBR-65X900H (BRAVIA_VH1, MediaTek MT5895),
+# Android TV 12 (API 31), build BRAVIA_VH1_UC-user 12 STT2.230505.001.S137 626241, security patch
+# 2026-05-01. Like S159 above (and unlike S67), tv.samba.ssm.ui is present and ships enabled here.
+# Off from the factory on this build: com.google.android.play.games, com.google.android.videos,
+# com.sony.dtv.b2b.softap, com.sony.dtv.b2b.vendorprotocol, com.sony.dtv.homekit, com.sony.dtv.promos
+# and com.sony.dtv.smarthelp. Applied on 2026-12-27 in four batches via tools/disable.sh, then
+# launcher/build-and-install.sh handed Home over from com.google.android.tvlauncher to CleanYourTV
+# with setupwraith left enabled (the saved Wi-Fi belonged to android.uid.system). The guard in
+# tools/disable.sh skipped com.sony.dtv.smarthomesettings because it requests
+# android.permission.TV_INPUT_HARDWARE, so it was kept enabled. Assistant (katniss, voicesearch,
+# assistantadapter, voicerecognitionconfirmation, tts), Chromecast built-in (mediashell), AirPlay
+# (com.sony.dtv.airplayapp), DLNA, USB media/music players (smartmediaapp, osat.music), YouTube,
+# YouTube Music, Prime Video, Disney+, Apple TV, Hulu, Peacock, phone remote
+# (com.google.android.tv.remote.service) and firmware updates were kept. Also disabled the commented
+# XBR-65X900H S159 IoT, BRAVIA CAM, B2B Node.js and follow-up groups below (except dlna and tts).
+# Reboot-checked on 2026-12-27 and re-checked on 2026-12-30 across reboots: all 60 applied packages
+# stayed disabled with zero drift (tools/check.py), Home stayed on com.gathin.tvhome/.MainActivity,
+# Wi-Fi reconnected cleanly, HDMI 3 ARC / system audio worked (mArcEstablished=true on active use,
+# mSystemAudioActivated=true), and logcat showed no errors from disabled packages or CleanYourTV.
+# Three days of daily use across reboots so far.
+#
 # Lived with for weeks on a KD-55XH9096 (Spain/EU) with CleanYourTV; Live TV, HDMI Inputs, Ethernet
 # and Chromecast still work. If something breaks, re-enable it with `pm enable <package>` and please report it.
 
