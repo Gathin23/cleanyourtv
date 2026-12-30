@@ -2,9 +2,9 @@
 
 The four urban wallpaper photos in `wallpapers/` come from Wikimedia Commons. Each file keeps its source and licence below.
 
-- `01-urban-city.jpg` — "New York City harbor and skyline at night" (Joseph Pennell, 1908; restored by Carol M. Highsmith), via Library of Congress. Source: https://commons.wikimedia.org/wiki/File:New_York_City_harbor_and_skyline_at_night_LCCN97517291.jpg. License: Public domain (Library of Congress, no known restrictions on publication: https://www.loc.gov/pictures/item/97517291/).
-- `02-urban-street.jpg` — "Quiet city street at night lined with parked cars and motorbikes low-rise buildings softly lit under a dark sky" by Vuong Quoc Binh (PattayaPatrol). Source: https://commons.wikimedia.org/wiki/File:DSC_6519_Quiet_city_street_at_night_lined_with_parked_cars_and_motorbikes_low-rise_buildings_softly_lit_under_a_dark_sky.jpg. License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
-- `03-urban-night.jpg` — "Münster, WestLotto" by Dietmar Rabich. Source: https://commons.wikimedia.org/wiki/File:M%C3%BCnster,_WestLotto_--_2013_--_3296.jpg. License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
-- `04-urban-buildings.jpg` — "Main Street Plaza in Salt Lake City at Christmas time, 2009" by Patrick Gruban (Leon7). Source: https://commons.wikimedia.org/wiki/File:Main_Street_Plaza_in_Salt_Lake_City_at_Christmas_time,_2009.jpg. License: CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0).
+- `01-urban-city.jpg` — "Urban design in Iran, Qom City (2016 & 2017)" by Mostafa Meraji (Mostafameraji). Source: https://commons.wikimedia.org/wiki/File:Urban_design_In_IRAN-Qom_City-2016_%26_2017-Canon_Photos-Mostafa_Meraji_08.jpg. License: CC BY 3.0 (https://creativecommons.org/licenses/by/3.0).
+- `02-urban-street.jpg` — "Ministry of Urban Development, Tirana" by Andrew Milligan (sumo). Source: https://commons.wikimedia.org/wiki/File:Ministry_of_Urban_Development,_Tirana_(49606196906).jpg. License: CC BY 2.0 (https://creativecommons.org/licenses/by/2.0).
+- `03-urban-night.jpg` — "Victoria Harbour skyscrapers" (Hong Kong) by Wilfredo Rodríguez (Wilfredor). Source: https://commons.wikimedia.org/wiki/File:Victoria_Harbour_skyscrapers.jpg. License: CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/).
+- `04-urban-buildings.jpg` — "Klinikum am Urban, Berlin" by JoachimKohler-HB. Source: https://commons.wikimedia.org/wiki/File:Klinikum_am_Urban_Berlin.jpg. License: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0).
 
-Downloaded as 1920px-wide thumbnails from Wikimedia Commons and center-cropped to 1920x1080 for TV wallpaper use.
+Downloaded from Wikimedia Commons and center-cropped to 16:9 for TV wallpaper use.
