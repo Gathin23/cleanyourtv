@@ -21,8 +21,9 @@ final class MemInfo {
         }
         if (available < 0 && free >= 0) available = free + Math.max(0, buffers) + Math.max(0, cached);
         if (available < 0 || total <= 0) return null;
+        if (available > total) return null;
         long totalMb = total / 1024;
-        long availableMb = Math.min(total, available) / 1024;
+        long availableMb = available / 1024;
         return new long[]{Math.max(0, totalMb - availableMb), totalMb};
     }
 

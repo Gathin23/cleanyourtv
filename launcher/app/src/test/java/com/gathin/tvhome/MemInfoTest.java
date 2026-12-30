@@ -27,9 +27,8 @@ public class MemInfoTest {
         assertArrayEquals(new long[]{1024, 2048},
                 MemInfo.usedOfTotalMb(Arrays.asList("MemTotal: 2097152 kB", "MemFree: 1048576 kB")));
     }
-    @Test public void neverReportsMoreAvailableThanTotal() {
-        assertArrayEquals(new long[]{0, 1024},
-                MemInfo.usedOfTotalMb(Arrays.asList("MemTotal: 1048576 kB", "MemAvailable: 2097152 kB")));
+    @Test public void returnsNullWhenAvailableExceedsTotal() {
+        assertNull(MemInfo.usedOfTotalMb(Arrays.asList("MemTotal: 1048576 kB", "MemAvailable: 2097152 kB")));
     }
     @Test public void nullWithoutTotalOrAnyAvailableFigure() {
         assertNull(MemInfo.usedOfTotalMb(Collections.emptyList()));
