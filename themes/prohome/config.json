@@ -1,0 +1,18 @@
+{
+  "wallpaper": true,
+  "wallpaper_rotation_minutes": 15,
+  "wallpaper_order": "shuffle",
+  "wallpaper_captions": true,
+  "wallpaper_dim": 30,
+  "ambient_glow": false,
+  "dock_glass": true,
+  "dock_opacity": 60,
+  "dock_even_padding": true,
+  "columns": 5,
+  "rows_below_dock": 1,
+  "date_below_clock": true,
+  "icon_only_buttons": true,
+  "icon_only_inputs": true,
+  "home_idle_clock_minutes": 0,
+  "back_opens_clock": false
+}
