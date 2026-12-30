@@ -14,6 +14,10 @@ final class CleanupPolicy {
                 || name.equals("io.github.pbanddev.tatami")
                 || name.toLowerCase(java.util.Locale.ROOT).contains("chromecast");
     }
+    static boolean reviewable(String name, boolean eligible, Set<String> exceptions) {
+        return eligible && !exceptions.contains(name);
+    }
+
     static boolean eligible(String name, boolean system, String self, Set<String> homes) {
         return !system && !protectedApp(name, self, homes);
     }

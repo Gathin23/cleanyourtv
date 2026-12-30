@@ -10,7 +10,7 @@ No binaries or prebuilt APKs are committed.
 The launcher discovers the static module card and asks whether to show it. Opening the card shows
 live readings in this app. Module spec 1 has static captions: it cannot show live counters on Home.
 No launcher changes are required. English, Hebrew, Italian and Spanish UI.
-Reads refresh every ten seconds only while this screen is resumed; no background service survives leaving it.
+Reads refresh every ten seconds only while this screen is resumed; monitoring ends on exit.
 
 ## Monitor
 
@@ -50,7 +50,7 @@ protected label and cannot be selected. Preinstalled streaming apps such as YouT
 manual Settings route; direct requests remain restricted to non-system apps. A fresh snapshot is
 also checked before requesting closure or opening app details. Cleanup is blocked while audio playback is detected; that check cannot identify
 every silent playback session. There is no automatic cleaner, force-stop, data deletion or disk
-cache clearing. Android 14+ routes selection directly to app settings because the public API cannot
+cache clearing in the standard cleanup flow. Android 14+ routes selection directly to app settings because the public API cannot
 close other apps. Some older firmwares backport the same restriction: the TCL 65QM751G tested here
 logs `Invalid packageName` and keeps the target PID alive, despite reporting Android 12. Use the
 manual Settings route on that firmware; direct requests are not effective there.
@@ -63,7 +63,17 @@ which disappears when focus moves to a dialog button. Checked exceptions are ind
 
 ## Permissions
 
-No network, telemetry, ads or background service. Reads local
+The optional **Stop assistant** is off by default. Enable it here and in Android Accessibility
+to allow it to read and click TV Settings controls. The service requires the system-only
+`BIND_ACCESSIBILITY_SERVICE` binding permission. It only looks at the active window during a
+request. It recognises a specific English TV Settings layout. Unexpected screens or timeouts
+cancel the request. Disable it in Accessibility to revoke access.
+
+Choose **Force stop** or hold OK on **Close background apps**. Select one eligible app or,
+with assistance enabled, review the list and confirm **Stop all**. Unsaved work may be lost.
+A matching, same-signed Home build also provides shortcuts when holding OK on an app.
+Manual mode leaves confirmation to Settings. Protected, system and excepted apps are excluded
+from the assisted path. No network, telemetry or ads. The monitor reads local
 /proc/meminfo and the data filesystem's capacity. Available/total and used/total RAM are labeled
 separately; “used” is total minus available, not process RSS. On old kernels, available is estimated
 as MemFree + Buffers + Cached, bounded by MemTotal. Missing/invalid values are omitted.

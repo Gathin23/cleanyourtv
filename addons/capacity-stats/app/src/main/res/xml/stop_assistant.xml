@@ -1,0 +1,5 @@
+<accessibility-service xmlns:android="http://schemas.android.com/apk/res/android"
+ android:accessibilityEventTypes="typeWindowStateChanged"
+ android:packageNames="com.android.tv.settings" android:accessibilityFeedbackType="feedbackGeneric"
+ android:notificationTimeout="100" android:canRetrieveWindowContent="true"
+ android:description="@string/stop_description" />

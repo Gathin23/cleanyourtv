@@ -23,6 +23,13 @@
      language that names them itself (`values-zh-rCN`, `values-zh-rTW`, `values-vi`, `values-ko`). Keep
      `lunar_stems` at ten items and `lunar_branches` at twelve: `Lunar.java` indexes both by position,
      so a short list crashes the launcher on a TV running that language and nothing anywhere else.
+   - `stop_actions.xml`: Translate `quick_stop` and `running_apps` for the app shortcut menu.
+     Current folders (`values-ar`, `values-ast`, `values-b+es+419`, `values-b+sr+Latn`, `values-bn`,
+     `values-ca`, `values-cs`, `values-da`, `values-de`, `values-el`, `values-es`, `values-fi`,
+     `values-fr`, `values-hu`, `values-in`, `values-it`, `values-iw`, `values-ja`, `values-ko`,
+     `values-nb`, `values-nl`, `values-pl`, `values-pt`, `values-pt-rPT`, `values-ru`, `values-sk`,
+     `values-sl`, `values-sv`, `values-th`, `values-tr`, `values-uk`, `values-uz`, `values-vi`,
+     `values-zh-rCN`, `values-zh-rTW`).
 3. Add the locale to `launcher/app/src/main/res/xml/locales_config.xml`, in the tag form: a language
    folder that is not registered there cannot be chosen for the launcher alone on Android 13+.
 4. Add the language to the Languages list in `docs/launcher.md`, in the name that list uses, and the same

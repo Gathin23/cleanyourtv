@@ -1,0 +1,4 @@
+<resources>
+    <string name="quick_stop">Остановить принудительно</string>
+    <string name="running_apps">Запущенные приложения</string>
+</resources>

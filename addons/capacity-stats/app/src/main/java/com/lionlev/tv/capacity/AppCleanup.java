@@ -106,6 +106,116 @@ final class AppCleanup {
                 .setMessage(apps.isEmpty() ? activity.getString(R.string.no_candidates) : null).create();
         FocusUi.show(dialog);
     }
+    static boolean safeTarget(android.content.Context context, String name) {
+        PackageManager pm = context.getPackageManager();
+        try {
+            ApplicationInfo info = pm.getApplicationInfo(name, 0);
+            AudioManager audio = context.getSystemService(AudioManager.class);
+            if (!info.enabled || audio == null || audio.isMusicActive()
+                    || pm.getLeanbackLaunchIntentForPackage(name) == null) return false;
+            Set<String> homes = new HashSet<>();
+            for (ResolveInfo home : pm.queryIntentActivities(
+                    new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), 0)) {
+                homes.add(home.activityInfo.packageName);
+            }
+            boolean system = (info.flags & (ApplicationInfo.FLAG_SYSTEM | ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+            return CleanupPolicy.eligible(name, system, context.getPackageName(), homes)
+                    && !context.getSharedPreferences("cleanup", Activity.MODE_PRIVATE)
+                    .getStringSet("exceptions", new HashSet<>()).contains(name);
+        } catch (PackageManager.NameNotFoundException | SecurityException missing) {
+            return false;
+        }
+    }
+
+    void configureAssistant() {
+        boolean enabled = StopAssistant.ready(activity);
+        dialog = new AlertDialog.Builder(activity).setTitle(R.string.assist_title)
+                .setMessage(R.string.stop_description)
+                .setPositiveButton(enabled ? R.string.disable_assist : R.string.enable_assist, (d, w) -> {
+                    preferences.edit().putBoolean("assist", !enabled).apply();
+                    if (StopAssistant.active != null) StopAssistant.active.cancel();
+                    if (enabled && StopAssistant.active != null) StopAssistant.active.disableSelf();
+                    if (!enabled && StopAssistant.active == null) {
+                        try {
+                            activity.startActivity(new Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS));
+                        } catch (RuntimeException missing) {
+                            preferences.edit().putBoolean("assist", false).apply();
+                            message(activity.getString(R.string.settings_missing));
+                        }
+                    }
+                }).setNegativeButton(android.R.string.cancel, null).create();
+        FocusUi.show(dialog);
+    }
+
+    void quickStop(String pkg) {
+        if (!safeTarget(activity, pkg)) {
+            message(activity.getString(R.string.stop_cancelled));
+        } else if (StopAssistant.ready(activity)) {
+            StopAssistant.active.start(activity, java.util.Collections.singletonList(pkg));
+        } else {
+            openDetails(pkg);
+        }
+    }
+
+    private void confirmAll(List<App> apps) {
+        List<String> names = new ArrayList<>();
+        StringBuilder targets = new StringBuilder(activity.getString(R.string.stop_warning));
+        for (App app : apps) {
+            names.add(app.name);
+            targets.append("\n").append(app.label).append(" (").append(app.name).append(")");
+        }
+        dialog = new AlertDialog.Builder(activity).setTitle(R.string.stop_all).setMessage(targets)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(R.string.stop_all, (d, w) -> {
+                    if (StopAssistant.ready(activity)) StopAssistant.active.start(activity, names);
+                }).create();
+        FocusUi.show(dialog);
+        dialog.getButton(AlertDialog.BUTTON_NEGATIVE).requestFocus();
+    }
+
+    static final int DETAILS_REQUEST = 41;
+
+    // Returning from Settings is not proof of closure. Read a fresh snapshot on every return.
+    void forceStopPicker() {
+        if (busy) return;
+        if (playing()) { message(activity.getString(R.string.cleanup_playing)); return; }
+        load(current -> {
+            Set<String> excluded = exceptions();
+            List<App> available = new ArrayList<>();
+            for (App app : current) {
+                if (CleanupPolicy.reviewable(app.name, app.direct, excluded)) available.add(app);
+            }
+            if (available.isEmpty()) {
+                message(activity.getString(R.string.no_apps_to_close));
+                return;
+            }
+            String[] labels = new String[available.size()];
+            for (int i = 0; i < labels.length; i++) {
+                App app = available.get(i);
+                labels[i] = app.label + "  (" + app.name + ")";
+            }
+            boolean assisted = StopAssistant.ready(activity);
+            AlertDialog.Builder picker = new AlertDialog.Builder(activity)
+                    .setTitle(assisted ? R.string.force_stop : R.string.settings_title)
+                    .setItems(labels, (d, which) -> quickStop(available.get(which).name))
+                    .setNegativeButton(R.string.back, null);
+            if (assisted) picker.setPositiveButton(R.string.stop_all, (d, w) -> confirmAll(available));
+            dialog = picker.create();
+            FocusUi.show(dialog);
+        });
+    }
+
+    private void openDetails(String name) {
+        if (playing()) { message(activity.getString(R.string.cleanup_playing)); return; }
+        try {
+            Intent details = new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    android.net.Uri.fromParts("package", name, null));
+            activity.startActivityForResult(details, DETAILS_REQUEST);
+        } catch (android.content.ActivityNotFoundException | SecurityException unavailable) {
+            message(activity.getString(R.string.settings_missing));
+        }
+    }
+
     void choose() {
         if (busy) return;
         if (playing()) { message(activity.getString(R.string.cleanup_playing)); return; }

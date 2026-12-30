@@ -1,0 +1,4 @@
+<resources>
+    <string name="quick_stop">Pakota lopetus</string>
+    <string name="running_apps">Käynnissä olevat sovellukset</string>
+</resources>
