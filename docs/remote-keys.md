@@ -2,7 +2,7 @@
 
 When you disable the stock launcher on Android TV or Google TV, dedicated remote buttons (YouTube, Prime Video, Google Play, Disney+, gear/Settings, Live TV, Input, etc.) often stop responding because the firmware routes them to the stock launcher.
 
-CleanYourTV restores those buttons with optional accessibility helpers (`HomeKeyService` and `InputKeyService`) and the `app_keys` / `settings_key_keycodes` / `settings_key_scancodes` settings in `launcher/app/src/main/res/values/config.xml`. A theme's `config.json` can carry `app_keys` and `settings_key_keycodes` as well; `settings_key_scancodes` it cannot, because `Config.java` reads that array from `config.xml` only, so a theme that sets it is dropped without a word.
+CleanYourTV restores those buttons with optional accessibility helpers (`HomeKeyService` and `InputKeyService`) and the `app_keys` / `settings_key_keycodes` / `settings_key_scancodes` settings in `launcher/app/src/main/res/values/config.xml`. A theme's `config.json` can carry `app_keys` and `settings_key_keycodes` as well; `settings_key_scancodes` it cannot, because `HomeKeyService` reads that array straight from `config.xml` (it is not in `Config.java` at all), so a theme that sets it is ignored without a word.
 
 ## 1. Check which buttons the firmware handles
 
