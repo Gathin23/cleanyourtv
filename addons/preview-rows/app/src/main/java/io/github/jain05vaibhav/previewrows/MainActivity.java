@@ -1,6 +1,8 @@
 package io.github.jain05vaibhav.previewrows;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.SharedPreferences;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -38,6 +40,7 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -97,6 +100,52 @@ public final class MainActivity extends Activity {
 
     private TextView statusView;
     private TextView refreshButton;
+    private TextView options;
+    private final LinkedHashMap<String, String> publishers = new LinkedHashMap<>();
+
+    private void optionsDialog() {
+        SharedPreferences prefs = getSharedPreferences("MainActivity", MODE_PRIVATE);
+        boolean grouped = prefs.getBoolean("grouped", false);
+        String[] actions = {getString(grouped ? R.string.by_channel : R.string.by_app),
+                getString(R.string.visible_apps), getString(R.string.first_apps),
+                getString(prefs.getBoolean("home", false) ? R.string.hide_home : R.string.show_home)};
+        new AlertDialog.Builder(this).setTitle(R.string.customize_rows)
+                .setItems(actions, (dialog, index) -> {
+                    if (index == 0) {
+                        prefs.edit().putBoolean("grouped", !grouped).apply();
+                        refresh();
+                    } else {
+                        if (index == 3) {
+                            boolean share = !prefs.getBoolean("home", false);
+                            prefs.edit().putBoolean("home", share).apply();
+                            android.widget.Toast.makeText(this, share ? R.string.shared : R.string.unshared,
+                                    android.widget.Toast.LENGTH_SHORT).show();
+                        } else {
+                            pickApps(prefs, index == 1);
+                        }
+                    }
+                }).show();
+    }
+
+    private void pickApps(SharedPreferences prefs, boolean visibility) {
+        String key = visibility ? "hidden" : "first";
+        HashSet<String> saved = new HashSet<>(prefs.getStringSet(key, new HashSet<>()));
+        String[] packages = publishers.keySet().toArray(new String[0]);
+        boolean[] checked = new boolean[packages.length];
+        for (int i = 0; i < packages.length; i++) {
+            checked[i] = saved.contains(packages[i]) != visibility;
+        }
+        new AlertDialog.Builder(this).setTitle(visibility ? R.string.visible_apps : R.string.first_apps)
+                .setMultiChoiceItems(publishers.values().toArray(new String[0]), checked, (d, i, value) -> {
+                    if (value != visibility) saved.add(packages[i]);
+                    else saved.remove(packages[i]);
+                })
+                .setPositiveButton(R.string.apply_grouped, (d, which) -> {
+                    prefs.edit().putStringSet(key, saved).putBoolean("grouped", true).apply();
+                    refresh();
+                })
+                .setNegativeButton(android.R.string.cancel, null).show();
+    }
     private ScrollView verticalScroll;
     private LinearLayout contentRows;
     private boolean askedPermissionOnce;
@@ -145,6 +194,9 @@ public final class MainActivity extends Activity {
                 refreshButtonHadFocus = true;
             }
         });
+        options = buildActionButton(getString(R.string.customize_rows), v -> optionsDialog());
+        options.setVisibility(View.GONE);
+        header.addView(options);
         header.addView(refreshButton);
         root.addView(header);
 
@@ -301,6 +353,8 @@ public final class MainActivity extends Activity {
             releaseAllPosterBitmaps();
             contentRows.removeAllViews();
 
+            publishers.clear();
+            options.setVisibility(View.GONE);
             switch (result.status) {
                 case PERMISSION_DENIED:
                     statusView.setText(R.string.permission_denied_status);
@@ -318,9 +372,27 @@ public final class MainActivity extends Activity {
                     break;
             }
 
-            List<ChannelRow> displayedRows = PreviewLogic.capRows(result.rows, MAX_CARDS_PER_ROW);
-            statusView.setText(getResources().getQuantityString(
-                    R.plurals.summary_counts, displayedRows.size(), displayedRows.size(), result.totalItems));
+            for (ChannelRow row : result.rows) {
+                if (!row.packageName.isEmpty()) publishers.put(row.packageName, PublisherRows.label(row));
+            }
+            if (!publishers.isEmpty()) options.setVisibility(View.VISIBLE);
+            SharedPreferences prefs = getSharedPreferences("MainActivity", MODE_PRIVATE);
+            boolean grouped = prefs.getBoolean("grouped", false);
+            List<ChannelRow> rows = grouped ? PublisherRows.group(result.rows,
+                    prefs.getStringSet("hidden", new HashSet<>()),
+                    prefs.getStringSet("first", new HashSet<>())) : result.rows;
+            List<ChannelRow> displayedRows = PreviewLogic.capRows(rows, MAX_CARDS_PER_ROW);
+            if (displayedRows.isEmpty()) {
+                statusView.setText(R.string.all_hidden);
+                options.requestFocus();
+                return;
+            }
+            if (grouped) {
+                statusView.setText(R.string.by_app_status);
+            } else {
+                statusView.setText(getResources().getQuantityString(
+                        R.plurals.summary_counts, displayedRows.size(), displayedRows.size(), result.totalItems));
+            }
 
             List<List<View>> cardGrid = new ArrayList<>(displayedRows.size());
             for (ChannelRow row : displayedRows) {

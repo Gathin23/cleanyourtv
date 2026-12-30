@@ -712,6 +712,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             public void onChildViewDetachedFromWindow(@NonNull View v) {
             }
         });
+        if (dockRow && !singleRow) grid.addItemDecoration(new RowTitles(COLUMNS, density));
         if (dockRow) grid.addItemDecoration(new DockDecoration(COLUMNS, density, cinematic, cfg.alwaysShowNames, cfg.dockOpacity, cfg.dockGlass, cfg.dockEvenPadding, cfg.dockBand,
                 singleRow, cfg.dockBandAll));
         if (cfg.fadeRows) TopFade.attach(grid, 48 * density);
@@ -1134,6 +1135,27 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         tileRefresh.onStart();
     }
 
+    private int previewGeneration;
+
+    private void updatePreviews() {
+        if (!dockRow || singleRow || !resumed || reordering) return;
+        int generation = ++previewGeneration;
+        new Thread(() -> {
+            List<HomePreviews.Pick> result = new java.util.ArrayList<>();
+            try {
+                result.addAll(HomePreviews.read(getApplicationContext(), COLUMNS));
+            } catch (RuntimeException unavailable) {
+                // The companion can be removed or lose permission between resumes.
+            }
+            runOnUiThread(() -> {
+                if (generation != previewGeneration || isFinishing() || isDestroyed() || !resumed || reordering) return;
+                if (result.isEmpty() && adapter.picks.isEmpty()) return;
+                adapter.picks = result;
+                if (openPopup == null) reloadApps(false);
+            });
+        }, "home-previews").start();
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
@@ -1152,6 +1174,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             return;
         }
         restartIdleClock();
+        if (adapter != null && dockRow && !singleRow && (!adapter.picks.isEmpty() || HomePreviews.available(this))) {
+            handler.postDelayed(this::updatePreviews, 450);
+        }
         promptsPaused = false;
         if (grid.getAdapter() == null) grid.setAdapter(adapter);   // dropped by onTrimMemory
         switch (tileRefresh.onResume(packagesChangedSinceRebuild())) {
@@ -1601,7 +1626,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         dockedAtStart = adapter.dockFilled();
         for (int i = 0; i < Math.min(dockedAtStart, adapter.movableCount()); i++) dockInSession.add(adapter.keyAt(i));
         adapter.setReordering(true);
-        if (adapter.hasEmptySlots()) reloadTiles();   // every position must hold a tile that can move
+        if (adapter.hasEmptySlots() || !adapter.picks.isEmpty()) reloadTiles();   // every position must hold a tile that can move
         reordering = true;
         orderAtStart = adapter.movableKeys();
         glass.setAccent(REORDER_ACCENT);
@@ -1771,7 +1796,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
                 Toast.makeText(this, R.string.reorder_not_saved, Toast.LENGTH_SHORT).show();
             }
         }
-        if (fillDockLeavesSlots) reloadTiles();   // the empty dock slots left out while reordering come back
+        if (fillDockLeavesSlots || !adapter.picks.isEmpty()) reloadTiles();   // the empty dock slots left out while reordering come back
     }
 
     /**
@@ -3979,18 +4004,25 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     public void onTileLongPress(int position, View card) {
         if (reordering || openPopup != null) return;
         String key = adapter.keyAt(position);
-        String pkg = adapter.packageAt(position);
+        boolean preview = adapter.isPick(position);
+        String pkg = preview ? adapter.pickProvider(position) : adapter.packageAt(position);
         // Empty dock slots and the Default-home tile carry the launcher's own package: no menu for them.
         if (key == null || pkg == null || pkg.equals(getPackageName())) return;
         View panel = getLayoutInflater().inflate(R.layout.popup_inputs, root, false);
         LinearLayout rows = panel.findViewById(R.id.rows);
         PopupWindow popup = glassPopup(panel, (int) (200 * density));
-        if (dockRow && position < adapter.movableCount()) {
+        if (dockRow && !singleRow && HomePreviews.available(this)) {
+            addSettingsMenuRow(rows, popup, R.string.home_previews, () -> {
+                Intent settings = getPackageManager().getLeanbackLaunchIntentForPackage(HomePreviews.ADDON);
+                if (settings != null) open(settings);
+            });
+        }
+        if (!preview && dockRow && position < adapter.movableCount()) {
             boolean inDock = position < COLUMNS;
             addSettingsMenuRow(rows, popup, inDock ? R.string.tile_replace_in_dock : R.string.tile_add_to_dock,
                     () -> startDockEditFor(key, inDock));
         }
-        if (position < adapter.movableCount()) addSettingsMenuRow(rows, popup, R.string.tile_move, () -> {
+        if (!preview && position < adapter.movableCount()) addSettingsMenuRow(rows, popup, R.string.tile_move, () -> {
             if (!beginReorder()) return;
             int at = adapter.positionOf(key);   // beginReorder can rebuild the tiles
             if (at < 0) return;
@@ -3998,7 +4030,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             pickUp(at);
             Toast.makeText(this, R.string.reorder_hint, Toast.LENGTH_LONG).show();
         });
-        if (appLibraryEnabled) addSettingsMenuRow(rows, popup, R.string.library_remove_shortcut, () -> {
+        if (!preview && appLibraryEnabled) addSettingsMenuRow(rows, popup, R.string.library_remove_shortcut, () -> {
             if (LibraryApps.save(this, pkg, false)) reloadApps(false);
             else Toast.makeText(this, R.string.library_save_failed, Toast.LENGTH_LONG).show();
         });
