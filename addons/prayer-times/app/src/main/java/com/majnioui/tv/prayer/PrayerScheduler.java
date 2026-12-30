@@ -31,6 +31,10 @@ public class PrayerScheduler {
     private static final String PREFS_NAME = "prayer_prefs";
     private static final String KEY_DATE = "cached_date";
     private static final String KEY_PLACE = "place";
+    /** The day before the cached one, when its Isha is known: that Isha can still be to come after midnight. */
+    private static final String KEY_LAST_DATE = "last_date";
+    private static final String KEY_LAST_LATE = "last_late_isha";
+    private static final String KEY_LAST_TIME = "last_isha_time";
 
     public static final String[] NAMES = {"Fajr", "Sunrise", "Dhuhr", "Asr", "Maghrib", "Isha"};
     public static final int[] NAME_RES = {
@@ -62,6 +66,12 @@ public class PrayerScheduler {
     public static void saveTimingsAndSchedule(Context ctx, String day, String[] names, String[] times, int[] minutes, String place) {
         SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         SharedPreferences.Editor editor = prefs.edit();
+        String cached = prefs.getString(KEY_DATE, "");
+        if (!cached.isEmpty() && !cached.equals(day)) {
+            editor.putString(KEY_LAST_DATE, cached);
+            editor.putInt(KEY_LAST_LATE, NextPrayer.lateIsha(cachedMinutes(prefs)));
+            editor.putString(KEY_LAST_TIME, prefs.getString("time_Isha", ""));
+        }
         editor.putString(KEY_DATE, day);
         editor.putString(KEY_PLACE, place);
         for (int i = 0; i < names.length; i++) {
@@ -75,6 +85,12 @@ public class PrayerScheduler {
         } else {
             cancel(ctx);
         }
+    }
+
+    private static int[] cachedMinutes(SharedPreferences prefs) {
+        int[] minutes = new int[NAMES.length];
+        for (int i = 0; i < NAMES.length; i++) minutes[i] = prefs.getInt("min_" + NAMES[i], -1);
+        return minutes;
     }
 
     public static void cancel(Context ctx) {
@@ -117,7 +133,31 @@ public class PrayerScheduler {
 
         SharedPreferences prefs = ctx.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         String savedDate = prefs.getString(KEY_DATE, "");
-        String today = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT).format(new Date());
+        SimpleDateFormat dayFormat = new SimpleDateFormat("yyyy-MM-dd", Locale.ROOT);
+        String today = dayFormat.format(new Date());
+        String place = prefs.getString(KEY_PLACE, ctx.getString(R.string.place));
+        int[] minutes = cachedMinutes(prefs);
+
+        Calendar now = Calendar.getInstance();
+        int nowMinute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
+
+        // Last night's Isha when it comes after midnight, from last night's own times.
+        Calendar dayBefore = (Calendar) now.clone();
+        dayBefore.add(Calendar.DAY_OF_YEAR, -1);
+        String yesterday = dayFormat.format(dayBefore.getTime());
+        int lastNight = NextPrayer.UNKNOWN;
+        String lastNightTime = "";
+        if (yesterday.equals(savedDate)) {
+            lastNight = NextPrayer.lateIsha(minutes);
+            lastNightTime = prefs.getString("time_Isha", "");
+        } else if (yesterday.equals(prefs.getString(KEY_LAST_DATE, ""))) {
+            lastNight = prefs.getInt(KEY_LAST_LATE, NextPrayer.NONE);
+            lastNightTime = prefs.getString(KEY_LAST_TIME, "");
+        }
+        if (lastNight > nowMinute) {
+            schedulePrayer(ctx, now, NAMES.length - 1, lastNight, lastNightTime, place);
+            return;
+        }
 
         if (!today.equals(savedDate)) {
             // Data for today is not available yet, fetch in background
@@ -125,56 +165,13 @@ public class PrayerScheduler {
             return;
         }
 
-        String place = prefs.getString(KEY_PLACE, ctx.getString(R.string.place));
-        int[] minutes = new int[NAMES.length];
-        String[] times = new String[NAMES.length];
-        for (int i = 0; i < NAMES.length; i++) {
-            minutes[i] = prefs.getInt("min_" + NAMES[i], -1);
-            times[i] = prefs.getString("time_" + NAMES[i], "");
-        }
-
-        Calendar now = Calendar.getInstance();
-        int nowMinute = now.get(Calendar.HOUR_OF_DAY) * 60 + now.get(Calendar.MINUTE);
-        int nextIdx = -1;
-
-        // Skip index 1 (Sunrise), only check prayer times
-        for (int i = 0; i < NAMES.length; i++) {
-            if (i == 1) continue;
-            if (minutes[i] > nowMinute) {
-                nextIdx = i;
-                break;
-            }
-        }
-
-        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
-
-        if (nextIdx >= 0) {
-            // Next prayer is today
-            Calendar target = (Calendar) now.clone();
-            target.set(Calendar.HOUR_OF_DAY, minutes[nextIdx] / 60);
-            target.set(Calendar.MINUTE, minutes[nextIdx] % 60);
-            target.set(Calendar.SECOND, 0);
-            target.set(Calendar.MILLISECOND, 0);
-
-            long triggerAtMillis = target.getTimeInMillis();
-            Log.i(TAG, "Scheduling alarm for " + NAMES[nextIdx] + " (" + times[nextIdx] + ") at " + target.getTime());
-
-            Intent intent = new Intent(ctx, PrayerReceiver.class);
-            intent.setAction(ACTION_PRAYER_ALARM);
-            intent.putExtra(EXTRA_PRAYER_NAME, NAMES[nextIdx]);
-            intent.putExtra(EXTRA_PRAYER_TIME, times[nextIdx]);
-            intent.putExtra(EXTRA_PLACE, place);
-
-            PendingIntent pi = PendingIntent.getBroadcast(
-                    ctx,
-                    1001,
-                    intent,
-                    PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
-            );
-
-            setAlarm(am, triggerAtMillis, pi);
+        NextPrayer next = NextPrayer.after(minutes, nowMinute, lastNight);
+        if (next != null) {
+            schedulePrayer(ctx, now, next.index, next.minute, prefs.getString("time_" + NAMES[next.index], ""), place);
         } else {
+            AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+            if (am == null) return;
+
             // All prayers for today have passed. Schedule refresh at 00:05 tomorrow morning
             Calendar target = (Calendar) now.clone();
             target.add(Calendar.DAY_OF_YEAR, 1);
@@ -197,6 +194,34 @@ public class PrayerScheduler {
 
             setAlarm(am, target.getTimeInMillis(), pi);
         }
+    }
+
+    /** {@code minute} counts from today's midnight; {@link NextPrayer#DAY} or more is tomorrow. */
+    private static void schedulePrayer(Context ctx, Calendar now, int idx, int minute, String time, String place) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+
+        Calendar target = (Calendar) now.clone();
+        target.add(Calendar.DAY_OF_YEAR, minute / NextPrayer.DAY);
+        target.set(Calendar.HOUR_OF_DAY, minute % NextPrayer.DAY / 60);
+        target.set(Calendar.MINUTE, minute % 60);
+        target.set(Calendar.SECOND, 0);
+        target.set(Calendar.MILLISECOND, 0);
+        Log.i(TAG, "Scheduling alarm for " + NAMES[idx] + " (" + time + ") at " + target.getTime());
+
+        Intent intent = new Intent(ctx, PrayerReceiver.class);
+        intent.setAction(ACTION_PRAYER_ALARM);
+        intent.putExtra(EXTRA_PRAYER_NAME, NAMES[idx]);
+        intent.putExtra(EXTRA_PRAYER_TIME, time);
+        intent.putExtra(EXTRA_PLACE, place);
+
+        PendingIntent pi = PendingIntent.getBroadcast(
+                ctx,
+                1001,
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0)
+        );
+        setAlarm(am, target.getTimeInMillis(), pi);
     }
 
     private static void setAlarm(AlarmManager am, long triggerAtMillis, PendingIntent pi) {

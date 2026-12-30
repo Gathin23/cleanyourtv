@@ -194,13 +194,10 @@ public class MainActivity extends Activity {
         if (minutes == null) return;
         Calendar c = Calendar.getInstance();
         int now = c.get(Calendar.HOUR_OF_DAY) * 60 + c.get(Calendar.MINUTE);
-        int nextIdx = -1;
-        for (int i = 0; i < NAMES.length; i++) {
-            if (i == 1) continue;   // sunrise is shown but is not a prayer
-            if (minutes[i] > now) { nextIdx = i; break; }
-        }
-        if (nextIdx >= 0) {
-            int left = minutes[nextIdx] - now;
+        NextPrayer upcoming = NextPrayer.after(minutes, now, NextPrayer.UNKNOWN);
+        int nextIdx = upcoming != null ? upcoming.index : -1;
+        if (upcoming != null) {
+            int left = upcoming.minute - now;
             String timeStr = (left >= 60 ? left / 60 + " h " : "") + left % 60 + " min";
             next.setText(getString(R.string.prayer_in, getString(NAME_RES[nextIdx]), timeStr));
         } else {
