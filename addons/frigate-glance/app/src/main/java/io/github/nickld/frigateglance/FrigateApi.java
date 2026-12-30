@@ -59,7 +59,10 @@ public final class FrigateApi {
         try {
             return new JSONObject(new String(get("/api/config"), StandardCharsets.UTF_8));
         } catch (JSONException e) {
-            throw new IOException("Frigate sent an unreadable config: " + e.getMessage(), e);
+            UiError error = new UiError(R.string.err_frigate_config, "Frigate sent an unreadable config: " + e.getMessage(),
+                    e.getMessage());
+            error.initCause(e);
+            throw error;
         }
     }
 
@@ -126,7 +129,8 @@ public final class FrigateApi {
         }
         if (code != 200) {
             c.disconnect();
-            throw new IOException("Frigate answered HTTP " + code + " for " + path.replaceFirst("\\?.*", ""));
+            String asked = path.replaceFirst("\\?.*", "");
+            throw new UiError(R.string.err_frigate_http, "Frigate answered HTTP " + code + " for " + asked, code, asked);
         }
         try (InputStream in = c.getInputStream()) {
             return readAll(in);
@@ -157,8 +161,8 @@ public final class FrigateApi {
             if (t != null) break;
         }
         c.disconnect();
-        if (code == 401 || code == 400) throw new IOException("Frigate refused the username or password");
-        if (code != 200 || t == null) throw new IOException("Frigate login failed (HTTP " + code + ")");
+        if (code == 401 || code == 400) throw new UiError(R.string.err_frigate_password, "Frigate refused the username or password");
+        if (code != 200 || t == null) throw new UiError(R.string.err_frigate_login, "Frigate login failed (HTTP " + code + ")", code);
         token = t;
     }
 

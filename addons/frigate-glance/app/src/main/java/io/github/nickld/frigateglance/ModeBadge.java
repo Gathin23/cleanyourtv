@@ -24,6 +24,6 @@ final class ModeBadge extends ImageView {
     void setLive(boolean live) {
         setImageResource(live ? R.drawable.ic_live : R.drawable.ic_frames);
         background.setColor(live ? 0xD9DC3C3C : 0x99000000);
-        setContentDescription(live ? "Live video" : "Snapshots");
+        setContentDescription(getContext().getString(live ? R.string.live_video : R.string.snapshots));
     }
 }

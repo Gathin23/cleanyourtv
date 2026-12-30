@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Horário de silêncio</string>
+    <string name="channel_name">Limite de volume</string>
+    <string name="notification_text">Mantendo o volume abaixo do limite. Abra o Horário de silêncio para alterar.</string>
+    <string name="hint">"◀ ▶ Ajustar    OK Alternar    Voltar Fechar e manter ajustes"</string>
+    <string name="mode_title">Horário de silêncio</string>
+    <string name="cap_title">Limite de volume</string>
+    <string name="cap_detail">O volume máximo da TV no horário de silêncio.</string>
+    <string name="start_title">Início</string>
+    <string name="start_detail">◀ ▶ muda 15 minutos.</string>
+    <string name="end_title">Fim</string>
+    <string name="headphones_title">Fones de ouvido</string>
+    <string name="headphones_detail">Fones não acordam ninguém, então podem tocar mais alto.</string>
+    <string name="mode_off">Desativado</string>
+    <string name="mode_always">Sempre</string>
+    <string name="mode_scheduled">Programado</string>
+    <string name="mode_scheduled_detail">Todos os dias entre os horários abaixo.</string>
+    <string name="mode_always_detail">O limite vale o dia todo.</string>
+    <string name="mode_off_detail">Sem limite.</string>
+    <string name="cap_value">%1$d%%</string>
+    <string name="cap_step_detail">Volume máximo da TV no horário de silêncio: nível %1$d de %2$d.</string>
+    <string name="headphones_free">Sem limite</string>
+    <string name="headphones_capped">Com limite</string>
+    <string name="status_fixed">O volume desta TV é fixo (HDMI ARC ou amplificador), então o Android não pode limitá-lo.</string>
+    <string name="status_off">Volume %1$d de %2$d. Horário de silêncio desativado.</string>
+    <string name="status_capped">Volume %1$d de %2$d. Limitado a %3$d.</string>
+    <string name="status_capped_until">Volume %1$d de %2$d. Limitado a %3$d até %4$s.</string>
+    <string name="status_headphones_free">%1$s Fones de ouvido: sem limite.</string>
+    <string name="status_waiting">Volume %1$d de %2$d. Horário de silêncio a partir de %3$s.</string>
+</resources>

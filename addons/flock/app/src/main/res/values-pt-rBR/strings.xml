@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Revoada</string>
+    <string name="paused">Pausado</string>
+    <string name="running">Em movimento</string>
+    <string name="controls">OK  Pausar  ·  ↑ Aumentar  ·  ↓ Diminuir  ·  Voltar  Sair</string>
+    <plurals name="birds">
+        <item quantity="one">Quantidade: %1$d</item>
+        <item quantity="many">Quantidade: %1$d</item>
+        <item quantity="other">Quantidade: %1$d</item>
+    </plurals>
+</resources>

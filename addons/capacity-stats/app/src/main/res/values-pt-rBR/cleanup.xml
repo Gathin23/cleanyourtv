@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="protected_apps">Apps protegidos</string>
+    <string name="no_apps_to_close">Não há apps disponíveis para fechar.</string>
+    <string name="close_apps">Fechar apps</string>
+    <string name="exceptions">Exceções</string>
+    <string name="exceptions_title">Exceções · Os apps selecionados permanecerão abertos</string>
+    <string name="app_settings">Configurações do app</string>
+    <string name="settings_title">Selecione o app e escolha “Forçar parada” nas Configurações.</string>
+    <string name="settings_missing">Não foi possível abrir os detalhes do aplicativo. Abra Configurações → Apps manualmente.</string>
+    <string name="save">Salvar</string>
+    <string name="review">Revisar</string>
+    <string name="choose_close">Apps de TV em execução · escolha quais fechar</string>
+    <string name="app_protected"> · protegido</string>
+    <string name="app_excepted"> · exceção</string>
+    <string name="app_manual"> · Configurações</string>
+    <string name="no_candidates">Nenhum app de TV correspondente em execução. Processos em cache contam como em execução. A tela inicial e os serviços essenciais continuam protegidos.</string>
+    <string name="cleanup_unsupported">O Android 14 e versões mais recentes impedem este app de fechar outros apps.</string>
+    <string name="cleanup_playing">Há áudio em reprodução. Pare a reprodução antes de fechar apps em segundo plano.</string>
+    <string name="cleanup_preview">Solicitar o fechamento dos processos em segundo plano destes apps? O que não foi salvo pode se perder. Alguns firmwares bloqueiam as solicitações sem avisar. Para fechar manualmente, use Configurações do app → Forçar parada. Os dados e os caches em disco são preservados.</string>
+    <string name="cleanup_result">Solicitações enviadas: %1$d · Erros de permissão: %2$d\nRAM disponível: %3$d → %4$d MiB\nO fechamento não é confirmado. O firmware pode ignorar as solicitações ou reiniciar os apps. Se um app continuar aberto, use Configurações do app → Forçar parada. A variação de RAM é um retrato do sistema, não uma garantia de memória liberada.</string>
+</resources>

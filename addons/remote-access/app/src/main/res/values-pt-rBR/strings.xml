@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Acesso remoto</string>
+    <string name="adb_row">Depuração de rede (ADB)</string>
+    <string name="address_row">Endereço desta TV</string>
+    <string name="address_desc">Na sua rede doméstica.</string>
+    <string name="tailscale_desc">Acesse a TV de fora de casa, com privacidade.</string>
+    <string name="developer_options">Opções do desenvolvedor</string>
+    <string name="developer_options_desc">Onde a depuração de rede é reativada.</string>
+    <string name="ok_again_off">OK de novo: desliga</string>
+    <string name="adb_off_desc">Ninguém pode controlar esta TV pela rede.</string>
+    <string name="adb_no_permission_desc">Desative em Opções do desenvolvedor (OK abre). O install.sh permite fazer isso por este botão.</string>
+    <string name="adb_on_desc">Quem tiver autorização na sua rede pode controlar esta TV. OK duas vezes desativa.</string>
+    <string name="no_network">Sem rede</string>
+    <string name="status_adb_on">A depuração de rede está ativada. Desative quando terminar.</string>
+    <string name="status_adb_off">A depuração de rede está desativada.</string>
+    <string name="adb_on_port">Ativada, porta %1$d</string>
+    <string name="adb_wireless">Depuração por Wi-Fi</string>
+    <string name="adb_on">Ativada</string>
+    <string name="adb_usb">Só USB</string>
+    <string name="adb_off">Desativada</string>
+    <string name="ts_not_installed">Não instalado</string>
+    <string name="ts_connected">Conectado, %1$s</string>
+    <string name="ts_not_connected">Instalado, desconectado</string>
+</resources>

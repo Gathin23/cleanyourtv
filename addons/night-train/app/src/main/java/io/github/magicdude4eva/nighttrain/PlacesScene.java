@@ -18,8 +18,8 @@ abstract class PlacesScene extends Scene {
             "Klagenfurt", "Maria Wörth", "Heiligenblut", "Lienz", "St. Johann im Pongau", "Krimml", "Innsbruck", "St. Anton am Arlberg",
             "Feldkirch", "Bregenz", "Reutte", "Kufstein", "Salzburg", "Hallstatt", "Linz", "Melk", "Dürnstein", "St. Pölten"};
 
-    private static final String[][] LANDS = {{"Vienna", "Wien"}, {"Burgenland", "Burgenland"}, {"Lower Austria", "Niederösterreich"}, {"Styria", "Steiermark"},
-            {"Carinthia", "Kärnten"}, {"Tyrol", "Tirol"}, {"Salzburg", "Salzburg"}, {"Vorarlberg", "Vorarlberg"}, {"Upper Austria", "Oberösterreich"}};
+    private static final String[][] LANDS = {{"Vienna", "Wien", "Viena"}, {"Burgenland", "Burgenland", "Burgenland"}, {"Lower Austria", "Niederösterreich", "Baixa Áustria"}, {"Styria", "Steiermark", "Estíria"},
+            {"Carinthia", "Kärnten", "Caríntia"}, {"Tyrol", "Tirol", "Tirol"}, {"Salzburg", "Salzburg", "Salzburgo"}, {"Vorarlberg", "Vorarlberg", "Vorarlberg"}, {"Upper Austria", "Oberösterreich", "Alta Áustria"}};
     private static final int[] LAND = {0, 1, 1, 1, 2, 3, 3, 4, 4, 4, 4, 5, 6, 6, 5, 5, 7, 7, 5, 5, 6, 8, 8, 2, 2, 2};
 
     /** How mountainous the country is around each stop, from flat (0) to the high Alps (1). */
@@ -27,7 +27,7 @@ abstract class PlacesScene extends Scene {
             .7f, 1, .28f, .28f, .4f, .2f};
 
     static String province(int stop) {
-        return local(LANDS[LAND[stop]][0], LANDS[LAND[stop]][1]);
+        return local(LANDS[LAND[stop]][0], LANDS[LAND[stop]][1], LANDS[LAND[stop]][2]);
     }
 
     /** The relief at a point of the line, counted in stops. */

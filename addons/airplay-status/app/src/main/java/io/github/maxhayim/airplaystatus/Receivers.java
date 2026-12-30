@@ -87,18 +87,15 @@ final class Receivers {
                 && airplayName.trim().toLowerCase(Locale.ROOT).equals(deviceName.trim().toLowerCase(Locale.ROOT));
     }
 
-    static String advice(Mine m, boolean installed, String deviceName) {
+    /** The string resource for the line under the title. */
+    static int advice(Mine m, boolean installed, String deviceName) {
         switch (m.state) {
             case MIRRORING:
-                return "iPhones, iPads and Macs can mirror their screen and play to this TV.";
+                return R.string.advice_mirroring;
             case AUDIO_ONLY:
-                return clashes(m.name, deviceName)
-                        ? "Audio only: the AirPlay name is the same as the TV's own name, so Android drops the"
-                        + " mirroring announcement. Give AirPlay a slightly different name."
-                        : "Audio only: screen mirroring isn't announced. Restarting AirPlay Server usually brings it back.";
+                return clashes(m.name, deviceName) ? R.string.advice_same_name : R.string.advice_audio_only;
             default:
-                return installed ? "Not seen on the network. Open AirPlay Server and check it is running."
-                        : "No AirPlay receiver on this TV. AirPlay Server (open source) adds one.";
+                return installed ? R.string.advice_not_seen : R.string.advice_no_receiver;
         }
     }
 }

@@ -189,7 +189,7 @@ final class PanchangPanel extends LinearLayout {
         boolean krishna = Panchang.krishna(p.tithi);
         int year = region.year(span);
 
-        era.setText(getContext().getString(R.string.heading, region.label, region.era,
+        era.setText(getContext().getString(R.string.heading, getContext().getString(region.labelRes()), region.era,
                 Integer.toString(year)));
         StringBuilder own = new StringBuilder();
         if (span.adhika) own.append(region.adhika);

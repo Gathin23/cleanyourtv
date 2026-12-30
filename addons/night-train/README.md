@@ -18,7 +18,7 @@ The view from a sleeping car on its way round Austria, for as long as you leave 
 
 It is a screensaver, and a module card on CleanYourTV's Home that shows it at once: Back leaves. Right goes to
 the next arrival, and after Graz to the Koralm tunnel first, so 27 presses take you round once.
-German on a German TV, English on any other.
+German on a German TV, Portuguese on a Portuguese one, English on any other.
 
 All 26 stops and a moving picture: [the author's repository](https://github.com/magicdude4eva/CleanyourTV-TCL-65Q7D-Pro/tree/main/addons/night-train).
 

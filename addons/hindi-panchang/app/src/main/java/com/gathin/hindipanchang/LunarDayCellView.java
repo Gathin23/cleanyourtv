@@ -12,8 +12,6 @@ import android.graphics.Typeface;
 import android.view.View;
 
 import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Locale;
 
 /**
  * Realistic 3D Pearlescent Lunar Moon-Orb Cell:
@@ -37,9 +35,6 @@ final class LunarDayCellView extends View {
 
     private final Path phasePath = new Path();
     private final RectF circleBounds = new RectF();
-
-    private static final DateTimeFormatter SPOKEN_DATE_FMT =
-            DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH);
 
     private static final float[] CORONA_STOPS = {0.45f, 1.0f};
     private static final float[] AMAVASYA_CORONA_STOPS = {0.55f, 1.0f};
@@ -133,7 +128,7 @@ final class LunarDayCellView extends View {
             return;
         }
         StringBuilder sb = new StringBuilder();
-        sb.append(SPOKEN_DATE_FMT.format(date));
+        sb.append(Dates.format(getContext(), R.string.date_full, date));
         if (langMode == LocationStore.LANG_HINDI) {
             sb.append(", ").append(panchang.pakshaHi).append(' ').append(panchang.tithiHi);
             if (!panchang.festivalsHi.isEmpty()) {

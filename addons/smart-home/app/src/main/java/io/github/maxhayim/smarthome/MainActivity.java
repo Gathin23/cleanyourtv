@@ -133,10 +133,10 @@ public class MainActivity extends Activity {
                 try {
                     found = Ha.parse(r.body, c.glance, c.show, c.hide, c.hideUnavailable);
                 } catch (JSONException e) {
-                    why = "Home Assistant's answer couldn't be read.";
+                    why = getString(R.string.problem_unreadable);
                 }
             } else {
-                why = Ha.problem(r.code);
+                why = Ha.problem(this::getString, r.code);
             }
             List<Ha.Entity> f = found;
             String w = why;
@@ -164,7 +164,7 @@ public class MainActivity extends Activity {
             main.post(() -> {
                 if (isFinishing() || !reads.current(gen)) return;
                 targets.replied();
-                if (!r.ok()) status.setText(Ha.problem(r.code));
+                if (!r.ok()) status.setText(Ha.problem(this::getString, r.code));
                 main.removeCallbacks(afterCommand);
                 main.postDelayed(afterCommand, 600);
             });
@@ -187,12 +187,11 @@ public class MainActivity extends Activity {
         int focused = rows.indexOfChild(had);
         rows.removeAllViews();
         if (!config.complete()) {
-            status.setText("Add your Home Assistant's address and a long-lived access token (your profile page in"
-                    + " Home Assistant, under Security).");
+            status.setText(R.string.setup_hint);
         } else if (problem != null) {
             status.setText(problem);
         } else {
-            status.setText(entities.isEmpty() ? "Reading Home Assistant…" : "Connected to " + config.url + ".");
+            status.setText(entities.isEmpty() ? getString(R.string.reading) : getString(R.string.connected_to, config.url));
         }
         addGlance(Ha.glance(entities, config.glance));
         Ha.Kind section = null;
@@ -200,7 +199,7 @@ public class MainActivity extends Activity {
             if (!Ha.inList(e)) continue;
             if (e.kind != section) {
                 section = e.kind;
-                heading(Ha.section(section));
+                heading(Ha.section(this::getString, section));
             }
             Ha.Call press = Ha.press(e);
             boolean steps = Ha.step(e, 1) != null;
@@ -208,19 +207,19 @@ public class MainActivity extends Activity {
             Row r = add(new Row(this, e.name, null, bar, press == null ? null : () -> send(Ha.press(e)),
                     steps ? d -> step(e, d) : null));
             r.setTag(e.id);
-            r.setValue(e.value());
+            r.setValue(e.value(this::getString));
             if (bar) r.setBar("on".equals(e.state) ? e.brightness / 100f : 0f);
             if (!e.available()) r.setAlpha(0.5f);
-            if (e.kind == Ha.Kind.LOCK) r.setDetail("Shown only: locks aren't opened from the TV.");
+            if (e.kind == Ha.Kind.LOCK) r.setDetail(getString(R.string.lock_desc));
         }
-        heading("Connection");
-        Row url = add(new Row(this, "Home Assistant address", "For example http://192.168.1.10:8123", false,
+        heading(getString(R.string.section_connection));
+        Row url = add(new Row(this, getString(R.string.address_name), getString(R.string.address_example), false,
                 this::editUrl, null));
         url.setTag("connection:url");
-        url.setValue(config.url.isEmpty() ? "Not set" : config.url);
-        Row token = add(new Row(this, "Access token", "Stored on this TV only.", false, this::editToken, null));
+        url.setValue(config.url.isEmpty() ? getString(R.string.not_set) : config.url);
+        Row token = add(new Row(this, getString(R.string.token_name), getString(R.string.token_desc), false, this::editToken, null));
         token.setTag("connection:token");
-        token.setValue(config.token.isEmpty() ? "Not set" : "Set");
+        token.setValue(getString(config.token.isEmpty() ? R.string.not_set : R.string.token_set));
 
         View keep = focusedKey == null ? null : rows.findViewWithTag(focusedKey);
         // Its entity gone: the row now in its place, as before.
@@ -263,7 +262,7 @@ public class MainActivity extends Activity {
             StringBuilder line = new StringBuilder();
             for (Ha.Entity p : g.prices) {
                 if (line.length() > 0) line.append("   ");
-                line.append(p.name).append(' ').append(p.value());
+                line.append(p.name).append(' ').append(p.value(this::getString));
             }
             prices.setText(line.toString());
             prices.setTextSize(16);
@@ -288,11 +287,11 @@ public class MainActivity extends Activity {
     }
 
     private void editUrl() {
-        edit("Home Assistant address", config.url.isEmpty() ? "http://" : config.url,
+        edit(getString(R.string.address_name), config.url.isEmpty() ? "http://" : config.url,
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI, v -> {
                     String u = Ha.normalizeUrl(v);
                     if (!u.isEmpty() && !Ha.validUrl(u)) {
-                        status.setText("That doesn't look like an address: " + u);
+                        status.setText(getString(R.string.bad_address, u));
                         return;
                     }
                     Config.saveUrl(this, u);
@@ -301,7 +300,7 @@ public class MainActivity extends Activity {
     }
 
     private void editToken() {
-        edit("Access token", "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, v -> {
+        edit(getString(R.string.token_name), "", InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD, v -> {
             if (v.trim().isEmpty()) return;
             Config.saveToken(this, v);
             reload();
@@ -329,8 +328,8 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(title)
                 .setView(field)
-                .setPositiveButton("Save", (d, w) -> done.done(field.getText().toString()))
-                .setNegativeButton("Cancel", null)
+                .setPositiveButton(R.string.save, (d, w) -> done.done(field.getText().toString()))
+                .setNegativeButton(R.string.cancel, null)
                 .show();
         field.requestFocus();
     }

@@ -10,7 +10,7 @@ A rolling-ball clock that lets one marble go every minute.
 - It is worked out from the clock, so it is right from the first frame.
 
 It is a screensaver, and a module card on CleanYourTV's Home that shows it at once: Back leaves. Right goes to just before the next five minutes, and then to the hour, when most marbles fall.
-German on a German TV, English on any other.
+German on a German TV, Portuguese on a Portuguese one, English on any other.
 
 A moving picture: [the author's repository](https://github.com/magicdude4eva/CleanyourTV-TCL-65Q7D-Pro/tree/main/addons/marble-clock).
 

@@ -1,3 +1,14 @@
 <resources>
     <string name="app_name">Scoreboard</string>
+    <string name="title">🏆 APP USAGE SCOREBOARD</string>
+    <string name="total_initial">Total: 0 launches</string>
+    <string name="back_hint">Press [Back] to return to Home</string>
+    <plurals name="total_plays">
+        <item quantity="one">Streaming: %1$d total plays tracked</item>
+        <item quantity="other">Streaming: %1$d total plays tracked</item>
+    </plurals>
+    <plurals name="plays">
+        <item quantity="one">%1$d plays</item>
+        <item quantity="other">%1$d plays</item>
+    </plurals>
 </resources>

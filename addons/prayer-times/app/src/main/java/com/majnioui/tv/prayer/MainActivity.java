@@ -185,7 +185,9 @@ public class MainActivity extends Activity {
         methodName = method != null ? method.optString("name", "") : "";
         JSONObject date = data.getJSONObject("date");
         JSONObject hijri = date.getJSONObject("hijri");
-        dates.setText(new SimpleDateFormat("EEEE d MMMM", Locale.ENGLISH).format(new Date()) + "  ·  "
+        // A Portuguese TV reads the date in Portuguese; other languages keep the English one.
+        Locale days = "pt".equals(Locale.getDefault().getLanguage()) ? Locale.getDefault() : Locale.ENGLISH;
+        dates.setText(new SimpleDateFormat("EEEE d MMMM", days).format(new Date()) + "  ·  "
                 + hijri.getString("day") + " " + hijri.getJSONObject("month").getString("en") + " "
                 + hijri.getString("year") + " AH");
     }

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bloqueio de anúncios</string>
+    <string name="add_address_login">Adicione o endereço e o login do %1$s.</string>
+    <string name="add_address_password">Adicione o endereço do %1$s (e a senha, se houver).</string>
+    <string name="reading">Lendo o %1$s…</string>
+    <string name="blocking_is_on">%1$s: bloqueio ativado.</string>
+    <string name="blocking_is_paused">%1$s: bloqueio pausado.</string>
+    <string name="blocking">Bloqueio</string>
+    <string name="blocking_pause_detail">OK pausa por 5 minutos, para um site que não funciona.</string>
+    <string name="blocking_resume_detail">OK reativa agora.</string>
+    <string name="blocking_on">Ativado</string>
+    <string name="blocking_paused">Pausado</string>
+    <string name="queries_today">Consultas hoje</string>
+    <string name="blocked_today">Bloqueadas hoje</string>
+    <string name="blocked_share">Taxa de bloqueio</string>
+    <string name="connection">Conexão</string>
+    <string name="blocker">Bloqueador</string>
+    <string name="address">Endereço</string>
+    <string name="address_example">Por exemplo, %1$s</string>
+    <string name="bad_address">Isso não parece um endereço: %1$s</string>
+    <string name="not_set">Não definido</string>
+    <string name="username">Usuário</string>
+    <string name="password">Senha</string>
+    <string name="password_or_token">Senha ou token de API</string>
+    <string name="password_detail">Fica salva só nesta TV.</string>
+    <string name="password_detail_pihole">Pi-hole 6: senha da web ou de app. Pi-hole 5: token de API. Fica só nesta TV.</string>
+    <string name="password_none">Nenhuma</string>
+    <string name="password_set">Definida</string>
+    <string name="save">Salvar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="refused_adguard">O AdGuard Home recusou o usuário ou a senha.</string>
+    <string name="refused_pihole">O Pi-hole recusou a senha (com login em duas etapas, use uma senha de app).</string>
+    <string name="not_adguard">Esse endereço responde, mas não como AdGuard Home.</string>
+    <string name="not_pihole">Esse endereço responde, mas não como Pi-hole.</string>
+    <string name="unreachable">Não foi possível acessar o servidor nesse endereço.</string>
+    <string name="server_error">O servidor respondeu com o erro %1$d.</string>
+    <string name="refused_token">O Pi-hole recusou o token de API (veja Settings, API na página web do Pi-hole).</string>
+</resources>

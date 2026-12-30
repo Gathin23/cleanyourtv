@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">TV Inspector</string>
     <string name="intro">What this TV\'s remote sends, and what the TV can play. Handy when you write a tv.json, map a button or file a bug.</string>
     <string name="keys">Remote keys</string>
@@ -17,4 +17,36 @@
     <string name="section_audio">Audio</string>
     <string name="section_inputs">Remotes and input devices</string>
     <string name="logcat">The same lines are in logcat: tools/tv.py \'logcat -d -s TvInspector\'</string>
+    <string name="device_line">Device %1$s, board %2$s, hardware %3$s</string>
+    <string name="firmware_line">Firmware %1$s</string>
+    <string name="patch_line">Security patch %1$s</string>
+    <string name="low_ram">low-RAM device</string>
+    <string name="screen_now">Now %1$d × %2$d at %3$s Hz</string>
+    <string name="hdr_line">HDR: %1$s</string>
+    <string name="none_reported">none reported</string>
+    <string name="formats_not_reported">formats not reported</string>
+    <string name="decoders_line">Decoders on the TV: %1$s</string>
+    <string name="no_dolby_dts">no Dolby or DTS decoder</string>
+    <string name="kind_touch">touch</string>
+    <string name="kind_keys">keys</string>
+    <string name="kind_pointer">pointer</string>
+    <string name="kind_gamepad">gamepad</string>
+    <string name="no_devices">none</string>
+    <string name="decoder_hardware">%1$s: hardware, %2$s</string>
+    <string name="decoder_software">%1$s: software only, %2$s</string>
+    <string name="decoder_none">%1$s: no decoder</string>
+    <string name="up_to">up to %1$s</string>
+    <string name="below_720p">below 720p</string>
+    <string name="hdr_type">HDR type %1$d</string>
+    <string name="encoding_other">encoding %1$d</string>
+    <string name="out_speakers">TV speakers</string>
+    <string name="out_optical">Optical (S/PDIF)</string>
+    <string name="out_line">Analogue line out</string>
+    <string name="out_aux">Aux line out</string>
+    <string name="out_headphones">Headphone jack</string>
+    <string name="out_usb">USB audio</string>
+    <string name="out_other">output type %1$d</string>
+    <string name="key_line">%1$s (%2$d), scan code %3$d, %4$s</string>
+    <string name="key_virtual">virtual device: injected or sent by the system</string>
+    <string name="key_from">from %1$s</string>
 </resources>

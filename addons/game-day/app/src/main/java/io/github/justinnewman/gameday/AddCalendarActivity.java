@@ -161,7 +161,7 @@ public final class AddCalendarActivity extends Activity {
                             @Override
                             public void onMoved(int index) {
                                 colour = index;
-                                colourName.setText(Palette.name(index));
+                                colourName.setText(Words.colour(AddCalendarActivity.this, index));
                                 updatePreview(sport);
                             }
 
@@ -171,7 +171,7 @@ public final class AddCalendarActivity extends Activity {
                                 save();
                             }
                         });
-                        colourName.setText(Palette.name(colour));
+                        colourName.setText(Words.colour(this, colour));
                         grid.requestFocus();
                         updatePreview(sport);
                     });
@@ -191,11 +191,11 @@ public final class AddCalendarActivity extends Activity {
             row.setPadding(Math.round(16 * d), Math.round(9 * d), Math.round(16 * d), Math.round(9 * d));
             row.setTag(s);
             TextView label = new TextView(this);
-            label.setText(s.label());
+            label.setText(Words.sport(this, s));
             label.setTextSize(16);
             label.setTextColor(0xE6FFFFFF);
             TextView word = new TextView(this);
-            word.setText(s.word());
+            word.setText(Words.word(this, s));
             word.setTextSize(14);
             word.setTextColor(0x80FFFFFF);
             word.setGravity(Gravity.END);
@@ -228,9 +228,11 @@ public final class AddCalendarActivity extends Activity {
             word.setText(R.string.no_entry);
             return;
         }
+        Words.load(this);
         top.setText(Titles.topLine(nextEvent.title, name));
         long until = nextEvent.start.toEpochMilli() - System.currentTimeMillis();
-        word.setText(until <= 0 ? getString(R.string.live_now) : Titles.word(s, nextEvent.title) + " in " + Countdown.text(until));
+        word.setText(until <= 0 ? getString(R.string.live_now) : getString(R.string.countdown_in,
+                Words.word(this, Titles.word(s, nextEvent.title)), Countdown.text(until)));
     }
 
     private void next() {
@@ -273,7 +275,7 @@ public final class AddCalendarActivity extends Activity {
             if (s.error != null) {
                 main.post(() -> {
                     busy = false;
-                    error(s.error);
+                    error(Words.error(this, s.error));
                 });
                 return;
             }

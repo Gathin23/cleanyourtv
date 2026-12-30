@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Panchang jainista</string>
+    <string name="settings">Configurações</string>
+    <string name="city_row">Cidade: %1$s</string>
+    <string name="months_row">Meses: %1$s</string>
+    <string name="months_amanta">Amanta (Gujarat, Maharashtra, Sul)</string>
+    <string name="months_purnimant">Purnimant (Norte da Índia)</string>
+    <string name="city_title">Sua cidade (para o nascer do sol)</string>
+    <string name="months_title">Nomes dos meses</string>
+</resources>

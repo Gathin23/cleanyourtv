@@ -69,14 +69,14 @@ final class Download {
 
     /** The figure beside its title: "8 min", "Importing" for a download that is done, "Paused"; "" when nothing is known. */
     String when() {
-        if ("completed".equals(status)) return "Importing";
+        if ("completed".equals(status)) return Words.importing;
         String left = left();
-        return !left.isEmpty() ? left : "paused".equals(status) ? "Paused" : "";
+        return !left.isEmpty() ? left : "paused".equals(status) ? Words.paused : "";
     }
 
     /** The detail line of its card: "Film, 6.4 of 8.4 GB, SABnzbd". */
     String line() {
-        String amount = String.format(Locale.ROOT, "%.1f of %.1f GB", (size - sizeLeft) / 1e9, size / 1e9);
+        String amount = String.format(Words.numbers, Words.amount, (size - sizeLeft) / 1e9, size / 1e9);
         return (detail.isEmpty() ? "" : detail + ", ") + amount + (client.isEmpty() ? "" : ", " + client);
     }
 }

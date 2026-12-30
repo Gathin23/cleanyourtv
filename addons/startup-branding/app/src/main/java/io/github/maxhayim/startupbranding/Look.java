@@ -27,7 +27,15 @@ final class Look {
     static final int MAX_NICKNAME = 32;
     /** Seconds the screen stays up; 0 is until Back or OK. */
     static final int[] DURATIONS = {3, 5, 10, 15, 30, 0};
-    static final String[] COLOR_NAMES = {"Black", "Charcoal", "Midnight", "Forest", "Wine", "White"};
+    static final int[] COLOR_NAMES = {R.string.color_black, R.string.color_charcoal, R.string.color_midnight,
+            R.string.color_forest, R.string.color_wine, R.string.color_white};
+    /** What each choice is called on screen, in the order of its enum (the enum's name is what is stored). */
+    static final int[] MODE_NAMES = {R.string.mode_off, R.string.mode_custom, R.string.mode_black};
+    static final int[] SCALE_NAMES = {R.string.scale_fit, R.string.scale_fill, R.string.scale_stretch,
+            R.string.scale_original};
+    static final int[] ALIGN_NAMES = {R.string.pos_center, R.string.pos_top, R.string.pos_bottom, R.string.pos_left,
+            R.string.pos_right};
+    static final int[] PLACE_NAMES = {R.string.pos_bottom, R.string.pos_center, R.string.pos_top};
     static final int[] COLORS = {0xFF000000, 0xFF1C1C1E, 0xFF0B1A33, 0xFF0E2A1F, 0xFF2A0E16, 0xFFFFFFFF};
 
     Mode mode = Mode.CUSTOM;
@@ -36,13 +44,20 @@ final class Look {
     Scale scale = Scale.FIT;
     Align align = Align.CENTER;
     String text = "Welcome";
+    /** The greeting in the TV's language. It isn't stored, so it follows the language until the owner types one. */
+    private String defaultText = "Welcome";
     Place place = Place.BOTTOM;
     int color = 0;
     int seconds = 5;
     String nickname = "";
 
     static Look load(Store s) {
+        return load(s, "Welcome");
+    }
+
+    static Look load(Store s, String welcome) {
         Look l = new Look();
+        l.text = l.defaultText = welcome;
         l.mode = pick(Mode.values(), s.get("mode"), l.mode);
         l.image = fileName(s.get("image"));
         l.scale = pick(Scale.values(), s.get("scale"), l.scale);
@@ -63,7 +78,7 @@ final class Look {
         s.put("image", image);
         s.put("scale", scale.name());
         s.put("align", align.name());
-        s.put("text", text);
+        s.put("text", text.equals(defaultText) ? null : text);   // null removes the key
         s.put("place", place.name());
         s.put("color", Integer.toString(color));
         s.put("seconds", Integer.toString(seconds));
@@ -86,8 +101,9 @@ final class Look {
         return DURATIONS[0];
     }
 
-    static String durationName(int seconds) {
-        return seconds == 0 ? "Until Back or OK" : seconds + " s";
+    /** The string resource for a duration; {@code R.string.duration_seconds} takes the number. */
+    static int durationName(int seconds) {
+        return seconds == 0 ? R.string.duration_until : R.string.duration_seconds;
     }
 
     static <E extends Enum<E>> E next(E[] all, E e) {

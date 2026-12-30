@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Proteção de tela de notícias</string>
+    <string name="dream_name">Notícias</string>
+    <string name="loading_title">Buscando as notícias…</string>
+    <string name="offline_title">Sem notícias no momento</string>
+    <string name="offline_body">Não foi possível acessar os feeds. Verifique a conexão de rede da TV e os endereços dos feeds; a proteção de tela tenta novamente em alguns minutos.</string>
+    <string name="no_feeds_title">Nenhum feed</string>
+    <string name="no_feeds_body">Adicione um feed RSS ou Atom nas configurações da proteção de tela ou com o setup.sh.</string>
+    <string name="settings_title">Proteção de tela de notícias</string>
+    <string name="seconds_per_headline">Segundos por manchete: %1$d</string>
+    <string name="feeds_heading">Feeds (pressione OK para remover)</string>
+    <string name="feed_hint">Nome | https://example.com/rss.xml (o nome é opcional)</string>
+    <string name="feed_add">Adicionar feed</string>
+    <string name="feed_invalid">Use um endereço https://, opcionalmente depois de um nome e uma barra vertical: Nome | https://…</string>
+    <string name="feed_too_many">A lista de feeds está cheia (%1$d).</string>
+    <string name="feed_remove">Remover este feed?</string>
+    <string name="feed_remove_yes">Remover</string>
+    <string name="settings_info">O momento em que a proteção de tela inicia é definido nas configurações da própria TV (Proteção de tela ou Economia de energia) ou com o setup.sh. As notícias são atualizadas a cada 15 minutos enquanto ela está na tela.</string>
+    <string name="preview">Pré-visualização</string>
+</resources>

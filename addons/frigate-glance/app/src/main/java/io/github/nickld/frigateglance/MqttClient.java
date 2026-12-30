@@ -2,7 +2,6 @@ package io.github.nickld.frigateglance;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
-import java.io.EOFException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
@@ -36,6 +35,10 @@ public final class MqttClient {
     private static final String[] REFUSALS = {
         "", "unacceptable protocol version", "identifier rejected", "server unavailable",
         "bad user name or password", "not authorised",
+    };
+    private static final int[] REFUSAL_TEXTS = {
+        R.string.err_mqtt_refused_code, R.string.err_mqtt_refused_protocol, R.string.err_mqtt_refused_identifier,
+        R.string.err_mqtt_refused_unavailable, R.string.err_mqtt_refused_password, R.string.err_mqtt_refused_auth,
     };
 
     private final String host, user, password, clientId;
@@ -77,12 +80,12 @@ public final class MqttClient {
         try {
             Socket s = factory.createSocket();
             socket = s;
-            if (stopped) throw new IOException("stopped");
+            if (stopped) throw new UiError(R.string.err_mqtt_stopped, "stopped");
             s.connect(new InetSocketAddress(host, port), CONNECT_TIMEOUT_MS);
             s.setSoTimeout(PING_EVERY_MS);
             session(s.getInputStream(), s.getOutputStream());
         } catch (IOException | RuntimeException e) {
-            listener.onDisconnected(e instanceof IOException ? e : new IOException("bad broker address or packet", e));
+            listener.onDisconnected(e instanceof IOException ? e : error(R.string.err_mqtt_address, "bad broker address or packet", e));
         } finally {
             closeQuietly();
         }
@@ -110,11 +113,12 @@ public final class MqttClient {
             out.write(connectPacket());
             out.flush();
             int[] header = readHeader(in, out);
-            if (header[0] != 0x20 || header[1] != 2) throw new IOException("broker did not answer CONNECT");
+            if (header[0] != 0x20 || header[1] != 2) throw new UiError(R.string.err_mqtt_no_connack, "broker did not answer CONNECT");
             in.readUnsignedByte();
             int rc = in.readUnsignedByte();
             if (rc != 0) {
-                throw new IOException("broker refused: " + (rc < REFUSALS.length ? REFUSALS[rc] : "code " + rc));
+                throw new UiError(rc < REFUSAL_TEXTS.length ? REFUSAL_TEXTS[rc] : R.string.err_mqtt_refused_code,
+                        "broker refused: " + (rc < REFUSALS.length ? REFUSALS[rc] : "code " + rc), rc);
             }
             out.write(subscribePacket());
             out.flush();
@@ -133,12 +137,18 @@ public final class MqttClient {
                     lastWrite = clock.getAsLong();
                 }
             }
-            throw new IOException("stopped");
+            throw new UiError(R.string.err_mqtt_stopped, "stopped");
         } catch (IOException e) {
             listener.onDisconnected(e);
         } catch (RuntimeException e) {
-            listener.onDisconnected(new IOException("unreadable packet from the broker", e));
+            listener.onDisconnected(error(R.string.err_mqtt_packet, "unreadable packet from the broker", e));
         }
+    }
+
+    private static UiError error(int textId, String message, Exception cause) {
+        UiError e = new UiError(textId, message);
+        e.initCause(cause);
+        return e;
     }
 
     private void deliver(int flags, byte[] body) {
@@ -156,16 +166,16 @@ public final class MqttClient {
         for (int quiet = 0; first < 0; ) {
             try {
                 first = in.read();
-                if (first < 0) throw new EOFException("broker closed the connection");
+                if (first < 0) throw new UiError(R.string.err_mqtt_closed, "broker closed the connection");
             } catch (SocketTimeoutException e) {
-                if (++quiet > 1) throw new IOException("broker stopped answering");
+                if (++quiet > 1) throw new UiError(R.string.err_mqtt_silent, "broker stopped answering");
                 out.write(new byte[] {(byte) 0xC0, 0x00});
                 out.flush();
             }
         }
         int length = 0;
         for (int shift = 0, b; ; shift += 7) {
-            if (shift > 21) throw new IOException("bad remaining length");
+            if (shift > 21) throw new UiError(R.string.err_mqtt_length, "bad remaining length");
             b = in.readUnsignedByte();
             length |= (b & 0x7F) << shift;
             if ((b & 0x80) == 0) break;

@@ -1,4 +1,4 @@
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name" translatable="false">Panchang</string>
     <string name="previous">Previous</string>
     <string name="today">Today</string>
@@ -25,4 +25,9 @@
     <string name="month_range">%1$s – %2$s</string>
     <string name="month_day">%1$s · %2$s · %3$s · %4$s</string>
     <string name="heading">%1$s · %2$s %3$s</string>
+    <string name="region_north">North Indian</string>
+    <string name="region_gujarati">Gujarati</string>
+    <string name="region_marathi">Marathi</string>
+    <string name="region_tamil">Tamil</string>
+    <string name="region_bengali">Bengali</string>
 </resources>

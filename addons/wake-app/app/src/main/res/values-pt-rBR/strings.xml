@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Inicialização automática</string>
+    <string name="watching">Abertura automática de aplicativo</string>
+    <string name="hint">Abre o aplicativo selecionado ao ligar a TV ou sair do modo de espera.</string>
+    <string name="enabled_state">Inicialização automática: %1$s</string>
+    <string name="link_state">Link: %1$s (pressione OK para apagar)</string>
+    <string name="delay_state">Atraso na inicialização: %1$d s</string>
+    <string name="test">Testar agora</string>
+    <string name="on">ativada</string>
+    <string name="off">desativada</string>
+    <string name="none">Nenhum selecionado</string>
+    <string name="choose">Pressione OK para selecionar um aplicativo</string>
+    <string name="change">Pressione OK para trocar o aplicativo</string>
+    <string name="missing">%1$s (não instalado)</string>
+    <string name="pick_title">Selecione o aplicativo</string>
+    <string name="pick_hint">OK Selecionar · Voltar Cancelar</string>
+</resources>

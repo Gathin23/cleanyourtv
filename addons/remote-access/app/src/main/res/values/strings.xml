@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Remote Access</string>
+    <string name="adb_row">Network debugging (ADB)</string>
+    <string name="address_row">This TV\'s address</string>
+    <string name="address_desc">On your home network.</string>
+    <string name="tailscale_desc">Reach the TV from outside your home, privately.</string>
+    <string name="developer_options">Developer options</string>
+    <string name="developer_options_desc">Where network debugging is switched on again.</string>
+    <string name="ok_again_off">OK again: off</string>
+    <string name="adb_off_desc">Nobody can control this TV over the network.</string>
+    <string name="adb_no_permission_desc">Switch it off in Developer options (OK opens them). install.sh lets this button do it.</string>
+    <string name="adb_on_desc">Anyone allowed on your network can control this TV. OK twice switches it off.</string>
+    <string name="no_network">No network</string>
+    <string name="status_adb_on">Network debugging is on. Switch it off when you\'re done.</string>
+    <string name="status_adb_off">Network debugging is off.</string>
+    <string name="adb_on_port">On, port %1$d</string>
+    <string name="adb_wireless">Wireless debugging</string>
+    <string name="adb_on">On</string>
+    <string name="adb_usb">USB only</string>
+    <string name="adb_off">Off</string>
+    <string name="ts_not_installed">Not installed</string>
+    <string name="ts_connected">Connected, %1$s</string>
+    <string name="ts_not_connected">Installed, not connected</string>
 </resources>

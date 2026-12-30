@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Horários de oração</string>
+    <string name="prayer_fajr">Fajr</string>
+    <string name="prayer_sunrise">Nascer do sol</string>
+    <string name="prayer_dhuhr">Dhuhr</string>
+    <string name="prayer_asr">Asr</string>
+    <string name="prayer_maghrib">Maghrib</string>
+    <string name="prayer_isha">Isha</string>
+    <string name="prayer_in">%1$s em %2$s</string>
+    <string name="prayer_tomorrow">%1$s amanhã</string>
+    <string name="prayer_alert_badge">HORA DA ORAÇÃO</string>
+    <string name="prayer_alert_title">Hora da oração: %1$s</string>
+    <string name="prayer_alert_dismiss">%1$ds</string>
+    <string name="notification_title">Hora da oração: %1$s</string>
+    <string name="notification_body">Hora da oração %1$s (%2$s) em %3$s</string>
+    <string name="reminders_active">Lembretes ativos</string>
+    <string name="updated_at">atualizado %1$s</string>
+    <string name="loading">Carregando…</string>
+    <string name="offline">Não foi possível acessar o Aladhan. Exibindo os últimos horários, se houver.</string>
+    <string name="unexpected_error">Resposta inesperada do Aladhan.</string>
+</resources>

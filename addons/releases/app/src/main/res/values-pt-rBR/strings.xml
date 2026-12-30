@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lançamentos</string>
+    <string name="recently_added">Adicionados recentemente</string>
+    <string name="today">Hoje</string>
+    <string name="coming_up">Em breve</string>
+    <string name="downloading">Baixando</string>
+    <string name="blocked">Bloqueados</string>
+    <string name="no_server">Nenhum servidor configurado. Execute addons/releases/setup.sh em um computador.</string>
+    <string name="reading">lendo…</string>
+    <string name="problem_no_answer">%1$s: sem resposta (%2$s)</string>
+    <string name="problem_key">%1$s: a chave de API foi recusada</string>
+    <string name="problem_code">%1$s: erro %2$d</string>
+    <string name="problem_unreadable">%1$s: não foi possível ler uma resposta</string>
+    <string name="state_downloaded">Baixado</string>
+    <string name="state_blocked">Bloqueado</string>
+    <string name="state_downloading">Baixando</string>
+    <string name="state_not_aired">Ainda não exibido</string>
+    <string name="state_missing">Ausente</string>
+    <string name="state_not_monitored">Não monitorado</string>
+    <string name="film">Filme</string>
+    <string name="season_number">Temporada %1$d</string>
+    <string name="digital_release">Lançamento digital</string>
+    <string name="physical_release">Lançamento em mídia física</string>
+    <string name="in_cinemas">Nos cinemas</string>
+    <string name="nothing_next_days">Nada nos próximos %1$d dias.</string>
+    <string name="no_list">sem lista</string>
+    <plurals name="releases_count">
+        <item quantity="one">%1$d lançamento</item>
+        <item quantity="many">%1$d lançamentos</item>
+        <item quantity="other">%1$d lançamentos</item>
+    </plurals>
+    <string name="not_updated">não atualizado</string>
+    <string name="not_updated_since">não atualizado desde %1$s</string>
+    <string name="in_queue">%1$d na fila</string>
+    <string name="blocked_count">Bloqueados: %1$d</string>
+    <string name="downloads">Downloads</string>
+    <string name="nothing_downloading">Nada está sendo baixado.</string>
+    <plurals name="downloads_count">
+        <item quantity="one">%1$d download</item>
+        <item quantity="many">%1$d downloads</item>
+        <item quantity="other">%1$d downloads</item>
+    </plurals>
+    <plurals name="imports_count">
+        <item quantity="one">%1$d importação</item>
+        <item quantity="many">%1$d importações</item>
+        <item quantity="other">%1$d importações</item>
+    </plurals>
+    <string name="nothing_today">Nada hoje.</string>
+    <string name="next_release">Próximo: %1$s, %2$s</string>
+    <string name="tomorrow">Amanhã</string>
+    <string name="importing">Importando</string>
+    <string name="paused">Pausado</string>
+    <string name="amount">%1$.1f de %2$.1f GB</string>
+</resources>

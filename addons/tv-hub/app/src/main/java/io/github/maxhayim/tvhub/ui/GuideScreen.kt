@@ -1,5 +1,6 @@
 package io.github.maxhayim.tvhub.ui
 
+import io.github.maxhayim.tvhub.R
 import android.app.AlertDialog
 import android.view.View
 import android.widget.FrameLayout
@@ -27,7 +28,7 @@ class GuideScreen(host: MainActivity) : Screen(host) {
     private var shown: List<Channel> = emptyList()
 
     override val view: View = Ui.vertical(ctx, 14).apply {
-        addView(Ui.text(ctx, "Guide", 30f, bold = true))
+        addView(Ui.text(ctx, ctx.getString(R.string.page_guide), 30f, bold = true))
         addView(HorizontalScrollView(ctx).apply { isHorizontalScrollBarEnabled = false; clipToPadding = false; setPadding(dp(4), dp(4), dp(4), dp(4)); addView(chips) })
         val frame = FrameLayout(ctx)
         frame.addView(grid, FrameLayout.LayoutParams(Ui.MATCH, Ui.MATCH))
@@ -50,7 +51,7 @@ class GuideScreen(host: MainActivity) : Screen(host) {
         grid.onInfo = { ch, p -> details(ch, p) }
         grid.onLong = { ch ->
             val on = repo.toggleFavorite(ch.key)
-            Toast.makeText(ctx, if (on) "Added ${ch.name} to Favorites" else "Removed ${ch.name} from Favorites", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, ctx.getString(if (on) R.string.added_favorite else R.string.removed_favorite, ch.name), Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -70,7 +71,7 @@ class GuideScreen(host: MainActivity) : Screen(host) {
         val names = listOf("All", "Favorites") + channels.mapNotNull { it.group }.distinct()
         if (category !in names) category = "All"
         names.forEach { n ->
-            chips.addView(Ui.text(ctx, n, 16f, if (n == category) Ui.TEXT else Ui.DIM, bold = true).apply {
+            chips.addView(Ui.text(ctx, chipLabel(n), 16f, if (n == category) Ui.TEXT else Ui.DIM, bold = true).apply {
                 isFocusable = true; isClickable = true; isSelected = n == category
                 background = Ui.focusable(ctx, Ui.SURFACE, 20, Ui.SURFACE_2)
                 setPadding(dp(18), dp(8), dp(18), dp(8))
@@ -81,11 +82,18 @@ class GuideScreen(host: MainActivity) : Screen(host) {
         }
     }
 
+    /** "All" and "Favorites" name the two fixed chips in code; the others are the playlist's own groups. */
+    private fun chipLabel(n: String): String = when (n) {
+        "All" -> ctx.getString(R.string.all)
+        "Favorites" -> ctx.getString(R.string.page_favorites)
+        else -> n
+    }
+
     private fun select(n: String) {
         if (n == category) return
         category = n
         for (i in 0 until chips.childCount) (chips.getChildAt(i) as TextView).let {
-            val on = it.text == n
+            val on = it.text == chipLabel(n)
             it.isSelected = on; it.setTextColor(if (on) Ui.TEXT else Ui.DIM)
         }
         applyCategory()
@@ -100,9 +108,9 @@ class GuideScreen(host: MainActivity) : Screen(host) {
         grid.setData(shown, repo.prefs.guideDays)
         empty.text = when {
             shown.isNotEmpty() -> ""
-            channels.isEmpty() -> "No channels yet. Add a playlist, Dispatcharr or a tuner in Sources, and an XMLTV guide for programme listings."
-            category == "Favorites" -> "No favourites yet. Hold OK on a channel to add it."
-            else -> "No channels in $category."
+            channels.isEmpty() -> ctx.getString(R.string.guide_no_channels)
+            category == "Favorites" -> ctx.getString(R.string.no_favorites_guide)
+            else -> ctx.getString(R.string.no_channels_in, chipLabel(category))
         }
         empty.visibility = if (shown.isEmpty()) View.VISIBLE else View.GONE
         grid.visibility = if (shown.isEmpty()) View.INVISIBLE else View.VISIBLE
@@ -121,17 +129,17 @@ class GuideScreen(host: MainActivity) : Screen(host) {
                 body.addView(Ui.text(ctx, "${Ui.dayTime(ctx, p.start)} – ${Ui.time(ctx, p.stop)}", 16f, Ui.DIM))
                 p.subtitle?.let { body.addView(Ui.text(ctx, it, 18f, bold = true, lines = 2)) }
                 p.category?.let { body.addView(Ui.text(ctx, it, 14f, Ui.ACCENT)) }
-                body.addView(Ui.text(ctx, desc ?: "No description in the guide.", 17f, lines = 0))
+                body.addView(Ui.text(ctx, desc ?: ctx.getString(R.string.no_description), 17f, lines = 0))
             } else {
-                body.addView(Ui.text(ctx, if (ch.epgIds.isEmpty()) "This channel has no guide information." else "Nothing is listed for this time.", 17f, lines = 0))
+                body.addView(Ui.text(ctx, if (ch.epgIds.isEmpty()) ctx.getString(R.string.no_channel_guide) else ctx.getString(R.string.nothing_listed), 17f, lines = 0))
             }
-            body.addView(Ui.text(ctx, "From " + ch.sourceNames.joinToString(", "), 14f, Ui.DIM))
+            body.addView(Ui.text(ctx, ctx.getString(R.string.from_source, ch.sourceNames.joinToString(", ")), 14f, Ui.DIM))
             AlertDialog.Builder(ctx, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(p?.title?.ifEmpty { null } ?: ch.name)
                 .setView(ScrollView(ctx).apply { addView(body) })
-                .setPositiveButton("Watch now") { _, _ -> play(ch) }
-                .setNeutralButton(if (ch.key in favs) "Remove from Favorites" else "Add to Favorites") { _, _ -> repo.toggleFavorite(ch.key) }
-                .setNegativeButton("Close", null)
+                .setPositiveButton(R.string.watch_now) { _, _ -> play(ch) }
+                .setNeutralButton(if (ch.key in favs) R.string.remove_favorite else R.string.add_favorite) { _, _ -> repo.toggleFavorite(ch.key) }
+                .setNegativeButton(R.string.close, null)
                 .show()
         }
     }

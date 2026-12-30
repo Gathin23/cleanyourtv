@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Every word the add-on shows. A \n starts a new line; a line that is too wide is drawn smaller. -->
+<resources>
+    <string name="app_name">Teste de som</string>
+
+    <!-- Opening -->
+    <string name="choose_together">Imagem e som juntos</string>
+    <string name="choose_sides">Esquerda e direita</string>
+    <string name="volume">Ajuste o volume que você costuma usar</string>
+    <string name="no_sound">Outro app está usando o som. Feche-o e tente de novo.</string>
+    <string name="output_moved">O som mudou para outra saída. Comece de novo.</string>
+
+    <!-- Picture and sound together -->
+    <string name="earlier">mais cedo</string>
+    <string name="later">mais tarde</string>
+    <string name="together_ask">Use Esquerda e Direita para o sino tocar quando a gota cair</string>
+    <string name="together_first">Segure a tecla para ir mais rápido. Aperte OK quando coincidirem</string>
+    <string name="together_again">Mais uma vez. Aperte OK quando coincidirem</string>
+    <string name="together_listen">Antes, ouça a próxima gota</string>
+    <string name="together_now">Os dois coincidiram? Aperte OK</string>
+    <string name="together_silent">Sem sino? Aumente o volume</string>
+    <string name="wait">Preparando o som</string>
+
+    <!-- Left and right -->
+    <string name="sides_ask">De onde vem o toque?</string>
+    <string name="sides_count">Gota %1$d de %2$d</string>
+    <string name="left">esquerda</string>
+    <string name="right">direita</string>
+    <string name="middle">meio</string>
+    <string name="nothing">não ouvi nada</string>
+
+    <!-- Results: together. %1$d is a number of milliseconds. -->
+    <string name="result_together">Para você, imagem e som chegam juntos</string>
+    <string name="result_late_slight">Para você, o som chega um pouco atrasado: cerca de %1$d ms</string>
+    <string name="result_early_slight">Para você, o som chega um pouco adiantado: cerca de %1$d ms</string>
+    <string name="result_late">Para você, o som chega atrasado: cerca de %1$d ms</string>
+    <string name="result_early">Para você, o som chega adiantado: cerca de %1$d ms</string>
+    <string name="result_late_edge">Para você, o som chega atrasado: cerca de %1$d ms ou mais</string>
+    <string name="result_early_edge">Para você, o som chega adiantado: cerca de %1$d ms ou mais</string>
+    <string name="result_unsure">Sem certeza: suas duas respostas diferiram em %1$d ms</string>
+    <string name="try_together">Não há nada para mudar.</string>
+    <string name="try_usual">Você deixou o sino cerca de %1$d ms atrasado. É comum: não há nada para mudar.</string>
+    <string name="try_late_slight">Muita gente nem percebe. Se os lábios parecerem fora de sincronia, use menos efeitos.</string>
+    <string name="try_early_slight">Deixe como está: muita gente sente um som um pouco atrasado como simultâneo.</string>
+    <string name="try_late">Use menos efeitos de som na TV ou soundbar e ponha o atraso de áudio no mínimo.</string>
+    <string name="try_early">Nos ajustes de som, procure sincronia A/V, lip sync ou atraso de áudio e aumente.</string>
+    <string name="try_unsure">Vários pontos podem parecer certos. Refaça: passe do ponto nos dois lados e fique no meio.</string>
+    <string name="try_untouched">Se não ouviu o sino, aumente o volume. Depois tente de novo com Esquerda e Direita.</string>
+    <string name="result_untimed">Sem resposta clara nesta TV</string>
+    <string name="try_untimed">A TV não informa quando toca o som: não dá para separar o atraso dela do atraso do app.</string>
+    <string name="rough">Esta TV não manteve a imagem ou o som no tempo, então o número é menos preciso.</string>
+    <string name="scope">Vale para os apps da própria TV. Um console ou aparelho no HDMI pode ser diferente.</string>
+    <string name="picture">imagem</string>
+    <string name="sound">som</string>
+    <string name="both">imagem e som</string>
+
+    <!-- Results: left and right -->
+    <string name="result_sides_right">Esquerda e direita estão no lugar certo</string>
+    <string name="result_swapped">Esquerda e direita estão invertidas</string>
+    <string name="result_same">Os dois lados parecem tocar o mesmo som</string>
+    <string name="result_left_silent">Você não ouviu nada do lado esquerdo</string>
+    <string name="result_right_silent">Você não ouviu nada do lado direito</string>
+    <string name="result_middle_silent">Cada lado toca sozinho, mas não os dois juntos</string>
+    <string name="result_silent">Você não ouviu nada</string>
+    <string name="result_unclear">Não ficou claro</string>
+    <string name="try_swapped">Troque os dois cabos das caixas ou procure um ajuste de esquerda e direita.</string>
+    <string name="try_same">Procure um ajuste mono. Algumas caixas não têm esquerda e direita de verdade.</string>
+    <string name="try_side_silent">Verifique o cabo dessa caixa e o balanço nos ajustes de som.</string>
+    <string name="try_middle_silent">Uma caixa pode estar com a polaridade invertida: confira + e - nos dois cabos.</string>
+    <string name="try_silent">Aumente o volume, confira se a TV não está no mudo e tente de novo.</string>
+    <string name="try_unclear">Sente-se no meio, de frente para a TV, e tente de novo.</string>
+    <string name="left_and_right">esquerda e direita</string>
+
+    <string name="again">De novo</string>
+    <string name="done">Concluir</string>
+</resources>

@@ -649,8 +649,8 @@ final class NightTrainScene extends TunnelScene {
         int due = (cal.get(Calendar.HOUR_OF_DAY) + (cal.get(Calendar.MINUTE) > 0 || !standing ? 1 : 0)) % 24;
         int stop = stopAt(standing ? at : n * HOUR);
         double into = into(at, HOUR);
-        String where = local("Koralm Tunnel", "Koralmtunnel") + "  ·  km " + Math.round(KILOMETRES * clamp((float) (into / LENGTH))) + " / 33";
-        text(c, into > 0 && into < LENGTH ? where : (standing ? local("Arrived", "Ankunft") : local("Next stop", "Nächster Halt") + "  " + two(due) + ":00") + "  ·  " + province(stop), 1222, 999, 18, 0xFF5A3D1B, Paint.Align.RIGHT, "sans-serif", .04f);
+        String where = local("Koralm Tunnel", "Koralmtunnel", "Túnel Koralm") + "  ·  km " + Math.round(KILOMETRES * clamp((float) (into / LENGTH))) + " / 33";
+        text(c, into > 0 && into < LENGTH ? where : (standing ? local("Arrived", "Ankunft", "Chegada") : local("Next stop", "Nächster Halt", "Próxima parada") + "  " + two(due) + ":00") + "  ·  " + province(stop), 1222, 999, 18, 0xFF5A3D1B, Paint.Align.RIGHT, "sans-serif", .04f);
         text(c, STOPS[stop], 1222, 1030, 29, 0xFF2A180C, Paint.Align.RIGHT, "serif", .02f);
     }
 

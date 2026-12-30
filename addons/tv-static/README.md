@@ -4,7 +4,7 @@ An old set coming on, every time the screen turns on: the picture opens out of a
 tube warming up, then snow and hiss as if the set were off the air, and after a few seconds it fades into
 whatever was on screen. Any key ends it at once and is not passed on. Separate from the launcher.
 
-Package `io.github.luyzfernando08.tvstatic`. You see it as **TV Static** (Portuguese: **Chiado**). On
+Package `io.github.luyzfernando08.tvstatic`. You see it as **TV Static** (Brazilian Portuguese: **Efeito de TV analógica**). On
 cleanyourtv's Home it is also a module card, **TV Static**, which opens its settings.
 
 ## Settings

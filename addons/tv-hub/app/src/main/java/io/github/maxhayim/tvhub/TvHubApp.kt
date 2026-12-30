@@ -1,6 +1,7 @@
 package io.github.maxhayim.tvhub
 
 import android.app.Application
+import io.github.maxhayim.tvhub.data.Msg
 import io.github.maxhayim.tvhub.data.Repository
 import io.github.maxhayim.tvhub.ui.LogoLoader
 
@@ -10,6 +11,7 @@ class TvHubApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        Msg.load(this)
         repo = Repository(this)
         logos = LogoLoader(this)
         repo.load()

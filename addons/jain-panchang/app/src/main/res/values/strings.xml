@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Jain Panchang</string>
+    <string name="settings">Settings</string>
+    <string name="city_row">City: %1$s</string>
+    <string name="months_row">Months: %1$s</string>
+    <string name="months_amanta">Amanta (Gujarat, Maharashtra, South)</string>
+    <string name="months_purnimant">Purnimant (North India)</string>
+    <string name="city_title">Your city (for sunrise)</string>
+    <string name="months_title">Month names</string>
 </resources>

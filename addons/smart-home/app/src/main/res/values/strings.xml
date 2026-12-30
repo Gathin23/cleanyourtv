@@ -1,4 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Smart Home</string>
+    <string name="value_unavailable">Unavailable</string>
+    <string name="value_run">Run</string>
+    <string name="value_on">On</string>
+    <string name="value_on_brightness">On · %1$d %%</string>
+    <string name="value_off">Off</string>
+    <string name="value_open">Open</string>
+    <string name="value_closed">Closed</string>
+    <string name="value_locked">Locked</string>
+    <string name="value_unlocked">Unlocked</string>
+    <string name="section_scenes">Scenes</string>
+    <string name="section_lights">Lights and switches</string>
+    <string name="section_climate">Climate</string>
+    <string name="section_sensors">Sensors</string>
+    <string name="section_openings">Doors and windows</string>
+    <string name="section_locks">Locks</string>
+    <string name="section_connection">Connection</string>
+    <string name="problem_token">Home Assistant refused the access token.</string>
+    <string name="problem_not_api">That address answers, but it isn\'t Home Assistant\'s API.</string>
+    <string name="problem_unreachable">Can\'t reach Home Assistant at that address.</string>
+    <string name="problem_code">Home Assistant answered with error %1$d.</string>
+    <string name="problem_unreadable">Home Assistant\'s answer couldn\'t be read.</string>
+    <string name="setup_hint">Add your Home Assistant\'s address and a long-lived access token (your profile page in Home Assistant, under Security).</string>
+    <string name="reading">Reading Home Assistant…</string>
+    <string name="connected_to">Connected to %1$s.</string>
+    <string name="lock_desc">Shown only: locks aren\'t opened from the TV.</string>
+    <string name="address_name">Home Assistant address</string>
+    <string name="address_example">For example http://192.168.1.10:8123</string>
+    <string name="token_name">Access token</string>
+    <string name="token_desc">Stored on this TV only.</string>
+    <string name="not_set">Not set</string>
+    <string name="token_set">Set</string>
+    <string name="bad_address">That doesn\'t look like an address: %1$s</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
 </resources>

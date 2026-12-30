@@ -1,4 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">AirPlay Status</string>
+    <string name="seen_as">iPhones and Macs see this TV as</string>
+    <string name="mirroring">Screen mirroring</string>
+    <string name="other_receivers">Other AirPlay receivers here</string>
+    <string name="server_detail">The app that makes this TV an AirPlay receiver.</string>
+    <string name="look_again">Look again</string>
+    <string name="look_again_detail">Checks the network once more.</string>
+    <string name="looking">Looking on the network…</string>
+    <string name="not_seen">Not seen</string>
+    <string name="offered">Offered</string>
+    <string name="audio_only">Audio only</string>
+    <string name="no">No</string>
+    <string name="none">None</string>
+    <string name="open">Open</string>
+    <string name="not_installed">Not installed</string>
+    <string name="advice_mirroring">iPhones, iPads and Macs can mirror their screen and play to this TV.</string>
+    <string name="advice_same_name">Audio only: the AirPlay name is the same as the TV\'s own name, so Android drops the mirroring announcement. Give AirPlay a slightly different name.</string>
+    <string name="advice_audio_only">Audio only: screen mirroring isn\'t announced. Restarting AirPlay Server usually brings it back.</string>
+    <string name="advice_not_seen">Not seen on the network. Open AirPlay Server and check it is running.</string>
+    <string name="advice_no_receiver">No AirPlay receiver on this TV. AirPlay Server (open source) adds one.</string>
 </resources>

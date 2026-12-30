@@ -5,4 +5,6 @@
     <string name="cw_empty">Nothing to continue yet.</string>
     <string name="cw_no_permission">Allow TV listings to read Continue watching.</string>
     <string name="cw_error">Could not read the list.</string>
+    <string name="cw_open_failed">Can\'t open this title</string>
+    <string name="cw_season_episode">S%1$d E%2$d</string>
 </resources>

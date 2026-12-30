@@ -22,8 +22,7 @@ import java.util.regex.Pattern;
 /** Sonarr and Radarr (API v3): the requests for the calendar, the imports and the queue, and their answers. */
 final class Arr {
     /** Radarr's release dates under its own names, with the words the list shows; the first match wins. */
-    private static final String[][] FILM_DATES = {
-            {"digitalRelease", "Digital release"}, {"physicalRelease", "Physical release"}, {"inCinemas", "In cinemas"}};
+    private static final String[] FILM_DATES = {"digitalRelease", "physicalRelease", "inCinemas"};
 
     /** The queue of one server: how many downloads it holds, and the downloads of the page that was read. */
     static final class Queue {
@@ -84,11 +83,11 @@ final class Arr {
         JSONArray all = new JSONArray(json);
         for (int i = 0; i < all.length(); i++) {
             JSONObject o = all.getJSONObject(i);
-            for (String[] date : FILM_DATES) {
-                if (!types.isEmpty() && !types.contains(date[0])) continue;
-                LocalDate day = datePart(text(o, date[0]));
+            for (String date : FILM_DATES) {
+                if (!types.isEmpty() && !types.contains(date)) continue;
+                LocalDate day = datePart(text(o, date));
                 if (day == null || day.isBefore(from) || day.isAfter(to)) continue;
-                out.add(new Release(day, Release.NO_TIME, text(o, "title"), date[1], o.optBoolean("hasFile"), o.optBoolean("monitored", true), "", true,
+                out.add(new Release(day, Release.NO_TIME, text(o, "title"), dateWords(date), o.optBoolean("hasFile"), o.optBoolean("monitored", true), "", true,
                         o.optInt("id"), 0));
                 break;
             }
@@ -128,7 +127,7 @@ final class Arr {
             JSONObject quality = r.optJSONObject("quality");
             JSONObject named = quality == null ? null : quality.optJSONObject("quality");
             out.add(new Release(at.atZone(zone).toLocalDate(), at.toEpochMilli(), text(media, "title"),
-                    film ? "Film" : pack && episode != null ? "Season " + episode.optInt("seasonNumber") : episode(episode), true, true,
+                    film ? Words.film : pack && episode != null ? season(episode.optInt("seasonNumber")) : episode(episode), true, true,
                     named == null ? "" : text(named, "name"), film, r.optInt(film ? "movieId" : "seriesId"), 0));
         }
         return out;
@@ -161,13 +160,21 @@ final class Arr {
             if (media == null) continue;
             int count = perDownload.get(e.getKey());
             // Several records of one download are a season pack. A pack that came as one record has no episode of its own.
-            String detail = film ? "Film" : count > 1 ? "Season " + r.optInt("seasonNumber") : episode(r.optJSONObject("episode"));
+            String detail = film ? Words.film : count > 1 ? season(r.optInt("seasonNumber")) : episode(r.optJSONObject("episode"));
             downloads.add(new Download(e.getKey(), text(media, "title"), detail, film, r.optInt(film ? "movieId" : "seriesId"),
                     "importBlocked".equals(r.optString("trackedDownloadState")), reason(r), r.optLong("size"), r.optLong("sizeleft"),
                     seconds(text(r, "timeleft")), text(r, "status"), text(r, "downloadClient"), episodes.get(e.getKey())));
         }
         int repeats = records == null ? 0 : records.length() - first.size();
         return new Queue(o.optInt("totalRecords") - repeats, downloads);
+    }
+
+    private static String dateWords(String date) {
+        return "digitalRelease".equals(date) ? Words.digital : "physicalRelease".equals(date) ? Words.physical : Words.cinemas;
+    }
+
+    private static String season(int number) {
+        return String.format(Locale.ROOT, Words.season, number);
     }
 
     /** ".NET" time spans: "00:07:54", "1.05:17:11" with days, and sometimes a fraction of a second at the end. */

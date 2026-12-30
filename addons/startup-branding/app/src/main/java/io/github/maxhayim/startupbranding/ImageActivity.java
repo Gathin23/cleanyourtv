@@ -33,10 +33,10 @@ public class ImageActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        page = new Page(this, "Custom Image", true);
-        page.subtitle.setText("PNG, JPEG or WebP, up to 15 MB.");
+        page = new Page(this, getString(R.string.custom_image), true);
+        page.subtitle.setText(R.string.image_subtitle);
         TextView label = new TextView(this);
-        label.setText("Preview");
+        label.setText(R.string.preview);
         label.setTextSize(14);
         label.setTextColor(0xFF8B949E);
         label.setPadding(0, 0, 0, page.px(8));
@@ -56,7 +56,7 @@ public class ImageActivity extends Activity {
             }
         });
         TextView hint = new TextView(this);
-        hint.setText("From a computer: TV_HOST=<tv ip> addons/startup-branding/push-image.sh picture.png");
+        hint.setText(getString(R.string.from_computer, "TV_HOST=<tv ip> addons/startup-branding/push-image.sh picture.png"));
         hint.setTextSize(13);
         hint.setTextColor(0xFF8B949E);
         hint.setPadding(0, page.px(14), 0, 0);
@@ -79,41 +79,41 @@ public class ImageActivity extends Activity {
             Prefs.save(this, l);
         }
 
-        page.add("Picture", pictures.isEmpty() ? "None on this TV yet." : "OK picks the next one ("
-                        + pictures.size() + (pictures.size() == 1 ? " picture)." : " pictures)."),
+        page.add(getString(R.string.picture), pictures.isEmpty() ? getString(R.string.picture_none_yet)
+                        : getResources().getQuantityString(R.plurals.picture_next, pictures.size(), pictures.size()),
                 pictures.isEmpty() ? null : () -> change(x -> {
                     int i = pictures.indexOf(x.image);
                     x.image = i + 1 < pictures.size() ? pictures.get(i + 1) : "";
                 }))
-                .setValue(l.image.isEmpty() ? "None" : l.image);
+                .setValue(l.image.isEmpty() ? getString(R.string.no_image) : l.image);
         Intent pick = Images.picker(this);
-        page.add("Choose a File", pick != null ? "Opens this TV's file picker; the picture is copied in."
-                        : "This TV has no file picker. Use a computer (see right), or a file manager app.",
+        page.add(getString(R.string.choose_file),
+                getString(pick != null ? R.string.choose_file_detail : R.string.no_picker_detail),
                 pick == null ? null : () -> {
                     try {
                         startActivityForResult(pick, PICK);
                     } catch (ActivityNotFoundException | SecurityException e) {
-                        page.subtitle.setText("The file picker didn't open.");
+                        page.subtitle.setText(R.string.picker_failed);
                     }
                 })
-                .setValue(pick != null ? "" : "Unavailable");
-        page.add("Scaling", scaleDetail(l.scale), () -> change(x -> x.scale = Look.next(Look.Scale.values(), x.scale)))
-                .setValue(MainActivity.cap(l.scale.name()));
-        page.add("Position", "Where the picture sits when it doesn't fill the screen.",
+                .setValue(pick != null ? "" : getString(R.string.unavailable));
+        page.add(getString(R.string.scaling), getString(scaleDetail(l.scale)), () -> change(x -> x.scale = Look.next(Look.Scale.values(), x.scale)))
+                .setValue(getString(Look.SCALE_NAMES[l.scale.ordinal()]));
+        page.add(getString(R.string.position), getString(R.string.position_detail),
                 () -> change(x -> x.align = Look.next(Look.Align.values(), x.align)))
-                .setValue(MainActivity.cap(l.align.name()));
-        page.add("Full-Screen Preview", "Back or OK closes it.",
+                .setValue(getString(Look.ALIGN_NAMES[l.align.ordinal()]));
+        page.add(getString(R.string.full_preview), getString(R.string.full_preview_detail),
                 () -> startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true)));
         page.focus(focus);
         showPreview(l);
     }
 
-    private static String scaleDetail(Look.Scale s) {
+    private static int scaleDetail(Look.Scale s) {
         switch (s) {
-            case FILL: return "Fill: covers the screen, cropping the edges.";
-            case STRETCH: return "Stretch: covers the screen, ignoring the picture's shape.";
-            case ORIGINAL: return "Original: its own size on a 1080p screen, shrunk only if bigger.";
-            default: return "Fit: all of the picture, as big as it fits.";
+            case FILL: return R.string.scale_fill_detail;
+            case STRETCH: return R.string.scale_stretch_detail;
+            case ORIGINAL: return R.string.scale_original_detail;
+            default: return R.string.scale_fit_detail;
         }
     }
 
@@ -157,7 +157,7 @@ public class ImageActivity extends Activity {
         if (requestCode != PICK || resultCode != RESULT_OK || uri == null) return;
         String name = Images.copyIn(this, uri);
         if (name == null) {
-            page.subtitle.setText("That file isn't a PNG, JPEG or WebP picture under 15 MB.");
+            page.subtitle.setText(R.string.bad_file);
             return;
         }
         // The file on disk may have changed under the same name: drop the cached preview and any decode in flight.

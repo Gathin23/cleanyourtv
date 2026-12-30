@@ -1,6 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Quiet Hours</string>
     <string name="channel_name">Volume cap</string>
     <string name="notification_text">Keeping the volume under the cap. Open Quiet Hours to change it.</string>
+    <string name="hint">"◀ ▶ change    OK switch    Back closes, settings stay"</string>
+    <string name="mode_title">Quiet hours</string>
+    <string name="cap_title">Volume cap</string>
+    <string name="cap_detail">The loudest the TV may play during quiet hours.</string>
+    <string name="start_title">Starts</string>
+    <string name="start_detail">◀ ▶ moves 15 minutes.</string>
+    <string name="end_title">Ends</string>
+    <string name="headphones_title">Headphones</string>
+    <string name="headphones_detail">Headphones don\'t wake the room, so they can go louder.</string>
+    <string name="mode_off">Off</string>
+    <string name="mode_always">Always</string>
+    <string name="mode_scheduled">Scheduled</string>
+    <string name="mode_scheduled_detail">Every day between the times below.</string>
+    <string name="mode_always_detail">The cap applies all day.</string>
+    <string name="mode_off_detail">No cap.</string>
+    <string name="cap_value">%1$d %%</string>
+    <string name="cap_step_detail">The loudest the TV may play during quiet hours: step %1$d of %2$d.</string>
+    <string name="headphones_free">No cap</string>
+    <string name="headphones_capped">Capped too</string>
+    <string name="status_fixed">This TV\'s volume is fixed (HDMI ARC or an amplifier), so Android can\'t cap it.</string>
+    <string name="status_off">Volume %1$d of %2$d. Quiet hours are off.</string>
+    <string name="status_capped">Volume %1$d of %2$d. Capped at %3$d.</string>
+    <string name="status_capped_until">Volume %1$d of %2$d. Capped at %3$d until %4$s.</string>
+    <string name="status_headphones_free">%1$s Headphones: no cap.</string>
+    <string name="status_waiting">Volume %1$d of %2$d. Quiet hours from %3$s.</string>
 </resources>

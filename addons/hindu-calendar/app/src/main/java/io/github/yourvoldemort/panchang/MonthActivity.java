@@ -98,7 +98,7 @@ public final class MonthActivity extends Activity {
     private void show(LocalDate date) {
         plan = MonthPlan.of(date, city, region);
         int year = region.year(plan.span);
-        era.setText(getString(R.string.heading, region.label, region.era, region.digits(year)));
+        era.setText(getString(R.string.heading, getString(region.labelRes()), region.era, region.digits(year)));
         title.setText((plan.span.adhika ? region.adhika : "") + region.month(plan.span));
         range.setText(getString(R.string.month_range, shortDate(plan.first), shortDate(plan.last)));
 

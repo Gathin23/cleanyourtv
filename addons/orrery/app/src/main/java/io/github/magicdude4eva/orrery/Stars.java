@@ -43,4 +43,43 @@ final class Stars {
             "Crux|Kreuz des Südens|02 13|12.443 -63.10 .8 Acrux,12.795 -59.69 1.25,12.519 -57.11 1.6,12.252 -58.75 2.8",
             "|||22.961 -29.62 1.2 Fomalhaut,.727 -17.99 2.0,3.038 4.09 2.5,9.460 -8.66 2.0 Alphard,12.934 38.32 2.9",
             "|||6.399 -52.70 -.7 Canopus,1.629 -57.24 .5 Achernar,14.064 -60.37 .6,14.660 -60.83 -.3 Rigil Kentaurus,20.427 -56.74 1.9 Peacock,22.137 -46.96 1.7"};
+
+    /** The constellation's Portuguese name; an empty name (stars without a figure) stays empty. */
+    static String portuguese(String english) {
+        switch (english) {
+            case "Ursa Major": return "Ursa Maior";
+            case "Ursa Minor": return "Ursa Menor";
+            case "Cepheus": return "Cefeu";
+            case "Cygnus": return "Cisne";
+            case "Lyra": return "Lira";
+            case "Aquila": return "Águia";
+            case "Orion": return "Órion";
+            case "Taurus": return "Touro";
+            case "Pleiades": return "Plêiades";
+            case "Auriga": return "Cocheiro";
+            case "Gemini": return "Gêmeos";
+            case "Canis Major": return "Cão Maior";
+            case "Canis Minor": return "Cão Menor";
+            case "Leo": return "Leão";
+            case "Virgo": return "Virgem";
+            case "Boötes": return "Boieiro";
+            case "Corona Borealis": return "Coroa Boreal";
+            case "Scorpius": return "Escorpião";
+            case "Sagittarius": return "Sagitário";
+            case "Pegasus": return "Pégaso";
+            case "Andromeda": return "Andrômeda";
+            case "Perseus": return "Perseu";
+            case "Aries": return "Áries";
+            case "Hercules": return "Hércules";
+            case "Ophiuchus": return "Ofiúco";
+            case "Draco": return "Dragão";
+            case "Delphinus": return "Golfinho";
+            case "Corvus": return "Corvo";
+            case "Capricornus": return "Capricórnio";
+            case "Aquarius": return "Aquário";
+            case "Lepus": return "Lebre";
+            case "Crux": return "Cruzeiro do Sul";
+            default: return english;
+        }
+    }
 }

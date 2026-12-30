@@ -29,16 +29,16 @@ final class KeyPickerDialog extends Dialog {
         int pad = Math.round(28 * dp);
         box.setPadding(pad, pad, pad, pad);
         TextView title = new TextView(context);
-        title.setText("Press the button you want for " + what);
+        title.setText(context.getString(R.string.picker_title, what));
         title.setTextSize(22);
         title.setTextColor(0xFFFFFFFF);
         message = new TextView(context);
         message.setTextSize(15);
         message.setTextColor(0xFF8B949E);
         message.setPadding(0, Math.round(10 * dp), 0, Math.round(10 * dp));
-        message.setText("It only acts while a camera card is on screen. OK, Back and Home can't be used.");
+        message.setText(R.string.picker_message);
         TextView hint = new TextView(context);
-        hint.setText("Back closes this without a change.");
+        hint.setText(R.string.picker_hint);
         hint.setTextSize(13);
         hint.setTextColor(0xFF8B949E);
         box.addView(title);
@@ -55,7 +55,7 @@ final class KeyPickerDialog extends Dialog {
                 return true;
             }
             String name = KeyEvent.keyCodeToString(code);
-            String problem = KeyChoice.problem(name, others);
+            String problem = KeyChoice.problem(context::getString, name, others);
             if (problem != null) {
                 message.setText(problem);
                 message.setTextColor(0xFFFF7B72);

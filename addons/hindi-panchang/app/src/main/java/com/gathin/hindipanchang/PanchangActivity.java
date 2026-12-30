@@ -58,26 +58,23 @@ public final class PanchangActivity extends Activity {
         LocationStore.Place suggested = LocationStore.load(this);
         String langLabel = langName(LocationStore.getLang(this));
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("स्वागत है · Setup City & Language")
-                .setMessage("Sunrise, Sunset, and Muhurat timings depend on your exact city.\n\n"
-                        + "Timezone (" + suggested.timezone + ") alone cannot identify your city "
-                        + "(e.g. Asia/Kolkata covers all of India).\n"
-                        + "Approximate fallback: " + suggested.displayLabel() + "\n"
-                        + "Language: " + langLabel)
-                .setPositiveButton("शहर चुनें (Choose City)", (d, w) -> showCityPickerMenu(false))
-                .setNeutralButton("Language: " + langLabel, (d, w) -> {
+                .setTitle(R.string.setup_title)
+                .setMessage(getString(R.string.setup_message,
+                        suggested.timezone, suggested.displayLabel(), langLabel))
+                .setPositiveButton(R.string.setup_choose_city, (d, w) -> showCityPickerMenu(false))
+                .setNeutralButton(getString(R.string.setup_language, langLabel), (d, w) -> {
                     LocationStore.cycleLang(this);
                     panel.reloadSettings();
                     showFirstLaunchCityPrompt();
                 })
-                .setNegativeButton("अनुमानित रखें (Use Approx.)", (d, w) -> LocationStore.save(this, suggested))
+                .setNegativeButton(R.string.setup_use_approx, (d, w) -> LocationStore.save(this, suggested))
                 .show();
     }
 
-    private static String langName(int lang) {
-        if (lang == LocationStore.LANG_HINDI) return "हिन्दी (Hindi)";
-        if (lang == LocationStore.LANG_ENGLISH) return "English";
-        return "हिन्दी + English";
+    private String langName(int lang) {
+        if (lang == LocationStore.LANG_HINDI) return getString(R.string.lang_hindi);
+        if (lang == LocationStore.LANG_ENGLISH) return getString(R.string.lang_english);
+        return getString(R.string.lang_both);
     }
 
     private void showSettingsMenu() {
@@ -100,7 +97,7 @@ public final class PanchangActivity extends Activity {
         container.setBackground(cardBg);
 
         TextView titleView = new TextView(this);
-        titleView.setText("Settings · सेटिंग्स");
+        titleView.setText(R.string.settings_title);
         titleView.setTextColor(0xFFFDE68A);
         titleView.setTypeface(Typeface.DEFAULT_BOLD);
         titleView.setPadding(Math.round(8 * d), 0, Math.round(8 * d), Math.round(10 * d));
@@ -113,16 +110,16 @@ public final class PanchangActivity extends Activity {
             int tLvl = LocationStore.getTextSizeLevel(this);
             curScale[0] = LocationStore.textScaleForLevel(tLvl);
             titleView.setTextSize(19f * curScale[0]);
-            String[] sizeNames = {"Very Small", "Small", "Medium", "Large", "Extra Large"};
-            String sizeLabel = "Level " + (tLvl + 1) + "/5 (" + sizeNames[tLvl] + ")";
+            String[] sizeNames = getResources().getStringArray(R.array.size_names);
+            String sizeLabel = getString(R.string.size_level, tLvl + 1, sizeNames[tLvl]);
             String bgLabel = LocationStore.getBackdropStyle(this) == LocationStore.BACKDROP_PUNCHY
-                    ? "Punchy Minimal"
-                    : "Sacred Art (12 Pics)";
+                    ? getString(R.string.bg_punchy)
+                    : getString(R.string.bg_art);
             rows.clear();
-            rows.add("City & Timezone: " + cur.name + " (" + cur.timezone + ")");
-            rows.add("Language: " + langLabel);
-            rows.add("Text Size: " + sizeLabel);
-            rows.add("Background: " + bgLabel);
+            rows.add(getString(R.string.row_city, cur.name, cur.timezone));
+            rows.add(getString(R.string.row_language, langLabel));
+            rows.add(getString(R.string.row_text_size, sizeLabel));
+            rows.add(getString(R.string.row_background, bgLabel));
         };
         refreshRows.run();
 
@@ -223,22 +220,22 @@ public final class PanchangActivity extends Activity {
 
     private void showCityPickerMenu(boolean returnToSettings) {
         CharSequence[] categories = new CharSequence[]{
-                "🇮🇳 भारत के शहर (India — " + LocationStore.INDIA_PRESETS.length + " Cities)",
-                "🇺🇸 अमेरिका के शहर (United States — " + LocationStore.US_PRESETS.length + " Cities)",
-                "🌍 अन्य अंतर्राष्ट्रीय शहर (Other World Cities)",
-                "🔍 शहर खोजें (Search All Bundled Cities...)",
-                "🧭 अन्य स्थान: अक्षांश / देशांतर दर्ज करें (Custom City Label + Lat/Lon...)"
+                getString(R.string.cat_india, LocationStore.INDIA_PRESETS.length),
+                getString(R.string.cat_us, LocationStore.US_PRESETS.length),
+                getString(R.string.cat_world),
+                getString(R.string.cat_search),
+                getString(R.string.cat_custom)
         };
 
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("शहर / स्थान चुनें (Select City for Accurate Sunrise & Muhurat)")
+                .setTitle(R.string.city_picker_title)
                 .setItems(categories, (d, which) -> {
                     if (which == 0) {
-                        showPlaceList("🇮🇳 भारत के शहर (India)", LocationStore.INDIA_PRESETS, returnToSettings);
+                        showPlaceList(getString(R.string.list_india), LocationStore.INDIA_PRESETS, returnToSettings);
                     } else if (which == 1) {
-                        showPlaceList("🇺🇸 अमेरिका के शहर (United States)", LocationStore.US_PRESETS, returnToSettings);
+                        showPlaceList(getString(R.string.list_us), LocationStore.US_PRESETS, returnToSettings);
                     } else if (which == 2) {
-                        showPlaceList("🌍 अन्य अंतर्राष्ट्रीय शहर (World)", LocationStore.OTHER_PRESETS, returnToSettings);
+                        showPlaceList(getString(R.string.list_world), LocationStore.OTHER_PRESETS, returnToSettings);
                     } else if (which == 3) {
                         showSearchCityInput(returnToSettings);
                     } else {
@@ -260,7 +257,7 @@ public final class PanchangActivity extends Activity {
                     LocationStore.Place chosen = places[which];
                     LocationStore.save(this, chosen);
                     panel.updatePlace(chosen);
-                    Toast.makeText(this, "स्थान सेट किया गया: " + chosen.displayLabel(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.location_set, chosen.displayLabel()), Toast.LENGTH_SHORT).show();
                     if (returnToSettings) showSettingsMenu();
                 })
                 .setOnCancelListener(d -> showCityPickerMenu(returnToSettings))
@@ -270,7 +267,7 @@ public final class PanchangActivity extends Activity {
     private void showSearchCityInput(boolean returnToSettings) {
         EditText input = new EditText(this);
         input.setSingleLine(true);
-        input.setHint("शहर या राज्य लिखें (e.g. Varanasi, Chicago, Texas, London)");
+        input.setHint(R.string.search_hint);
         input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
         input.setImeOptions(EditorInfo.IME_ACTION_SEARCH);
 
@@ -282,9 +279,9 @@ public final class PanchangActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("🔍 शहर खोजें (Filter Bundled Cities)")
+                .setTitle(R.string.search_title)
                 .setView(box)
-                .setPositiveButton("खोजें (Filter)", (d, w) -> runOfflineCitySearch(input.getText().toString(), returnToSettings))
+                .setPositiveButton(R.string.search_button, (d, w) -> runOfflineCitySearch(input.getText().toString(), returnToSettings))
                 .setOnCancelListener(d -> showCityPickerMenu(returnToSettings))
                 .create();
 
@@ -306,7 +303,7 @@ public final class PanchangActivity extends Activity {
         }
         List<LocationStore.Place> results = LocationStore.searchOffline(q);
         if (results.isEmpty()) {
-            Toast.makeText(this, "सूची में नहीं मिला: " + q + " — अक्षांश/देशांतर का उपयोग करें", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, getString(R.string.search_none, q), Toast.LENGTH_LONG).show();
             showCityPickerMenu(returnToSettings);
             return;
         }
@@ -316,12 +313,12 @@ public final class PanchangActivity extends Activity {
             rows[i] = p.displayLabel() + " (" + p.timezone + ")";
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("शहर चुनें (Select Match)")
+                .setTitle(R.string.match_title)
                 .setItems(rows, (d, which) -> {
                     LocationStore.Place p = results.get(which);
                     LocationStore.save(this, p);
                     panel.updatePlace(p);
-                    Toast.makeText(this, "स्थान सेट किया गया: " + p.displayLabel(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(this, getString(R.string.location_set, p.displayLabel()), Toast.LENGTH_SHORT).show();
                     if (returnToSettings) showSettingsMenu();
                 })
                 .setOnCancelListener(d -> showCityPickerMenu(returnToSettings))
@@ -333,12 +330,12 @@ public final class PanchangActivity extends Activity {
 
         EditText nameInput = new EditText(this);
         nameInput.setSingleLine(true);
-        nameInput.setHint("शहर / स्थान का नाम (Custom City Label, e.g. My City)");
+        nameInput.setHint(R.string.custom_name_hint);
         nameInput.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_CAP_WORDS);
 
         EditText latInput = new EditText(this);
         latInput.setSingleLine(true);
-        latInput.setHint("अक्षांश / Latitude (-90 to 90, e.g. 25.3176)");
+        latInput.setHint(R.string.lat_hint);
         latInput.setInputType(InputType.TYPE_CLASS_NUMBER
                 | InputType.TYPE_NUMBER_FLAG_DECIMAL
                 | InputType.TYPE_NUMBER_FLAG_SIGNED);
@@ -346,7 +343,7 @@ public final class PanchangActivity extends Activity {
 
         EditText lonInput = new EditText(this);
         lonInput.setSingleLine(true);
-        lonInput.setHint("देशांतर / Longitude (-180 to 180, e.g. 82.9739)");
+        lonInput.setHint(R.string.lon_hint);
         lonInput.setInputType(InputType.TYPE_CLASS_NUMBER
                 | InputType.TYPE_NUMBER_FLAG_DECIMAL
                 | InputType.TYPE_NUMBER_FLAG_SIGNED);
@@ -356,10 +353,10 @@ public final class PanchangActivity extends Activity {
                 ? current.timezone : ZoneId.systemDefault().getId() };
         Button tzBtn = new Button(this);
         tzBtn.setAllCaps(false);
-        tzBtn.setText("🌐 समय क्षेत्र / Timezone: " + selectedTz[0] + "  (बदलें / Change)");
+        tzBtn.setText(getString(R.string.timezone_button, selectedTz[0]));
         tzBtn.setOnClickListener(v -> showTimezoneRegionPicker(tzId -> {
             selectedTz[0] = tzId;
-            tzBtn.setText("🌐 समय क्षेत्र / Timezone: " + tzId + "  (बदलें / Change)");
+            tzBtn.setText(getString(R.string.timezone_button, tzId));
         }));
 
         int pad = Math.round(24 * getResources().getDisplayMetrics().density);
@@ -375,9 +372,9 @@ public final class PanchangActivity extends Activity {
         box.addView(tzBtn, lp);
 
         AlertDialog dlg = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("🧭 अन्य स्थान (Custom City + Lat/Lon + TZ)")
+                .setTitle(R.string.custom_title)
                 .setView(box)
-                .setPositiveButton("सहेजें (Save)", null)
+                .setPositiveButton(R.string.custom_save, null)
                 .setOnCancelListener(d -> showCityPickerMenu(returnToSettings))
                 .create();
         dlg.show();
@@ -388,12 +385,12 @@ public final class PanchangActivity extends Activity {
                 lat = Double.parseDouble(latInput.getText().toString().trim());
                 lon = Double.parseDouble(lonInput.getText().toString().trim());
             } catch (NumberFormatException e) {
-                Toast.makeText(this, "अमान्य संख्या — कृपया सही अक्षांश/देशांतर लिखें", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.bad_number, Toast.LENGTH_LONG).show();
                 return;
             }
             if (Double.isNaN(lat) || Double.isNaN(lon)
                     || lat < -90.0 || lat > 90.0 || lon < -180.0 || lon > 180.0) {
-                Toast.makeText(this, "अक्षांश (-90..90) और देशांतर (-180..180) के भीतर होना चाहिए", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, R.string.out_of_range, Toast.LENGTH_LONG).show();
                 return;
             }
             String customName = nameInput.getText().toString().trim();
@@ -410,7 +407,7 @@ public final class PanchangActivity extends Activity {
             );
             LocationStore.save(this, custom);
             panel.updatePlace(custom);
-            Toast.makeText(this, "स्थान सेट किया गया: " + custom.displayLabel(), Toast.LENGTH_SHORT).show();
+            Toast.makeText(this, getString(R.string.location_set, custom.displayLabel()), Toast.LENGTH_SHORT).show();
             dlg.dismiss();
             if (returnToSettings) showSettingsMenu();
         });
@@ -424,12 +421,12 @@ public final class PanchangActivity extends Activity {
     private void showTimezoneRegionPicker(TzSelectedCallback onSelected) {
         List<String> regions = LocationStore.timezoneRegions();
         CharSequence[] items = new CharSequence[regions.size() + 1];
-        items[0] = "🔍 सभी समय क्षेत्र खोजें (Search All Timezones...)";
+        items[0] = getString(R.string.tz_search_all);
         for (int i = 0; i < regions.size(); i++) {
             items[i + 1] = "🌍 " + regions.get(i);
         }
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("समय क्षेत्र (Select Timezone Region)")
+                .setTitle(R.string.tz_region_title)
                 .setItems(items, (d, which) -> {
                     if (which == 0) {
                         showTimezoneSearchInput(onSelected);
@@ -445,7 +442,7 @@ public final class PanchangActivity extends Activity {
     private void showTimezoneSearchInput(TzSelectedCallback onSelected) {
         EditText input = new EditText(this);
         input.setSingleLine(true);
-        input.setHint("e.g. Kolkata, Tokyo, America/Denver, Europe/Paris");
+        input.setHint(R.string.tz_search_hint);
         input.setInputType(InputType.TYPE_CLASS_TEXT);
 
         int pad = Math.round(24 * getResources().getDisplayMetrics().density);
@@ -456,15 +453,15 @@ public final class PanchangActivity extends Activity {
                 LinearLayout.LayoutParams.WRAP_CONTENT));
 
         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                .setTitle("🔍 समय क्षेत्र खोजें (Search Timezone)")
+                .setTitle(R.string.tz_search_title)
                 .setView(box)
-                .setPositiveButton("खोजें (Search)", (d, w) -> {
+                .setPositiveButton(R.string.tz_search_button, (d, w) -> {
                     List<String> matches = LocationStore.searchTimezones(input.getText().toString());
                     if (matches.isEmpty()) {
-                        Toast.makeText(this, "कोई समय क्षेत्र नहीं मिला", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.tz_none, Toast.LENGTH_SHORT).show();
                         showTimezoneRegionPicker(onSelected);
                     } else {
-                        showTimezoneListDialog("Search Results", matches, onSelected);
+                        showTimezoneListDialog(getString(R.string.tz_results), matches, onSelected);
                     }
                 })
                 .setOnCancelListener(d -> showTimezoneRegionPicker(onSelected))

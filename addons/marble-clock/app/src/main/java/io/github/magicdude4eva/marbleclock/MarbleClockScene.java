@@ -382,9 +382,9 @@ final class MarbleClockScene extends Scene {
                 text(c, "" + (rail == 1 ? (i + 1) * 5 : i + 1), x, y + 8, 25, 0xFFE8D2A0, Paint.Align.CENTER, "serif", 0);
             }
         }
-        sign(c, local("MINUTES", "MINUTEN"), 1232, 306);
-        sign(c, local("FIVES", "FÜNFER"), 1230, 506);
-        sign(c, local("HOURS", "STUNDEN"), 1172, 690);
+        sign(c, local("MINUTES", "MINUTEN", "MINUTOS"), 1232, 306);
+        sign(c, local("FIVES", "FÜNFER", "CINCOS"), 1230, 506);
+        sign(c, local("HOURS", "STUNDEN", "HORAS"), 1172, 690);
     }
 
     private void sign(Canvas c, String s, float x, float y) {

@@ -108,8 +108,8 @@ final class Page {
                 .setTitle(titleText)
                 .setView(field)
                 .setPositiveButton("OK", (d, w) -> done.typed(field.getText().toString()))
-                .setNeutralButton("Clear", (d, w) -> done.typed(""))
-                .setNegativeButton("Cancel", null)
+                .setNeutralButton(R.string.clear, (d, w) -> done.typed(""))
+                .setNegativeButton(R.string.cancel, null)
                 .show();
         field.requestFocus();
     }

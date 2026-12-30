@@ -1,4 +1,39 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ad Blocking</string>
+    <string name="add_address_login">Add your %1$s\'s address and login.</string>
+    <string name="add_address_password">Add your %1$s\'s address (and password, if it has one).</string>
+    <string name="reading">Reading %1$s…</string>
+    <string name="blocking_is_on">%1$s: blocking is on.</string>
+    <string name="blocking_is_paused">%1$s: blocking is paused.</string>
+    <string name="blocking">Blocking</string>
+    <string name="blocking_pause_detail">OK pauses it for 5 minutes, for a site that won\'t work.</string>
+    <string name="blocking_resume_detail">OK turns it back on now.</string>
+    <string name="blocking_on">On</string>
+    <string name="blocking_paused">Paused</string>
+    <string name="queries_today">Queries today</string>
+    <string name="blocked_today">Blocked today</string>
+    <string name="blocked_share">Blocked share</string>
+    <string name="connection">Connection</string>
+    <string name="blocker">Blocker</string>
+    <string name="address">Address</string>
+    <string name="address_example">For example %1$s</string>
+    <string name="bad_address">That doesn\'t look like an address: %1$s</string>
+    <string name="not_set">Not set</string>
+    <string name="username">Username</string>
+    <string name="password">Password</string>
+    <string name="password_or_token">Password or API token</string>
+    <string name="password_detail">Stored on this TV only.</string>
+    <string name="password_detail_pihole">Pi-hole 6: the web or app password. Pi-hole 5: the API token. Stored on this TV only.</string>
+    <string name="password_none">None</string>
+    <string name="password_set">Set</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="refused_adguard">AdGuard Home refused the username or password.</string>
+    <string name="refused_pihole">Pi-hole refused the password (use an app password if two-factor login is on).</string>
+    <string name="not_adguard">That address answers, but not as AdGuard Home.</string>
+    <string name="not_pihole">That address answers, but not as Pi-hole.</string>
+    <string name="unreachable">Can\'t reach the server at that address.</string>
+    <string name="server_error">The server answered with error %1$d.</string>
+    <string name="refused_token">Pi-hole refused the API token (Settings, API in Pi-hole\'s web page).</string>
 </resources>

@@ -63,7 +63,7 @@ public class FullscreenActivity extends Activity {
             }
         });
         TextView title = new TextView(this);
-        title.setText(getIntent().getStringExtra(EXTRA_TITLE) + "   Back closes");
+        title.setText(getString(R.string.fullscreen_title, getIntent().getStringExtra(EXTRA_TITLE)));
         title.setTextColor(0xFFFFFFFF);
         title.setTextSize(16);
         title.setShadowLayer(6, 0, 0, 0xFF000000);

@@ -33,6 +33,10 @@ final class PreviewLogic {
     private PreviewLogic() {
     }
 
+    /** The words on a card: English until {@link TvPreviewRepository} puts in the TV's language. */
+    static String untitled = "Untitled", episode = "Ep %1$s", season = "Season %1$s",
+            seasonEpisode = "S%1$s · E%2$s", channelNumber = "Channel %1$d";
+
     /**
      * Groups preview programs by channel, filters out non-searchable or empty entries,
      * sorts programs within each channel by weight (desc) then cursor order (asc),
@@ -67,7 +71,7 @@ final class PreviewLogic {
                 continue;
             }
             IntentChoice launch = chooseIntent(program, channel, pkg);
-            String title = !rawTitle.isEmpty() ? rawTitle : (!appLabel.isEmpty() ? appLabel : "Untitled");
+            String title = !rawTitle.isEmpty() ? rawTitle : (!appLabel.isEmpty() ? appLabel : untitled);
             String subtitle = buildSubtitle(program, title);
             PosterSource poster = choosePoster(program);
             CardItem card = new CardItem(
@@ -316,11 +320,11 @@ final class PreviewLogic {
         boolean hasSeason = !program.seasonNumber.isEmpty();
         boolean hasEpisode = !program.episodeNumber.isEmpty();
         if (hasSeason && hasEpisode) {
-            sb.append('S').append(program.seasonNumber).append(" · E").append(program.episodeNumber);
+            sb.append(String.format(Locale.ROOT, seasonEpisode, program.seasonNumber, program.episodeNumber));
         } else if (hasEpisode) {
-            sb.append("Ep ").append(program.episodeNumber);
+            sb.append(String.format(Locale.ROOT, episode, program.episodeNumber));
         } else if (hasSeason) {
-            sb.append("Season ").append(program.seasonNumber);
+            sb.append(String.format(Locale.ROOT, season, program.seasonNumber));
         }
 
         if (!program.episodeTitle.isEmpty() && !program.episodeTitle.equalsIgnoreCase(cardTitle)) {
@@ -350,7 +354,7 @@ final class PreviewLogic {
         if (!appLabel.isEmpty()) return appLabel;
         if (!channelTitle.isEmpty()) return channelTitle;
         if (!pkg.isEmpty()) return pkg;
-        return "Channel " + channelId;
+        return String.format(Locale.ROOT, channelNumber, channelId);
     }
 
     private static String chooseProgramTitle(ProgramRecord program) {

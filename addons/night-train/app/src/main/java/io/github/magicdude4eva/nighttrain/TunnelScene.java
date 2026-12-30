@@ -69,7 +69,7 @@ abstract class TunnelScene extends PlacesScene {
         c.drawRoundRect(x - 262, 300, x + 262, 470, 14, 14, fill(near(0xFFF4F1E8)));
         c.drawRoundRect(x - 254, 308, x + 254, 462, 10, 10, fill(near(0xFF17376E)));
         text(c, "KORALMTUNNEL", x, 380, 56, near(0xFFFFFFFF), Paint.Align.CENTER, "sans-serif-medium", .02f);
-        text(c, local("32.9 km", "32,9 km"), x, 436, 38, near(0xFFFFD98A), Paint.Align.CENTER, "sans-serif", .04f);
+        text(c, local("32.9 km", "32,9 km", "32,9 km"), x, 436, 38, near(0xFFFFD98A), Paint.Align.CENTER, "sans-serif", .04f);
     }
 
     private void thing(Canvas c, int i) {
@@ -313,7 +313,7 @@ abstract class TunnelScene extends PlacesScene {
             float x = d * 220;
             c.drawRoundRect(x - 190, 370, x + 190, 520, 12, 12, fill(0xFFF4F1E8));
             c.drawRoundRect(x - 183, 377, x + 183, 513, 9, 9, fill(d < 0 ? 0xFF1E7A3C : 0xFFB9261F));
-            text(c, d < 0 ? local("Styria", "Steiermark") : local("Carinthia", "Kärnten"), x, 450, 50, 0xFFFFFFFF, Paint.Align.CENTER, "sans-serif-medium", .01f);
+            text(c, d < 0 ? local("Styria", "Steiermark", "Estíria") : local("Carinthia", "Kärnten", "Caríntia"), x, 450, 50, 0xFFFFFFFF, Paint.Align.CENTER, "sans-serif-medium", .01f);
             text(c, d < 0 ? "Pfiat di!" : "Griaß di!", x, 494, 28, 0xFFFFE9B8, Paint.Align.CENTER, "serif", .02f);
         }
     }

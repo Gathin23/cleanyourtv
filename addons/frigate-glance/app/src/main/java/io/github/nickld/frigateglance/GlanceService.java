@@ -36,7 +36,8 @@ public class GlanceService extends Service {
     private static final int NOTIFICATION_ID = 1;
 
     private static volatile GlanceService instance;
-    private static volatile String status = "Starting";
+    /** Null until the service has something to say. */
+    private static volatile String status;
 
     private HandlerThread cardThread;
     private Handler cards;
@@ -256,8 +257,9 @@ public class GlanceService extends Service {
         }
     }
 
-    public static String statusLine() {
-        return status;
+    public static String statusLine(Context context) {
+        String s = status;
+        return s == null ? context.getString(R.string.status_starting) : s;
     }
 
     /** Frigate's config as last fetched, or null; for the settings screen's camera and object lists. */
@@ -320,7 +322,7 @@ public class GlanceService extends Service {
         store.importPushed();
         GlanceConfig c = store.load();
         if (c == null) {
-            setStatus("No config yet: push one with install.sh");
+            setStatus(getString(R.string.status_no_config));
             Log.w(TAG, "mqtt error: no config");
             return;
         }
@@ -356,7 +358,7 @@ public class GlanceService extends Service {
                 public void onDisconnected(Exception cause) {
                     mqttUp = false;
                     mqttSince = System.currentTimeMillis();
-                    mqttError = cause.getMessage() == null ? "" : cause.getMessage();
+                    mqttError = UiError.text(GlanceService.this::getString, cause);
                     if (running && gen == generation) Log.w(TAG, "mqtt error: " + cause.getMessage());
                     updateStatus();
                 }
@@ -395,7 +397,7 @@ public class GlanceService extends Service {
         } catch (IOException | RuntimeException e) {
             if (frigateUp || frigateSince == 0) frigateSince = System.currentTimeMillis();
             frigateUp = false;
-            frigateError = e.getMessage() == null ? "" : e.getMessage();
+            frigateError = UiError.text(this::getString, e);
             Log.w(TAG, "frigate error: " + e.getMessage());
         }
         updateStatus();
@@ -433,7 +435,7 @@ public class GlanceService extends Service {
         long snoozed = controller == null ? 0 : controller.snoozedUntil();
         KeyService.reloadKeys(this);
         controller = new CardController(card, new ReviewFilter(c), c.cameras, c.dismissSeconds,
-                c.dismissOnStationary, SystemClock::elapsedRealtime);
+                c.dismissOnStationary, SystemClock::elapsedRealtime, this::getString);
         if (snoozed > 0) controller.snooze((int) Math.max(1, (snoozed - SystemClock.elapsedRealtime()) / 60_000));
         String test = pendingTest;
         pendingTest = null;
@@ -493,8 +495,10 @@ public class GlanceService extends Service {
     }
 
     private void updateStatus() {
-        String overlay = Settings.canDrawOverlays(this) ? "" : " · overlay not allowed";
-        setStatus("MQTT " + (mqttUp ? "connected" : "not connected") + " · Frigate " + (frigateUp ? "ok" : "not reached") + overlay);
+        String line = getString(R.string.status_line,
+                getString(mqttUp ? R.string.status_mqtt_connected : R.string.status_mqtt_not_connected),
+                getString(frigateUp ? R.string.status_frigate_ok : R.string.status_frigate_not_reached));
+        setStatus(Settings.canDrawOverlays(this) ? line : getString(R.string.status_no_overlay, line));
     }
 
     private void setStatus(String s) {
@@ -507,7 +511,7 @@ public class GlanceService extends Service {
         return new Notification.Builder(this, CHANNEL)
                 .setSmallIcon(R.drawable.ic_foreground)
                 .setContentTitle(getString(R.string.app_name))
-                .setContentText(status)
+                .setContentText(statusLine(this))
                 .setOngoing(true)
                 .build();
     }

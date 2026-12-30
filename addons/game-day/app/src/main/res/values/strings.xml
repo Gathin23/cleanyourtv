@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
     <string name="app_name">Game Day</string>
     <string name="subtitle">Your teams\' next games on Home, from your own calendars</string>
 
@@ -11,10 +11,12 @@
     <string name="none_yet">No calendars yet.</string>
     <string name="none_yet_more">Add a team\'s calendar link (from Stanza, a team\'s website, or Google Calendar\'s \"Secret address in iCal format\"), or set them all at once from a computer with setup.sh.</string>
     <string name="footer">Updated %1$s · %2$s · links are never shown in full</string>
+    <string name="no_calendars">0 calendars</string>
     <plurals name="calendars">
         <item quantity="one">%d calendar</item>
         <item quantity="other">%d calendars</item>
     </plurals>
+    <string name="no_entries">0 events</string>
     <plurals name="entries">
         <item quantity="one">%d entry</item>
         <item quantity="other">%d entries</item>
@@ -56,4 +58,118 @@
     <string name="live_now">Live now</string>
     <string name="seconds_text">How long each team stays on Home before the next one</string>
     <string name="seconds_hint">10 to 120 seconds, in steps of 5 · OK to save</string>
+    <string-array name="sport_names">
+        <item>American football</item>
+        <item>Australian rules football</item>
+        <item>Badminton</item>
+        <item>Baseball</item>
+        <item>Basketball</item>
+        <item>Boxing</item>
+        <item>Cricket</item>
+        <item>Curling</item>
+        <item>Cycling</item>
+        <item>Darts</item>
+        <item>Esports</item>
+        <item>Field hockey</item>
+        <item>Gaelic football</item>
+        <item>Golf</item>
+        <item>Handball</item>
+        <item>Hockey</item>
+        <item>Horse racing</item>
+        <item>Hurling</item>
+        <item>Lacrosse</item>
+        <item>MMA</item>
+        <item>Motor racing, flag start</item>
+        <item>Motor racing, light start</item>
+        <item>Pickleball</item>
+        <item>Pro wrestling</item>
+        <item>Rowing</item>
+        <item>Rugby</item>
+        <item>Sailing</item>
+        <item>Soccer</item>
+        <item>Softball</item>
+        <item>Table tennis</item>
+        <item>Tennis</item>
+        <item>Volleyball</item>
+        <item>Other</item>
+    </string-array>
+    <string-array name="sport_words">
+        <item>Kickoff</item>
+        <item>First bounce</item>
+        <item>First serve</item>
+        <item>First pitch</item>
+        <item>Tip-off</item>
+        <item>Opening bell</item>
+        <item>First ball</item>
+        <item>First stone</item>
+        <item>Starts</item>
+        <item>Game on</item>
+        <item>Starts</item>
+        <item>Push-back</item>
+        <item>Throw-in</item>
+        <item>Tee time</item>
+        <item>Throw-off</item>
+        <item>Puck drop</item>
+        <item>Post time</item>
+        <item>Throw-in</item>
+        <item>Face-off</item>
+        <item>Opening bell</item>
+        <item>Green flag</item>
+        <item>Lights out</item>
+        <item>First serve</item>
+        <item>Bell time</item>
+        <item>Start gun</item>
+        <item>Kickoff</item>
+        <item>Start gun</item>
+        <item>Kickoff</item>
+        <item>First pitch</item>
+        <item>First serve</item>
+        <item>First serve</item>
+        <item>First serve</item>
+        <item>Starts</item>
+    </string-array>
+    <string-array name="colour_names">
+        <item>Red</item>
+        <item>Orange</item>
+        <item>Amber</item>
+        <item>Olive</item>
+        <item>Green</item>
+        <item>Teal</item>
+        <item>Cyan</item>
+        <item>Blue</item>
+        <item>Indigo</item>
+        <item>Purple</item>
+        <item>Pink</item>
+        <item>Grey</item>
+    </string-array>
+    <string-array name="shade_names">
+        <item>light</item>
+        <item>medium</item>
+        <item>dark</item>
+    </string-array>
+    <string name="colour_shade">%1$s, %2$s</string>
+    <string name="matchup">%1$s at %2$s</string>
+    <string name="countdown_in">%1$s in %2$s</string>
+    <string name="nothing_next">nothing in the next 7 days</string>
+    <string name="never">never</string>
+    <string name="just_now">just now</string>
+    <string name="yesterday">yesterday</string>
+    <plurals name="minutes_ago">
+        <item quantity="one">%1$d minute ago</item>
+        <item quantity="other">%1$d minutes ago</item>
+    </plurals>
+    <plurals name="hours_ago">
+        <item quantity="one">%1$d hour ago</item>
+        <item quantity="other">%1$d hours ago</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">%1$d day ago</item>
+        <item quantity="other">%1$d days ago</item>
+    </plurals>
+    <string name="error_no_answer">No answer</string>
+    <string name="error_too_many_redirects">Too many redirects</string>
+    <string name="error_too_big">Over 5 MB</string>
+    <string name="error_not_calendar">Not a calendar link</string>
+    <string name="error_link_moved">Link moved (%1$s)</string>
+    <string name="error_link_refused">Link refused (%1$s)</string>
 </resources>

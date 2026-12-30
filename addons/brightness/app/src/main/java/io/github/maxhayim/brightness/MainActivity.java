@@ -54,7 +54,7 @@ public class MainActivity extends Activity {
         page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
 
         TextView hint = new TextView(this);
-        hint.setText("◀ ▶ change    OK switch    Back closes, settings stay");
+        hint.setText(R.string.hint);
         hint.setTextSize(13);
         hint.setTextColor(0xFF8B949E);
         hint.setPadding(px(16), px(12), 0, 0);
@@ -92,39 +92,43 @@ public class MainActivity extends Activity {
         rows.removeAllViews();
         permissionRow = null;
         if (!DimService.canDraw(this)) {
-            permissionRow = add(new Row(this, "Allow display over other apps",
-                    "Needed to dim other apps. OK opens the setting.", false, this::askPermission, null));
-            permissionRow.setValue("Not allowed");
+            permissionRow = add(new Row(this, getString(R.string.permission_title),
+                    getString(R.string.permission_detail), false, this::askPermission, null));
+            permissionRow.setValue(getString(R.string.not_allowed));
         }
-        onRow = add(new Row(this, "Dimming", "Off puts the screen back to normal at once. The settings below stay.",
-                false, () -> {
+        onRow = add(new Row(this, getString(R.string.dimming_title),
+                getString(R.string.dimming_detail), false, () -> {
                     s.on = !s.on;
                     changed();
                 }, d -> {
                     s.on = d > 0;
                     changed();
                 }));
-        brightnessRow = add(new Row(this, "Brightness", "How bright the picture is outside night mode.", true, null,
+        brightnessRow = add(new Row(this, getString(R.string.brightness_title),
+                getString(R.string.brightness_detail), true, null,
                 d -> {
                     s.brightness = Dimming.stepBrightness(s.brightness, d);
                     changed();
                 }));
-        nightRow = add(new Row(this, "Night mode", null, false, () -> stepNight(1), this::stepNight));
-        nightBrightnessRow = add(new Row(this, "Night brightness", "How bright the picture is in night mode.", true,
-                null, d -> {
+        nightRow = add(new Row(this, getString(R.string.night_mode_title), null, false, () -> stepNight(1), this::stepNight));
+        nightBrightnessRow = add(new Row(this, getString(R.string.night_brightness_title),
+                getString(R.string.night_brightness_detail), true, null, d -> {
                     s.nightBrightness = Dimming.stepBrightness(s.nightBrightness, d);
                     changed();
                 }));
-        warmthRow = add(new Row(this, "Warmth", "Night mode only: less blue, a warmer picture.", true, null, d -> {
+        warmthRow = add(new Row(this, getString(R.string.warmth_title),
+                getString(R.string.warmth_detail), true, null, d -> {
             s.warmth += d * Dimming.WARMTH_STEP;
             changed();
         }));
-        startRow = add(new Row(this, "Night starts", "Scheduled night mode begins. ◀ ▶ moves 15 minutes.", false, null,
+        startRow = add(new Row(this, getString(R.string.night_start_title),
+                getString(R.string.night_start_detail), false, null,
                 d -> {
                     s.nightStart += d * Dimming.TIME_STEP;
                     changed();
                 }));
-        endRow = add(new Row(this, "Night ends", "Back to the day brightness.", false, null, d -> {
+        endRow = add(new Row(this, getString(R.string.night_end_title),
+                getString(R.string.night_end_detail), false, null, d -> {
             s.nightEnd += d * Dimming.TIME_STEP;
             changed();
         }));
@@ -134,8 +138,8 @@ public class MainActivity extends Activity {
 
     /** The TV's own picture, on TVs whose picture menu allows it: the light the dimming layer can't take away. */
     private void buildTvRows() {
-        tvRow = add(new Row(this, "TV picture at night", "Also turns the TV's own backlight, contrast and brightness"
-                + " down for the night, and puts the day's back in the morning.", false, () -> {
+        tvRow = add(new Row(this, getString(R.string.tv_picture_title),
+                getString(R.string.tv_picture_detail), false, () -> {
                     s.tvPicture = !s.tvPicture;
                     changed();
                 }, d -> {
@@ -143,52 +147,56 @@ public class MainActivity extends Activity {
                     changed();
                 }));
         if (tvAsk != null) {
-            Row ask = add(new Row(this, "Allow TV picture control",
-                    "The TV asks once whether this app may change its picture settings. OK asks.", false, () -> {
+            Row ask = add(new Row(this, getString(R.string.tv_allow_title),
+                    getString(R.string.tv_allow_detail), false, () -> {
                         try {
                             tvAsk.send();
                         } catch (PendingIntent.CanceledException ignored) {
                             // Asked again on the next open.
                         }
                     }, null));
-            ask.setValue("Not allowed");
+            ask.setValue(getString(R.string.not_allowed));
         }
-        tvBacklightRow = add(new Row(this, "Night backlight", "The TV's backlight: the light the panel gives off.",
+        tvBacklightRow = add(new Row(this, getString(R.string.tv_backlight_title),
+                getString(R.string.tv_backlight_detail),
                 true, null, d -> {
                     s.tvNight = s.tvNight.withBacklight(Dimming.stepPercent(s.tvNight.backlight, d));
                     changed();
                 }));
-        tvContrastRow = add(new Row(this, "Night contrast", "The TV's contrast. Lower dims the whites.", true, null,
+        tvContrastRow = add(new Row(this, getString(R.string.tv_contrast_title),
+                getString(R.string.tv_contrast_detail), true, null,
                 d -> {
                     s.tvNight = s.tvNight.withContrast(Dimming.stepPercent(s.tvNight.contrast, d));
                     changed();
                 }));
-        tvBrightnessRow = add(new Row(this, "Night TV brightness", "The TV's brightness. Lower darkens the shadows.",
+        tvBrightnessRow = add(new Row(this, getString(R.string.tv_brightness_title),
+                getString(R.string.tv_brightness_detail),
                 true, null, d -> {
                     s.tvNight = s.tvNight.withBrightness(Dimming.stepPercent(s.tvNight.brightness, d));
                     changed();
                 }));
-        tvDynamicRow = add(new Row(this, "Night dynamic backlight", "The TV lowers its backlight further on dark pictures.",
+        tvDynamicRow = add(new Row(this, getString(R.string.tv_dynamic_title),
+                getString(R.string.tv_dynamic_detail),
                 false, () -> {
                     s.tvNight = s.tvNight.withDynamicBacklight(!s.tvNight.dynamicBacklight);
                     changed();
                 }, null));
-        tvTakeRow = add(new Row(this, "Use the TV's picture now",
-                "Takes what is set in the TV's own picture menu as the night values.", false, this::takeTvPicture, null));
+        tvTakeRow = add(new Row(this, getString(R.string.tv_take_title),
+                getString(R.string.tv_take_detail), false, this::takeTvPicture, null));
     }
 
     private void takeTvPicture() {
-        tvTakeRow.setValue("Reading…");
+        tvTakeRow.setValue(getString(R.string.tv_reading));
         new Thread(() -> {
             Dimming.Picture now = tv.read();
             runOnUiThread(() -> {
                 if (now == null) {
-                    tvTakeRow.setValue("Not allowed");
+                    tvTakeRow.setValue(getString(R.string.not_allowed));
                     return;
                 }
                 s.tvNight = now;
                 changed();
-                tvTakeRow.setValue("Taken");
+                tvTakeRow.setValue(getString(R.string.tv_taken));
             });
         }).start();
     }
@@ -215,16 +223,17 @@ public class MainActivity extends Activity {
     private void refresh() {
         boolean h24 = DateFormat.is24HourFormat(this);
         int minute = DimService.minuteNow();
-        onRow.setValue(s.on ? "On" : "Off");
-        brightnessRow.setValue(s.brightness + " %");
+        onRow.setValue(getString(s.on ? R.string.value_on : R.string.value_off));
+        brightnessRow.setValue(percent(s.brightness));
         brightnessRow.setBar(fraction(s.brightness));
-        nightRow.setValue(s.night == Dimming.Night.OFF ? "Off" : s.night == Dimming.Night.ON ? "On" : "Scheduled");
-        nightRow.setDetail(s.night == Dimming.Night.SCHEDULED
-                ? "Between the times below, every day."
-                : s.night == Dimming.Night.ON ? "Now, until switched off here." : "Day brightness all the time.");
-        nightBrightnessRow.setValue(s.nightBrightness + " %");
+        nightRow.setValue(getString(s.night == Dimming.Night.OFF ? R.string.value_off
+                : s.night == Dimming.Night.ON ? R.string.value_on : R.string.value_scheduled));
+        nightRow.setDetail(getString(s.night == Dimming.Night.SCHEDULED
+                ? R.string.night_scheduled_detail
+                : s.night == Dimming.Night.ON ? R.string.night_on_detail : R.string.night_off_detail));
+        nightBrightnessRow.setValue(percent(s.nightBrightness));
         nightBrightnessRow.setBar(fraction(s.nightBrightness));
-        warmthRow.setValue(s.warmth + " %");
+        warmthRow.setValue(percent(s.warmth));
         warmthRow.setBar(s.warmth / 100f);
         startRow.setValue(Dimming.clock(s.nightStart, h24));
         endRow.setValue(Dimming.clock(s.nightEnd, h24));
@@ -233,14 +242,15 @@ public class MainActivity extends Activity {
         endRow.setAlpha(scheduled ? 1f : 0.5f);
 
         if (tvAvailable && tvRow != null) {
-            tvRow.setValue(s.tvPicture ? "On" : "Off");
-            tvBacklightRow.setValue(s.tvNight.backlight + " %");
+            tvRow.setValue(getString(s.tvPicture ? R.string.value_on_feminine : R.string.value_off_feminine));
+            tvBacklightRow.setValue(percent(s.tvNight.backlight));
             tvBacklightRow.setBar(s.tvNight.backlight / 100f);
-            tvContrastRow.setValue(s.tvNight.contrast + " %");
+            tvContrastRow.setValue(percent(s.tvNight.contrast));
             tvContrastRow.setBar(s.tvNight.contrast / 100f);
-            tvBrightnessRow.setValue(s.tvNight.brightness + " %");
+            tvBrightnessRow.setValue(percent(s.tvNight.brightness));
             tvBrightnessRow.setBar(s.tvNight.brightness / 100f);
-            tvDynamicRow.setValue(s.tvNight.dynamicBacklight ? "On" : "Off");
+            tvDynamicRow.setValue(getString(s.tvNight.dynamicBacklight
+                    ? R.string.value_on_feminine : R.string.value_off_feminine));
             float a = s.tvPicture ? 1f : 0.5f;
             tvBacklightRow.setAlpha(a);
             tvContrastRow.setAlpha(a);
@@ -250,12 +260,14 @@ public class MainActivity extends Activity {
 
         Dimming.Level l = Dimming.level(s, minute);
         String text;
-        if (!s.on) text = "Off: the screen is normal.";
-        else if (permissionRow != null) text = "On, but nothing is drawn until display over other apps is allowed.";
-        else if (l.night) text = "Night mode now: " + l.brightness + " %, warmth " + l.warmth + " %"
-                + (scheduled ? ", until " + Dimming.clock(s.nightEnd, h24) : "") + ".";
-        else text = "Now: " + l.brightness + " %"
-                + (scheduled && s.nightStart != s.nightEnd ? ". Night mode from " + Dimming.clock(s.nightStart, h24) : "") + ".";
+        if (!s.on) text = getString(R.string.status_off);
+        else if (permissionRow != null) text = getString(R.string.status_no_permission);
+        else if (l.night) text = scheduled
+                ? getString(R.string.status_night_until, l.brightness, l.warmth, Dimming.clock(s.nightEnd, h24))
+                : getString(R.string.status_night, l.brightness, l.warmth);
+        else text = scheduled && s.nightStart != s.nightEnd
+                ? getString(R.string.status_day_night_from, l.brightness, Dimming.clock(s.nightStart, h24))
+                : getString(R.string.status_day, l.brightness);
         status.setText(text);
     }
 
@@ -264,9 +276,12 @@ public class MainActivity extends Activity {
             startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:" + getPackageName())));
         } catch (ActivityNotFoundException | SecurityException e) {
             // Many TVs hide this setting; the ADB shell can still grant it.
-            permissionRow.setDetail("This TV has no screen for it. From a computer: adb shell appops set "
-                    + getPackageName() + " SYSTEM_ALERT_WINDOW allow");
+            permissionRow.setDetail(getString(R.string.permission_adb, getPackageName()));
         }
+    }
+
+    private String percent(int value) {
+        return getString(R.string.value_percent, value);
     }
 
     private static float fraction(int brightness) {

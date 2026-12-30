@@ -114,12 +114,12 @@ final class Blocker {
         return String.format(Locale.ROOT, "%.1f %%", p);
     }
 
-    static String problem(int code, Kind kind) {
-        if (code == 401 || code == 403) return kind == Kind.ADGUARD ? "AdGuard Home refused the username or password."
-                : "Pi-hole refused the password (use an app password if two-factor login is on).";
-        if (code == 404) return "That address answers, but not as " + (kind == Kind.ADGUARD ? "AdGuard Home." : "Pi-hole.");
-        if (code <= 0) return "Can't reach the server at that address.";
-        return "The server answered with error " + code + ".";
+    /** The string resource that says what went wrong; {@code R.string.server_error} takes the code. */
+    static int problem(int code, Kind kind) {
+        if (code == 401 || code == 403) return kind == Kind.ADGUARD ? R.string.refused_adguard : R.string.refused_pihole;
+        if (code == 404) return kind == Kind.ADGUARD ? R.string.not_adguard : R.string.not_pihole;
+        if (code <= 0) return R.string.unreachable;
+        return R.string.server_error;
     }
 
     /** "http://192.168.1.2" from what was typed: a scheme added when missing, trailing slashes and /admin dropped. */

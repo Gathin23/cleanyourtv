@@ -73,12 +73,12 @@ public class MainActivity extends Activity {
         page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(page);
 
-        nameRow = add(rows, new Row(this, "iPhones and Macs see this TV as", null, null));
-        mirroringRow = add(rows, new Row(this, "Screen mirroring", null, null));
-        othersRow = add(rows, new Row(this, "Other AirPlay receivers here", null, null));
-        serverRow = add(rows, new Row(this, "AirPlay Server", "The app that makes this TV an AirPlay receiver.",
+        nameRow = add(rows, new Row(this, getString(R.string.seen_as), null, null));
+        mirroringRow = add(rows, new Row(this, getString(R.string.mirroring), null, null));
+        othersRow = add(rows, new Row(this, getString(R.string.other_receivers), null, null));
+        serverRow = add(rows, new Row(this, "AirPlay Server", getString(R.string.server_detail),
                 this::openServer));
-        againRow = add(rows, new Row(this, "Look again", "Checks the network once more.", this::look));
+        againRow = add(rows, new Row(this, getString(R.string.look_again), getString(R.string.look_again_detail), this::look));
         againRow.requestFocus();
     }
 
@@ -104,7 +104,7 @@ public class MainActivity extends Activity {
         seen.clear();
         toResolve.clear();
         looking = true;
-        status.setText("Looking on the network…");
+        status.setText(R.string.looking);
         for (String type : new String[]{Receivers.AIRPLAY, Receivers.RAOP}) {
             NsdManager.DiscoveryListener l = new NsdManager.DiscoveryListener() {
                 @Override public void onServiceFound(NsdServiceInfo info) {
@@ -177,13 +177,13 @@ public class MainActivity extends Activity {
         Receivers.Mine mine = Receivers.mine(seen, own);
         boolean installed = installed();
         String device = Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME);
-        nameRow.setValue(mine.name != null ? mine.name : looking ? "…" : "Not seen");
-        mirroringRow.setValue(mine.state == Receivers.State.MIRRORING ? "Offered"
-                : mine.state == Receivers.State.AUDIO_ONLY ? "Audio only" : looking ? "…" : "No");
+        nameRow.setValue(mine.name != null ? mine.name : looking ? "…" : getString(R.string.not_seen));
+        mirroringRow.setValue(mine.state == Receivers.State.MIRRORING ? getString(R.string.offered)
+                : mine.state == Receivers.State.AUDIO_ONLY ? getString(R.string.audio_only) : looking ? "…" : getString(R.string.no));
         List<String> others = Receivers.others(seen, own);
-        othersRow.setValue(others.isEmpty() ? (looking ? "…" : "None") : String.valueOf(others.size()));
+        othersRow.setValue(others.isEmpty() ? (looking ? "…" : getString(R.string.none)) : String.valueOf(others.size()));
         othersRow.setDetail(others.isEmpty() ? null : String.join(", ", others));
-        serverRow.setValue(installed ? "Open" : "Not installed");
+        serverRow.setValue(getString(installed ? R.string.open : R.string.not_installed));
         if (!looking) status.setText(Receivers.advice(mine, installed, device));
     }
 

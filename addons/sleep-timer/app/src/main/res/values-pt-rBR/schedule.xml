@@ -1,14 +1,14 @@
 <resources>
     <string name="sched_0">"Horários da TV"</string>
-    <string name="sched_1">"Os horários pertencem ao dia selecionado. Os períodos de exclusão bloqueiam apenas o ligar automático. Voltar descarta alterações."</string>
+    <string name="sched_1">"Os horários pertencem ao dia selecionado. Durante os períodos de bloqueio, a TV não liga automaticamente. Voltar descarta alterações."</string>
     <string name="sched_2">"Horários: ativados"</string>
     <string name="sched_3">"Horários: desativados"</string>
     <string name="sched_4">"+ Adicionar horário de ligar / desligar"</string>
     <string name="sched_5">"Não ligar: "</string>
-    <string name="sched_6">"Período sem ligar automaticamente"</string>
+    <string name="sched_6">"Período de bloqueio"</string>
     <string name="sched_7">"Editar datas"</string>
     <string name="sched_8">"Excluir"</string>
-    <string name="sched_9">"+ Adicionar período de exclusão"</string>
+    <string name="sched_9">"+ Adicionar período de bloqueio"</string>
     <string name="sched_10">"Salvar"</string>
     <string name="sched_11">"Ligar  "</string>
     <string name="sched_12">"Desligar  "</string>

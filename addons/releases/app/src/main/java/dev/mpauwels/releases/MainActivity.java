@@ -92,6 +92,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        Words.load(this);
         posters = new Posters(this);
         page = new LinearLayout(this);
         page.setOrientation(LinearLayout.VERTICAL);
@@ -107,15 +108,15 @@ public class MainActivity extends Activity {
 
         home = new LinearLayout(this);
         // Past, present, future. The focus still starts in Today: focusFirst() asks that column first.
-        added = column(home, "Recently added", QUIET, 1f, 0, false);
-        today = column(home, "Today", PAPER, 1.35f, px(20), true);
-        coming = column(home, "Coming up", QUIET, 1f, px(20), false);
+        added = column(home, getString(R.string.recently_added), QUIET, 1f, 0, false);
+        today = column(home, getString(R.string.today), PAPER, 1.35f, px(20), true);
+        coming = column(home, getString(R.string.coming_up), QUIET, 1f, px(20), false);
         // Both views are laid out at all times, one of them invisible: a view that was GONE has no size, and cannot take the focus.
         FrameLayout views = new FrameLayout(this);
         views.addView(home);
         downloads = new LinearLayout(this);
-        going = column(downloads, "Downloading", PAPER, 1.35f, 0, true);
-        blocked = column(downloads, "Blocked", RED, 1f, px(20), false);
+        going = column(downloads, getString(R.string.downloading), PAPER, 1.35f, 0, true);
+        blocked = column(downloads, getString(R.string.blocked), RED, 1f, px(20), false);
         downloads.setVisibility(View.INVISIBLE);
         views.addView(downloads);
         LinearLayout.LayoutParams rest = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
@@ -180,11 +181,11 @@ public class MainActivity extends Activity {
         config = Config.load(this);
         if (config == null || config.sonarr == null && config.radarr == null) {
             clear();
-            note(today.rows, "No server is set. Run addons/releases/setup.sh on a computer.", 13, QUIET);
+            note(today.rows, getString(R.string.no_server), 13, QUIET);
             return;
         }
         ZoneId zone = ZoneId.systemDefault();
-        if (fresh) today.count.setText("reading…");
+        if (fresh) today.count.setText(R.string.reading);
         net.execute(() -> {
             // A read still queued when its screen went away, or a newer read began, is not sent.
             if (mine != run) return;
@@ -278,7 +279,7 @@ public class MainActivity extends Activity {
         super.onDestroy();
     }
 
-    private static Page read(Config config, LocalDate day, ZoneId zone) {
+    private Page read(Config config, LocalDate day, ZoneId zone) {
         Page p = new Page();
         LocalDate to = day.plusDays(DAYS_AHEAD);
         Config.Server r = config.radarr, s = config.sonarr;
@@ -296,7 +297,7 @@ public class MainActivity extends Activity {
     }
 
     /** The queues of the servers that are not null, as one list in the order of the screen. A problem here makes the queue unread. */
-    private static void readQueue(Config.Server radarr, Config.Server sonarr, Page p) {
+    private void readQueue(Config.Server radarr, Config.Server sonarr, Page p) {
         int before = p.problems.size();
         if (radarr != null) get("Radarr", radarr, Arr.queueUrl(radarr, true), p, body -> queued(p, Arr.queue(body)));
         if (sonarr != null) get("Sonarr", sonarr, Arr.queueUrl(sonarr, false), p, body -> queued(p, Arr.queue(body)));
@@ -313,17 +314,17 @@ public class MainActivity extends Activity {
      * One request. A failure adds a problem, so that an error never looks like an empty list. False when the
      * server did not answer well: its other requests are then not tried.
      */
-    private static boolean get(String name, Config.Server server, String url, Page p, Sink sink) {
+    private boolean get(String name, Config.Server server, String url, Page p, Sink sink) {
         Http.Reply r = Http.get(url, server.key);
         if (!r.ok()) {
-            p.problems.add(name + ": " + (r.code == 0 ? "no answer (" + r.error + ")"
-                    : r.code == 401 ? "the API key was refused" : "error " + r.code));
+            p.problems.add(r.code == 0 ? getString(R.string.problem_no_answer, name, r.error)
+                    : r.code == 401 ? getString(R.string.problem_key, name) : getString(R.string.problem_code, name, r.code));
             return false;
         }
         try {
             sink.take(r.body());
         } catch (JSONException | RuntimeException e) {
-            p.problems.add(name + ": an answer could not be read");
+            p.problems.add(getString(R.string.problem_unreadable, name));
         }
         return true;
     }
@@ -340,8 +341,9 @@ public class MainActivity extends Activity {
             String time = film ? "" : clock.format(new Date(r.atMs));
             boolean later = r.notAired(day, now);
             Download inQueue = r.hasFile ? null : bringing(r, p.downloads);
-            String state = r.hasFile ? "Downloaded" : inQueue != null ? (inQueue.blocked ? "Blocked" : "Downloading")
-                    : later ? "Not aired yet" : r.monitored ? "Missing" : "Not monitored";
+            String state = getString(r.hasFile ? R.string.state_downloaded
+                    : inQueue != null ? (inQueue.blocked ? R.string.state_blocked : R.string.state_downloading)
+                    : later ? R.string.state_not_aired : r.monitored ? R.string.state_missing : R.string.state_not_monitored);
             int colour = r.hasFile ? GREEN : inQueue != null ? (inQueue.blocked ? RED : PAPER) : later || !r.monitored ? QUIET : AMBER;
             if (r.day.equals(day)) {
                 count++;
@@ -351,16 +353,17 @@ public class MainActivity extends Activity {
                 if (!r.day.equals(heading)) note(coming.rows, dayLabel(r.day, day), 12, QUIET);
                 heading = r.day;
                 // "Not aired yet" is what every line here would say, so only the other two states show.
-                add(coming, Row.line(this, film ? "Film" : time, named(r.title, r.detail), r.hasFile || inQueue != null || !later ? state : "", colour), r, config, mine);
+                add(coming, Row.line(this, film ? Words.film : time, named(r.title, r.detail), r.hasFile || inQueue != null || !later ? state : "", colour), r, config, mine);
             }
         }
         if (count == 0 && p.problems.isEmpty()) nothingToday(next, day, clock);
-        if (heading == null && p.problems.isEmpty()) note(coming.rows, "Nothing in the next " + DAYS_AHEAD + " days.", 12, QUIET);
+        if (heading == null && p.problems.isEmpty()) note(coming.rows, getString(R.string.nothing_next_days, DAYS_AHEAD), 12, QUIET);
         for (Release r : p.added.subList(0, Math.min(ADDED_SHOWN, p.added.size()))) {
             String when = (r.day.equals(day) ? "" : shortDay(r.day) + " ") + clock.format(new Date(r.atMs));
             add(added, Row.card(this, r.title, when, r.detail, r.quality, QUIET), r, config, mine);
         }
-        today.count.setText(count == 0 ? (p.problems.isEmpty() ? "" : "no list") : count == 1 ? "1 release" : count + " releases");
+        today.count.setText(count > 0 ? getResources().getQuantityString(R.plurals.releases_count, count, count)
+                : p.problems.isEmpty() ? "" : getString(R.string.no_list));
         shownStates = states(p, day, now);
     }
 
@@ -387,7 +390,8 @@ public class MainActivity extends Activity {
      * download on the Downloads view. The focus stays on the download it was on.
      */
     private void showQueue(Page p, int mine) {
-        String stale = queueOkAt == 0 ? "not updated" : "not updated since " + DateFormat.getTimeFormat(this).format(new Date(queueOkAt));
+        String stale = queueOkAt == 0 ? getString(R.string.not_updated)
+                : getString(R.string.not_updated_since, DateFormat.getTimeFormat(this).format(new Date(queueOkAt)));
         View focused = getCurrentFocus();
         Object tag = focused == null ? null : focused.getTag();
         boolean lost = focused == null || tag != null;
@@ -396,16 +400,16 @@ public class MainActivity extends Activity {
 
         today.foot.removeAllViews();
         if (!p.downloads.isEmpty()) {
-            SpannableStringBuilder info = new SpannableStringBuilder(p.queued + " in the queue");
+            SpannableStringBuilder info = new SpannableStringBuilder(getString(R.string.in_queue, p.queued));
             // The link has room for the words only: the Downloads view gives the time.
-            if (queueStale) info.append(", ").append(tint("not updated", AMBER));
-            if (!stuck.isEmpty()) info.append(", ").append(tint(stuck.size() + " blocked", RED));
+            if (queueStale) info.append(", ").append(tint(getString(R.string.not_updated), AMBER));
+            if (!stuck.isEmpty()) info.append(", ").append(tint(getString(R.string.blocked_count, stuck.size()), RED));
             View rule = new View(this);
             rule.setBackgroundColor(Row.GROUND);
             LinearLayout.LayoutParams line = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, px(1));
             line.setMargins(0, px(6), 0, px(3));
             today.foot.addView(rule, line);
-            Row link = Row.link(this, "Downloads", info);
+            Row link = Row.link(this, getString(R.string.downloads), info);
             link.setTag(QUEUE);
             link.setId(View.generateViewId());
             link.setNextFocusDownId(link.getId());
@@ -418,11 +422,12 @@ public class MainActivity extends Activity {
         for (Download d : downloading) {
             card(going, d, Row.card(this, d.title, d.when(), d.line(), d.percent() + "%", QUIET).bar(d.percent()), mine);
         }
-        if (downloading.isEmpty()) note(going.rows, "Nothing is downloading.", 12, QUIET);
+        if (downloading.isEmpty()) note(going.rows, getString(R.string.nothing_downloading), 12, QUIET);
         // The reason takes the detail line, so the episode moves beside the title: its number only, a name would push the title out.
         for (Download d : stuck) card(blocked, d, Row.card(this, d.title, d.detail.replaceFirst(",.*", ""), d.reason, "", QUIET), mine);
-        going.count.setText(queueStale ? stale : downloading.size() == 1 ? "1 download" : downloading.size() + " downloads");
-        blocked.count.setText(stuck.size() == 1 ? "1 import" : stuck.size() + " imports");
+        going.count.setText(queueStale ? stale
+                : getResources().getQuantityString(R.plurals.downloads_count, downloading.size(), downloading.size()));
+        blocked.count.setText(getResources().getQuantityString(R.plurals.imports_count, stuck.size(), stuck.size()));
         // Without a blocked import the list has the whole width.
         blocked.box.setVisibility(stuck.isEmpty() ? View.GONE : View.VISIBLE);
 
@@ -491,7 +496,7 @@ public class MainActivity extends Activity {
         open = true;
         home.setVisibility(View.INVISIBLE);
         downloads.setVisibility(View.VISIBLE);
-        title.setText("Downloads");
+        title.setText(R.string.downloads);
         focusFirst();
     }
 
@@ -527,10 +532,10 @@ public class MainActivity extends Activity {
 
     /** The line in an empty Today column, with the next release when there is one. */
     private void nothingToday(Release next, LocalDate day, java.text.DateFormat clock) {
-        note(today.rows, "Nothing today.", 16, PAPER);
+        note(today.rows, getString(R.string.nothing_today), 16, PAPER);
         if (next == null) return;
         String when = dayLabel(next.day, day) + (next.atMs == Release.NO_TIME ? "" : " " + clock.format(new Date(next.atMs)));
-        note(today.rows, "Next: " + when + ", " + next.title, 12, QUIET).setPadding(px(10), px(2), px(10), 0);
+        note(today.rows, getString(R.string.next_release, when, next.title), 12, QUIET).setPadding(px(10), px(2), px(10), 0);
     }
 
     /** A line that takes no focus and may wrap: a day heading, a problem, an empty column. */
@@ -564,8 +569,8 @@ public class MainActivity extends Activity {
         return date(d, "EEEd");
     }
 
-    private static String dayLabel(LocalDate d, LocalDate today) {
-        return d.equals(today.plusDays(1)) ? "Tomorrow" : longDate(d);
+    private String dayLabel(LocalDate d, LocalDate today) {
+        return d.equals(today.plusDays(1)) ? getString(R.string.tomorrow) : longDate(d);
     }
 
     private int px(int dp) {

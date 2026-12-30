@@ -12,7 +12,7 @@ A brass orrery that winds itself up to today, then the sky above you tonight. Tw
   and nothing asks for your location.
 
 It is a screensaver, and a module card on CleanYourTV's Home that shows it at once: Back leaves. Right switches between the orrery and the sky.
-German on a German TV, English on any other.
+German on a German TV, Portuguese on a Portuguese one, English on any other.
 
 A moving picture: [the author's repository](https://github.com/magicdude4eva/CleanyourTV-TCL-65Q7D-Pro/tree/main/addons/orrery).
 

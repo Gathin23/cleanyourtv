@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lago de carpas</string>
+    <string name="breathe_in">Inspire</string>
+    <string name="breathe_out">Expire</string>
+    <string name="hint">OK  Respirar   ·   Setas  Jogar pedrinha   ·   Voltar  Sair</string>
+</resources>

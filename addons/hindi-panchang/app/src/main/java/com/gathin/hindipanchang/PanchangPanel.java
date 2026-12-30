@@ -53,8 +53,6 @@ final class PanchangPanel extends FrameLayout {
     private static final int GREEN_GOOD = 0xFF34D399;
     private static final int RED_RAHU = 0xFFF87171;
 
-    private static final DateTimeFormatter SHORT_FEST_DATE_FMT =
-            DateTimeFormatter.ofPattern("d MMM", Locale.ENGLISH);
 
     interface HostCallbacks {
         void onPickCityRequested();
@@ -347,7 +345,7 @@ final class PanchangPanel extends FrameLayout {
 
             btnTodayPin = makePillButton(todayPillLabel(), v -> jumpToToday());
             btnTodayPin.setId(View.generateViewId());
-            btnTodayPin.setContentDescription("Jump to Today");
+            btnTodayPin.setContentDescription(getContext().getString(R.string.jump_today));
 
             btnSettingsGear = new CircleIconButtonView(context, CircleIconButtonView.TYPE_SETTINGS, v -> {
                 if (callbacks != null) callbacks.onOpenSettingsRequested();
@@ -1049,7 +1047,8 @@ final class PanchangPanel extends FrameLayout {
     private void rebuildCalendarAndHeader() {
         if (btnLocationChip != null) {
             btnLocationChip.setText(formatLocationChipText(place, selectedDate, langMode));
-            btnLocationChip.setContentDescription("Location " + place.name + ", timezone " + place.timezone);
+            btnLocationChip.setContentDescription(
+                    getContext().getString(R.string.location_description, place.name, place.timezone));
         }
 
         LocalDate today = LocalDate.now(place.zoneId());
@@ -1057,7 +1056,7 @@ final class PanchangPanel extends FrameLayout {
         int length = firstOfMonth.lengthOfMonth();
         int lead = firstOfMonth.getDayOfWeek().getValue() % 7;
 
-        String gregMonth = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.ENGLISH).format(firstOfMonth);
+        String gregMonth = Dates.format(getContext(), R.string.date_month, firstOfMonth);
         calMonthLabel.setText(gregMonth);
 
         boolean needRow6 = (lead + length) > 35;
@@ -1141,7 +1140,7 @@ final class PanchangPanel extends FrameLayout {
         PanchangEngine.DayPanchang dp = PanchangEngine.calculate(selectedDate, place);
         backdropView.setHindiMonth(dp.monthIndex);
 
-        String gregLine = DateTimeFormatter.ofPattern("EEEE, d MMMM yyyy", Locale.ENGLISH).format(selectedDate);
+        String gregLine = Dates.format(getContext(), R.string.date_full, selectedDate);
         topGregorianDate.setText(gregLine);
 
         if (langMode == LocationStore.LANG_ENGLISH) {
@@ -1183,7 +1182,7 @@ final class PanchangPanel extends FrameLayout {
             wisEnglish.setVisibility(View.VISIBLE);
         } else if (activeModal == MODAL_PANCHANG) {
             PanchangEngine.DayPanchang dp = PanchangEngine.calculate(selectedDate, place);
-            String dStr = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.ENGLISH).format(selectedDate);
+            String dStr = Dates.format(getContext(), R.string.date_medium, selectedDate);
             panDateTitle.setText(dStr + "  ·  " + (enOnly
                     ? (dp.monthEn + " " + dp.pakshaEn + " " + dp.tithiEn)
                     : (dp.monthHi + " " + dp.pakshaHi + " " + dp.tithiHi)));
@@ -1239,7 +1238,7 @@ final class PanchangPanel extends FrameLayout {
             updateLimbInsightText();
         } else if (activeModal == MODAL_VRAT) {
             PanchangEngine.DayPanchang dp = PanchangEngine.calculate(selectedDate, place);
-            String dStr = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.ENGLISH).format(selectedDate);
+            String dStr = Dates.format(getContext(), R.string.date_long, selectedDate);
             vratDateHeader.setText("✦   " + dStr + "   ·   " + (enOnly
                     ? (dp.monthEn + " " + dp.pakshaEn + " " + dp.tithiEn)
                     : (dp.monthHi + " " + dp.pakshaHi + " " + dp.tithiHi)));
@@ -1293,7 +1292,7 @@ final class PanchangPanel extends FrameLayout {
                     LocalDate fd = upcomingFestDates.get(i);
                     PanchangEngine.DayPanchang fdp = upDps.get(i);
                     long days = ChronoUnit.DAYS.between(selectedDate, fd);
-                    String fmt = SHORT_FEST_DATE_FMT.format(fd);
+                    String fmt = Dates.format(getContext(), R.string.date_short, fd);
                     upcomingTitles[i].setText(enOnly ? fdp.festivalsEn.get(0) : fdp.festivalsHi.get(0));
                     upcomingDates[i].setText(fmt + " · " + days + "d");
                 } else {

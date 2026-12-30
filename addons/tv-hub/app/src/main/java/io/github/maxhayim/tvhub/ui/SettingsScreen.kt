@@ -1,5 +1,6 @@
 package io.github.maxhayim.tvhub.ui
 
+import io.github.maxhayim.tvhub.R
 import android.app.AlertDialog
 import android.content.Intent
 import android.view.View
@@ -16,7 +17,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
         clipChildren = false; clipToPadding = false
         isVerticalScrollBarEnabled = false
         val col = Ui.vertical(ctx, 18)
-        col.addView(Ui.text(ctx, "Settings", 30f, bold = true))
+        col.addView(Ui.text(ctx, ctx.getString(R.string.page_settings), 30f, bold = true))
         col.addView(list)
         addView(col, Ui.lp())
         build()
@@ -25,31 +26,30 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
     private fun build() {
         val p = repo.prefs
         list.removeAllViews()
-        row("Merge duplicate channels", if (p.mergeDuplicates) "On: channels with the same tvg-id in several sources show once, and the player falls back between their streams" else "Off: every source keeps its own copy") {
+        row(ctx.getString(R.string.merge_title), ctx.getString(if (p.mergeDuplicates) R.string.merge_on else R.string.merge_off)) {
             repo.setMerge(!p.mergeDuplicates); build()
         }
-        row("Guide length", "${p.guideDays} day${if (p.guideDays == 1) "" else "s"} of listings. Longer guides use more storage and take longer to read") {
+        row(ctx.getString(R.string.guide_length), ctx.resources.getQuantityString(R.plurals.guide_days, p.guideDays, p.guideDays)) {
             p.guideDays = when (p.guideDays) { 1 -> 2; 2 -> 3; 3 -> 7; else -> 1 }; build()
-            Toast.makeText(ctx, "Takes effect at the next refresh", Toast.LENGTH_SHORT).show()
+            Toast.makeText(ctx, R.string.next_refresh, Toast.LENGTH_SHORT).show()
         }
-        row("Refresh when the app opens", if (p.refreshHours == 0) "Never on its own; use Refresh" else "If the last refresh is older than ${p.refreshHours} hours. Nothing runs in the background") {
+        row(ctx.getString(R.string.refresh_on_open), if (p.refreshHours == 0) ctx.getString(R.string.refresh_never) else ctx.getString(R.string.refresh_older, p.refreshHours)) {
             p.refreshHours = when (p.refreshHours) { 6 -> 12; 12 -> 24; 24 -> 0; else -> 6 }; build()
         }
-        row("Play a channel when the app opens",
-            if (p.autoPlay) "On: the last channel watched, or the lowest number"
-            else "Off: the app opens on Home") {
+        row(ctx.getString(R.string.autoplay_title),
+            ctx.getString(if (p.autoPlay) R.string.autoplay_on else R.string.autoplay_off)) {
             p.autoPlay = !p.autoPlay; build()
         }
-        row("Animations", if (p.animations) "On" else "Off: no zoom on focus and no scrolling motion, for slow TVs") {
+        row(ctx.getString(R.string.animations), ctx.getString(if (p.animations) R.string.on else R.string.animations_off)) {
             p.animations = !p.animations; build()
         }
-        row("Clear recently watched", "Empties the Recently watched row") {
-            repo.clearRecents(); Toast.makeText(ctx, "Cleared", Toast.LENGTH_SHORT).show()
+        row(ctx.getString(R.string.clear_recents), ctx.getString(R.string.clear_recents_sub)) {
+            repo.clearRecents(); Toast.makeText(ctx, R.string.cleared, Toast.LENGTH_SHORT).show()
         }
-        row("Run setup again", "The first-launch steps for adding sources") {
+        row(ctx.getString(R.string.setup_again), ctx.getString(R.string.setup_again_sub)) {
             ctx.startActivity(Intent(ctx, OnboardingActivity::class.java))
         }
-        row("About and licences", "TV Hub ${BuildConfig.VERSION_NAME}, MIT licence") { about() }
+        row(ctx.getString(R.string.about), ctx.getString(R.string.about_sub, BuildConfig.VERSION_NAME)) { about() }
     }
 
     private fun row(title: String, sub: String, onClick: () -> Unit) {
@@ -76,7 +76,7 @@ class SettingsScreen(host: MainActivity) : Screen(host) {
                 isFocusable = true
                 addView(TextView(ctx).apply { this.text = text; setTextColor(Ui.TEXT); textSize = 14f; setPadding(dp(28), dp(8), dp(28), dp(8)) })
             })
-            .setPositiveButton("Close", null).show()
+            .setPositiveButton(R.string.close, null).show()
     }
 
     override fun focusFirst(): Boolean = list.getChildAt(0)?.requestFocus() ?: false

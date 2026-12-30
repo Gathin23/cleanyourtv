@@ -18,6 +18,7 @@ public final class KeysActivity extends Screen {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        Labels.load(this);
         layout();
         hint = text(getString(R.string.keys_hint), 20);
         name = text(getString(R.string.keys_waiting), 34);

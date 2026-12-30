@@ -81,11 +81,11 @@ public class PanchangActivity extends Activity {
     private void openSettings() {
         if (dialog != null && dialog.isShowing()) return;
         String[] items = {
-            "City: " + cityName(this),
-            "Months: " + (amanta ? "Amanta (Gujarat, Maharashtra, South)" : "Purnimant (North India)"),
+            getString(R.string.city_row, cityName(this)),
+            getString(R.string.months_row, getString(amanta ? R.string.months_amanta : R.string.months_purnimant)),
         };
         dialog = new AlertDialog.Builder(this)
-                .setTitle("Settings")
+                .setTitle(R.string.settings)
                 .setItems(items, (d, which) -> {
                     if (which == 0) pickCity();
                     else pickMonths();
@@ -96,7 +96,7 @@ public class PanchangActivity extends Activity {
     private void pickCity() {
         int cur = prefs(this).contains("city") ? Cities.indexOf(cityName(this)) : Cities.indexOf("Delhi");
         dialog = new AlertDialog.Builder(this)
-                .setTitle("Your city (for sunrise)")
+                .setTitle(R.string.city_title)
                 .setSingleChoiceItems(Cities.NAMES, cur, (d, which) -> {
                     prefs(this).edit().putString("city", Cities.NAMES[which]).apply();
                     d.dismiss();
@@ -106,9 +106,9 @@ public class PanchangActivity extends Activity {
     }
 
     private void pickMonths() {
-        String[] items = {"Purnimant (North India)", "Amanta (Gujarat, Maharashtra, South)"};
+        String[] items = {getString(R.string.months_purnimant), getString(R.string.months_amanta)};
         dialog = new AlertDialog.Builder(this)
-                .setTitle("Month names")
+                .setTitle(R.string.months_title)
                 .setSingleChoiceItems(items, amanta ? 1 : 0, (d, which) -> {
                     prefs(this).edit().putBoolean("amanta", which == 1).apply();
                     d.dismiss();

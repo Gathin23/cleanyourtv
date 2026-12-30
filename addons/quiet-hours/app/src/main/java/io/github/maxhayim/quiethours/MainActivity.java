@@ -55,7 +55,7 @@ public class MainActivity extends Activity {
         scroll.addView(rows);
         page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         TextView hint = new TextView(this);
-        hint.setText("◀ ▶ change    OK switch    Back closes, settings stay");
+        hint.setText(R.string.hint);
         hint.setTextSize(13);
         hint.setTextColor(0xFF8B949E);
         hint.setPadding(px(16), px(12), 0, 0);
@@ -63,28 +63,30 @@ public class MainActivity extends Activity {
         setContentView(page);
 
         s = Prefs.load(this);
-        modeRow = add(rows, new Row(this, "Quiet hours", null, false, () -> {
+        modeRow = add(rows, new Row(this, getString(R.string.mode_title), null, false, () -> {
             s.mode = Quiet.Mode.values()[(s.mode.ordinal() + 1) % 3];
             changed();
         }, d -> {
             s.mode = Quiet.Mode.values()[(s.mode.ordinal() + d + 3) % 3];
             changed();
         }));
-        capRow = add(rows, new Row(this, "Volume cap", "The loudest the TV may play during quiet hours.", true, null,
+        capRow = add(rows, new Row(this, getString(R.string.cap_title),
+                getString(R.string.cap_detail), true, null,
                 d -> {
                     s.cap += d * Quiet.CAP_STEP;
                     changed();
                 }));
-        startRow = add(rows, new Row(this, "Starts", "◀ ▶ moves 15 minutes.", false, null, d -> {
+        startRow = add(rows, new Row(this, getString(R.string.start_title),
+                getString(R.string.start_detail), false, null, d -> {
             s.start += d * Quiet.TIME_STEP;
             changed();
         }));
-        endRow = add(rows, new Row(this, "Ends", null, false, null, d -> {
+        endRow = add(rows, new Row(this, getString(R.string.end_title), null, false, null, d -> {
             s.end += d * Quiet.TIME_STEP;
             changed();
         }));
-        headphonesRow = add(rows, new Row(this, "Headphones", "Headphones don't wake the room, so they can go louder.",
-                false, () -> {
+        headphonesRow = add(rows, new Row(this, getString(R.string.headphones_title),
+                getString(R.string.headphones_detail), false, () -> {
                     s.headphonesFree = !s.headphonesFree;
                     changed();
                 }, null));
@@ -123,30 +125,34 @@ public class MainActivity extends Activity {
         int max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC);
         int vol = audio.getStreamVolume(AudioManager.STREAM_MUSIC);
         int cap = Quiet.capIndex(s.cap, max);
-        modeRow.setValue(s.mode == Quiet.Mode.OFF ? "Off" : s.mode == Quiet.Mode.ALWAYS ? "Always" : "Scheduled");
-        modeRow.setDetail(s.mode == Quiet.Mode.SCHEDULED ? "Every day between the times below."
-                : s.mode == Quiet.Mode.ALWAYS ? "The cap applies all day." : "No cap.");
-        capRow.setValue(s.cap + " %");
-        capRow.setDetail("The loudest the TV may play during quiet hours: step " + cap + " of " + max + ".");
+        modeRow.setValue(getString(s.mode == Quiet.Mode.OFF ? R.string.mode_off
+                : s.mode == Quiet.Mode.ALWAYS ? R.string.mode_always : R.string.mode_scheduled));
+        modeRow.setDetail(getString(s.mode == Quiet.Mode.SCHEDULED ? R.string.mode_scheduled_detail
+                : s.mode == Quiet.Mode.ALWAYS ? R.string.mode_always_detail : R.string.mode_off_detail));
+        capRow.setValue(getString(R.string.cap_value, s.cap));
+        capRow.setDetail(getString(R.string.cap_step_detail, cap, max));
         capRow.setBar(s.cap / 100f);
         startRow.setValue(Quiet.clock(s.start, h24));
         endRow.setValue(Quiet.clock(s.end, h24));
         boolean scheduled = s.mode == Quiet.Mode.SCHEDULED;
         startRow.setAlpha(scheduled ? 1f : 0.5f);
         endRow.setAlpha(scheduled ? 1f : 0.5f);
-        headphonesRow.setValue(s.headphonesFree ? "No cap" : "Capped too");
+        headphonesRow.setValue(getString(s.headphonesFree ? R.string.headphones_free : R.string.headphones_capped));
 
-        String now = "Volume " + vol + " of " + max + ". ";
         if (audio.isVolumeFixed()) {
-            status.setText("This TV's volume is fixed (HDMI ARC or an amplifier), so Android can't cap it.");
+            status.setText(R.string.status_fixed);
         } else if (s.mode == Quiet.Mode.OFF) {
-            status.setText(now + "Quiet hours are off.");
+            status.setText(getString(R.string.status_off, vol, max));
         } else if (Quiet.capNow(s, CapService.minuteNow())) {
-            String until = scheduled ? " until " + Quiet.clock(s.end, h24) : "";
-            String free = CapService.onHeadphones(audio) && s.headphonesFree ? " Headphones: no cap." : "";
-            status.setText(now + "Capped at " + cap + until + "." + free);
+            String text = scheduled
+                    ? getString(R.string.status_capped_until, vol, max, cap, Quiet.clock(s.end, h24))
+                    : getString(R.string.status_capped, vol, max, cap);
+            if (CapService.onHeadphones(audio) && s.headphonesFree) {
+                text = getString(R.string.status_headphones_free, text);
+            }
+            status.setText(text);
         } else {
-            status.setText(now + "Quiet hours from " + Quiet.clock(s.start, h24) + ".");
+            status.setText(getString(R.string.status_waiting, vol, max, Quiet.clock(s.start, h24)));
         }
     }
 

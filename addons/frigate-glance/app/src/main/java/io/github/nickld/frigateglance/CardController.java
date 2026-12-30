@@ -30,6 +30,7 @@ public final class CardController {
     private final int dismissSeconds;
     private final boolean dismissOnStationary;
     private final LongSupplier clock;
+    private final Words words;
 
     private Review shown;
     private final Map<String, Detection> detections = new LinkedHashMap<>();
@@ -51,13 +52,14 @@ public final class CardController {
             });
 
     public CardController(CardView view, ReviewFilter filter, Map<String, String> displayNames, int dismissSeconds,
-            boolean dismissOnStationary, LongSupplier clock) {
+            boolean dismissOnStationary, LongSupplier clock, Words words) {
         this.view = view;
         this.filter = filter;
         this.displayNames = displayNames;
         this.dismissSeconds = dismissSeconds;
         this.dismissOnStationary = dismissOnStationary;
         this.clock = clock;
+        this.words = words;
     }
 
     public void onReview(Review r) {
@@ -197,7 +199,7 @@ public final class CardController {
     }
 
     private String detail() {
-        if (TEST_ID.equals(shown.id)) return "Test card";
+        if (TEST_ID.equals(shown.id)) return words.get(R.string.test_card);
         Set<String> parts = new LinkedHashSet<>();
         for (String o : shown.objects) parts.add(pretty(o));
         parts.addAll(shown.subLabels);
@@ -211,7 +213,7 @@ public final class CardController {
 
     private String displayName(String camera) {
         String base = ReviewFilter.baseCamera(camera);
-        if (!base.equals(camera)) return displayName(base) + " (replay)";
+        if (!base.equals(camera)) return words.get(R.string.replay_title, displayName(base));
         String n = displayNames.get(camera);
         return n != null && !n.isEmpty() ? n : pretty(camera);
     }

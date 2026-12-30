@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Placar</string>
+    <string name="title">🏆 PLACAR DE USO DOS APPS</string>
+    <string name="total_initial">Total: 0 aberturas</string>
+    <string name="back_hint">Pressione [Voltar] para ir à tela inicial</string>
+    <plurals name="total_plays">
+        <item quantity="one">Streaming: %1$d reprodução registrada</item>
+        <item quantity="other">Streaming: %1$d reproduções registradas</item>
+    </plurals>
+    <plurals name="plays">
+        <item quantity="one">%1$d vez</item>
+        <item quantity="other">%1$d vezes</item>
+    </plurals>
+</resources>

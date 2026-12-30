@@ -90,7 +90,7 @@ public class HaClientTest {
     public void aRefusedTokenIsReported() {
         HaClient.Reply r = new HaClient(base(), "bad").get("/api/states");
         assertEquals(401, r.code);
-        assertTrue(Ha.problem(r.code).contains("token"));
+        assertTrue(Ha.problem(TestWords.EN, r.code).contains("token"));
     }
 
     @Test

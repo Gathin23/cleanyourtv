@@ -9,7 +9,7 @@ No binaries or prebuilt APKs are committed.
 
 The launcher discovers the static module card and asks whether to show it. Opening the card shows
 live readings in this app. Module spec 1 has static captions: it cannot show live counters on Home.
-No launcher changes are required. English, Hebrew, Italian and Spanish UI.
+No launcher changes are required. English, Hebrew, Italian, Brazilian Portuguese and Spanish UI.
 Reads refresh every ten seconds only while this screen is resumed; no background service survives leaving it.
 
 ## Monitor

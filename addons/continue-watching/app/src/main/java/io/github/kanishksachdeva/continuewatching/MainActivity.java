@@ -117,7 +117,7 @@ public final class MainActivity extends Activity {
             ImageView art = row.findViewById(R.id.cw_app_art);
             TextView title = row.findViewById(R.id.cw_item_title);
             TextView app = row.findViewById(R.id.cw_item_app);
-            title.setText(item.displayTitle());
+            title.setText(item.displayTitle(getString(R.string.cw_season_episode)));
             String appLabel = item.applicationLabel;
             app.setText(appLabel == null || appLabel.trim().isEmpty()
                     ? item.packageName : appLabel);
@@ -217,7 +217,7 @@ public final class MainActivity extends Activity {
 
 
     private void showOpenFailure() {
-        Toast.makeText(this, "Can't open this title", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, R.string.cw_open_failed, Toast.LENGTH_SHORT).show();
     }
 
     private void rememberFocus() {
