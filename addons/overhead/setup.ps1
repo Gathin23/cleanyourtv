@@ -1,5 +1,5 @@
 # Windows version of setup.sh: make Overhead the TV's screensaver, and set where it looks, how far, its style, units,
-# HUD corners, centre mark, trails, text sizes and the runway-in-use line, and how long the TV waits before it starts. Only what you pass is changed; the rest of settings.txt on the
+# HUD corners, centre mark, trails, text sizes and the runway-in-use line and the busy places, and how long the TV waits before it starts. Only what you pass is changed; the rest of settings.txt on the
 # TV stays as it is. Install the app first with build-and-install.ps1.
 #
 # Usage: addons\overhead\setup.ps1 -TvHost 192.168.1.50 -Lat 51.4700 -Lon -0.4543       # centre of the map
@@ -9,6 +9,7 @@
 #        addons\overhead\setup.ps1 -TvHost 192.168.1.50 -Trail full                      # each plane's whole path
 #        addons\overhead\setup.ps1 -TvHost 192.168.1.50 -ClockSize 150 -CardSize 130 -LabelSize 115   # bigger text
 #        addons\overhead\setup.ps1 -TvHost 192.168.1.50 -RunwayInfo on -RunwayAirport BUD   # Budapest's runway in use
+#        addons\overhead\setup.ps1 -TvHost 192.168.1.50 -BusyPlaces on                   # busy airports while your sky is empty
 #        addons\overhead\setup.ps1 -TvHost 192.168.1.50 -IdleMinutes 10                 # start it after 10 idle minutes
 #        addons\overhead\setup.ps1 -TvHost 192.168.1.50 -Start                          # and show it now
 #        addons\overhead\setup.ps1 -TvHost 192.168.1.50 -Lat 51.4700 -Lon -0.4543 -SettingsOnly
@@ -20,7 +21,7 @@
 # 125, the distance from the centre to the left and right edge of the screen. -Trail: short (about 90 s), 30s, 60s, 120s, 300s,
 # 2km, 5km, 10km, 20km, 40km or full (the whole path). -ClockSize, -CardSize, -LabelSize: 100, 115, 130, 150, 175 or 200 (percent).
 # -RunwayInfo: off or on (the runway in use, under the plane count). -RunwayAirport: auto (the airport nearest the centre)
-# or an IATA (BUD) or ICAO (LHBP) code.
+# or an IATA (BUD) or ICAO (LHBP) code. -BusyPlaces: off or on (visit busy airports while nothing is in the air at home).
 param(
     [string]$Lat = $env:LAT,
     [string]$Lon = $env:LON,
@@ -35,6 +36,7 @@ param(
     [string]$LabelSize = $env:LABEL_SIZE,
     [string]$RunwayInfo = $env:RUNWAY_INFO,
     [string]$RunwayAirport = $env:RUNWAY_AIRPORT,
+    [string]$BusyPlaces = $env:BUSY_PLACES,
     [int]$IdleMinutes = $env:IDLE_MINUTES,
     [switch]$Start = [bool]$env:START,
     [switch]$SettingsOnly,
@@ -81,8 +83,9 @@ if ($ClockSize -and $ClockSize -cnotin $sizes) { throw '-ClockSize takes 100, 11
 if ($CardSize -and $CardSize -cnotin $sizes) { throw '-CardSize takes 100, 115, 130, 150, 175 or 200' }
 if ($LabelSize -and $LabelSize -cnotin $sizes) { throw '-LabelSize takes 100, 115, 130, 150, 175 or 200' }
 if ($RunwayInfo -and $RunwayInfo -cnotin @('off', 'on')) { throw '-RunwayInfo takes off or on' }
+if ($BusyPlaces -and $BusyPlaces -cnotin @('off', 'on')) { throw '-BusyPlaces takes off or on' }
 if ($RunwayAirport -and $RunwayAirport -notmatch '^[A-Za-z]{3,4}$') { throw '-RunwayAirport takes auto, or an IATA (BUD) or ICAO (LHBP) code' }
-$given = "$Lat$Lon$RadiusKm$Style$Units$Hud$CentreMark$Trail$ClockSize$CardSize$LabelSize$RunwayInfo$RunwayAirport"
+$given = "$Lat$Lon$RadiusKm$Style$Units$Hud$CentreMark$Trail$ClockSize$CardSize$LabelSize$RunwayInfo$RunwayAirport$BusyPlaces"
 if ($Off -and $given) { throw '-Off changes no settings; run without it' }
 if (-not ((Tv "pm path $pkg; true") -match 'package:')) { throw 'Overhead is not on the TV: run addons\overhead\build-and-install.ps1 first' }
 
@@ -100,11 +103,11 @@ if ($given) {
     # Merge with what the TV has: keep every key that was not passed.
     $current = @{}
     foreach ($line in @(Tv "content read --uri $uri/settings.txt 2>/dev/null; true")) {
-        if ($line -match '^(lat|lon|radius_km|style|units|hud|centre_mark|trail|clock_size|card_size|label_size|runway_info|runway_airport)=([A-Za-z0-9.+-]+)') { $current[$Matches[1]] = $Matches[2] }
+        if ($line -match '^(lat|lon|radius_km|style|units|hud|centre_mark|trail|clock_size|card_size|label_size|runway_info|runway_airport|busy_places)=([A-Za-z0-9.+-]+)') { $current[$Matches[1]] = $Matches[2] }
     }
     $new = [ordered]@{ lat = $Lat; lon = $Lon; radius_km = $RadiusKm; style = $Style; units = $Units; hud = $Hud; centre_mark = $CentreMark
         trail = $Trail; clock_size = $ClockSize; card_size = $CardSize; label_size = $LabelSize
-        runway_info = $RunwayInfo; runway_airport = $RunwayAirport }
+        runway_info = $RunwayInfo; runway_airport = $RunwayAirport; busy_places = $BusyPlaces }
     $text = ''
     foreach ($key in @($new.Keys)) {
         $v = if ($new[$key]) { $new[$key] } else { $current[$key] }

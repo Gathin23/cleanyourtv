@@ -247,7 +247,12 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   `rmdir /s /q tools\adbkey` in Command Prompt), then `tools/tv.py --probe`
   (`tools\venv\Scripts\python.exe -I tools\tv.py --probe` on Windows) and accept that one prompt. Every
   attempt with an unaccepted key queues one more prompt on the TV, so dismiss them all (Back) before
-  testing with key presses.
+  testing with key presses. On Windows, Controlled Folder Access (Windows Security, Ransomware protection)
+  can guard a checkout under `Documents`: `python.exe` then sees `tools/adbkey`'s key but cannot open it,
+  `could not restrict permissions` warnings come first and the folder will not delete either. `tv.py` uses
+  the stock `~/.android/adbkey` alone when it cannot open its own key, so make the stock key once
+  (`tools\venv\Scripts\python.exe -I -c "import os; from adb_shell.auth.keygen import keygen; d = os.path.expanduser('~/.android'); os.makedirs(d, exist_ok=True); keygen(os.path.join(d, 'adbkey'))"`)
+  and accept its prompt, or allow `python.exe` there, or keep the checkout outside `Documents`.
 - **Git Bash rewrites paths** like `/data/local/tmp` into Windows paths. The scripts set
   `MSYS_NO_PATHCONV=1` for you. Set `JAVA_HOME` and `ANDROID_HOME` before building there.
 - **`pip install -r tools/requirements.txt` fails on Windows on ARM** with `Failed building wheel for
@@ -293,6 +298,18 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   which the lists disable as reporting; without it the check stops with `dnum is null!` in logcat. Enable
   it, reboot once (it starts at boot), run Settings > About > Software Update > Network Update, then disable
   it again. Seen on a TCL Smart TV Pro (`G03_4K_US`, Google TV 11, GTV93).
+- **The Live TV channel banner clock runs on UTC after the debloat**, while the TV's other clocks and the
+  launcher show the right time. `com.mediatek.agent` does more than report: its `TimeActionReceiver` passes
+  Android's time zone to the native MediaTek TV stack (`syncTimeZoneFromAndroidToLinux`), which keeps its
+  own offset and draws the banner, at boot, every minute, and when the time or zone changes. That stack
+  starts at offset 0 on every boot, so with the package disabled the banner stays on UTC; the reporter saw
+  the agent set it to 7200 about 55 seconds after boot started, 13 seconds after Live TV opened, and until
+  then the banner showed UTC. Enable it again (`pm enable com.mediatek.agent`) and change the time zone
+  once to trigger a sync: that fixed the banner in the report, and it survived a reboot. A set in a
+  UTC+0 zone shows nothing wrong, so a list tested there can still disable it: leave
+  `com.mediatek.agent` enabled if the banner clock matters. Seen on a Sony BRAVIA KD-49XD7005
+  (`BRAVIA_ATV3_4K`, Android TV 9, `PTT1.190515.001.S54 672201`,
+  [#5208](https://github.com/Gathin23/cleanyourtv/issues/5208)).
 - **The Google Home panel (lights) is gone from the quick settings** on Google TV. It lives in
   `com.google.android.apps.tv.dreamx`, the same package as the promo screensaver, and Apps only mode hides it
   too. Re-enable dreamx and switch Apps only mode off to bring it back; the screensaver can stay on the
@@ -358,6 +375,20 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   launcherx's while it is enabled. Seen on a Sony XR-77A80L (`BRAVIA_VH22`, Google TV 12,
   `STT2.230505.001.S136`,
   [#2854](https://github.com/Gathin23/cleanyourtv/issues/2854)).
+- **Ambient mode's Google Photos page says "link your account to this TV", or "No albums found in your
+  Google Photos"**, with launcherx and setupwraith both on. The picker looks at the account the TV is using:
+  that account has to be in the Google Home the TV belongs to, and it lists that account's albums only.
+  On a set with two Google accounts the album was in the one that was not in the home, and "Request invite
+  to home" in the Google Home app, which the message suggests, only answered "Precondition check failed."
+  Switching the TV to the home owner's account got past the message, to an empty album list. What worked: in
+  the Google Home app, the home's owner adds the album's account as a home member, and that account accepts
+  the invitation; switch the TV to that account
+  (`tools/tv.py 'am start -n com.google.android.apps.tv.launcherx/.profile.chooser.ProfileChooserActivity'`
+  opens the account chooser); then pick the album under Settings > System > Ambient mode > Settings > Source >
+  Google Photos.
+  After a full restart the TV asks for the account again: choose the same one. Seen on a TCL 55" Smart TV Pro
+  (`G08_4K_US`, Google TV 14, `UTT2.250416.001 AU14`), with the new launcher on Home through
+  `stock_home_redirect`.
 - **Large pushes hang** through the Python client. Use `tools/b64push.py` for APKs.
 - **`tools/tv.py reboot` never comes back.** `reboot` is a shell command, and adbd stops before it
   sends the shell's last `CLSE`, so the client waits for a reply that cannot arrive: two minutes,
@@ -1156,7 +1187,15 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   43T6C (G10, Realtek, build `STT2.230203.001`) a mic press with `com.google.android.tv.remote.service`
   disabled logs `Unable to start service Intent { act=...AtvSearchAssistantService ... } U=0: not found`
   — that service lives in the package — and re-enabling only it, with every other line applied, brought
-  the button back, so `tcl-g10-google-tv` keeps it now.
+  the button back, so `tcl-g10-google-tv` keeps it now. A Mi Box S 2nd Gen (`MiTV-AFKR0`, `jaws`,
+  Android 11, `RTT0.211222.001.774`) reported the same failure from the other side
+  ([#1441](https://github.com/Gathin23/cleanyourtv/issues/1441)): with
+  `com.google.android.tv.remote.service` disabled and `katniss` re-enabled the Assistant opened but the
+  physical remote's mic and YouTube voice search got no audio, logcat showed `AtvSearchAssistantService`
+  and `IAtvAudioProviderService` could not start and AudioFlinger `framesRead=0`, and
+  `pm enable --user 0 com.google.android.tv.remote.service` started both, after which voice input worked
+  in Assistant and YouTube. That box's own list keeps the package; the list that had disabled it was the
+  reporter's own.
 - **The remote's voice button stops working after the package that owns Home is installed or updated,
   and comes back after one reboot** ([#1869](https://github.com/Gathin23/cleanyourtv/issues/1869), a TCL
   BeyondTV2, board `rtd285o`, Android TV 11, `PPR1.180610.011`/`AR05`, the same model and build as
@@ -1954,6 +1993,20 @@ Android 11 (SDK 30), build RS8185.3885N:
 Debloat: `tools/disable.sh examples/amazon-fire-tv-aftdec012e/debloat.txt` disables telemetry, ACR, shopping and
 tutorial packages. Undo with `tools/restore.sh examples/amazon-fire-tv-aftdec012e/debloat.txt com.amazon.tv.launcher`.
 
+**On Fire OS 7 the accessibility helper binds and `stock_home_redirect` works.** A 3rd-gen Fire TV Stick
+2020 (`AFTSSS`, `sheldonp`, Android 9, Fire OS 7, build `PS7718.5828N`) reported that
+`settings put secure enabled_accessibility_services com.gathin.tvhome/com.gathin.tvhome.HomeKeyService`
+with `accessibility_enabled 1` binds (`dumpsys accessibility` lists `HomeKeyService` under `services:`),
+and `stock_home_redirect = com.amazon.tv.launcher` then brings this launcher back when Home is pressed;
+`show_inputs_pill = false` and `app_library` with `library_apps` (for non-Leanback apps like Silk,
+`com.amazon.cloud9`) worked on the same stick. The AFTDEC012E above got nothing through its helper's
+`onKeyEvent`, so check the bind on the build in hand. The folder's debloat list applied as written
+there too: 51 of its 52 packages are present on that build (`com.amazon.perfcollection` is not), and 36
+were disabled with `tools/disable.ps1` and stayed disabled after a reboot
+([#5144](https://github.com/Gathin23/cleanyourtv/issues/5144)). That is the owner's report on his own
+stick, not a run of ours; the folder's header still says debloat only, having been written on build
+`PS7717/5741`.
+
 **The undo prints one `Cannot disable a protected package` stack trace.** `tools/restore.sh` enables every
 package the recovery record holds as on, and the record also holds the package that owned Home, because putting
 Home back is what undo is for - on Fire OS that is `com.amazon.tv.launcher`. Fire OS protects that package in
@@ -2291,6 +2344,12 @@ shows the presses reaching the TV, and with `settings put secure enabled_accessi
 the same family as [a held button that stopped repeating](#a-key-helper-is-bound-and-a-held-remote-button-stopped-repeating)
 (#763, #944): a bound key-filtering service (`capabilities=8`) changes key or focus
 delivery on this firmware even for keys the helper returns `false` for.
+
+Not every set shows it: a Xiaomi TV Box S 3rd Gen (MiTV-AFMU0, Amlogic, Google TV 14, `V816.0.11.0.UZFAABX`,
+#3155) paired Bluetooth headphones with OK alone on the same Pair screen, `HomeKeyService` bound
+(`capabilities=8`) and launcherx and setupwraith disabled - `BluetoothPairingDialog` was displayed at 20:50:53.4
+and the bond went `BOND_BONDING` to bonded at 20:50:56.7, with no Right press. That points at the MediaTek /
+Android TV 11 firmware rather than at a bound key helper by itself.
 
 Workaround: press **Right** on the Pair screen first, then OK. Or switch the helper off while pairing and back on
 afterwards (note what `tools/tv.py 'settings get secure enabled_accessibility_services'` prints first, and put
@@ -3092,6 +3151,46 @@ confirm it: the Mali and DRAM frequency files under `/sys/devices/platform` are 
 **The fix that holds all day** is `animations` off, in `config.xml` or a theme (`"animations": false`): the
 focus moves in one frame and there is nothing left to stutter. With animations on, `glow_snap` (true) removes
 the glow's dip-and-fade, the largest single run of full-screen frames per key press on this TV.
+
+## The system stops for two seconds at a time, every minute or two, and nothing is using the CPU (Philips, Android TV 11)
+
+**Seen on** a Philips 65OLED706/12 (`PH1M_EA_9970A`, MediaTek, Android TV 11, `RTT2.211108.001`).
+
+The firmware's job scheduler puts the main thread of `system_server` to sleep for two seconds each time one of
+its timers fires. In `/system/framework/services.jar`, both alarm listeners of
+`com.android.server.job.controllers.TimeController` call `Thread.sleep(2000)` unless the global settings
+`network_wol` and `network_wow` are both 1. Neither was set on this TV. Whatever needs that thread waits, and a
+debloat does not cure it, because any app's delayed job can set the timer.
+
+Two read-only checks show it:
+
+```sh
+tools/tv.py "dumpsys alarm | grep -B1 -E 'job\.(delay|deadline)'"
+tools/tv.py "logcat -d | grep 'Slow dispatch took 20'"
+```
+
+With the fault, the time after `+` is about two seconds for each alarm. Here 389 `job.delay` alarms had taken
+13 min 12 s in about 11 hours. The log has `Slow dispatch took 200xms main` lines that name
+`AlarmManager$ListenerWrapper`.
+
+Setting both to 1 skips the sleep. It works at once, without a reboot:
+
+```sh
+tools/tv.py 'settings put global network_wol 1'
+tools/tv.py 'settings put global network_wow 1'
+```
+
+The next timer took 11 ms. Both settings survived a reboot, and in the 2 h 24 min after it 23 `job.delay` alarms
+took 325 ms together. In the APKs, JARs and libraries of this firmware, only the job scheduler reads these two
+global settings. Standby power and waking over the network were not measured. Undo:
+
+```sh
+tools/tv.py 'settings delete global network_wol'
+tools/tv.py 'settings delete global network_wow'
+```
+
+A Philips 77OLED820/12 on Google TV 14 has neither setting and does not have the fault. There, 29 `job.delay`
+alarms took 406 ms.
 
 ## The Back button stops responding in overlays, or the remote lags, while a third-party launcher's accessibility service is bound
 

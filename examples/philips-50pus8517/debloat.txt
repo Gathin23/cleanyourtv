@@ -85,6 +85,10 @@
 #    BEFORE disabling the stock launcher, and make sure your replacement is listed by
 #    `cmd package query-activities` for that intent. If it is not, you will be left without a
 #    home screen (see issue #90).
+# 7. The job scheduler stops the main system thread for two seconds at each of its timers, unless the
+#    global settings network_wol and network_wow are both 1. Seen on a 65OLED706/12 with this board and
+#    build. The check, the fix and the undo are in docs/TROUBLESHOOTING.md, "The system stops for two
+#    seconds at a time".
 #
 # SECOND UNIT: Philips 70PUS8505, from @mrfoodfoox-ops's report in #1376. Same board and build
 # (ro.product.model "2021/22 Philips UHD Android TV", PH1M_EA_9970A, RTT2.211108.001), so this list

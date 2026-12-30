@@ -135,8 +135,10 @@ Applied with `tools/disable.sh`, then the launcher handover, then a reboot:
   standby is unknown.
 - The launcher installed is the repo's own build, `com.gathin.tvhome` version 3.0 (versionCode 9).
   It was built from a clone of this repo, where `minSdk` is the literal 26 in
-  `launcher/app/build.gradle` and `launcherApplicationId` is the only project property the build reads,
-  so `-PlauncherMinSdk` is not a flag this repo answers. A set below Android 8 needs a fork that builds
+  `launcher/app/build.gradle`. The build reads three project properties - `launcherApplicationId`,
+  `bootListing` and `launcherProcessName`
+  ([the launcher page](../launcher.md#build-it-yourself)) - and none of them lowers `minSdk`, so
+  `-PlauncherMinSdk` is not a flag this repo answers. A set below Android 8 needs a fork that builds
   lower - [`xiaomi-mitv4-ansm0.md`](xiaomi-mitv4-ansm0.md) keeps one at 23 for its Android 6 unit.
 - Only one unit and one build. Nothing here says another `EBONY_V560` behaves the same.
 

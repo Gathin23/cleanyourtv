@@ -337,6 +337,26 @@ class RedrawInterpreterTest(unittest.TestCase):
         self.assertIn("docs/stats.png", logged, logged)
         self.assertEqual(drawn, [], "the card scripts ran under the Python that ran gen_tables.py")
 
+    def test_the_venvs_python_draws_the_pictures_when_root_is_relative(self):
+        # With a relative --root (such as `repo` from its parent), card_python(root) returns a path
+        # relative to the caller's cwd; redraw() runs with cwd=root, so starting that relative path
+        # as-is raises ENOENT on the second lookup of `repo/tools/venv/bin/python`.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = stub_checkout(tmp)
+            venv_python(root, VENV_HAS_PILLOW)
+            font = Path(tmp) / "Fredoka.ttf"
+            font.write_bytes(b"any font path that exists: the stubs never read it")
+            done = run("repo", font, cwd=tmp)
+            calls = root / "tools" / "venv" / "bin" / "calls"
+            logged = calls.read_text(encoding="utf-8") if calls.exists() else ""
+            drawn = [p.name for p in (root / "docs" / "stats.png", root / "docs" / "card.jpg") if p.exists()]
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn("tools/readme_stats.py", logged,
+                      f"the venv Python was not handed the first script: {logged!r}")
+        self.assertIn("tools/readme_card.py", logged,
+                      f"the venv Python was not handed the second script: {logged!r}")
+        self.assertEqual(drawn, [], "the card scripts ran under the Python that ran gen_tables.py")
+
     def test_a_venv_python_that_cannot_start_leaves_this_python_to_draw(self):
         # bin/python is there and executable, and it is not something this machine can run. That is one more
         # unusable venv, answered like the venv without Pillow - not a traceback with the tables written.

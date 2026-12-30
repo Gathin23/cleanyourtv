@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Supplier;
+import java.util.function.ToIntFunction;
 
 /**
  * The launcher's settings: the values in res/values/config.xml, with an optional overlay read from
@@ -457,6 +458,18 @@ final class Config {
      */
     static File dir(File primary, Supplier<File> fallback) {
         return primary.isDirectory() ? primary : fallback.get();
+    }
+
+    /**
+     * False while a pushed theme is known (readOverlay kept its private copy) but its folder cannot be read yet.
+     * At boot some TVs start Home before shared storage is up (Xiaomi MiTV-MOEU0, Google TV 14): config.json then
+     * comes from the copy, but the wallpapers only live in the folder, so Home came up without them until restarted.
+     */
+    static boolean themeFolderReady(Context ctx) {
+        if (!new File(ctx.getFilesDir(), FILE_NAME).isFile()) return true;
+        File dir = dir(ctx);
+        return dir != null && Environment.MEDIA_MOUNTED.equals(Environment.getExternalStorageState())
+                && new File(dir, FILE_NAME).isFile();
     }
 
     static Config load(Context ctx) {
@@ -924,8 +937,19 @@ final class Config {
     private static int color(JSONObject o, String key, int fallback) {
         Object v = o.opt(key);
         if (!(v instanceof String)) return fallback;
+        return parseColor((String) v, fallback, Color::parseColor);
+    }
+
+    /**
+     * Parse an opaque colour from {@code raw}, returning {@code fallback} on blank or invalid input.
+     * Android's {@link Color#parseColor} reads {@code charAt(0)} without checking for an empty string,
+     * throwing {@link StringIndexOutOfBoundsException} instead of {@link IllegalArgumentException}.
+     */
+    static int parseColor(String raw, int fallback, ToIntFunction<String> parser) {
+        String s = raw == null ? "" : raw.trim();
+        if (s.isEmpty()) return fallback;
         try {
-            int c = Color.parseColor(((String) v).trim());
+            int c = parser.applyAsInt(s);
             return c | 0xFF000000;   // always opaque: the window behind is black anyway
         } catch (IllegalArgumentException e) {
             return fallback;

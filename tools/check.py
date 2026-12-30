@@ -326,7 +326,7 @@ def safety_checks(dev, names):
     return skipped
 
 
-def fix(dev, listed, back_on, home_drifted, preferred):
+def fix(dev, listed, back_on, home_drifted, preferred, expected=None):
     failed = False
     # Home first: on Google TV a disabled stock launcher with nothing to replace it is the crash
     # loop the Home guard exists to prevent, so a Home that cannot be fixed stops the run before
@@ -337,6 +337,16 @@ def fix(dev, listed, back_on, home_drifted, preferred):
             print("Home: nothing to switch to: the launcher is not installed, or nothing but the "
                   "packages this list disables answers HOME. Run launcher/build-and-install.sh, "
                   "then check again; nothing was changed on the TV.")
+            return 1
+        if expected and home_of(target) != expected:
+            # The expected launcher is installed (inspect() only expects an installed one) but
+            # answers no HOME activity, e.g. it is disabled. Switching Home to another launcher
+            # would report success while the next check still finds Home away from the expected
+            # one, so this drift cannot be fixed by a switch.
+            print(f"Home: {expected} is installed but answers no HOME activity, so it cannot be "
+                  f"put back on Home (it may be disabled). Turn it back on "
+                  f"(pm enable --user 0 {expected}) or run launcher/build-and-install.sh, then "
+                  f"check again; nothing was changed on the TV.")
             return 1
         recovery.shell(dev, f"cmd package set-home-activity --user 0 {target}")
         home = recovery.query_home(dev)
@@ -530,7 +540,7 @@ def main():
                                      f"--fix disables off.\n")
                     return 2
             fixing = True
-            code = fix(dev, listed, back_on, home_drifted, preferred)
+            code = fix(dev, listed, back_on, home_drifted, preferred, expected)
     except SystemExit as e:
         # recovery.query_packages stops with its own message when the TV answers no package at all:
         # the TV could not be read, so exit 2, not the 1 Python gives that message. find_record and

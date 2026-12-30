@@ -81,7 +81,7 @@ class ColourValueTest(unittest.TestCase):
 
     def test_an_empty_background_colour_is_refused(self):
         refusal = self.set_key("background_color", "")
-        self.assertIsNotNone(refusal, "an empty colour was written, and Color.parseColor() crashes on it")
+        self.assertIsNotNone(refusal, "an empty colour was written, and Config.color() keeps the built-in black")
         self.assertIn("Color.parseColor()", refusal)
         self.assertIsNone(self.written())
         self.push.assert_not_called()
@@ -160,7 +160,8 @@ class ColourValueTest(unittest.TestCase):
     def test_the_refusals_quote_the_readers_the_launcher_has(self):
         # Pinned to the two parsers, so a reader that changes shape stops agreeing with the message that quotes it.
         config = CONFIG_JAVA.read_text(encoding="utf-8")
-        self.assertIn("Color.parseColor(((String) v).trim())", config)
+        self.assertIn("return parseColor((String) v, fallback, Color::parseColor);", config)
+        self.assertIn("if (s.isEmpty()) return fallback;", config)
         self.assertIn("return c | 0xFF000000;", config)
         self.assertIn("} catch (IllegalArgumentException e) {", config)
         festival = FESTIVAL_JAVA.read_text(encoding="utf-8")

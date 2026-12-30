@@ -114,6 +114,38 @@
 # the TV came back to it after a restart, and Home, Input, gear, the app buttons and held volume worked on the real
 # remote. Notes on its remote keys, picture-in-picture, standby and video are in this folder's README.md.
 # Status: KD-55XH9505 in daily use since 2026-11-27.
+# Tenth unit: KD-55A87 (A8 OLED 2020, Germany), same BRAVIA_UR3_EU build QTG3.200305.006.S97 662301, 2.3 GB RAM.
+# Applied on 2026-12-12 in four batches with a screenshot after each: the 13 list lines its owner did not keep
+# (the assistant three, Play Games and Play Movies stayed on by choice), plus usercontext, the Sony bug-report
+# uploader, hotel mode, RS-232 support, recservice (no USB recording), videoframeserver, Miracast and Wi-Fi Direct
+# from the blocks below. The last two were only confirmed on the Japanese build before. YouTube Music and
+# com.youview.poa were already off at the factory here, besides the three named above. Every package stayed
+# disabled across two restarts that day, and all of them were still off on 2026-12-26 after more restarts. The set
+# is on Ethernet, so Wi-Fi coming back after a restart was not checked. The reference launcher took Home through
+# launcher/build-and-install.sh with no key helper; Home, Input, gear and held volume worked on the real remote,
+# and the TV powers on to Home, not to Live TV. The remote's Google Play button (scancode 587) does nothing since
+# the stock launcher is off.
+# `dumpsys activity activities | grep mFocusedApp` prints nothing on this build: use mResumedActivity there, or
+# `dumpsys window | grep mFocusedApp`.
+# The set restarts itself now and then ("reboot,watchdog2" in persist.sys.boot.reason.history). It did so on
+# 2026-12-06 and 2026-12-09 too, before any change, so it predates the list.
+# Status: KD-55A87 in daily use since 2026-12-12.
+# Eleventh unit: KD-49XH8096 (XH80 2020, EU), same BRAVIA_UR3_EU build QTG3.200305.006.S97 662301, 2.2 GB RAM.
+# Applied from 2026-11-19 to 2026-12-01 in eight batches of one to six packages, with checks after each, most
+# after a restart (Home, Inputs, Netflix, YouTube, aerial broadcast, HbbTV, soundbar, remote, casting). It
+# confirms all 18 active lines below, usercontext and the Sony bug-report uploader from the KD-65A8 block,
+# bivlinfo, partner auto-installs and tvlaunchercustomizer from the KD-65XH8096 block, and
+# interactivetvutil.output from the KJ-48A9S block (HbbTV still worked without it). Wi-Fi Direct (screen
+# mirroring) stays on by choice; hotel mode is installed but was not tried. videoframeserver was disabled for
+# about 15 minutes on 2026-12-05 and enabled again while chasing a flicker it turned out not to cause, so it is
+# not confirmed here.
+# Home is Projectivy Launcher (com.spocky.projengmenu) through its accessibility service, not the reference
+# launcher; the stock launcher stays enabled. Pressing Home from Live TV flashed black and the last broadcast
+# frame before the stock launcher appeared; its owner thinks it always did, and it went away with Projectivy.
+# Animation scales of 0.5 were tried and set back to 1.0.
+# Memory: MemAvailable 452,292 kB before, 842,044 kB after (the second read minutes after a restart); Used PSS
+# of processes 1,327,332 kB before, 1,197,564 kB after.
+# Status: KD-49XH8096 in daily use, the first batch since 2026-11-19, the last since 2026-12-01.
 #
 # Not yet lived with for weeks; if something breaks, re-enable with `pm enable <package>`
 # and please report it.
@@ -146,8 +178,8 @@ com.google.android.videos
 
 # KD-65A8 (#2717), disabled and reboot-checked there; one evening of use so far. The first two were
 # also disabled and reboot-checked on the KD-43XH8196, and the first four on the KD-65XH8096. Uncomment to use them.
-# com.sony.dtv.usercontext                     # user context providers; also KD-43XH8196, KD-65XH8096
-# com.sony.dtv.sonybugreportsys                # Sony bug-report/log uploader; also KD-43XH8196, KD-65XH8096
+# com.sony.dtv.usercontext                     # user context providers; also KD-43XH8196, KD-65XH8096, KD-49XH8096
+# com.sony.dtv.sonybugreportsys                # Sony bug-report/log uploader; also KD-43XH8196, KD-65XH8096, KD-49XH8096
 # com.sony.dtv.b2b.hotelmode                   # hotel mode; also KD-65XH8096
 # com.sony.dtv.b2b.rs232csupport               # RS-232 control for hotel installs; also KD-65XH8096
 # com.sony.dtv.recservice                      # USB recording of broadcast TV (also a DLNA receiver for recordings)
@@ -166,15 +198,15 @@ com.google.android.videos
 
 # KD-65XH8096 only, disabled by choice and reboot-checked there (one day so far). All but the Apple TV app are
 # active lines of debloat-display-only.txt. Uncomment to use them.
-# com.sony.dtv.bivlinfo                        # Discover feeds
-# android.autoinstalls.config.sony.bravia      # Play auto-install of partner apps
-# com.sony.dtv.tvlaunchercustomizer            # stock launcher rows and app order; the remote's app buttons do not use it
+# com.sony.dtv.bivlinfo                        # Discover feeds; also KD-49XH8096
+# android.autoinstalls.config.sony.bravia      # Play auto-install of partner apps; also KD-49XH8096
+# com.sony.dtv.tvlaunchercustomizer            # stock launcher rows and app order; the remote's app buttons do not use it; also KD-49XH8096
 # com.sony.dtv.seeds.iot                       # "TV Control with Smart Speakers" (Alexa / Google Home), INTERNET
 # com.sony.dtv.seeds.iot.remotestart
 # com.sony.dtv.seeds.auth                      # Sony "seeds" account link for the two above
 # com.apple.atve.sony.appletv                  # Apple TV app, unused there
 
-# KJ-48A9S (Japan) only, disabled by choice and restart-checked there. Uncomment to use them.
+# KJ-48A9S (Japan) only, except the last two, disabled by choice and restart-checked there. Uncomment to use them.
 # com.sony.dtv.b2b.prosettings                 # professional mode settings
 # com.sony.dtv.b2b.importexport                # professional mode import/export
 # com.sony.dtv.b2b.noderuntime.normal          # hotel-mode Node.js runtime
@@ -189,8 +221,8 @@ com.google.android.videos
 # jp.sony.regbravia                            # Japanese product registration
 # com.sony.huey.dlna.renderersettings          # DLNA renderer settings (the drive is still found without it)
 # com.sonyericsson.dlna                        # DLNA media sharing (the drive is still found without it)
-# com.mediatek.wfd                             # Miracast
-# com.sony.dtv.networkapp.wifidirect           # Wi-Fi Direct
+# com.mediatek.wfd                             # Miracast; also KD-55A87 (EU)
+# com.sony.dtv.networkapp.wifidirect           # Wi-Fi Direct; also KD-55A87 (EU)
 
 # KJ-48A9S (Japan), five more, 2026-12-01: added one at a time, with a restart and checks after each (the USB
 # recording drive and its recordings, a broadcast key, HDMI inputs listed, no new crash). Later the same day,
@@ -200,7 +232,7 @@ com.google.android.videos
 # 6 MB; "before" read after many hours up, "after" minutes after a restart). The KD-65XH8096 note above says
 # why its owner re-enabled interactivetvutil. Uncomment to use them.
 # com.sony.dtv.videoframeserver                # also KD-43XH8196, KD-65XH8096
-# com.sony.dtv.interactivetvutil.output
+# com.sony.dtv.interactivetvutil.output        # also KD-49XH8096 (HbbTV works)
 # com.sony.dtv.notificationcenter              # Sony's Notifications screen
 # com.sony.dtv.interactivetvutil               # action and log collectors; persistent
 # com.sony.dtv.homekit                         # HomeKit; persistent. AirPlay's app stayed up without a crash loop

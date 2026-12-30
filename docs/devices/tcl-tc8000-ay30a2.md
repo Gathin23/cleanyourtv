@@ -98,7 +98,7 @@ whatever else is already in the list (小T, `com.tcl.walleve`, if you did not di
 
 ```
 adb shell settings put secure enabled_accessibility_services \
-  '<existing>:com.gathin.tvhome/com.gathin.tvhome.HomeKeyService'
+ '<existing>:com.gathin.tvhome/com.gathin.tvhome.HomeKeyService'
 adb shell settings put secure accessibility_enabled 1
 ```
 
@@ -117,8 +117,101 @@ key is still handled by the firmware and does not need the pill.
 
 ## What debloat does not remove
 
-The boot advertisement is a file the firmware plays from `/data/system/ad/bootvideo/` before
-any app runs. Disabling `com.tcl.bootadservice` stops that service; the shell cannot delete the
-file. The art screensaver (`com.tcl.appreciate.art`) is the stock dream and carries a membership
+The art screensaver (`com.tcl.appreciate.art`) is the stock dream and carries a membership
 pitch. Point `screensaver_components` at `com.android.dreams.basic/.Colors`, or at this
 launcher's clock dream, after the art package is disabled.
+
+## Cached boot and STR-wake ad videos (removing the local files)
+
+Even with `com.tcl.bootadservice` disabled, on some builds and already-used sets native code still
+plays cached ad videos straight from `/data/system/ad` before any app runs:
+
+- Cold boot: `bootanim` (`/system/bin/bootanimation`) reads `/data/system/ad/bootvideo/bootvideo.ts`.
+- Normal standby (STR) wake: `strbootvideo` (`/system/bin/bootanimation -s screenOn`) reads
+  `/data/system/ad/strbootvideo/bootvideo.ts` (a separate `oneshot` service declared in
+  `/system/etc/init/bootanim.rc`).
+
+`TclPowerManagerService` (in `/system/framework/tcl-service.jar`) checks before waking `strbootvideo`:
+last sleep reason `99` (screenless / smart-speaker mode, `standbymode=2`) returns early with logcat
+`Not start strbootvideo, cause SCREENLESS_MODE`; otherwise a missing
+`/data/system/ad/strbootvideo/bootvideo.ts` returns with
+`Not start strbootvideo, cause strFile not exist.`; only when the file exists does it start
+`strbootvideo` (`ctl.start`). So `pm disable-user` on `com.tcl.bootadservice` is still needed to stop
+new downloads, **but clearing the cached files on disk removes the rest of the ad**.
+
+The shell user cannot `rm` under `/data/system/ad` (SELinux `ad_data_file`) and `setprop ctl.stop` is
+denied. However, `com.tcl.bootadservice` (tested version `5.8.001`) has its **own built-in offline
+deletion path** which deletes those folders with its platform `system` (uid 1000) identity. No root,
+no `pm uninstall`, no system-partition edit, and reversible (`pm enable com.tcl.bootadservice` while
+online lets it fetch ads again). Tested on build `RQ3A.210705.001.2024112300` (2026-12-27):
+
+How the official path works (verified from the APK bytecode):
+- Its `MessageBoxReceiver` (action `com.tcl.bootadservice.msgReceiver`) reads `adMsgType` from the
+  JSON string extra `msgData`: `1` = cold-boot ad (`startUpType` `"冷开机"`), `2` = STR ad
+  (`"STR开机"`). Both the integer extra and non-empty JSON `msgData` must be passed, otherwise the
+  JSON parse falls through to a non-delete branch.
+- `AdService` calls `Utils.isNetworkAvailable()` (Android `NetworkInfo.isConnected()`), so deletion
+  only runs **offline with Wi-Fi off and no default route** — changing Private DNS alone is not enough
+  (Wi-Fi stays "connected" and it downloads instead). Each round waits `ad.json`'s `total_duration`
+  (fallback 30 s) before its Handler `what=111` runs `Utils.deleteStrBootVideo` / `deleteBootVideo`
+  in the `:bootad_tclpersis` process. Allow ~45 s per round.
+- `isLoadStart` inside `AdService` skips overlapping runs: run `am force-stop` before each trigger.
+- After `deleteAdDelayed`, the package must be re-disabled (`pm disable-user`) **before** Wi-Fi is
+  turned back on, or reconnecting to the network can trigger a fresh download.
+
+Because disabling Wi-Fi drops network ADB on port 5555, push the script below to the TV and run it
+locally in the background with `nohup` (about 2 minutes end to end, Wi-Fi comes back by itself):
+
+```sh
+#!/system/bin/sh
+# Save as bootad_clean.sh on a computer, then push and run on the TV:
+#   adb -s <tv ip>:5555 push bootad_clean.sh /data/local/tmp/bootad_clean.sh
+#   adb -s <tv ip>:5555 shell "chmod 755 /data/local/tmp/bootad_clean.sh; nohup sh /data/local/tmp/bootad_clean.sh >/dev/null 2>&1 &"
+# Local log on TV: /data/local/tmp/bootad_clean.log
+OUT=/data/local/tmp/bootad_clean.log
+exec >> "$OUT" 2>&1
+WIFI_ORIG=$(settings get global wifi_on)
+cleanup() {
+  pm disable-user --user 0 com.tcl.bootadservice
+  am force-stop com.tcl.bootadservice
+  svc wifi enable
+  settings put global wifi_on "${WIFI_ORIG:-1}"
+}
+trap cleanup EXIT
+
+svc wifi disable
+settings put global wifi_on 0
+sleep 4
+for i in 1 2 3 4 5; do
+  ip route | grep -q default || break
+  svc wifi disable
+  sleep 3
+done
+if ip route | grep -q default; then
+  echo "ABORT: still online" ; exit 1
+fi
+
+for N in 2 1; do
+  pm enable com.tcl.bootadservice
+  sleep 1
+  am force-stop com.tcl.bootadservice
+  sleep 2
+  am broadcast -a com.tcl.bootadservice.msgReceiver \
+    -n com.tcl.bootadservice/.MessageBoxReceiver \
+    --ei adMsgType "$N" --es msgData "{\"adMsgType\":$N}"
+  sleep 45
+done
+```
+
+After Wi-Fi returns (check `adb shell pm list packages -d` still lists
+`package:com.tcl.bootadservice`):
+- **Verify STR wake in normal standby (`standbymode=0`), not smart-speaker mode**: waking from
+  screenless mode (`standbymode=2`) skips the video before checking files (`cause SCREENLESS_MODE`)
+  and proves nothing about deletion. After normal STR sleep and wake, logcat shows
+  `TclPowerManagerService: Not start strbootvideo, cause strFile not exist.` and `STR_RESUME_COMPLETED`
+  right away, with no `Start strbootvideo` and no ad on screen. (On a set with a power-mode guard
+  script that rewrites `standbymode` to `2` while the screen is on, pause that guard while testing.)
+- **Cold boot (`adMsgType=1`)**: ran through the same official deletion path on
+  `RQ3A.210705.001.2024112300`; a full power-unplug cold-boot check has not been run on this set yet
+  (its kernel uptime had not been reset during the session).
+- Once finished and verified, keep network ADB turned off unless you still need it.

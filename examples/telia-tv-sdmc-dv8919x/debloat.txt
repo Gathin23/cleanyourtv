@@ -1,0 +1,111 @@
+# Telia TV box (Telia TV 984, SDMC DV8919X-LT, Amlogic S905X4, 4 GB RAM), Lithuania, Google TV 14
+# (SDK 34), build 20260909 release-keys. Product Telia-LT-STB, device DV8919-KLT, board ohm, 32-bit
+# userspace (armeabi-v7a). HDMI-out streaming box: no tuner and no HDMI inputs, no TvInputService.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/telia-tv-sdmc-dv8919x/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/telia-tv-sdmc-dv8919x/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Status: in use debloated for about a month (through December 2026). Rebooted after applying the list:
+# all active lines stayed disabled, Home came back on the CleanYourTV launcher and Wi-Fi reconnected on
+# its own.
+#
+# Stock launcher: com.google.android.tvlauncher (Home / Shop / Apps tabs). com.google.android.apps.tv.launcherx
+# is not installed. setupwraith does not claim HOME here and the saved Wi-Fi belongs to
+# com.google.uid.shared (not setupwraith), so setupwraith stays for Chromecast's CastInfoProvider. HOME
+# claimants: tvlauncher, com.gathin.tvhome and com.android.tv.settings/.system.FallbackHome.
+# Leave live_tv_package empty in config.xml: lt.telia.tv is the Telia streaming/IPTV app (Leanback launcher),
+# not a TvInputService. com.sdmc.autorunapp starts it at power-on (kept here; commented choice below).
+#
+# Notes from this unit:
+# - ADB: USB debugging in Settings > System > Developer options opens port 5555 directly over Wi-Fi (no
+#   Wireless debugging pairing; ro.adb.secure=1, accept the on-screen prompt). Close it with the USB
+#   debugging and Network/ADB debugging switches off. After a reboot adb_enabled AND adb_wifi_enabled both
+#   read 1; set both 0 (settings put global adb_wifi_enabled 0; settings put global adb_enabled 0) and
+#   `tools/adb-closed.py <tv ip>` then reports 5555 refused.
+# - Launcher: `cmd package set-home-activity com.gathin.tvhome/.MainActivity` printed Success but Home
+#   still resolved to com.google.android.tvlauncher while that launcher was enabled (priority 2), so
+#   build-and-install.sh stopped at its Home check and rolled back. The handover completed after
+#   tvlauncher was disabled: Home = com.gathin.tvhome/.MainActivity, HomeKeyService enabled with
+#   HOME_KEY_SERVICE=1 (as on the previous 3.7 install), WRITE_SECURE_SETTINGS revoked. The script's
+#   "setupwraith claims Home" hint did not apply here. This looks like the priority quirk noted for other
+#   sets in docs/TROUBLESHOOTING.md; worth an issue so the script handles it without handholding.
+# - Reboot notes: the boot log went FallbackHome -> com.gathin.tvhome -> lt.telia.tv (autorunapp) -> Home;
+#   crash buffer empty. Play Store updated com.google.android.play.games during the session and re-enabled it
+#   once; disabling it again held across the reboot. Commented-out choices were off on this unit too.
+# - Remote: com.google.android.tv.remote.service is the physical remote/microphone/IME bridge on Google TV
+#   14 and is KEPT (disabling it kills the physical remote). App buttons go through com.sdmc.GlobalKey; with
+#   com.google.android.youtube.tv disabled GlobalKey can throw and kill every app button until a reboot on
+#   SDMC boxes (examples/turkcell-tv-plus-4k-box-dv6069y/debloat.txt). Only injected keys (Home, D-pad) were
+#   checked on this unit; physical remote buttons and phone casting were not re-tested.
+# - Kept on purpose: com.sdmc.tms + com.sdmc.tms.daemon (system-uid TR-069 / UpgradeService / DTV update /
+#   GLOBAL_BUTTON receiver; do not disable), com.sdmc.GlobalKey, com.sdmc.bluetoothconnection,
+#   com.sdmc.changebluetoothmodeservice, com.sdmc.standbyserver, com.sdmc.cleardataservice,
+#   com.sdmc.sdmcservicehelper, com.ref.ledcontrol, com.ref.setup, com.sdapp.customsetuplocales,
+#   com.ruwido.atv_fw, com.ruwido.atv_ir, com.sdmc.autorunapp, com.droidlogic.* (except the commented
+#   updater), com.dolby.android.audio.service, Chromecast (com.google.android.apps.mediashell, backdrop,
+#   setupwraith), lt.telia.tv + lt.telia.tv.service, Play Store/Services/GSF, Gboard.
+# - com.ref.devicedataexport and com.sdmc.bugtracker have no precedent in the other lists here; both were
+#   disabled on this unit (see README.md). com.sdmc.leakbackcustomer is already an active line on other
+#   SDMC lists.
+# - Never launch factory/test packages: com.sdmc.hwinfo has a .FactoryReceiver (commented out below; no
+#   running process, never opened).
+
+# Google telemetry, feedback and first-run leftovers
+com.google.android.feedback
+com.android.tv.feedbackconsent
+com.google.android.partnersetup
+com.google.android.onetimeinitializer
+com.google.android.syncadapters.calendar
+
+# Android 14 ad services and Health Connect
+com.android.adservices.api
+com.android.ondevicepersonalization.services
+com.android.federatedcompute.services
+com.android.healthconnect.controller
+com.android.health.connect.backuprestore
+
+# Printing and unused providers (the allowed core exceptions)
+com.android.printspooler
+com.android.providers.calendar
+com.android.providers.contacts
+com.android.providers.userdictionary
+
+# Recommendation rows and preloaded Google apps
+com.google.android.tvrecommendations
+com.google.android.play.games
+
+# SDMC data collection, partner customiser and Play auto-install stub
+com.ref.devicedataexport
+com.sdmc.bugtracker
+com.sdmc.leakbackcustomer
+android.autoinstalls.config.sdmc
+
+# SDMC hardware info / factory diagnostics (FactoryReceiver; off on this unit, uncomment if you need
+# the factory menus; never launch it)
+# com.sdmc.hwinfo
+
+# Owner choices: streaming and store apps off on this unit; uncomment the ones you use
+# com.google.android.videos
+# com.google.android.youtube.tv
+# com.google.android.youtube.tvmusic
+# com.disney.disneyplus
+# com.wbd.stream
+# com.netflix.ninja
+# com.netflix.tokenmanager
+
+# Owner choices: voice and accessibility off on this unit; uncomment what you use
+# com.google.android.katniss
+# com.google.android.tts
+# com.google.android.marvin.talkback
+
+# Owner choices: DLNA renderer and the ABUpdater firmware OTA (com.sdmc.tms's UpgradeService remains either way)
+# com.sdmc.media.dlna
+# com.droidlogic.updater
+
+# Owner choice: starts the operator app at boot (kept on this unit so Telia TV opens at power-on);
+# uncomment to land on Home instead
+# com.sdmc.autorunapp
+
+# Stock launcher: launcher/build-and-install.sh disables it once the new launcher is Home (see header)
+# com.google.android.tvlauncher

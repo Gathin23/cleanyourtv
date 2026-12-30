@@ -2,6 +2,10 @@
 # Android 6.0 (SDK 23), firmware SHARP/LCD_xxsufocb7ca/LCD_xxsufocb7ca:6.0/MRA58K/:user/release-keys
 # CVTE/MStar board. Stock launcher: com.sharp.launcher3. Live TV and the input-source picker:
 # com.mstar.tvsetting, opened through com.sharp.fxc.shortcut (the remote's source button).
+# This is a debloat-only list: the published launcher cannot be installed on this set, being minSdk 26
+# (Android 8) and `pm install` answers INSTALL_FAILED_OLDER_SDK on this SDK 23 firmware (#576,
+# docs/TROUBLESHOOTING.md). No launcher package is on any line below and Home stays where this unit
+# already has it. docs/devices/mtek-mk32cs1nb.md has the four changes a build with a lower minSdk needs.
 # See [README.md](README.md) for what was checked and what is still unverified.
 #
 # ADB is off by default and nothing in this folder turns it on. To connect, open

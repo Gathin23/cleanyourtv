@@ -53,9 +53,10 @@ ship in `wallpapers/` are refused rather than written as a group that never show
 that cannot be read, is not JSON, or is not a JSON object is named before the key is written, and a write it cannot
 make says so instead of ending in a traceback. An edit whose UTF-8 config would exceed the launcher's 64 KB
 read limit is refused before writing or pushing; the previous file is kept. A value holding a lone UTF-16
-surrogate - a JSON \\uXXXX escape for half a pair - is refused before that size check: config.json is written
-as UTF-8, which cannot encode one, so such a value ended the run in a UnicodeEncodeError traceback instead of
-a refusal.
+surrogate - a JSON \\uXXXX escape for half a pair - is refused before that size check, and so is a config.json
+that still holds one in another value or object key after the edit: config.json is written as UTF-8, which
+cannot encode one, so such a value ended the run in a UnicodeEncodeError traceback instead of a refusal.
+Replacing the setting that holds it repairs the file; an edit to any other key leaves the file untouched.
 set's own arguments are read first: a switch without a value, a --theme without the folder behind it, and a word
 left over are answered with the usage line and exit 2 before a theme folder is read or written. list, status,
 show, install and remove read their own words the same way, before anything is read from this checkout or asked
@@ -859,7 +860,8 @@ def colour_value(key, text):
             return value
         if not value:
             sys.exit("background_color takes #RRGGBB or an Android colour name, so an empty string cannot be "
-                     "read by Color.parseColor() and would stop Config.load(). Nothing was written or pushed.")
+                     "read by Color.parseColor(). Config.color() would keep the colour the theme already had. "
+                     "Nothing was written or pushed.")
         sys.exit(f"background_color takes #RRGGBB or an Android colour name, so {text!r} is not one "
                  f"Color.parseColor() reads. Config.color() would keep the colour the theme already had. "
                  f"Nothing was written or pushed.")
@@ -1275,9 +1277,19 @@ def theme_config(folder):
     pushed, rather than a JSONDecodeError traceback from halfway through the command.
     """
     path = folder / "config.json"
-    if not path.is_file():
-        return {}, None            # a folder of their own with no config.json yet: set starts the file
     try:
+        # On Python 3.14 is_file() also returns False on I/O errors. Starting from an empty
+        # object then loses every other setting if the subsequent write succeeds.
+        try:
+            mode = path.stat().st_mode
+        except FileNotFoundError:
+            return {}, None  # a new theme or a dangling config link
+        except OSError as e:
+            if e.errno == errno.ELOOP:
+                return {}, f"cannot write {path}: {reason(e)}. Nothing was pushed."
+            raise
+        if not stat.S_ISREG(mode):
+            return {}, f"{path} is not a file. Nothing was written or pushed."
         text = path.read_text(encoding="utf-8-sig")
     except (OSError, UnicodeDecodeError) as e:
         return {}, f"cannot read {path}: {reason(e)}. Nothing was written or pushed."
@@ -1514,7 +1526,13 @@ def cmd_show(name):
             instruction = f"TV_HOST=<tv ip> tools/theme.sh themes/{item['id']}"
     else:
         label = "set"
-        instruction = f"TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py set {item['id']} <value> --theme <your theme folder>"
+        if declared_kind(item) == "config-only":
+            # set refuses this key with "only read from config.xml", so the command show printed for it could
+            # never run: name the file the value belongs in, as docs/switches.md tells the reader to.
+            instruction = ("write the value into launcher/app/src/main/res/values/config.xml before the build; "
+                           "a theme cannot set it")
+        else:
+            instruction = f"TV_HOST=<tv ip> tools/venv/bin/python -I tools/manage.py set {item['id']} <value> --theme <your theme folder>"
     print(f"{label:>12}: {platform_usage(instruction)}")
     return 0
 
@@ -1600,9 +1618,15 @@ def cmd_set(key, value, theme_folder):
         problem = moods_problem(parsed, folder)
         if problem:
             sys.exit(f"{key} takes {item.get('type')}, and {problem}. Nothing was written or pushed.")
-    command = theme_command(folder)
     data[key] = parsed
     f = folder / "config.json"
+    # Check the complete config after replacing the key: a pre-existing escape in a different
+    # value or object key can still make UTF-8 encoding fail, even though the new value is valid.
+    bad = lone_surrogate(data)
+    if bad is not None:
+        sys.exit(f"{f} still holds the lone surrogate U+{ord(bad):04X}: a JSON \\uXXXX escape for half a pair. "
+                 f"Correct it before saving the theme as UTF-8. Nothing was written or pushed.")
+    command = theme_command(folder)
     text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     size = len(text.replace("\n", os.linesep).encode("utf-8"))
     # Config.read(File) ignores the whole overlay above this limit, not just the edited key.

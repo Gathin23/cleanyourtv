@@ -43,6 +43,11 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private static final int CHUNK = 12;
     /** A longer trail is drawn in about this many chunks, so its draw calls stay near the short trail's 15. */
     private static final int LONG_CHUNKS = 24;
+    /** A helicopter's size, screen px per icon px at 1080 lines: larger than a plane's 1.55, as its body is slim. */
+    private static final float HELI_K = 1.9f;
+    /** Its rotor: blade length in icon px, and degrees a second, slow enough to be seen turning. */
+    private static final float ROTOR_R = 12.5f;
+    private static final double ROTOR_DEG_S = 200;
     /** The aurora's three veils: height in the 1080 frame and phase. */
     private static final float[] AURORA_Y = {260, 420, 160};
     private static final double[] AURORA_PHASE = {0, 2.1, 4.2};
@@ -54,6 +59,14 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private boolean attached, visible;
     private Session session;
     private Bitmap mapBitmap;
+    /** busy_places (null when off): which map to show, and the next one while it loads out of sight. */
+    private Roamer roamer;
+    private Session incoming;
+    private int incomingPlace;
+    private Bitmap incomingBitmap;
+    private double incomingAt;
+    /** A map that is not in after this long is given up for now. */
+    private static final double INCOMING_S = 90;
     private long lastFrameNs;
     private double sweepA;
     private String featured;
@@ -74,7 +87,7 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private final Paint halo = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
     private final Paint shade = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint screen = new Paint(Paint.ANTI_ALIAS_FLAG);
-    private final Path plane = Shapes.plane(), tri = Shapes.tri();
+    private final Path plane = Shapes.plane(), tri = Shapes.tri(), heli = Shapes.heli();
     private final Matrix matrix = new Matrix();
     private final RectF rect = new RectF();
     private final Calendar calendar = Calendar.getInstance();
@@ -175,6 +188,10 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         style = Styles.get(id);
         styleShaders();
         if (session != null) session.requestPaint(style);
+        if (incoming != null) {
+            incomingBitmap = null;
+            incoming.requestPaint(style);
+        }
         invalidate();
     }
 
@@ -218,12 +235,11 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private void update() {
         boolean on = attached && visible && sizeW > 0 && sizeH > 0;
         if (on && session == null) {
-            Frame frame = new Frame(config.lat, config.lon, config.radiusKm, sizeW, sizeH);
-            session = new Session(getContext(), frame, config.trail,
-                    config.runwayInfoOn() ? config.runwayAirport : null, this);
-            session.start(style);
-            ringKm = ringKm(frame);
-            for (int i = 0; i < 5; i++) ringText[i].clear().append((long) (i + 1) * ringKm, (char) 0).append(" km");
+            session = newSession(Roamer.HOME);
+            session.start(style, false);
+            showFrame(session.frame);
+            roamer = config.busyPlacesOn()
+                    ? new Roamer(Places.AT.length, (int) (burnClock() / Roamer.VISIT_S)) : null;
             lastFrameNs = 0;
             Choreographer.getInstance().postFrameCallback(this);
         } else if (!on) {
@@ -235,7 +251,12 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         Choreographer.getInstance().removeFrameCallback(this);
         if (session != null) session.stop();
         session = null;
+        dropIncoming();
         mapBitmap = null;   // the GC frees it; the next start paints a new one
+        forgetFeatured();
+    }
+
+    private void forgetFeatured() {
         featured = null;
         route = null;
         airline = "";
@@ -243,8 +264,74 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         routeFor = null;
     }
 
+    private Frame homeFrame() {
+        return new Frame(config.lat, config.lon, config.radiusKm, sizeW, sizeH);
+    }
+
+    /** The session for the chosen centre or a busy place; the runway line belongs to the centre only. */
+    private Session newSession(int place) {
+        if (place == Roamer.HOME) {
+            return new Session(getContext(), homeFrame(), config.trail,
+                    config.runwayInfoOn() ? config.runwayAirport : null, this, null);
+        }
+        Frame frame = new Frame(Places.AT[place][0], Places.AT[place][1], Places.RADIUS_KM, sizeW, sizeH);
+        return new Session(getContext(), frame, config.trail, null, this, homeFrame());
+    }
+
+    private void showFrame(Frame frame) {
+        ringKm = ringKm(frame);
+        for (int i = 0; i < 5; i++) ringText[i].clear().append((long) (i + 1) * ringKm, (char) 0).append(" km");
+        countValue = -1;   // the line also names the place
+    }
+
+    /** Loads the next map behind the one on screen, and swaps once it and its aircraft are in. */
+    private void roam(double dt, double mono) {
+        Session s = session;
+        int planes = 0;
+        for (Track t : s.traffic.tracks()) {
+            if (!t.gone && t.x >= 0 && t.x <= sizeW && t.y >= 0 && t.y <= sizeH) planes++;
+        }
+        int want = roamer.step(mono, planes, s.polled && s.pollOk, s.homeBusy);
+        if (incoming != null) {
+            boolean notNeeded = roamer.shown() == Roamer.HOME && planes > 0;
+            boolean homeInstead = want == Roamer.HOME && incomingPlace != Roamer.HOME;
+            if (notNeeded || homeInstead) dropIncoming();
+        }
+        if (incoming == null && want != Roamer.STAY) {
+            incomingPlace = want;
+            incomingAt = mono;
+            incoming = newSession(want);
+            incoming.start(style, true);
+        }
+        if (incoming == null) return;
+        incoming.traffic.update(dt, mono);
+        if (incomingBitmap != null && incoming.pollOk) {
+            s.stop();
+            session = incoming;
+            mapBitmap = incomingBitmap;
+            incoming = null;
+            incomingBitmap = null;
+            forgetFeatured();
+            roamer.arrived(incomingPlace, mono);
+            showFrame(session.frame);
+        } else if (mono - incomingAt > INCOMING_S) {
+            roamer.skip(incomingPlace);
+            dropIncoming();
+        }
+    }
+
+    private void dropIncoming() {
+        if (incoming != null) incoming.stop();
+        incoming = null;
+        incomingBitmap = null;
+    }
+
     @Override
-    public void onMapBitmap(Session from, Bitmap bitmap, Styles.Style painted) {
+    public void onMapBitmap(Session from, Bitmap bitmap, Styles.Style painted, boolean withMap) {
+        if (from == incoming) {
+            if (withMap && painted == style) incomingBitmap = bitmap;
+            return;
+        }
         if (from != session) return;
         // Keep an older bitmap of the right style rather than show one of the wrong style... unless there is none.
         if (painted == style || mapBitmap == null) mapBitmap = bitmap;
@@ -261,6 +348,10 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         lastFrameNs = frameTimeNanos;
         double mono = SystemClock.elapsedRealtime() / 1000.0;
         s.traffic.update(dt, mono);
+        if (roamer != null) {
+            roam(dt, mono);
+            s = session;
+        }
         sweepA = (sweepA + dt * 60) % 360;
         if (mono - prefetchedAt >= 1) {
             prefetchedAt = mono;
@@ -592,27 +683,37 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
             stroke.setColor(Styles.alpha(col, a));
             stroke.setStrokeWidth(2 * u);
             c.drawLine(0, 0, 0, -24 * u, stroke);
+            if (tr.heli) {
+                c.scale(1.6f * u, 1.6f * u);
+                drawRotor(c, s, col, a, t, 1.2f, false);
+            }
         } else if (s.icon == Styles.ICON_TRI) {
             c.rotate((float) tr.trk);
-            c.scale(u, u);
+            float k = tr.heli ? HELI_K : 1;
+            Path shape = tr.heli ? heli : tri;
+            c.scale(k * u, k * u);
             if (glow > 0) {
                 stroke.setColor(Styles.alpha(col, a * .25f));
-                stroke.setStrokeWidth(2.2f + s.glow * .5f);
-                c.drawPath(tri, stroke);
+                stroke.setStrokeWidth((2.2f + s.glow * .5f) / k);
+                c.drawPath(shape, stroke);
             }
             stroke.setColor(Styles.alpha(col, a));
-            stroke.setStrokeWidth(2.2f);
-            c.drawPath(tri, stroke);
+            stroke.setStrokeWidth(2.2f / k);
+            c.drawPath(shape, stroke);
+            if (tr.heli) drawRotor(c, s, col, a, t, 1.1f, false);
         } else {
+            Path shape = tr.heli ? heli : plane;
             c.rotate((float) tr.trk);
-            c.scale(1.55f * u, 1.55f * u);
+            float k = tr.heli ? HELI_K : 1.55f;
+            c.scale(k * u, k * u);
             if (glow > 0) {
                 stroke.setColor(Styles.alpha(col, a * .22f));
                 stroke.setStrokeWidth(s.glow * .45f);
-                c.drawPath(plane, stroke);
+                c.drawPath(shape, stroke);
             }
             fill.setColor(Styles.alpha(col, a));
-            c.drawPath(plane, fill);
+            c.drawPath(shape, fill);
+            if (tr.heli) drawRotor(c, s, col, a, t, 1.3f, true);
         }
         c.restore();
 
@@ -653,6 +754,28 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
             stroke.setStrokeWidth(2 * u);
             c.drawCircle(x, y, 26 * u, stroke);
         }
+    }
+
+    /**
+     * Four turning blades about the origin, over a faint disc, in icon px (the canvas is already scaled). With an edge
+     * they get an outline in the background colour, so they stay readable across the filled cabin.
+     */
+    private void drawRotor(Canvas c, Styles.Style s, int col, float a, double t, float width, boolean edge) {
+        fill.setColor(Styles.alpha(col, a * .1f));
+        c.drawCircle(0, 0, ROTOR_R, fill);
+        c.save();
+        c.rotate((float) (t * ROTOR_DEG_S % 360));
+        if (edge) {
+            stroke.setColor(Styles.alpha(s.halo, a * .8f));
+            stroke.setStrokeWidth(width + .9f);
+            c.drawLine(-ROTOR_R, 0, ROTOR_R, 0, stroke);
+            c.drawLine(0, -ROTOR_R, 0, ROTOR_R, stroke);
+        }
+        stroke.setColor(Styles.alpha(col, a));
+        stroke.setStrokeWidth(width);
+        c.drawLine(-ROTOR_R, 0, ROTOR_R, 0, stroke);
+        c.drawLine(0, -ROTOR_R, 0, ROTOR_R, stroke);
+        c.restore();
     }
 
     // ---------- plane labels ----------
@@ -707,9 +830,9 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
             int b = 4 * i;
             if (hudBoxes[b + 2] > hudBoxes[b]) addBox(hudBoxes[b], hudBoxes[b + 1], hudBoxes[b + 2], hudBoxes[b + 3]);
         }
-        float pr = 16 * u;
         for (int i = 0; i < n; i++) {
             Track t = list.get(i);
+            float pr = (t.heli ? 24 : 16) * u;
             addBox(t.x - pr, t.y - pr, t.x + pr, t.y + pr);
         }
         int first = -1;
@@ -739,7 +862,7 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         text.setTypeface(s.regular);
         text.setTextSize(14.5f * k);
         w = Math.max(w, text.measureText(t2.chars, 0, t2.len));
-        float h = 40 * k, gap = 20 * u, lu = labelU();
+        float h = 40 * k, gap = (tr.heli ? 28 : 20) * u, lu = labelU();
         int pref = tr.labelPos >= 0 && tr.labelPos < 4 ? tr.labelPos : 0;
         int chosen = -1;
         float cx0 = 0, cy0 = 0;
@@ -836,7 +959,11 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         int airborne = ses.traffic.airborne();
         if (airborne != countValue) {
             countValue = airborne;
-            count.clear().append(getResources().getQuantityString(R.plurals.planes_in_air, airborne, airborne));
+            count.clear();
+            if (roamer != null && roamer.shown() != Roamer.HOME) {
+                count.append(getResources().getStringArray(R.array.busy_places)[roamer.shown()]).append(" · ");
+            }
+            count.append(getResources().getQuantityString(R.plurals.planes_in_air, airborne, airborne));
         }
         runwayText(ses.traffic.runways(), SystemClock.elapsedRealtime() / 1000.0);
         text.setTypeface(s.light ? s.thin : s.regular);
@@ -1041,7 +1168,9 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         text.setTypeface(s.regular);
         text.setTextSize(15 * kc);
         text.setColor(Styles.alpha(s.hud, a * .55f));
-        c.drawText(count.chars, 0, count.len, x, y + 72 * kc, text);
+        // With a place's name in front it can be wider than the clock too.
+        float nx = Math.min(x, sizeW - pad - text.measureText(count.chars, 0, count.len));
+        c.drawText(count.chars, 0, count.len, nx, y + 72 * kc, text);
         // Under the clock, as the count; moved left in a right corner when it is wider than the clock.
         if (runwayShown) {
             float rx = Math.min(x, sizeW - pad - runwayW);

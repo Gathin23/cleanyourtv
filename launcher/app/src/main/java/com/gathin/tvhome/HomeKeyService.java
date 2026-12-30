@@ -379,7 +379,7 @@ public class HomeKeyService extends AccessibilityService {
         if (stockHome.isEmpty() || pkg == null || cls == null) return;
         long now = SystemClock.elapsedRealtime();
         String window = pkg.toString();
-        if (stockHome.contains(cls.toString())) {
+        if (stockHome.contains(cls.toString()) || isStockHomeAlias(pkg, cls)) {
             // Google TV shows voice search results in launcherx's HomeActivity, reached through the Assistant and
             // launcherx's own LauncherDeepLink; sending that back here lost the results. Such a window stays.
             boolean onPurpose = deepLinked(now, stockDeepLinkUntil);
@@ -460,6 +460,33 @@ public class HomeKeyService extends AccessibilityService {
     /** A view or dialog of the stock launcher, not one of its activities: its home screen is still what is in front. */
     private boolean isStockHomePanel(CharSequence pkg, CharSequence cls) {
         return pkg != null && cls != null && stockHomePackage.contentEquals(pkg) && !isActivity(pkg, cls);
+    }
+
+    /**
+     * Hisense JuUI 9 (Android 11) shows its stock home in a silo window whose class name is not the declared HOME
+     * activity: the window reports com.ju.homepage.launcher.LauncherActivity while com.jamdeo.tv.vod declares
+     * com.ju.main.launcher.LauncherActivity in its manifest (same simple class name; the reported class is not an
+     * activity of the package, so getActivityInfo throws NameNotFoundException). Such a window counts as the
+     * stock home too.
+     */
+    private boolean isStockHomeAlias(CharSequence pkg, CharSequence cls) {
+        if (pkg == null || cls == null || !stockHomePackage.contentEquals(pkg)) return false;
+        return stockHomeAlias(pkg.toString(), cls.toString(), stockHomePackage, stockHome, isActivity(pkg, cls));
+    }
+
+    /**
+     * The pure half of isStockHomeAlias: a window of the stock home package whose class is not in stockHome and
+     * not an activity of the package (declaredActivity), but has the simple class name of one of stockHome.
+     */
+    static boolean stockHomeAlias(String pkg, String cls, String stockHomePackage, Set<String> stockHome,
+            boolean declaredActivity) {
+        if (stockHome.isEmpty() || !stockHomePackage.equals(pkg)) return false;
+        if (stockHome.contains(cls) || declaredActivity) return false;
+        String simple = cls.substring(cls.lastIndexOf('.') + 1);
+        for (String stock : stockHome) {
+            if (simple.equals(stock.substring(stock.lastIndexOf('.') + 1))) return true;
+        }
+        return false;
     }
 
     private boolean isOwnHome(CharSequence pkg, CharSequence cls) {

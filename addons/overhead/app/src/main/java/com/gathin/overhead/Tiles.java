@@ -26,6 +26,8 @@ final class Tiles {
     static final String TILEJSON = "https://tiles.openfreemap.org/planet";
     static final long MAP_MAX_AGE_MS = 30L * 24 * 3600 * 1000;
     static final int MAX_TILES = 400;
+    /** Built maps kept besides the one just made. */
+    static final int KEPT_MAPS = 2 + Places.AT.length;
     private static final int MAX_JSON = 2 * 1024 * 1024;
     private static final int MAX_TILE = 4 * 1024 * 1024;
     // The version names a folder: letters, digits and _ . - only, so a strange answer can't escape the cache.
@@ -44,6 +46,11 @@ final class Tiles {
     }
 
     MapData load(Frame f, IntConsumer progressPercent) throws IOException {
+        return load(f, progressPercent, true);
+    }
+
+    /** Without keepTiles the downloaded tiles go once the map is built: a place only visited needs no more. */
+    MapData load(Frame f, IntConsumer progressPercent, boolean keepTiles) throws IOException {
         File map = new File(dir, "map-" + f.key() + ".bin");
         if (map.isFile() && System.currentTimeMillis() - map.lastModified() < MAP_MAX_AGE_MS) {
             try (DataInputStream in = new DataInputStream(new BufferedInputStream(new FileInputStream(map)))) {
@@ -56,7 +63,7 @@ final class Tiles {
         }
         String template = template();
         String version = version(template);
-        File tiles = new File(new File(dir, "tiles"), version);
+        File tiles = new File(new File(dir, keepTiles ? "tiles" : "visit"), version);
         if (!tiles.isDirectory() && !tiles.mkdirs()) throw new IOException("cannot create " + tiles);
 
         // A big radius at a fine zoom would be thousands of tiles: step down until it fits.
@@ -77,6 +84,7 @@ final class Tiles {
         MapData data = builder.build();
         save(map, data);
         clean(map.getName(), version);
+        if (!keepTiles) deleteTree(tiles.getParentFile());
         return data;
     }
 
@@ -150,14 +158,14 @@ final class Tiles {
     }
 
     /**
-     * The three newest built maps are kept (the card and the screensaver may differ in size by a few pixels, and
-     * each size is its own map), and only the current planet build's tiles.
+     * The newest built maps are kept: three for the chosen centre (the card and the screensaver may differ in size by
+     * a few pixels, and each size is its own map) and one for each busy place. Only the current planet build's tiles.
      */
     private void clean(String keepMap, String version) {
         File[] maps = dir.listFiles((d, n) -> n.startsWith("map-") && n.endsWith(".bin") && !n.equals(keepMap));
-        if (maps != null && maps.length > 2) {
+        if (maps != null && maps.length > KEPT_MAPS) {
             java.util.Arrays.sort(maps, (a, b) -> Long.compare(b.lastModified(), a.lastModified()));
-            for (int i = 2; i < maps.length; i++) maps[i].delete();
+            for (int i = KEPT_MAPS; i < maps.length; i++) maps[i].delete();
         }
         File[] versions = new File(dir, "tiles").listFiles();
         if (versions == null) return;

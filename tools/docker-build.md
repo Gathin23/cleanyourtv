@@ -36,9 +36,12 @@ download that was cut short or changed stops the build.
 
 The Linux AAPT2 that the Android Gradle plugin downloads is built for x86-64 only, so both scripts build and run
 the image as `linux/amd64` whatever the computer is; Docker Desktop runs it under Rosetta (turn on "Use Rosetta for
-x86_64/amd64 emulation" in its settings) or QEMU, and Colima needs
+x86_64/amd64 emulation" in its settings) or QEMU, and Colima runs it under Rosetta when it is started with
 `colima start --vm-type vz --vz-rosetta`. On an M-series Mac the first build took about 7 minutes and
-later ones well under a minute ([#2941](https://github.com/Gathin23/cleanyourtv/issues/2941)). Before this, an
+later ones well under a minute ([#2941](https://github.com/Gathin23/cleanyourtv/issues/2941)). Rosetta is the
+fast path, not a requirement: without it, a plain `colima start --vm-type vz` still works, with the amd64 image
+under the QEMU emulation Colima sets up by default - the image took about 2.5 minutes and the first
+`assembleRelease` 25 minutes 17 s ([#5346](https://github.com/Gathin23/cleanyourtv/issues/5346)). Before this, an
 arm64 image stopped at `:app:mergeReleaseResources` with `AAPT2 aapt2-8.5.2-11315950-linux Daemon #0: Daemon
 startup failed` or `rosetta error: failed to open elf at /lib64/ld-linux-x86-64.so.2`. If an older copy of the
 script left that arm64 image behind, remove it once so the next run builds the right one:

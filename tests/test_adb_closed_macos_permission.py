@@ -89,8 +89,9 @@ class MacOsPermissionTest(unittest.TestCase):
         self.assertIn(f"could not check {TV}:5877 ([Errno {errno.EHOSTUNREACH}]", err)
         self.assertIn(NOTE, err)
 
-    @unittest.skipIf(sys.platform == "darwin", "this is the run for the other platforms")
     def test_another_platform_keeps_the_plain_message(self):
+        # Not skipped on macOS, unlike test_tv_connect_errors.py's pair: run() patches sys.platform, so
+        # this branch answers the same on every host and there is nothing of the Mac's own in it.
         code, out, err = run(OSError(errno.EHOSTUNREACH, "No route to host"), platform="linux")
         self.assertEqual(code, 2, out + err)
         self.assertEqual(out, "")

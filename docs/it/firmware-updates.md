@@ -73,7 +73,12 @@ TV per confermare entrambe le cose. Non scrive mai un record di ripristino suo, 
 esecuzione conserva lo stato di prima della pulizia. Quando ce n'è uno, `--fix` prima gli aggiunge ciò che aggiungerebbe
 una seconda esecuzione di `tools/disable.sh` (i nomi che l'elenco ha guadagnato, e un pacchetto che allora non era
 installato e ora è installato e attivo), così `tools/restore.sh` riporta comunque la TV allo stato originale. La Home si
-sistema per prima; se non resta nessun launcher a prenderla, `--fix` non cambia nulla e lo dice.
+sistema per prima; se non resta nessun launcher a prenderla, `--fix` non cambia nulla e lo dice. Lo
+dice anche quando il launcher che si aspetta sulla Home è installato ma non risponde a nessuna attività
+HOME, che è l'aspetto di un launcher disattivato: spostare la Home su un altro launcher che risponde
+ancora lascerebbe il controllo successivo a segnalare la stessa deriva, quindi `--fix` stampa il
+pacchetto da riattivare (`pm enable --user 0 com.gathin.tvhome`) o indica
+`launcher/build-and-install.sh`, e non disattiva nulla.
 
 Esegue gli stessi controlli di sicurezza di `tools/disable.sh` prima di disattivare qualsiasi cosa, perché un
 aggiornamento è il momento in cui tornano a contare: lascia attivo setupwraith finché la rete Wi-Fi salvata gli

@@ -92,9 +92,9 @@ OUT_PROBLEM = out_problem(OUT)
 if OUT_PROBLEM:
     sys.exit(f"{OUT_PROBLEM}. Nothing was written.")
 
-LOGOS = ["techcrunch", "techradar", "tomsguide", "mashable", "androidauthority", "xda", "flatpanelshd", "itsfoss",
-         "phandroid", "gigazine", "xataka", "winfuture", "frandroid", "macitynet", "techaeris", "techpp"]
-MORE = "+605 more  ·  621 articles from 59 countries"
+LOGOS = ["bloomberg", "techcrunch", "techradar", "tomsguide", "mashable", "androidauthority", "xda", "flatpanelshd", "itsfoss",
+         "phandroid", "gigazine", "xataka", "winfuture", "frandroid", "macitynet", "techaeris"]
+MORE = "+606 more  ·  622 articles from 59 countries"
 
 
 def logo_problem():

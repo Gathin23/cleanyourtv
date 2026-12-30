@@ -27,6 +27,7 @@ import java.util.Locale;
  * label_size=100
  * runway_info=off
  * runway_airport=auto
+ * busy_places=off
  * </pre>
  *
  * setup.sh writes it through FilesProvider, SettingsActivity on the TV. A missing file, a missing key or a value out
@@ -58,6 +59,8 @@ final class Config {
     static final String[] RUNWAY_INFOS = {"off", "on"};
     /** runway_airport: the aerodrome nearest the centre that has runways in the map; else an IATA or ICAO code. */
     static final String AUTO_AIRPORT = "auto";
+    /** Visit busier places ({@link Places}) while nothing is in the air over the centre. */
+    static final String[] BUSY_PLACES = {"off", "on"};
     /** Text sizes in percent of the built-in ones, for the clock, the card and the plane labels. */
     static final int[] SIZES = {100, 115, 130, 150, 175, 200};
     /** The radii SettingsActivity steps through; setup.sh takes any whole number from 5 to 125. */
@@ -76,6 +79,7 @@ final class Config {
     int labelSize = SIZES[0];
     String runwayInfo = RUNWAY_INFOS[0];
     String runwayAirport = AUTO_AIRPORT;
+    String busyPlaces = BUSY_PLACES[0];
 
     Config() {}
 
@@ -93,6 +97,7 @@ final class Config {
         labelSize = other.labelSize;
         runwayInfo = other.runwayInfo;
         runwayAirport = other.runwayAirport;
+        busyPlaces = other.busyPlaces;
     }
 
     boolean metric() {
@@ -162,6 +167,11 @@ final class Config {
                     if (a != null) c.runwayAirport = a;
                     break;
                 }
+                case "busy_places": {
+                    String b = value.toLowerCase(Locale.ROOT);
+                    if (index(BUSY_PLACES, b) >= 0) c.busyPlaces = BUSY_PLACES[index(BUSY_PLACES, b)];
+                    break;
+                }
                 default: break;   // unknown keys are skipped, so an older app reads a newer file
             }
         }
@@ -220,6 +230,14 @@ final class Config {
         return RUNWAY_INFOS[1].equals(runwayInfo);
     }
 
+    boolean busyPlacesOn() {
+        return BUSY_PLACES[1].equals(busyPlaces);
+    }
+
+    static String nextBusyPlaces(String busy) {
+        return BUSY_PLACES[1].equals(busy) ? BUSY_PLACES[0] : BUSY_PLACES[1];
+    }
+
     /** One of {@link #SIZES}, else {@code fallback}. */
     static int size(String value, int fallback) {
         String v = value == null ? "" : value.trim();
@@ -252,7 +270,8 @@ final class Config {
                 + "card_size=" + cardSize + "\n"
                 + "label_size=" + labelSize + "\n"
                 + "runway_info=" + runwayInfo + "\n"
-                + "runway_airport=" + runwayAirport + "\n";
+                + "runway_airport=" + runwayAirport + "\n"
+                + "busy_places=" + busyPlaces + "\n";
     }
 
     /** Degrees with at most 6 decimals (about 10 cm), at least 4, never in exponent form. */

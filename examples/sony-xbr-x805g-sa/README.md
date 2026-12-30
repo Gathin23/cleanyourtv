@@ -3,7 +3,7 @@
 Android TV 9 on MediaTek MT5891, Latin America product `BRAVIA_ATV3_4K_SA`. Same firmware build
 number as [`sony-xbr-65x900f`](../sony-xbr-65x900f/) (UC), different regional image.
 
-The debloat list disables 57 packages. Apply and undo:
+The debloat list disables 56 packages. Apply and undo:
 
 ```bash
 TV_HOST=<tv ip> tools/disable.sh examples/sony-xbr-x805g-sa/debloat.txt

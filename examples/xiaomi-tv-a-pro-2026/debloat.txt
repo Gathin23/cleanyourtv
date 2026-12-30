@@ -2,6 +2,12 @@
 # firmware UKN1.240806.017.V816.0.25.3.10.URTMIXM. Likely a good start for other 2024+ Xiaomi Google TVs.
 # Second unit: 55" (same MiTV-MZTU0 / river), India region, firmware UKN1.240806.017.V816.0.26.6.2.6.URTMIXM.
 #   Every active line below applied cleanly there; its own extras are in the commented section at the end.
+# Third unit: 43" (same MiTV-MZTU0 / river), firmware UKN1.240806.017.V816.0.26.6.4.7.URTMIXM.
+#   Every active line applied cleanly except com.mitv.tvhome.mitvplus, kept on that unit by owner choice
+#   (untested disabled there). setupwraith was skipped by disable.sh until the saved Wi-Fi was forgotten
+#   and re-joined; then it disabled fine. Launcher installed with STOCK_LAUNCHER=...launcherx. Rebooted
+#   after applying: every disabled package stayed disabled, Home stayed on the new launcher, Wi-Fi
+#   came back on its own.
 # Live TV app: com.mitv.livetv (set it as live_tv_package and hide it in launcher config.xml).
 # Stock launcher: com.google.android.apps.tv.launcherx (pass it to restore.sh and build-and-install.sh:
 #   STOCK_LAUNCHER=com.google.android.apps.tv.launcherx launcher/build-and-install.sh).

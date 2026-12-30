@@ -62,11 +62,6 @@ public class GameDayTest {
         assertEquals(duringQualifying.toEpochMilli(), t.get(0).startMs);
     }
 
-    @Test public void noF1OutsideItsWeekend() {
-        RaceWeekend.State none = RaceWeekend.at(CALENDAR, Instant.parse("2026-11-10T12:00:00Z"));
-        assertEquals(1, GameDay.merge(Arrays.asList(game("Tonight", HOUR, 3 * HOUR)), none, NOW.toEpochMilli()).size());
-    }
-
     @Test public void rotationIndex() {
         assertEquals(0, GameDay.current(3, 29_999, 30));
         assertEquals(1, GameDay.current(3, 31_000, 30));

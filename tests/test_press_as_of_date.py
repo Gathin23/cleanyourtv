@@ -260,18 +260,18 @@ class ReaderTest(unittest.TestCase):
 
     def test_each_page_s_clause_parses_to_its_own_day(self):
         expected = {
-            "README.md": (2026, 12, 6),
-            "README.de.md": (2026, 12, 6),
-            "README.es.md": (2026, 12, 6),
-            "README.el.md": (2026, 12, 6),
-            "README.fr.md": (2026, 12, 6),
-            "README.he.md": (2026, 12, 6),
-            "README.nl.md": (2026, 12, 6),
-            "README.uk.md": (2026, 12, 6),
-            "README.tr.md": (2026, 12, 6),
-            "README.pt-BR.md": (2026, 12, 6),
-            "README.uz.md": (2026, 12, 6),
-            "README.hu.md": (2026, 12, 6),
+            "README.md": (2026, 12, 26),
+            "README.de.md": (2026, 12, 26),
+            "README.es.md": (2026, 12, 26),
+            "README.el.md": (2026, 12, 26),
+            "README.fr.md": (2026, 12, 26),
+            "README.he.md": (2026, 12, 26),
+            "README.nl.md": (2026, 12, 26),
+            "README.uk.md": (2026, 12, 26),
+            "README.tr.md": (2026, 12, 26),
+            "README.pt-BR.md": (2026, 12, 26),
+            "README.uz.md": (2026, 12, 26),
+            "README.hu.md": (2026, 12, 26),
         }
         for name, date in expected.items():
             text = (ROOT / name).read_text(encoding="utf-8")

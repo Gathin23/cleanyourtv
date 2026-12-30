@@ -11,6 +11,26 @@
 # (launcher/build-and-install.sh); two reboots afterwards came back to the new Home with every package
 # below still disabled. Same-day test, not a several-day one.
 #
+# Second unit: a Coocaa 50S6G sold in Indonesia, same product, device and build ID (SW3_ATV_T, SW3_ATV,
+# PTT1.181130.001), with an older security patch, 2020-03-05 (fingerprint ends www-data20200312). The
+# firmware does not hold that model name. Applied on 2026-12-22 in small batches, then the CleanYourTV
+# launcher; one reboot afterwards kept every package it had disabled off, with Home and Wi-Fi back and all
+# seven inputs registered (dumpsys tv_input). The owner then checked HDMI, sound, the remote, casting YouTube
+# from a phone and USB playback. In normal use since; as of 2026-12-26 nothing had broken.
+# Every other active package below that is installed was disabled here too. How this unit differs:
+# - tv.alphonso.alphonso_eula and com.smartdevice.acr.recommendation are not installed.
+# - com.android.providers.calendar and com.google.android.marvin.talkback were also disabled (both commented
+#   below; uncomment to do the same).
+# - Prime Video, Play Movies, Play Games and Play Music were already disabled before this run. Assistant,
+#   Chromecast, TTS, the offline voice actions (com.google.android.speech.pumpkin), the phone remote service,
+#   the USB player and setupwraith were left on; the saved Wi-Fi network belonged to android.uid.system.
+# - com.Smartdevice.emanual asks for TV_INPUT_HARDWARE here, so tools/disable.sh skips it unless
+#   TVINPUT_ALLOW=1. It was disabled that way: `pm query-services` showed no TvInputService in it, and it is
+#   not in the packageSet of dumpsys tv_input. Check the same on your unit first.
+# - ADB was opened from a Windows laptop with the same kind of A-to-A cable and `adb tcpip 5555`; a USB-C to
+#   USB-A cable in the laptop's USB-C port never enumerated. Afterwards USB debugging was turned off and
+#   tools/adb-closed.py <tv ip> reported 5555 closed.
+#
 # Connecting: Developer options has USB debugging only (no Network debugging, no Wireless debugging), and
 # USB debugging alone never opened 5555. A USB A-to-A cable from the TV to a Mac worked: the TV enumerates
 # as "SWTV" (18d1:5203 with MTP, ADB interface 255/66/1), then `adb tcpip 5555` opens the network port until
@@ -74,6 +94,7 @@ com.google.android.leanbacklauncher          # installed, never Home here; resto
 com.android.printspooler                     # printing
 com.google.android.syncadapters.calendar     # Google Calendar sync
 com.google.android.syncadapters.contacts     # Google Contacts sync
+# com.android.providers.calendar             # calendar storage; also off on the Coocaa unit (header)
 com.google.android.onetimeinitializer        # first-setup initializer
 com.android.settings.intelligence            # Settings search suggestions (~25 MB running)
 
