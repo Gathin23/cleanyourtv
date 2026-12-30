@@ -31,6 +31,11 @@ La libreria orizzontale elenca le app installate che hanno un'attività di avvio
 Android, preferendo quella per TV quando ci sono entrambe. Esclude i servizi e le app senza attività di avvio. Le
 normali app Android possono comunque richiedere il tocco o un mouse.
 
+I pacchetti elencati in `library_excluded_apps` (in config.xml o nel config.json di un tema, vuoto di serie) non
+vengono mai offerti nel catalogo, anche con `app_library` attiva. A differenza di `hidden_apps`, che tiene un'app
+fuori dalla Home ma la lascia elencata, un pacchetto escluso non compare lì: serve per un pacchetto che è rischioso
+aprire, come un menu di fabbrica che può configurare male la TV.
+
 Le app che mancano dalla Home vengono prima. Quelle installate per la prima volta negli ultimi sette giorni guidano quel
 gruppo, dalla più recente, con un puntino verde; le altre app mancanti sono in ordine alfabetico. Le app già presenti
 nella Home seguono in ordine alfabetico, con un segno di spunta e una leggera sfumatura. Aggiornare un'app esistente

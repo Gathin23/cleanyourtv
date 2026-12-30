@@ -31,6 +31,12 @@ The horizontal library lists installed apps with a TV or ordinary Android launch
 activity, preferring the TV entry when both exist. It excludes services and apps
 without a launch activity. Ordinary Android apps may still need touch or a mouse.
 
+Packages named in `library_excluded_apps` (config.xml or a theme's config.json,
+empty by default) are never offered in the catalogue, even with `app_library` on.
+Unlike `hidden_apps`, which keeps an app off Home while still listing it, an
+excluded package does not appear there at all: use it for a package that is
+unsafe to open, such as a factory-test menu that can misconfigure the TV.
+
 Apps missing from Home come first. Apps first installed within the last seven
 days lead that group, newest first, with a green dot; older missing apps are
 alphabetical. Apps already on Home follow alphabetically, with a checkmark and a
