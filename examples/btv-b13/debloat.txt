@@ -11,6 +11,18 @@
 # enabled and the launcher was installed with STOCK_LAUNCHER=none. On the reporting box Home was a
 # third-party launcher set earlier with cmd package set-home-activity; this list touches neither.
 #
+# Keep com.bb.launcher2 enabled even with this repo's launcher as Home. A second box on the same build
+# (launcher2 4.2.2, launcher 3.6) had it disabled with `pm disable-user`, and every boot then took about
+# four minutes instead of about 40 seconds. Until the first unlock the only HOME activities that can run
+# are the two FallbackHome activities (com.android.settings and com.android.tv.settings, both -1000), and
+# com.gathin.tvhome's MainActivity is not direct-boot-aware. Android opened its own Home chooser
+# (android/com.android.internal.app.ResolverActivity), which tried com.gathin.tvhome/.MainActivity, got
+# ActivityNotFoundException and was started again: 1,687 times from 15 s to 197 s in one logged boot.
+# boot_progress_enable_screen came at 195 s. `pm disable` on com.android.settings/.FallbackHome is
+# refused for the shell. With `pm enable com.bb.launcher2` (direct-boot-aware) and Home left on
+# com.gathin.tvhome with set-home-activity, the next boot reached enable_screen at 14 s, the chooser
+# never opened, and the box went straight to com.gathin.tvhome.
+#
 # The vendor updater stays on. com.bb.ota (1.3.5) is the installerPackageName of com.live.evo,
 # com.app.istore and com.bb.launcher2, and it also delivers BTV firmware and component updates. It is
 # the reason the live TV app below is turned off rather than removed: once that package was gone the
