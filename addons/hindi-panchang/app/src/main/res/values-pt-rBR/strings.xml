@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Panchang hindu</string>
+    <string name="prev_month">◀ Mês anterior</string>
+    <string name="today_btn">Hoje</string>
+    <string name="next_month">Próximo mês ▶</string>
+    <string name="screensaver">Proteção de tela</string>
+    <string name="screensaver_missing">Configurações da proteção de tela indisponíveis nesta TV.</string>
+    <string name="setup_title">Configurar cidade e idioma</string>
+    <string name="setup_message">Os horários do nascer e do pôr do sol e os períodos auspiciosos (muhurat) dependem da sua localização.\n\nO fuso horário (%1$s) não é suficiente para identificar sua cidade.\n\nLocalização sugerida: %2$s\nIdioma do calendário: %3$s</string>
+    <string name="setup_choose_city">Escolher cidade</string>
+    <string name="setup_language">Idioma: %1$s</string>
+    <string name="setup_use_approx">Usar localização sugerida</string>
+    <string name="lang_hindi">Híndi</string>
+    <string name="lang_english">Inglês</string>
+    <string name="lang_both">Híndi e inglês</string>
+    <string name="date_locale">pt-BR</string>
+    <string name="date_full">EEEE, d \'de\' MMMM \'de\' yyyy</string>
+    <string name="date_long">d \'de\' MMMM \'de\' yyyy</string>
+    <string name="date_medium">d \'de\' MMM \'de\' yyyy</string>
+    <string name="date_short">d \'de\' MMM</string>
+    <string name="date_month">MMMM \'de\' yyyy</string>
+    <string name="settings_title">Configurações</string>
+    <string name="size_level">Nível %1$d/5 (%2$s)</string>
+    <string name="row_city">Cidade e fuso horário: %1$s (%2$s)</string>
+    <string name="row_language">Idioma: %1$s</string>
+    <string name="row_text_size">Tamanho do texto: %1$s</string>
+    <string name="row_background">Fundo: %1$s</string>
+    <string name="bg_punchy">Minimalista vibrante</string>
+    <string name="bg_art">Arte sacra (12 imagens)</string>
+    <string name="cat_india">🇮🇳 Cidades da Índia (%1$d)</string>
+    <string name="cat_us">🇺🇸 Cidades dos Estados Unidos (%1$d)</string>
+    <string name="cat_world">🌍 Outras cidades do mundo</string>
+    <string name="cat_search">🔍 Buscar em todas as cidades incluídas…</string>
+    <string name="cat_custom">🧭 Outro local: informar nome, latitude e longitude…</string>
+    <string name="city_picker_title">Escolha a cidade para acertar o nascer do sol e o muhurat</string>
+    <string name="list_india">🇮🇳 Cidades da Índia</string>
+    <string name="list_us">🇺🇸 Cidades dos Estados Unidos</string>
+    <string name="list_world">🌍 Outras cidades do mundo</string>
+    <string name="location_set">Local definido: %1$s</string>
+    <string name="search_hint">Cidade ou estado (ex.: Varanasi, Chicago, Texas, London)</string>
+    <string name="search_title">🔍 Buscar cidade</string>
+    <string name="search_button">Filtrar</string>
+    <string name="search_none">Não está na lista: %1$s. Use latitude e longitude</string>
+    <string name="match_title">Escolha a cidade</string>
+    <string name="custom_name_hint">Nome da cidade ou local (ex.: Minha cidade)</string>
+    <string name="lat_hint">Latitude (de -90 a 90, ex.: -23.5505)</string>
+    <string name="lon_hint">Longitude (de -180 a 180, ex.: -46.6333)</string>
+    <string name="timezone_button">"🌐 Fuso horário: %1$s  (alterar)"</string>
+    <string name="custom_title">🧭 Outro local: nome, latitude, longitude e fuso</string>
+    <string name="custom_save">Salvar</string>
+    <string name="bad_number">Número inválido. Informe latitude e longitude corretas</string>
+    <string name="out_of_range">A latitude vai de -90 a 90 e a longitude de -180 a 180</string>
+    <string name="tz_search_all">🔍 Buscar em todos os fusos horários…</string>
+    <string name="tz_region_title">Escolha a região do fuso horário</string>
+    <string name="tz_search_hint">ex.: Kolkata, Tokyo, America/Sao_Paulo, Europe/Paris</string>
+    <string name="tz_search_title">🔍 Buscar fuso horário</string>
+    <string name="tz_search_button">Buscar</string>
+    <string name="tz_none">Nenhum fuso horário encontrado</string>
+    <string name="tz_results">Resultados da busca</string>
+    <string name="jump_today">Ir para hoje</string>
+    <string name="location_description">Local %1$s, fuso horário %2$s</string>
+    <string-array name="size_names">
+        <item>Muito pequeno</item>
+        <item>Pequeno</item>
+        <item>Médio</item>
+        <item>Grande</item>
+        <item>Muito grande</item>
+    </string-array>
+</resources>

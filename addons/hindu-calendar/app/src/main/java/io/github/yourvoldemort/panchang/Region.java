@@ -67,6 +67,17 @@ enum Region {
         this.adhika = adhika;
     }
 
+    /** The region's name in the TV's language; {@link #label} is the English one. */
+    int labelRes() {
+        switch (this) {
+            case GUJARATI: return R.string.region_gujarati;
+            case MARATHI: return R.string.region_marathi;
+            case TAMIL: return R.string.region_tamil;
+            case BENGALI: return R.string.region_bengali;
+            default: return R.string.region_north;
+        }
+    }
+
     String month(MonthSpan span) { return months[span.name]; }
 
     String monthLatin(MonthSpan span) { return latin[span.name]; }

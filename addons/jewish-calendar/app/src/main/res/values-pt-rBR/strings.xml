@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Calendário judaico</string>
+    <string name="settings">Configurações do calendário</string>
+    <string name="latitude">Latitude (−90 a 90)</string>
+    <string name="longitude">Longitude (−180 a 180)</string>
+    <string name="location_note">Informe as coordenadas da sua cidade. O pôr do sol é calculado off-line com o fuso horário da TV. Nenhuma localização é coletada automaticamente.</string>
+    <string name="missing_location">Defina sua localização para que a data hebraica mude ao pôr do sol.</string>
+    <string name="no_sunset">Não há pôr do sol neste local hoje; a data hebraica não está disponível.</string>
+    <string name="invalid_location">Informe latitude e longitude válidas ou deixe os dois campos vazios.</string>
+    <string name="greetings">Saudações de feriados e do Shabat</string>
+    <string name="region">Calendário de feriados</string>
+    <string name="auto_region">Automático (idioma e país)</string>
+    <string name="israel">Israel</string>
+    <string name="diaspora">Diáspora</string>
+    <string name="save">Salvar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="screensaver">Configurações de proteção de tela do sistema</string>
+    <string name="screensaver_missing">Configurações da proteção de tela indisponíveis nesta TV.</string>
+    <string name="timing_note">Pôr do sol aproximado; não corresponde aos horários de acendimento das velas nem da Havdalá.</string>
+</resources>

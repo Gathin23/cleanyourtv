@@ -23,7 +23,7 @@ public class ServerTest {
             }
         })) {
             Server.Result r = new Server(new Config(Blocker.Kind.PIHOLE, s.url(), "", "pw")).stats();
-            assertNull(r.problem);
+            assertEquals(0, r.problem);
             assertEquals(7497, r.stats.queries);
             assertEquals("pw", new org.json.JSONObject(s.seen.get(0).body).getString("password"));
             assertEquals("vFA+EP4MQ5JJvJg+3Q2Jnw=", s.seen.get(1).headers.get("x-ftl-sid"));
@@ -46,7 +46,7 @@ public class ServerTest {
         try (TinyServer s = new TinyServer(r -> new TinyServer.Answer(401, BlockerTest.PH6_AUTH_WRONG))) {
             Server.Result r = new Server(new Config(Blocker.Kind.PIHOLE, s.url(), "", "bad")).stats();
             assertNull(r.stats);
-            assertTrue(r.problem.contains("password"));
+            assertEquals(R.string.refused_pihole, r.problem);
         }
     }
 
@@ -57,7 +57,8 @@ public class ServerTest {
             Server.Result r = new Server(new Config(Blocker.Kind.PIHOLE, s.url(), "", "pw")).stats();
             assertNull(r.stats);
             assertEquals(Blocker.problem(429, Blocker.Kind.PIHOLE), r.problem);
-            assertTrue(r.problem.contains("error 429"));
+            assertEquals(R.string.server_error, r.problem);
+            assertEquals(429, r.code);
         }
     }
 
@@ -76,7 +77,7 @@ public class ServerTest {
         try (TinyServer s = new TinyServer(r -> r.line.startsWith("GET /admin/api.php?summaryRaw")
                 ? ok(BlockerTest.PH5_SUMMARY) : new TinyServer.Answer(404, "not found"))) {
             Server.Result r = new Server(new Config(Blocker.Kind.PIHOLE, s.url(), "", "token")).stats();
-            assertNull(r.problem);
+            assertEquals(0, r.problem);
             assertEquals(15329, r.stats.queries);
             assertEquals("GET /admin/api.php?summaryRaw&auth=token", s.seen.get(1).line);
         }
@@ -87,7 +88,7 @@ public class ServerTest {
         try (TinyServer s = new TinyServer(r -> r.line.equals("GET /control/stats") ? ok(BlockerTest.AGH_STATS)
                 : r.line.equals("GET /control/status") ? ok(BlockerTest.AGH_STATUS) : ok("OK"))) {
             Server.Result r = new Server(new Config(Blocker.Kind.ADGUARD, s.url(), "admin", "pass")).pause(true);
-            assertNull(r.problem);
+            assertEquals(0, r.problem);
             assertEquals("POST /control/protection", s.seen.get(0).line);
             assertEquals("Basic YWRtaW46cGFzcw==", s.seen.get(0).headers.get("authorization"));
             assertEquals(3000, r.stats.blocked);
@@ -97,6 +98,6 @@ public class ServerTest {
     @Test
     public void unreachable() {
         Server.Result r = new Server(new Config(Blocker.Kind.ADGUARD, "http://127.0.0.1:1", "a", "b")).stats();
-        assertTrue(r.problem.contains("Can't reach"));
+        assertEquals(R.string.unreachable, r.problem);
     }
 }

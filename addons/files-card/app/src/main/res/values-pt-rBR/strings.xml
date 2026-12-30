@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Arquivos</string>
+    <string name="missing">Nenhum gerenciador de arquivos está instalado.\n\nInstale o Amaze File Manager (gratuito e de código aberto, no F-Droid ou em github.com/TeamAmaze/AmazeFileManager), ou então X-plore, Solid Explorer, FX, CX File Explorer ou Files by Google, e abra este cartão novamente.</string>
+</resources>

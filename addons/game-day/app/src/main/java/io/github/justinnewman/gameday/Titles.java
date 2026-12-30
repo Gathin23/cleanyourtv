@@ -20,6 +20,9 @@ final class Titles {
     private Titles() {
     }
 
+    /** How a game reads, away then home; {@link Words#load} puts in the TV's language. */
+    static String matchupFormat = "%1$s at %2$s";
+
     /** The title without its leading emoji, symbols and spaces; the rest is kept as written. */
     static String clean(String title) {
         if (title == null) return "";
@@ -46,7 +49,7 @@ final class Titles {
         String core = core(cleaned);
         String[] sides = split(core);
         if (sides == null) return cleaned;
-        return sides[0] + " at " + sides[1] + cleaned.substring(core.length());
+        return String.format(Locale.ROOT, matchupFormat, sides[0], sides[1]) + cleaned.substring(core.length());
     }
 
     /**

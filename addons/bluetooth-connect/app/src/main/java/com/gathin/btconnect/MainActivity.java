@@ -87,12 +87,12 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) start();
-        else status.setText("Needs the Nearby devices permission: run install.sh once, or allow it in the app's settings.");
+        else status.setText(R.string.need_permission);
     }
 
     private void start() {
         if (adapter == null || !adapter.isEnabled()) {
-            status.setText("Bluetooth is off. Turn it on in the TV's settings.");
+            status.setText(R.string.bluetooth_off);
             return;
         }
         registerReceiver(changed, new IntentFilter(BluetoothA2dp.ACTION_CONNECTION_STATE_CHANGED));
@@ -142,23 +142,21 @@ public class MainActivity extends Activity {
             String address = device.getAddress();
             boolean connected = on.contains(address);
             Row row = new Row(this, device.getName() == null ? address : device.getName(),
-                    pending.contains(address) ? "Working…" : connected ? "Connected" : "Not connected",
+                    getString(pending.contains(address) ? R.string.working : connected ? R.string.connected : R.string.not_connected),
                     () -> toggle(device, connected));
-            row.setValue(connected ? "Disconnect" : "Connect");
+            row.setValue(getString(connected ? R.string.disconnect : R.string.connect));
             list.addView(row, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT));
         }
-        status.setText(list.getChildCount() == 0
-                ? "No paired speakers. Pair one in the TV's Bluetooth settings first."
-                : "OK connects or disconnects a speaker.");
+        status.setText(list.getChildCount() == 0 ? R.string.no_speakers : R.string.hint);
         if (list.getChildCount() > 0) list.getChildAt(Math.min(focus, list.getChildCount() - 1)).requestFocus();
     }
 
     private void toggle(BluetoothDevice device, boolean connected) {
         if (a2dp == null || pending.contains(device.getAddress())) return;
         if (!Link.set(a2dp, device, !connected)) {
-            status.setText("Android refused. Use the TV's Bluetooth settings: "
-                    + Settings.ACTION_BLUETOOTH_SETTINGS.substring(Settings.ACTION_BLUETOOTH_SETTINGS.lastIndexOf('.') + 1));
+            status.setText(getString(R.string.refused,
+                    Settings.ACTION_BLUETOOTH_SETTINGS.substring(Settings.ACTION_BLUETOOTH_SETTINGS.lastIndexOf('.') + 1)));
             return;
         }
         pending.add(device.getAddress());

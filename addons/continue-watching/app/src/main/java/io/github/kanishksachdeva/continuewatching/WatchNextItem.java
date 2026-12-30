@@ -1,5 +1,7 @@
 package io.github.kanishksachdeva.continuewatching;
 
+import java.util.Locale;
+
 /** Immutable row from the system Watch Next provider. */
 public final class WatchNextItem {
     public final long rowId;
@@ -53,10 +55,12 @@ public final class WatchNextItem {
         return watchNextType == android.media.tv.TvContract.WatchNextPrograms.WATCH_NEXT_TYPE_CONTINUE;
     }
 
-    public String displayTitle() {
+    public String displayTitle(String seasonEpisodeFormat) {
         String base = title == null ? "" : title;
         if (episodeTitle != null && !episodeTitle.trim().isEmpty()) return base + " · " + episodeTitle.trim();
-        if (seasonNumber > 0 && episodeNumber > 0) return base + " · S" + seasonNumber + " E" + episodeNumber;
+        if (seasonNumber > 0 && episodeNumber > 0) {
+            return base + " · " + String.format(Locale.ROOT, seasonEpisodeFormat, seasonNumber, episodeNumber);
+        }
         return base;
     }
 }

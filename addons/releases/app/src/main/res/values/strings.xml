@@ -1,4 +1,52 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Releases</string>
+    <string name="recently_added">Recently added</string>
+    <string name="today">Today</string>
+    <string name="coming_up">Coming up</string>
+    <string name="downloading">Downloading</string>
+    <string name="blocked">Blocked</string>
+    <string name="no_server">No server is set. Run addons/releases/setup.sh on a computer.</string>
+    <string name="reading">reading…</string>
+    <string name="problem_no_answer">%1$s: no answer (%2$s)</string>
+    <string name="problem_key">%1$s: the API key was refused</string>
+    <string name="problem_code">%1$s: error %2$d</string>
+    <string name="problem_unreadable">%1$s: an answer could not be read</string>
+    <string name="state_downloaded">Downloaded</string>
+    <string name="state_blocked">Blocked</string>
+    <string name="state_downloading">Downloading</string>
+    <string name="state_not_aired">Not aired yet</string>
+    <string name="state_missing">Missing</string>
+    <string name="state_not_monitored">Not monitored</string>
+    <string name="film">Film</string>
+    <string name="season_number">Season %1$d</string>
+    <string name="digital_release">Digital release</string>
+    <string name="physical_release">Physical release</string>
+    <string name="in_cinemas">In cinemas</string>
+    <string name="nothing_next_days">Nothing in the next %1$d days.</string>
+    <string name="no_list">no list</string>
+    <plurals name="releases_count">
+        <item quantity="one">%1$d release</item>
+        <item quantity="other">%1$d releases</item>
+    </plurals>
+    <string name="not_updated">not updated</string>
+    <string name="not_updated_since">not updated since %1$s</string>
+    <string name="in_queue">%1$d in the queue</string>
+    <string name="blocked_count">%1$d blocked</string>
+    <string name="downloads">Downloads</string>
+    <string name="nothing_downloading">Nothing is downloading.</string>
+    <plurals name="downloads_count">
+        <item quantity="one">%1$d download</item>
+        <item quantity="other">%1$d downloads</item>
+    </plurals>
+    <plurals name="imports_count">
+        <item quantity="one">%1$d import</item>
+        <item quantity="other">%1$d imports</item>
+    </plurals>
+    <string name="nothing_today">Nothing today.</string>
+    <string name="next_release">Next: %1$s, %2$s</string>
+    <string name="tomorrow">Tomorrow</string>
+    <string name="importing">Importing</string>
+    <string name="paused">Paused</string>
+    <string name="amount">%1$.1f of %2$.1f GB</string>
 </resources>

@@ -11,7 +11,7 @@ A chalet cuckoo clock on a parlour wall.
 - **It calls like a cuckoo in the forest**, once you switch the sound on, and never between 22:00 and 8:00 or over music.
 
 It is a screensaver, and a module card on CleanYourTV's Home that shows it at once: Back leaves. Right goes to the next hour. OK switches the sound on or off.
-German on a German TV, English on any other.
+German on a German TV, Portuguese on a Portuguese one, English on any other.
 
 A moving picture: [the author's repository](https://github.com/magicdude4eva/CleanyourTV-TCL-65Q7D-Pro/tree/main/addons/cuckoo-clock).
 

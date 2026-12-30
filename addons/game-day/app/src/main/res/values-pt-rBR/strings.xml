@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Dia de jogo</string>
+    <string name="subtitle">Os próximos jogos dos seus times na tela inicial, a partir dos seus calendários</string>
+    <string name="add">Adicionar calendário</string>
+    <string name="seconds">Tempo de exibição por time</string>
+    <string name="fetch_now">Buscar agora</string>
+    <string name="fetching">Buscando</string>
+    <string name="help">Como adicionar calendários pelo computador</string>
+    <string name="none_yet">Nenhum calendário ainda.</string>
+    <string name="none_yet_more">Adicione o link do calendário de um time (do Stanza, do site do time ou o \"Endereço secreto no formato iCal\" do Google Agenda) ou configure todos de uma vez pelo computador com o setup.sh.</string>
+    <string name="footer">Atualizado %1$s · %2$s · os links nunca são exibidos por completo</string>
+    <string name="no_calendars">0 calendários</string>
+    <plurals name="calendars">
+        <item quantity="one">%d calendário</item>
+        <item quantity="many">%d calendários</item>
+        <item quantity="other">%d calendários</item>
+    </plurals>
+    <string name="no_entries">0 eventos</string>
+    <plurals name="entries">
+        <item quantity="one">%d evento</item>
+        <item quantity="many">%d eventos</item>
+        <item quantity="other">%d eventos</item>
+    </plurals>
+    <string name="full">No máximo 20 calendários</string>
+    <string name="failed">Última atualização: %1$s. %2$s. Exibindo essa cópia.</string>
+    <string name="failed_never">Não foi possível carregar: %1$s.</string>
+    <string name="help_title">Pelo computador</string>
+    <string name="help_text">É mais fácil colar links longos do que digitá-los com o controle. Em um computador com este repositório e acesso ADB à TV, coloque um calendário por linha em addons/game-day/calendars.txt, no formato\n\nesporte | nome | link\n\ne execute\n\nTV_HOST=&lt;ip da tv&gt; addons/game-day/setup.sh\n\n(setup.ps1 no Windows). Isso substitui esta lista e mostra o resultado do carregamento de cada calendário. Os links nunca são exibidos.</string>
+    <string name="ok">OK</string>
+    <string name="sport">Esporte</string>
+    <string name="colour">Cor</string>
+    <string name="name">Nome</string>
+    <string name="link">Link</string>
+    <string name="fetch_one">Buscar este calendário agora</string>
+    <string name="move_up">Mover para cima na lista</string>
+    <string name="remove">Remover calendário</string>
+    <string name="loaded">Carregado %1$s · próximo: %2$s</string>
+    <string name="remove_title">Remover %1$s?</string>
+    <string name="remove_text">Os jogos desse calendário serão removidos da tela inicial. O link é apagado da TV; o calendário em si não é alterado.</string>
+    <string name="keep">Manter</string>
+    <string name="remove_short">Remover</string>
+    <string name="step_link">1 Link</string>
+    <string name="step_name">2 Nome</string>
+    <string name="step_sport">3 Esporte</string>
+    <string name="step_colour">4 Cor</string>
+    <string name="next">Avançar</string>
+    <string name="link_hint">Links que começam com webcal:// também funcionam</string>
+    <string name="link_bad">Link de calendário inválido. Use um endereço iniciado por https://, http:// ou webcal://.</string>
+    <string name="link_twice">Esse calendário já está na lista.</string>
+    <string name="checking">Verificando o link</string>
+    <string name="checked">Verificado: %1$s. O nome é usado apenas nesta lista.</string>
+    <string name="name_bad">O nome está vazio ou tem mais de 40 caracteres.</string>
+    <string name="colour_hint">◀ ▶ Escolher cor · ▲ ▼ Tom · OK Salvar · o ponto marca uma cor usada por outro calendário</string>
+    <string name="on_home">Na tela inicial</string>
+    <string name="no_entry">Nada nos próximos 7 dias</string>
+    <string name="live_now">Ao vivo agora</string>
+    <string name="seconds_text">Quanto tempo cada time fica na tela inicial antes do próximo</string>
+    <string name="seconds_hint">De 10 a 120 segundos, de 5 em 5 · OK Salvar</string>
+    <string-array name="sport_names">
+        <item>Futebol americano</item>
+        <item>Futebol australiano</item>
+        <item>Badminton</item>
+        <item>Beisebol</item>
+        <item>Basquete</item>
+        <item>Boxe</item>
+        <item>Críquete</item>
+        <item>Curling</item>
+        <item>Ciclismo</item>
+        <item>Dardos</item>
+        <item>E-sports</item>
+        <item>Hóquei sobre grama</item>
+        <item>Futebol gaélico</item>
+        <item>Golfe</item>
+        <item>Handebol</item>
+        <item>Hóquei</item>
+        <item>Corrida de cavalos</item>
+        <item>Hurling</item>
+        <item>Lacrosse</item>
+        <item>MMA</item>
+        <item>Automobilismo, largada com bandeira</item>
+        <item>Automobilismo, largada com luzes</item>
+        <item>Pickleball</item>
+        <item>Luta livre profissional</item>
+        <item>Remo</item>
+        <item>Rúgbi</item>
+        <item>Vela</item>
+        <item>Futebol</item>
+        <item>Softbol</item>
+        <item>Tênis de mesa</item>
+        <item>Tênis</item>
+        <item>Vôlei</item>
+        <item>Outro</item>
+    </string-array>
+    <string-array name="sport_words">
+        <item>Pontapé inicial</item>
+        <item>Primeiro quique</item>
+        <item>Primeiro saque</item>
+        <item>Primeiro arremesso</item>
+        <item>Bola ao alto</item>
+        <item>Gongo inicial</item>
+        <item>Primeira bola</item>
+        <item>Primeira pedra</item>
+        <item>Começa</item>
+        <item>Início da partida</item>
+        <item>Começa</item>
+        <item>Saída de bola</item>
+        <item>Bola ao alto</item>
+        <item>Saída do tee</item>
+        <item>Tiro de saída</item>
+        <item>Disco em jogo</item>
+        <item>Partida</item>
+        <item>Bola ao alto</item>
+        <item>Face-off</item>
+        <item>Gongo inicial</item>
+        <item>Bandeira verde</item>
+        <item>Largada</item>
+        <item>Primeiro saque</item>
+        <item>Gongo</item>
+        <item>Tiro de largada</item>
+        <item>Pontapé inicial</item>
+        <item>Tiro de largada</item>
+        <item>Pontapé inicial</item>
+        <item>Primeiro arremesso</item>
+        <item>Primeiro saque</item>
+        <item>Primeiro saque</item>
+        <item>Primeiro saque</item>
+        <item>Começa</item>
+    </string-array>
+    <string-array name="colour_names">
+        <item>Vermelho</item>
+        <item>Laranja</item>
+        <item>Âmbar</item>
+        <item>Oliva</item>
+        <item>Verde</item>
+        <item>Azul-petróleo</item>
+        <item>Ciano</item>
+        <item>Azul</item>
+        <item>Índigo</item>
+        <item>Roxo</item>
+        <item>Rosa</item>
+        <item>Cinza</item>
+    </string-array>
+    <string-array name="shade_names">
+        <item>claro</item>
+        <item>médio</item>
+        <item>escuro</item>
+    </string-array>
+    <string name="colour_shade">%1$s, %2$s</string>
+    <string name="matchup">%2$s x %1$s</string>
+    <string name="countdown_in">%1$s em %2$s</string>
+    <string name="nothing_next">nada nos próximos 7 dias</string>
+    <string name="never">nunca</string>
+    <string name="just_now">agora há pouco</string>
+    <string name="yesterday">ontem</string>
+    <plurals name="minutes_ago">
+        <item quantity="one">há %1$d minuto</item>
+        <item quantity="many">há %1$d minutos</item>
+        <item quantity="other">há %1$d minutos</item>
+    </plurals>
+    <plurals name="hours_ago">
+        <item quantity="one">há %1$d hora</item>
+        <item quantity="many">há %1$d horas</item>
+        <item quantity="other">há %1$d horas</item>
+    </plurals>
+    <plurals name="days_ago">
+        <item quantity="one">há %1$d dia</item>
+        <item quantity="many">há %1$d dias</item>
+        <item quantity="other">há %1$d dias</item>
+    </plurals>
+    <string name="error_no_answer">Sem resposta</string>
+    <string name="error_too_many_redirects">Redirecionamentos demais</string>
+    <string name="error_too_big">Mais de 5 MB</string>
+    <string name="error_not_calendar">Não é um link de calendário</string>
+    <string name="error_link_moved">O link mudou de endereço (%1$s)</string>
+    <string name="error_link_refused">Link recusado (%1$s)</string>
+</resources>

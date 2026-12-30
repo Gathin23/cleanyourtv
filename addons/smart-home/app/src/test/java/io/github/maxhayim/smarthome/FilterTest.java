@@ -59,7 +59,7 @@ public class FilterTest {
                 + "{\"entity_id\":\"light.lost\",\"state\":\"unknown\",\"attributes\":{\"friendly_name\":\"Lost\"}}]";
         List<Ha.Entity> all = Ha.parse(json, NONE, NONE, NONE, true);
         assertEquals(Collections.singletonList("scene.never"), rowIds(all));
-        assertEquals("Run", all.get(0).value());
+        assertEquals("Run", all.get(0).value(TestWords.EN));
         assertTrue(Ha.press(all.get(0)) != null);
     }
 

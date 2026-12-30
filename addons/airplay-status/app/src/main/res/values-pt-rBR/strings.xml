@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Status do AirPlay</string>
+    <string name="seen_as">iPhones e Macs veem esta TV como</string>
+    <string name="mirroring">Espelhamento de tela</string>
+    <string name="other_receivers">Outros receptores AirPlay aqui</string>
+    <string name="server_detail">O app que transforma esta TV em um receptor AirPlay.</string>
+    <string name="look_again">Procurar de novo</string>
+    <string name="look_again_detail">Verifica a rede mais uma vez.</string>
+    <string name="looking">Procurando na rede…</string>
+    <string name="not_seen">Não encontrada</string>
+    <string name="offered">Disponível</string>
+    <string name="audio_only">Só áudio</string>
+    <string name="no">Não</string>
+    <string name="none">Nenhum</string>
+    <string name="open">Abrir</string>
+    <string name="not_installed">Não instalado</string>
+    <string name="advice_mirroring">iPhones, iPads e Macs podem espelhar a tela e reproduzir nesta TV.</string>
+    <string name="advice_same_name">Só áudio: o nome no AirPlay é igual ao da TV, e o Android descarta o anúncio de espelhamento. Use no AirPlay um nome um pouco diferente.</string>
+    <string name="advice_audio_only">Só áudio: o espelhamento de tela não está sendo anunciado. Reiniciar o AirPlay Server costuma resolver.</string>
+    <string name="advice_not_seen">Não encontrada na rede. Abra o AirPlay Server e verifique se está em execução.</string>
+    <string name="advice_no_receiver">Nenhum receptor AirPlay nesta TV. O AirPlay Server (código aberto) adiciona um.</string>
+</resources>

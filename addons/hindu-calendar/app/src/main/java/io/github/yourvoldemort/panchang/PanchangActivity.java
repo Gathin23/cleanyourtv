@@ -85,7 +85,7 @@ public final class PanchangActivity extends Activity {
     private void chooseRegion() {
         Region[] regions = Region.values();
         String[] names = new String[regions.length];
-        for (int i = 0; i < regions.length; i++) names[i] = regions[i].label + " · " + regions[i].era;
+        for (int i = 0; i < regions.length; i++) names[i] = getString(regions[i].labelRes()) + " · " + regions[i].era;
         new AlertDialog.Builder(this)
                 .setTitle(R.string.region)
                 .setSingleChoiceItems(names, panel.region().ordinal(), (dialog, which) -> {

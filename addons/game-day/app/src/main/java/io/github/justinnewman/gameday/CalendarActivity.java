@@ -64,13 +64,17 @@ public final class CalendarActivity extends Activity {
             FetchStatus s = repo.status(c.id);
             String sub;
             if (s != null && s.error != null) {
-                sub = s.lastSuccessMs > 0 ? getString(R.string.failed, Ago.text(now, s.lastSuccessMs), s.error)
-                        : getString(R.string.failed_never, s.error);
+                sub = s.lastSuccessMs > 0
+                        ? getString(R.string.failed, Words.ago(this, now, s.lastSuccessMs), Words.error(this, s.error))
+                        : getString(R.string.failed_never, Words.error(this, s.error));
             } else {
+                Words.load(this);
                 Schedule.Turn t = repo.next(c, now, zone);
-                String next = t == null ? Repository.NOTHING : Repository.when(t, zone) + ", " + t.topLine;
+                String next = t == null ? getString(R.string.nothing_next) : Words.when(t, zone) + ", " + t.topLine;
                 int n = s == null ? 0 : s.entries;
-                sub = getString(R.string.loaded, getResources().getQuantityString(R.plurals.entries, n, n), next);
+                String count = n == 0 ? getString(R.string.no_entries)
+                        : getResources().getQuantityString(R.plurals.entries, n, n);
+                sub = getString(R.string.loaded, count, next);
             }
             main.post(() -> show(c, sub));
         });
@@ -79,8 +83,8 @@ public final class CalendarActivity extends Activity {
     private void show(Calendar c, String sub) {
         ((TextView) findViewById(R.id.title)).setText(c.name);
         ((TextView) findViewById(R.id.sub)).setText(sub);
-        ((TextView) findViewById(R.id.sport)).setText(getString(R.string.sport) + "     " + c.sport.label() + " · " + c.sport.word());
-        ((TextView) findViewById(R.id.colour)).setText(getString(R.string.colour) + "     " + Palette.name(c.colour));
+        ((TextView) findViewById(R.id.sport)).setText(getString(R.string.sport) + "     " + Words.sport(this, c.sport) + " · " + Words.word(this, c.sport));
+        ((TextView) findViewById(R.id.colour)).setText(getString(R.string.colour) + "     " + Words.colour(this, c.colour));
         ((TextView) findViewById(R.id.name)).setText(getString(R.string.name) + "     " + c.name);
         ((TextView) findViewById(R.id.link)).setText(getString(R.string.link) + "     " + Links.mask(c.link));
     }

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Relógio mundial</string>
+    <string name="add_city">Adicionar cidade</string>
+    <string name="clock_format">Formato do relógio</string>
+    <string name="local">Local</string>
+    <string name="search_city">Cidade ou fuso horário</string>
+    <string name="search_hint">OK Digitar · ↓ Selecionar cidade</string>
+    <string name="no_cities">Nenhuma cidade encontrada</string>
+    <string name="change_city">Trocar cidade</string>
+    <string name="move_earlier">Mover para a posição anterior</string>
+    <string name="move_later">Mover para a próxima posição</string>
+    <string name="remove_city">Remover cidade</string>
+    <string name="city_limit">Escolha até seis relógios</string>
+    <string name="already_shown">Esse relógio já está na tela</string>
+    <string name="same_day">Mesma data do horário local</string>
+    <string name="tomorrow">Amanhã nesta cidade</string>
+    <string name="yesterday">Ontem nesta cidade</string>
+    <plurals name="day_difference">
+        <item quantity="one">%1$+d dia em relação ao local</item>
+        <item quantity="many">%1$+d dias em relação ao local</item>
+        <item quantity="other">%1$+d dias em relação ao local</item>
+    </plurals>
+    <string name="local_reference">Datas comparadas com %1$s</string>
+    <string name="controls">Setas Mover · OK Opções da cidade · Voltar Sair</string>
+    <string name="format_system">Usar a configuração da TV</string>
+    <string name="format_12">Formato de 12 horas</string>
+    <string name="format_24">Formato de 24 horas</string>
+    <string name="close">Fechar</string>
+    <string name="screensaver">Proteção de tela</string>
+    <string name="preview">Pré-visualização · Pressione qualquer botão para fechar</string>
+    <string name="background_option">Fundo: %1$s</string>
+    <string name="motion_option">Movimento: %1$s</string>
+    <string name="brightness_option">Brilho do relógio: %1$s</string>
+    <string name="gradient">Céu em degradê</string>
+    <string name="plain">Preto</string>
+    <string name="motion_on">Ativado</string>
+    <string name="motion_reduced">Reduzido (parado)</string>
+    <string name="clock_brightness">Brilho do relógio</string>
+    <string name="dim">Fraco</string>
+    <string name="medium">Médio</string>
+    <string name="bright">Forte</string>
+    <string name="tv_screensaver_settings">Configurações de proteção de tela da TV</string>
+    <string name="screensaver_unavailable">Configurações da proteção de tela indisponíveis nesta TV. Você ainda pode visualizar o efeito.</string>
+    <string name="background">Fundo</string>
+    <string name="starfield">Campo de estrelas</string>
+    <string name="world_map">Mapa-múndi</string>
+</resources>

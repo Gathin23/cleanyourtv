@@ -1,6 +1,7 @@
 package io.github.maxhayim.tvhub.source
 
 import io.github.maxhayim.tvhub.data.Http
+import io.github.maxhayim.tvhub.data.Msg
 import io.github.maxhayim.tvhub.model.RawChannel
 import io.github.maxhayim.tvhub.model.SourceConfig
 import org.json.JSONArray
@@ -54,14 +55,14 @@ object HdHomeRun {
 
     fun load(cfg: SourceConfig): ProviderResult {
         val host = clean(cfg.url)
-        if (host.isEmpty()) throw IOException("Enter the tuner's address, or scan for it")
+        if (host.isEmpty()) throw IOException(Msg.err_enter_tuner)
         try {
             val lineupUrl = runCatching { JSONObject(Http.text("http://$host/discover.json", 64 * 1024)).optString("LineupURL") }
                 .getOrNull()?.takeIf { it.startsWith("http") } ?: "http://$host/lineup.json"
             val arr = JSONArray(Http.text(lineupUrl, 8L * 1024 * 1024))
             return parseLineup(arr, cfg)
         } catch (e: org.json.JSONException) {
-            throw IOException("The tuner's channel list could not be read")
+            throw IOException(Msg.err_lineup)
         } catch (e: Exception) {
             throw Http.friendly(e)
         }

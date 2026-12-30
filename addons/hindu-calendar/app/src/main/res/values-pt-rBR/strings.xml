@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="previous">Anterior</string>
+    <string name="today">Hoje</string>
+    <string name="next">Próximo</string>
+    <string name="month">Mês</string>
+    <string name="day">Dia</string>
+    <string name="city">Cidade</string>
+    <string name="region">Região</string>
+    <string name="screensaver">Proteção de tela</string>
+    <string name="screensaver_missing">Configurações da proteção de tela indisponíveis nesta TV.</string>
+    <string name="tithi">Tithi</string>
+    <string name="nakshatra">Nakshatra</string>
+    <string name="yoga">Yoga</string>
+    <string name="karana">Karana</string>
+    <string name="till">até %1$s</string>
+    <string name="rahu_kala">Rahu Kala</string>
+    <string name="yamaganda">Yamaganda</string>
+    <string name="gulika">Gulika</string>
+    <string name="abhijit">Abhijit</string>
+    <string name="no_sun">Hoje não há nascer nem pôr do sol nesta latitude.</string>
+    <string name="sun_times">Nascer do sol %1$s · Pôr do sol %2$s</string>
+    <string name="region_north">Norte da Índia</string>
+    <string name="region_gujarati">Guzerate</string>
+    <string name="region_marathi">Marata</string>
+    <string name="region_tamil">Tâmil</string>
+    <string name="region_bengali">Bengali</string>
+</resources>

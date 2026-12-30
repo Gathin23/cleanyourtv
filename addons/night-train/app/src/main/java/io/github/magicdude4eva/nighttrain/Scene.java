@@ -123,7 +123,8 @@ abstract class Scene {
         return (x >>> 40) / (float) (1 << 24);
     }
 
-    static String local(String english, String german) {
-        return "de".equals(Locale.getDefault().getLanguage()) ? german : english;
+    static String local(String english, String german, String portuguese) {
+        String language = Locale.getDefault().getLanguage();
+        return "de".equals(language) ? german : "pt".equals(language) ? portuguese : english;
     }
 }

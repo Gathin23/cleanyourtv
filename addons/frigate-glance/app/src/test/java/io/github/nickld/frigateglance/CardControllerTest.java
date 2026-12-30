@@ -36,7 +36,7 @@ public class CardControllerTest {
         view = new FakeView();
         now = 1_000_000L;
         GlanceConfig config = GlanceConfig.parse("{\"mqtt\":\"mqtt://h:1883\",\"frigateUrl\":\"https://h:8971\"}");
-        c = new CardController(view, new ReviewFilter(config), Map.of("porch", "Front door"), 8, true, () -> now);
+        c = new CardController(view, new ReviewFilter(config), Map.of("porch", "Front door"), 8, true, () -> now, TestWords.EN);
     }
 
     private static Review rev(String type, String id, String camera, String severity) {
@@ -358,7 +358,7 @@ public class CardControllerTest {
     @Test
     public void parkedObjectKeepsCardWhenSwitchedOff() {
         GlanceConfig config = GlanceConfig.parse("{\"mqtt\":\"mqtt://h:1883\",\"frigateUrl\":\"https://h:8971\"}");
-        c = new CardController(view, new ReviewFilter(config), Map.of(), 8, false, () -> now);
+        c = new CardController(view, new ReviewFilter(config), Map.of(), 8, false, () -> now, TestWords.EN);
         c.onReview(revWithDetection("r1", "ev1"));
         c.onDetection(event("update", "ev1", true));
         assertEquals(0, view.lastModel.countdownMs);

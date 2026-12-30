@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fones de ouvido</string>
+    <string name="plays_through">O som está saindo por: %1$s</string>
+    <string name="output_speakers">alto-falantes da TV</string>
+    <string name="output_fixed">saída de áudio da TV (HDMI ARC ou óptica)</string>
+    <string name="allow_title">Permitir acesso ao Bluetooth</string>
+    <string name="allow_detail">Permite listar seus fones e detectar desconexões. Pressione OK para solicitar a permissão.</string>
+    <string name="not_allowed">Não permitido</string>
+    <string name="pair_title">Parear ou conectar fones</string>
+    <string name="pair_detail">Abre as configurações de Bluetooth da TV. Antes, coloque os fones em modo de pareamento.</string>
+    <string name="guard_title">Silenciar ao desconectar os fones</string>
+    <string name="guard_detail">Ao desconectar os fones, a reprodução é pausada e a TV fica sem som. O áudio é restaurado quando os fones são reconectados.</string>
+    <string name="guard_detail_fixed">Pausa a reprodução quando os fones se desconectam. O volume desta TV é fixo (ARC ou amplificador), então não é possível também silenciar os alto-falantes.</string>
+    <string name="on">Ativado</string>
+    <string name="off">Desativado</string>
+    <string name="unmute_title">Reativar o som dos alto-falantes</string>
+    <string name="unmute_detail">Silenciados quando os fones se desconectaram.</string>
+    <string name="muted">Sem som</string>
+    <string name="heading_paired">Fones e caixas de som pareados</string>
+    <string name="no_bluetooth">Esta TV não tem Bluetooth</string>
+    <string name="bluetooth_off">O Bluetooth está desativado</string>
+    <string name="bluetooth_off_detail">Ative-o nas configurações da TV.</string>
+    <string name="none_yet">Nenhum ainda</string>
+    <string name="none_yet_detail">Use a linha acima para parear.</string>
+    <string name="connected">Conectado</string>
+    <string name="connected_battery">Conectado, bateria %1$s</string>
+    <string name="not_connected_detail">Não conectado. Pressione OK para abrir o Bluetooth e conectar.</string>
+    <string name="unnamed">Dispositivo sem nome</string>
+    <string name="heading_several">Vários fones ao mesmo tempo</string>
+    <string name="sharing_one_pair">Esta TV envia som para um par de fones Bluetooth por vez. Para dois pares, use um transmissor Bluetooth de conexão dupla na saída de fone ou óptica da TV.</string>
+    <string name="sharing_auracast">Esta TV pode transmitir para vários fones LE Audio (Auracast) ao mesmo tempo: inicie o compartilhamento nas configurações de Bluetooth da TV.</string>
+    <string name="sharing_no_broadcast">Esta TV envia som para um par de fones Bluetooth por vez; ela não tem transmissão LE Audio. Para dois pares, use um transmissor Bluetooth de conexão dupla na saída de fone ou óptica da TV.</string>
+</resources>

@@ -218,7 +218,7 @@ public class ScoreboardActivity extends Activity {
 
         TextView totalLabel = findViewById(R.id.total_launches_label);
         if (totalLabel != null) {
-            totalLabel.setText("Streaming: " + totalLaunches + " total plays tracked");
+            totalLabel.setText(getResources().getQuantityString(R.plurals.total_plays, totalLaunches, totalLaunches));
         }
 
         int rank = 1;
@@ -276,7 +276,7 @@ public class ScoreboardActivity extends Activity {
 
             // Launch Count Score Pill
             TextView countView = new TextView(this);
-            countView.setText(app.launchCount + " plays");
+            countView.setText(getResources().getQuantityString(R.plurals.plays, app.launchCount, app.launchCount));
             countView.setTextColor(Color.parseColor("#38BDF8"));
             countView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             countView.setTypeface(null, android.graphics.Typeface.BOLD);

@@ -1,4 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bluetooth Connect</string>
+    <string name="need_permission">Needs the Nearby devices permission: run install.sh once, or allow it in the app\'s settings.</string>
+    <string name="bluetooth_off">Bluetooth is off. Turn it on in the TV\'s settings.</string>
+    <string name="working">Working…</string>
+    <string name="connected">Connected</string>
+    <string name="not_connected">Not connected</string>
+    <string name="disconnect">Disconnect</string>
+    <string name="connect">Connect</string>
+    <string name="no_speakers">No paired speakers. Pair one in the TV\'s Bluetooth settings first.</string>
+    <string name="hint">OK connects or disconnects a speaker.</string>
+    <string name="refused">Android refused. Use the TV\'s Bluetooth settings: %1$s</string>
 </resources>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="monitor_title">MONITOR DE MEMÓRIA</string>
+    <string name="processor">PROCESSADOR / FIRMWARE</string>
+    <string name="processor_cores">%1$d núcleos · %2$s</string>
+    <string name="app_abi">App de %1$d bits · %2$s</string>
+    <string name="cpu_restricted">O Android restringe a leitura do uso da CPU.</string>
+    <string name="ram_summary">RAM usada: %1$d / %2$d MiB</string>
+    <string name="ram_note">A RAM disponível inclui caches recuperáveis.</string>
+    <string name="top_title">MAIOR USO DE RAM · PROCESSOS ANDROID · ÚLTIMA AMOSTRA PSS</string>
+    <string name="pss">PSS MiB</string>
+    <string name="sample_age">TEMPO</string>
+    <string name="process">PROCESSO</string>
+    <string name="monitor_note">Somente leitura · PSS não é RSS · Atualização: 10 s</string>
+    <string name="monitor_status">%1$d processos · Lido às %2$s · Atualização: 10 s\nPSS = RAM proporcional; TEMPO = há quanto tempo a amostra foi coletada (não é ao vivo).</string>
+    <string name="permission_needed">A lista de maior uso de RAM exige acesso de diagnóstico. Consulte as configurações do módulo Estatísticas de capacidade.</string>
+    <string name="no_samples">O Android ainda não informou amostras PSS.</string>
+</resources>

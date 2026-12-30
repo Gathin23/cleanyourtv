@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Proteção de tela de fotos</string>
+    <string name="dream_name">Fotos</string>
+    <string name="date_format">EEEE  d \'de\' MMMM</string>
+    <string name="empty_title">Nenhuma foto ainda</string>
+    <string name="empty_body">Coloque fotos nesta pasta da TV com sync.sh ou sync.ps1:</string>
+    <string name="settings_title">Proteção de tela de fotos</string>
+    <string name="option_clock">Mostrar a hora e a data</string>
+    <string name="option_clock_fades">Mostrar a hora brevemente a cada foto</string>
+    <string name="option_dates">Mostrar quando a foto foi tirada (mês e ano)</string>
+    <string name="option_animation">Animação Ken Burns (zoom e deslocamento)</string>
+    <string name="option_shuffle">Aleatório: uma nova ordem a cada rodada</string>
+    <string name="option_prints">Três fotos impressas em vez de tela cheia (sem vídeos)</string>
+    <string name="option_sky">Céu que acompanha a hora do dia atrás das fotos impressas</string>
+    <string name="option_weather">Mostrar o clima (exige uma cidade ou a localização da TV)</string>
+    <string name="weather_info">Usa a cidade digitada abaixo ou, se não houver, a localização aproximada da TV, e o Open-Meteo. Desativado: nada passa pela rede.</string>
+    <string name="weather_place_hint">Cidade, com o país se o nome for comum</string>
+    <string name="weather_place_title">Cidade para o clima (vazio: a localização da própria TV)</string>
+    <string name="weather_place_button">Cidade para o clima: %1$s</string>
+    <string name="weather_place_none">não definida</string>
+    <string name="weather_place_looking">Procurando a cidade…</string>
+    <string name="weather_place_not_found">Nenhuma cidade chamada %1$s foi encontrada. Tente o nome com o país.</string>
+    <string name="weather_place_offline">Não foi possível acessar o Open-Meteo para procurar a cidade. Verifique a conexão e pressione Concluído novamente.</string>
+    <string name="weather_for_place">Clima de %1$s, atualizado a cada 30 minutos.</string>
+    <string name="weather_no_permission">Permita o acesso à localização para ver o clima.</string>
+    <string name="weather_location_off">Os serviços de localização estão desativados nesta TV: ative-os para ver o clima.</string>
+    <string name="weather_ok">A localização está ativada. O clima é atualizado a cada 30 minutos.</string>
+    <string name="open_location_settings">Abrir configurações de localização</string>
+    <string name="option_sharp">Fotos nítidas: desenhar na resolução do próprio painel</string>
+    <string name="sharp_info">Para TVs 4K que exibem os apps em 1080p. Usa mais memória: cerca de 33 MB por foto em 4K.</string>
+    <string name="preview">Pré-visualização</string>
+    <string name="seconds_per_picture">Tempo por foto: %d segundos</string>
+    <string name="idle_minutes">Iniciar a proteção de tela após: %d min</string>
+    <string name="option_web">Fotos do dia do Bing (somente em tela cheia)</string>
+    <string name="web_info">100 fotos do dia do Bing guardadas na TV (cerca de 340 MB em uma TV 4K), as mais novas e outras a partir de dezembro de 2023, com 10 trocadas por outras a cada dia. Somente imagens com pelo menos o tamanho do painel da TV, cada uma com seu crédito. Usa bing.com e, uma vez por semana, uma lista de fotos antigas de bing.npanuhin.me, enquanto a proteção de tela está em execução. Desativado: nada é baixado.</string>
+    <string name="web_fetching_title">Buscando fotos na web</string>
+    <string name="web_fetching_body">As primeiras fotos aparecem assim que são baixadas. É necessária uma conexão com a internet.</string>
+</resources>

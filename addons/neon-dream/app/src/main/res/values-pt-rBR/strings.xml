@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Neon Dream</string>
+    <string name="scene">Cena: %1$s</string>
+    <string name="scene_city">Cidade na chuva</string>
+    <string name="scene_grid">Grade neon</string>
+    <string name="palette">Cores: %1$s</string>
+    <string name="magenta">Magenta</string>
+    <string name="amber">Âmbar</string>
+    <string name="green">Verde</string>
+    <string name="clock">Relógio: %1$s</string>
+    <string name="on">Ativado</string>
+    <string name="off">Desativado</string>
+    <string name="preview">Pré-visualização · Voltar Sair</string>
+    <string name="choose">Escolher proteção de tela…</string>
+    <string name="hint">Escolha Neon Dream no menu de proteção de tela. As mudanças valem a partir da próxima vez que ela iniciar.</string>
+</resources>

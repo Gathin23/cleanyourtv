@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Casa inteligente</string>
+    <string name="value_unavailable">Indisponível</string>
+    <string name="value_run">Executar</string>
+    <string name="value_on">Ligado</string>
+    <string name="value_on_brightness">Ligado · %1$d %%</string>
+    <string name="value_off">Desligado</string>
+    <string name="value_open">Aberto</string>
+    <string name="value_closed">Fechado</string>
+    <string name="value_locked">Trancado</string>
+    <string name="value_unlocked">Destrancado</string>
+    <string name="section_scenes">Cenas</string>
+    <string name="section_lights">Luzes e interruptores</string>
+    <string name="section_climate">Climatização</string>
+    <string name="section_sensors">Sensores</string>
+    <string name="section_openings">Portas e janelas</string>
+    <string name="section_locks">Fechaduras</string>
+    <string name="section_connection">Conexão</string>
+    <string name="problem_token">O Home Assistant recusou o token de acesso.</string>
+    <string name="problem_not_api">O endereço responde, mas não é a API do Home Assistant.</string>
+    <string name="problem_unreachable">Não foi possível acessar o Home Assistant nesse endereço.</string>
+    <string name="problem_code">O Home Assistant respondeu com o erro %1$d.</string>
+    <string name="problem_unreadable">Não foi possível ler a resposta do Home Assistant.</string>
+    <string name="setup_hint">Informe o endereço do Home Assistant e um token de acesso de longa duração (no seu perfil no Home Assistant, em Segurança).</string>
+    <string name="reading">Lendo o Home Assistant…</string>
+    <string name="connected_to">Conectado a %1$s.</string>
+    <string name="lock_desc">Só para ver: a TV não abre fechaduras.</string>
+    <string name="address_name">Endereço do Home Assistant</string>
+    <string name="address_example">Por exemplo, http://192.168.1.10:8123</string>
+    <string name="token_name">Token de acesso</string>
+    <string name="token_desc">Salvo somente nesta TV.</string>
+    <string name="not_set">Não definido</string>
+    <string name="token_set">Definido</string>
+    <string name="bad_address">Isso não parece um endereço: %1$s</string>
+    <string name="save">Salvar</string>
+    <string name="cancel">Cancelar</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Ativar ou desativar Bluetooth</string>
+    <string name="state_on">Bluetooth ativado</string>
+    <string name="state_off">Bluetooth desativado</string>
+    <string name="state_turning_on">Ativando o Bluetooth</string>
+    <string name="state_turning_off">Desativando o Bluetooth</string>
+    <string name="state_none">Esta TV não tem Bluetooth</string>
+    <string name="turn_on">Ativar</string>
+    <string name="turn_off">Desativar</string>
+    <string name="pair">Parear acessório</string>
+    <string name="settings">Configurações de Bluetooth</string>
+    <string name="need_permission">Permita o acesso ao Bluetooth para ativá-lo e desativá-lo por aqui.</string>
+    <string name="settings_only">Nesta versão do Android, só as Configurações podem desativar o Bluetooth.</string>
+    <string name="not_switched">Não foi possível alterar o estado do Bluetooth.</string>
+</resources>

@@ -33,6 +33,7 @@ public final class InfoActivity extends Screen {
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
+        Labels.load(this);
         layout();
         text(getString(R.string.info), 30);
         loading = text(getString(R.string.loading), 20);
@@ -63,17 +64,16 @@ public final class InfoActivity extends Screen {
     private String device() {
         StringBuilder b = new StringBuilder();
         b.append(Build.MANUFACTURER).append(' ').append(Build.MODEL)
-                .append("\nDevice ").append(Build.DEVICE).append(", board ").append(Build.BOARD)
-                .append(", hardware ").append(Build.HARDWARE);
+                .append('\n').append(getString(R.string.device_line, Build.DEVICE, Build.BOARD, Build.HARDWARE));
         if (Build.VERSION.SDK_INT >= 31) b.append("\nSoC ").append(Build.SOC_MANUFACTURER).append(' ').append(Build.SOC_MODEL);
         b.append("\nAndroid ").append(Build.VERSION.RELEASE).append(" (API ").append(Build.VERSION.SDK_INT).append(')')
-                .append("\nFirmware ").append(Build.DISPLAY)
-                .append("\nSecurity patch ").append(Build.VERSION.SECURITY_PATCH);
+                .append('\n').append(getString(R.string.firmware_line, Build.DISPLAY))
+                .append('\n').append(getString(R.string.patch_line, Build.VERSION.SECURITY_PATCH));
         ActivityManager am = getSystemService(ActivityManager.class);
         ActivityManager.MemoryInfo memory = new ActivityManager.MemoryInfo();
         am.getMemoryInfo(memory);
         b.append("\nRAM ").append(memory.totalMem / (1024 * 1024)).append(" MB");
-        if (am.isLowRamDevice()) b.append(", low-RAM device");
+        if (am.isLowRamDevice()) b.append(", ").append(getString(R.string.low_ram));
         return b.toString();
     }
 
@@ -81,8 +81,8 @@ public final class InfoActivity extends Screen {
     private String screen() {
         Display display = getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
         Display.Mode now = display.getMode();
-        StringBuilder b = new StringBuilder("Now ").append(now.getPhysicalWidth()).append(" × ").append(now.getPhysicalHeight())
-                .append(" at ").append(Labels.refresh(now.getRefreshRate())).append(" Hz");
+        StringBuilder b = new StringBuilder(getString(R.string.screen_now, now.getPhysicalWidth(), now.getPhysicalHeight(),
+                Labels.refresh(now.getRefreshRate())));
         Display.Mode[] modes = display.getSupportedModes();
         int[] widths = new int[modes.length], heights = new int[modes.length];
         float[] rates = new float[modes.length];
@@ -93,7 +93,8 @@ public final class InfoActivity extends Screen {
         Display.HdrCapabilities hdr = display.getHdrCapabilities();
         List<String> types = new ArrayList<>();
         if (hdr != null) for (int type : hdr.getSupportedHdrTypes()) types.add(Labels.hdr(type));
-        b.append("\nHDR: ").append(types.isEmpty() ? "none reported" : String.join(", ", types));
+        b.append('\n').append(getString(R.string.hdr_line,
+                types.isEmpty() ? getString(R.string.none_reported) : String.join(", ", types)));
         return b.toString();
     }
 
@@ -130,7 +131,7 @@ public final class InfoActivity extends Screen {
             // Product names are left out: a Bluetooth output carries whatever its owner named it.
             if (b.length() > 0) b.append('\n');
             b.append(Labels.output(out.getType())).append(": ")
-                    .append(formats.isEmpty() ? "formats not reported" : String.join(", ", formats));
+                    .append(formats.isEmpty() ? getString(R.string.formats_not_reported) : String.join(", ", formats));
         }
         Set<String> found = new LinkedHashSet<>();
         Set<String> wanted = new LinkedHashSet<>();
@@ -142,7 +143,8 @@ public final class InfoActivity extends Screen {
         List<String> names = new ArrayList<>();
         for (String[] a : AUDIO) if (found.contains(a[0])) names.add(a[1]);
         if (b.length() > 0) b.append('\n');
-        b.append("Decoders on the TV: ").append(names.isEmpty() ? "no Dolby or DTS decoder" : String.join(", ", names));
+        b.append(getString(R.string.decoders_line,
+                names.isEmpty() ? getString(R.string.no_dolby_dts) : String.join(", ", names)));
         return b.toString();
     }
 
@@ -153,12 +155,12 @@ public final class InfoActivity extends Screen {
             if (d == null || d.isVirtual()) continue;
             List<String> kinds = new ArrayList<>();
             if (d.supportsSource(InputDevice.SOURCE_DPAD)) kinds.add("D-pad");
-            if (d.supportsSource(InputDevice.SOURCE_TOUCHSCREEN)) kinds.add("touch");
-            else if (d.supportsSource(InputDevice.SOURCE_KEYBOARD)) kinds.add("keys");
-            if (d.supportsSource(InputDevice.SOURCE_MOUSE)) kinds.add("pointer");
-            if (d.supportsSource(InputDevice.SOURCE_JOYSTICK)) kinds.add("gamepad");
+            if (d.supportsSource(InputDevice.SOURCE_TOUCHSCREEN)) kinds.add(getString(R.string.kind_touch));
+            else if (d.supportsSource(InputDevice.SOURCE_KEYBOARD)) kinds.add(getString(R.string.kind_keys));
+            if (d.supportsSource(InputDevice.SOURCE_MOUSE)) kinds.add(getString(R.string.kind_pointer));
+            if (d.supportsSource(InputDevice.SOURCE_JOYSTICK)) kinds.add(getString(R.string.kind_gamepad));
             lines.add(d.getName() + (kinds.isEmpty() ? "" : " (" + String.join(", ", kinds) + ")"));
         }
-        return lines.isEmpty() ? "none" : String.join("\n", lines);
+        return lines.isEmpty() ? getString(R.string.no_devices) : String.join("\n", lines);
     }
 }

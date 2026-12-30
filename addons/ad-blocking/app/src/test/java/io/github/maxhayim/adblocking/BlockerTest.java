@@ -83,8 +83,8 @@ public class BlockerTest {
         assertEquals("12,345", Blocker.count(12345));
         assertEquals("34.5 %", Blocker.pct(34.5));
         assertEquals(0, Blocker.percent(5, 0), 0);
-        assertTrue(Blocker.problem(401, Blocker.Kind.PIHOLE).contains("password"));
-        assertTrue(Blocker.problem(0, Blocker.Kind.ADGUARD).contains("Can't reach"));
+        assertEquals(R.string.refused_pihole, Blocker.problem(401, Blocker.Kind.PIHOLE));
+        assertEquals(R.string.unreachable, Blocker.problem(0, Blocker.Kind.ADGUARD));
     }
 
     @Test

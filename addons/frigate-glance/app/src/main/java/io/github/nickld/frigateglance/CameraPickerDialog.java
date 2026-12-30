@@ -25,7 +25,7 @@ final class CameraPickerDialog extends Dialog {
         int pad = Math.round(24 * dp);
         box.setPadding(pad, pad, pad, pad);
         TextView title = new TextView(context);
-        title.setText("Show a test card for");
+        title.setText(R.string.camera_picker_title);
         title.setTextSize(20);
         title.setTextColor(0xFFFFFFFF);
         title.setPadding(Math.round(16 * dp), 0, 0, Math.round(8 * dp));

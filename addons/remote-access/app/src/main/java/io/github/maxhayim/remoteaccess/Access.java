@@ -18,14 +18,14 @@ final class Access {
         return wireless || tcpPort > 0 ? Adb.NETWORK : Adb.USB_ONLY;
     }
 
-    static String adbValue(Adb a, boolean wireless, int tcpPort) {
+    static String adbValue(Words w, Adb a, boolean wireless, int tcpPort) {
         switch (a) {
             case NETWORK:
-                return tcpPort > 0 ? "On, port " + tcpPort : wireless ? "Wireless debugging" : "On";
+                return tcpPort > 0 ? w.get(R.string.adb_on_port, tcpPort) : w.get(wireless ? R.string.adb_wireless : R.string.adb_on);
             case USB_ONLY:
-                return "USB only";
+                return w.get(R.string.adb_usb);
             default:
-                return "Off";
+                return w.get(R.string.adb_off);
         }
     }
 
@@ -58,8 +58,8 @@ final class Access {
         }
     }
 
-    static String tailscale(boolean installed, String address) {
-        if (!installed) return "Not installed";
-        return address != null ? "Connected, " + address : "Installed, not connected";
+    static String tailscale(Words w, boolean installed, String address) {
+        if (!installed) return w.get(R.string.ts_not_installed);
+        return address != null ? w.get(R.string.ts_connected, address) : w.get(R.string.ts_not_connected);
     }
 }

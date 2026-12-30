@@ -29,8 +29,11 @@ public class SettingsActivity extends Activity {
     private static final long REFRESH_MS = 2000;
     private static final int SNOOZED = 0xFFFFB454, CARDS_ON = 0xFF3DDC84, WARNING = 0xFFFFB454;
     private static final String[] SECTIONS = {"Overview", "Cameras", "Alerts", "Card", "Remote"};
-    private static final Map<String, String> CORNER_NAMES = Map.of(
-            "top-right", "Top right", "top-left", "Top left", "bottom-left", "Bottom left", "bottom-right", "Bottom right");
+    private static final int[] SECTION_NAMES = {R.string.section_overview, R.string.section_cameras,
+            R.string.section_alerts, R.string.section_card, R.string.section_remote};
+    private static final Map<String, Integer> CORNER_NAMES = Map.of(
+            "top-right", R.string.corner_top_right, "top-left", R.string.corner_top_left,
+            "bottom-left", R.string.corner_bottom_left, "bottom-right", R.string.corner_bottom_right);
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout menu, rows;
@@ -87,7 +90,7 @@ public class SettingsActivity extends Activity {
 
         for (int i = 0; i < SECTIONS.length; i++) {
             int index = i;
-            SettingRow item = new SettingRow(this, SECTIONS[i], "", () -> focusFirstRow());
+            SettingRow item = new SettingRow(this, getString(SECTION_NAMES[i]), "", () -> focusFirstRow());
             item.setId(View.generateViewId());
             item.setOnFocusChangeListener((v, has) -> {
                 if (has && section != index) {
@@ -125,32 +128,31 @@ public class SettingsActivity extends Activity {
         snoozeRow = mqttRow = frigateRow = messagesRow = lastCardRow = tvRow = null;
         GlanceConfig c = store.load();
         if (c == null) {
-            rows.addView(new SettingRow(this, "No config yet", "push one with install.sh", null));
+            rows.addView(new SettingRow(this, getString(R.string.no_config), getString(R.string.no_config_hint), null));
             return;
         }
         JSONObject frigate = GlanceService.frigateConfig();
         waitingForFrigate = frigate == null;
         switch (SECTIONS[section]) {
             case "Overview":
-                snoozeRow = row("Snooze", "No cards from any camera for the snooze length (Remote section). OK again resumes.", "", () -> {
+                snoozeRow = row(getString(R.string.action_snooze), getString(R.string.snooze_desc), "", () -> {
                     if (GlanceService.snoozedUntilWallClock() > 0) GlanceService.resume();
                     else GlanceService.snoozeCard();
                     main.postDelayed(this::updateLive, 200);
                 });
                 divider();
-                mqttRow = info("MQTT broker", "");
+                mqttRow = info(getString(R.string.mqtt_broker), "");
                 frigateRow = row("Frigate", "", "", () -> {
                     GlanceService.checkFrigate(!GlanceService.overview().offeredPin.isEmpty());
                     main.postDelayed(this::updateLive, 1500);
                 });
-                messagesRow = info("Last message from Frigate", "");
-                lastCardRow = info("Last card", "");
-                tvRow = info("On this TV", "");
+                messagesRow = info(getString(R.string.last_message), "");
+                lastCardRow = info(getString(R.string.last_card), "");
+                tvRow = info(getString(R.string.on_this_tv), "");
                 break;
             case "Cameras":
                 List<String> cameras = SettingsModel.cameraNames(frigate);
-                row("New cameras", "Cameras added to Frigate later open cards too, without switching them on here."
-                        + " Cameras switched off below stay off.", onOff(c.newCameras || c.cameras.isEmpty()),
+                row(getString(R.string.new_cameras), getString(R.string.new_cameras_desc), onOff(c.newCameras || c.cameras.isEmpty()),
                         () -> save(cfg -> {
                             boolean on = cfg.newCameras || cfg.cameras.isEmpty();
                             if (on && cfg.cameras.isEmpty()) {
@@ -166,10 +168,10 @@ public class SettingsActivity extends Activity {
                             store.saveSetting("newCameras", !on);
                         }));
                 divider();
-                if (cameras.isEmpty()) rows.addView(new SettingRow(this, "Cameras", "waiting for Frigate", null));
+                if (cameras.isEmpty()) rows.addView(new SettingRow(this, getString(R.string.section_cameras), getString(R.string.waiting_for_frigate), null));
                 for (String cam : cameras) {
                     String name = c.cameras.containsKey(cam) ? c.cameras.get(cam) : CardController.pretty(cam);
-                    row(name, "Alerts from this camera open a card.",
+                    row(name, getString(R.string.camera_desc),
                             onOff(SettingsModel.cameraOn(c, cam)), () -> save(cfg -> {
                         try {
                             JSONObject changes = SettingsModel.toggleCamera(cfg, cameras, cam);
@@ -184,50 +186,50 @@ public class SettingsActivity extends Activity {
                 }
                 break;
             case "Alerts":
-                row("Show", "Alerts are what Frigate's review settings mark as important (zones, objects). Detections"
-                        + " are everything else it tracks, such as cars passing on the street.",
-                        "alerts".equals(c.severity) ? "Alerts only" : "Alerts and detections", () -> save(cfg ->
+                row(getString(R.string.show_setting), getString(R.string.show_desc),
+                        getString("alerts".equals(c.severity) ? R.string.alerts_only : R.string.alerts_and_detections), () -> save(cfg ->
                         store.saveSetting("severity", SettingsModel.next(SettingsModel.SEVERITIES, cfg.severity))));
                 divider();
                 List<String> labels = SettingsModel.labelNames(frigate);
-                if (labels.isEmpty()) rows.addView(new SettingRow(this, "Objects", "waiting for Frigate", null));
+                if (labels.isEmpty()) rows.addView(new SettingRow(this, getString(R.string.objects), getString(R.string.waiting_for_frigate), null));
                 for (String label : labels) {
-                    row(CardController.pretty(label), "Alerts with this object open a card.",
+                    row(CardController.pretty(label), getString(R.string.object_desc),
                             onOff(SettingsModel.labelOn(c, label)),
                             () -> save(cfg -> store.saveSetting("labels", SettingsModel.toggleLabel(cfg, labels, label))));
                 }
                 break;
             case "Card":
-                row("Show a test card", "Pick a camera and its card shows now, to check where it sits and that the remote buttons work.",
+                row(getString(R.string.test_card_row), getString(R.string.test_card_desc),
                         "", () -> pickTestCamera(c));
                 divider();
-                row("Card size", "How big the card is, picture and text together.", c.cardScale + "%", () -> save(cfg ->
+                row(getString(R.string.card_size), getString(R.string.card_size_desc), getString(R.string.percent, c.cardScale), () -> save(cfg ->
                         store.saveSetting("cardScale", SettingsModel.next(SettingsModel.CARD_SCALES, cfg.cardScale))));
-                row("Corner", "Which corner of the screen the card slides into.", CORNER_NAMES.get(c.corner),
+                row(getString(R.string.corner), getString(R.string.corner_desc), getString(CORNER_NAMES.get(c.corner)),
                         () -> save(cfg -> store.saveSetting("corner", SettingsModel.next(SettingsModel.CORNERS, cfg.corner))));
-                row("Card stays", "How long the card stays once the objects have left, while the bar on top runs down.",
-                        c.dismissSeconds + " s", () -> save(cfg -> store.saveSetting(
+                row(getString(R.string.card_stays), getString(R.string.card_stays_desc),
+                        getString(R.string.seconds, c.dismissSeconds), () -> save(cfg -> store.saveSetting(
                         "dismissSeconds", SettingsModel.next(SettingsModel.DISMISS_SECONDS, cfg.dismissSeconds))));
-                row("Parked objects", "A car or person that stops moving counts as gone, so the card starts counting down.",
+                row(getString(R.string.parked_objects), getString(R.string.parked_desc),
                         onOff(c.dismissOnStationary), () -> save(cfg -> store.saveSetting("dismissOnStationary", !cfg.dismissOnStationary)));
-                row("Live video", "Moving picture from the camera. Off, or while another app plays sound, a snapshot every second instead.",
+                row(getString(R.string.live_video), getString(R.string.live_video_desc),
                         onOff(c.liveVideo), () -> save(cfg -> store.saveSetting("liveVideo", !cfg.liveVideo)));
-                row("Boxes", "Outlines around the objects Frigate detected, gone when the object leaves.", onOff(c.boxes), () -> save(cfg -> store.saveSetting("boxes", !cfg.boxes)));
+                row(getString(R.string.boxes), getString(R.string.boxes_desc), onOff(c.boxes), () -> save(cfg -> store.saveSetting("boxes", !cfg.boxes)));
                 break;
             default:
-                row("Dismiss key", "The remote button that closes a card. It only does this while a card is up. OK, then press it.",
-                        CardText.key(c.dismissKey), () -> pickKey("Dismiss", "dismissKey", others(c, "Dismiss")));
-                row("Hold to dismiss", "Dismiss only when the button is held for a moment, so a quick press while"
-                        + " moving around an app does nothing.", onOff(c.dismissHold),
+                row(getString(R.string.dismiss_key), getString(R.string.dismiss_key_desc),
+                        CardText.key(this::getString, c.dismissKey),
+                        () -> pickKey(R.string.action_dismiss, "dismissKey", others(c, R.string.action_dismiss)));
+                row(getString(R.string.hold_dismiss), getString(R.string.hold_dismiss_desc), onOff(c.dismissHold),
                         () -> save(cfg -> store.saveSetting("dismissHold", !cfg.dismissHold)));
-                row("Snooze key", "The remote button that closes a card and keeps cards away for the snooze length."
-                        + " OK, then press it.", CardText.key(c.snoozeKey), () -> pickKey("Snooze", "snoozeKey", others(c, "Snooze")));
-                row("Hold to snooze", "Snooze only when the button is held for a moment.", onOff(c.snoozeHold),
+                row(getString(R.string.snooze_key), getString(R.string.snooze_key_desc), CardText.key(this::getString, c.snoozeKey),
+                        () -> pickKey(R.string.action_snooze, "snoozeKey", others(c, R.string.action_snooze)));
+                row(getString(R.string.hold_snooze), getString(R.string.hold_snooze_desc), onOff(c.snoozeHold),
                         () -> save(cfg -> store.saveSetting("snoozeHold", !cfg.snoozeHold)));
-                row("Snooze length", "How long a snooze lasts, from the remote or from Overview.", CardText.duration(c.snoozeMinutes), () -> save(cfg -> store.saveSetting(
+                row(getString(R.string.snooze_length), getString(R.string.snooze_length_desc),
+                        CardText.duration(this::getString, c.snoozeMinutes), () -> save(cfg -> store.saveSetting(
                         "snoozeMinutes", SettingsModel.next(SettingsModel.SNOOZE_MINUTES, cfg.snoozeMinutes))));
                 divider();
-                row("Full screen", "A third card key that opens the camera full screen. Back returns to what was playing.",
+                row(getString(R.string.action_fullscreen), getString(R.string.fullscreen_desc),
                         onOff(c.fullscreen), () -> save(cfg -> {
                             if (!cfg.fullscreen) {
                                 // Its key must differ from the other two: take the first free one if it clashes.
@@ -242,9 +244,10 @@ public class SettingsActivity extends Activity {
                             store.saveSetting("fullscreen", !cfg.fullscreen);
                         }));
                 if (c.fullscreen) {
-                    row("Full screen key", "The remote button that opens the card's camera full screen. OK, then press it.",
-                            CardText.key(c.fullscreenKey), () -> pickKey("Full screen", "fullscreenKey", others(c, "Full screen")));
-                    row("Hold for full screen", "Open full screen only when the button is held for a moment.",
+                    row(getString(R.string.fullscreen_key), getString(R.string.fullscreen_key_desc),
+                            CardText.key(this::getString, c.fullscreenKey),
+                            () -> pickKey(R.string.action_fullscreen, "fullscreenKey", others(c, R.string.action_fullscreen)));
+                    row(getString(R.string.hold_fullscreen), getString(R.string.hold_fullscreen_desc),
                             onOff(c.fullscreenHold), () -> save(cfg -> store.saveSetting("fullscreenHold", !cfg.fullscreenHold)));
                 }
                 break;
@@ -290,16 +293,16 @@ public class SettingsActivity extends Activity {
     }
 
     /** Opens the "press the button" window; the button pressed is saved like any other setting. */
-    private void pickKey(String what, String key, Map<String, String> others) {
-        new KeyPickerDialog(this, what, others, name -> save(cfg -> store.saveSetting(key, name))).show();
+    private void pickKey(int what, String key, Map<String, String> others) {
+        new KeyPickerDialog(this, getString(what), others, name -> save(cfg -> store.saveSetting(key, name))).show();
     }
 
     /** The card keys other than this one, by name, for the picker's "already the ... key" check. */
-    private static Map<String, String> others(GlanceConfig c, String self) {
+    private Map<String, String> others(GlanceConfig c, int self) {
         Map<String, String> m = new java.util.LinkedHashMap<>();
-        if (!self.equals("Dismiss")) m.put("Dismiss", c.dismissKey);
-        if (!self.equals("Snooze")) m.put("Snooze", c.snoozeKey);
-        if (c.fullscreen && !self.equals("Full screen")) m.put("Full screen", c.fullscreenKey);
+        if (self != R.string.action_dismiss) m.put(getString(R.string.action_dismiss), c.dismissKey);
+        if (self != R.string.action_snooze) m.put(getString(R.string.action_snooze), c.snoozeKey);
+        if (c.fullscreen && self != R.string.action_fullscreen) m.put(getString(R.string.action_fullscreen), c.fullscreenKey);
         return m;
     }
 
@@ -349,41 +352,43 @@ public class SettingsActivity extends Activity {
     }
 
     private void updateLive() {
-        status.setText(GlanceService.statusLine());
+        status.setText(GlanceService.statusLine(this));
         if (mqttRow != null) {
             GlanceService.Overview o = GlanceService.overview();
             // Errors go under the address: in the value they squeeze the address into a narrow column.
             mqttRow.setDetail(dots(o.mqttHost, o.running && !o.mqttUp ? o.mqttError : ""));
-            mqttRow.setValue(!o.running ? "Not running" : o.mqttUp ? "Connected " + ago(o.mqttSince) : "Not connected");
+            mqttRow.setValue(!o.running ? getString(R.string.not_running)
+                    : o.mqttUp ? getString(R.string.connected_since, ago(o.mqttSince)) : getString(R.string.not_connected));
             if (!o.running) {
                 frigateRow.setDetail(o.frigateHost);
-                frigateRow.setValue("Not running");
+                frigateRow.setValue(getString(R.string.not_running));
             } else if (!o.offeredPin.isEmpty()) {
-                frigateRow.setDetail(dots(o.frigateHost, "Frigate shows a new certificate (" + o.offeredPin.substring(0, 12)
-                        + ", trusted was " + o.pin.substring(0, 12) + "). Frigate makes a new one when it is"
-                        + " reinstalled or updated; if that just happened, OK trusts it."));
-                frigateRow.setValue("New certificate", WARNING);
+                frigateRow.setDetail(dots(o.frigateHost, getString(R.string.new_certificate_desc,
+                        o.offeredPin.substring(0, 12), o.pin.substring(0, 12))));
+                frigateRow.setValue(getString(R.string.new_certificate), WARNING);
             } else if (o.frigateUp) {
-                frigateRow.setDetail(dots(o.frigateHost, o.cameras > 0 ? o.cameras + " cameras" : "", "OK reads the cameras again."));
-                frigateRow.setValue("Reachable");
+                frigateRow.setDetail(dots(o.frigateHost, o.cameras > 0 ? getResources().getQuantityString(R.plurals.camera_count, o.cameras, o.cameras) : "",
+                        getString(R.string.ok_reads_cameras)));
+                frigateRow.setValue(getString(R.string.reachable));
             } else {
-                frigateRow.setDetail(dots(o.frigateHost, o.frigateError, "OK tries again."));
-                frigateRow.setValue("Not reached");
+                frigateRow.setDetail(dots(o.frigateHost, o.frigateError, getString(R.string.ok_tries_again)));
+                frigateRow.setValue(getString(R.string.not_reached));
             }
-            messagesRow.setDetail("An alert or a tracked object. Quiet is normal while nothing moves.");
-            messagesRow.setValue(o.lastMessageAt == 0 ? "None yet" : ago(o.lastMessageAt));
+            messagesRow.setDetail(getString(R.string.last_message_desc));
+            messagesRow.setValue(o.lastMessageAt == 0 ? getString(R.string.none_yet) : ago(o.lastMessageAt));
             lastCardRow.setDetail(OverlayCard.lastTitle);
-            lastCardRow.setValue(OverlayCard.lastShownAt == 0 ? "None yet" : ago(OverlayCard.lastShownAt));
+            lastCardRow.setValue(OverlayCard.lastShownAt == 0 ? getString(R.string.none_yet) : ago(OverlayCard.lastShownAt));
             boolean overlay = android.provider.Settings.canDrawOverlays(this);
-            tvRow.setDetail("Version " + version() + " · display over other apps " + (overlay ? "allowed" : "NOT allowed")
-                    + " · remote buttons " + (KeyService.isRunning() ? "on" : "off (run install.sh)"));
-            tvRow.setValue(overlay && KeyService.isRunning() ? "Ready" : "Needs install.sh");
+            tvRow.setDetail(getString(R.string.tv_detail, version(),
+                    getString(overlay ? R.string.overlay_allowed : R.string.overlay_not_allowed),
+                    getString(KeyService.isRunning() ? R.string.buttons_on : R.string.buttons_off)));
+            tvRow.setValue(getString(overlay && KeyService.isRunning() ? R.string.ready : R.string.needs_install));
         }
         long until = GlanceService.snoozedUntilWallClock();
-        String snoozedText = until > 0 ? "Snoozed until " + DateFormat.getTimeFormat(this).format(new Date(until)) : null;
+        String snoozedText = until > 0 ? getString(R.string.snoozed_until, DateFormat.getTimeFormat(this).format(new Date(until))) : null;
         if (snoozedText != null) {
             // Seen from every section: the status line under the title says it too.
-            SpannableStringBuilder line = new SpannableStringBuilder(GlanceService.statusLine() + " · ");
+            SpannableStringBuilder line = new SpannableStringBuilder(GlanceService.statusLine(this) + " · ");
             int from = line.length();
             line.append(snoozedText);
             line.setSpan(new ForegroundColorSpan(SNOOZED), from, line.length(), 0);
@@ -394,10 +399,10 @@ public class SettingsActivity extends Activity {
             int minutes = c == null ? 60 : c.snoozeMinutes;
             if (snoozedText != null) {
                 snoozeRow.setValue(snoozedText, SNOOZED);
-                snoozeRow.setDetail("Cards are paused. OK resumes them.");
+                snoozeRow.setDetail(getString(R.string.cards_paused));
             } else {
-                snoozeRow.setValue("Cards on", CARDS_ON);
-                snoozeRow.setDetail("OK snoozes cards from every camera for " + CardText.duration(minutes) + ".");
+                snoozeRow.setValue(getString(R.string.cards_on), CARDS_ON);
+                snoozeRow.setDetail(getString(R.string.ok_snoozes, CardText.duration(this::getString, minutes)));
             }
         }
         // The camera and object lists appear once Frigate's config has been read.
@@ -411,9 +416,9 @@ public class SettingsActivity extends Activity {
     private String ago(long when) {
         if (when == 0) return "";
         long s = (System.currentTimeMillis() - when) / 1000;
-        if (s < 60) return Math.max(0, s) + " s ago";
-        if (s < 3600) return (s / 60) + " min ago";
-        return "at " + DateFormat.getTimeFormat(this).format(new Date(when));
+        if (s < 60) return getString(R.string.ago_seconds, Math.max(0, s));
+        if (s < 3600) return getString(R.string.ago_minutes, s / 60);
+        return getString(R.string.ago_at, DateFormat.getTimeFormat(this).format(new Date(when)));
     }
 
     private String version() {
@@ -439,7 +444,7 @@ public class SettingsActivity extends Activity {
         return s.toString();
     }
 
-    private static String onOff(boolean on) {
-        return on ? "On" : "Off";
+    private String onOff(boolean on) {
+        return getString(on ? R.string.value_on : R.string.value_off);
     }
 }

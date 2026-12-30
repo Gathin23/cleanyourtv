@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Continuar assistindo</string>
+    <string name="cw_title">Continuar assistindo</string>
+    <string name="cw_loading">Carregando…</string>
+    <string name="cw_empty">Ainda não há nada para continuar.</string>
+    <string name="cw_no_permission">Permita o acesso à programação da TV para usar o Continuar assistindo.</string>
+    <string name="cw_error">Não foi possível ler a lista.</string>
+    <string name="cw_open_failed">Não foi possível abrir este título</string>
+    <string name="cw_season_episode">T%1$d E%2$d</string>
+</resources>

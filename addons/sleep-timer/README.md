@@ -4,7 +4,7 @@ A sleep timer for Android TV: pick 15, 30, 60, 90 or 120 minutes, and the TV goe
 out. One minute before, a small countdown shows over whatever is playing with **15 more minutes** and
 **Turn off now**; if nobody answers, the TV goes to standby. Back leaves the warning but not the timer.
 
-Package `io.github.luyzfernando08.sleeptimer`. You see it as **Sleep Timer** (Portuguese: **Desligar**). On
+Package `io.github.luyzfernando08.sleeptimer`. You see it as **Sleep Timer** (Brazilian Portuguese: **Temporizador**). On
 cleanyourtv's Home it is also a module card, **Sleep Timer**, which opens the picker. A remote button mapped to
 its quick bar (the launcher's `app_keys`: `hold:178:io.github.luyzfernando08.sleeptimer/.QuickActivity`) opens a
 small bar at the bottom over whatever is playing: Left/Right pick the time, OK closes it. `.BedtimeActivity` in its
@@ -113,7 +113,7 @@ Xiaomi Mi Box S (MIBOX4, Android TV 9) with the reference launcher 2.6: the card
 one minute, standby on the second, and the TV turned off with it over HDMI-CEC.
 
 The add-on author also tested this PR on Xiaomi Mi Box S (MIBOX4, Android 9, launcher 3.3): the
-Schedule screen, event dialog, weekday list and Portuguese strings worked with a D-pad; the one-off
+Schedule screen, event dialog, weekday list and Brazilian Portuguese strings worked with a D-pad; the one-off
 countdown still put the box to sleep through accessibility, and Open on wake installed and started.
 On that box, a scheduled one-off wake alarm was deferred in standby and fired 272 ms after the
 remote woke the box. Exclusion periods and reboot were not tested on this box.

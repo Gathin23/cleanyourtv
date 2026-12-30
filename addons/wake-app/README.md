@@ -3,7 +3,7 @@
 Opens the app you choose every time the screen turns on, so the TV wakes straight into YouTube, your live
 TV app or whatever you watch first, instead of the home screen. Separate from the launcher.
 
-Package `io.github.luyzfernando08.wakeapp`. You see it as **Open on wake** (Portuguese: **Abrir ao ligar**).
+Package `io.github.luyzfernando08.wakeapp`. You see it as **Open on wake** (Brazilian Portuguese: **Inicialização automática**).
 On cleanyourtv's Home it is also a module card, **Open on wake**, which opens its settings.
 
 ## Settings

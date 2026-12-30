@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Overhead</string>
+    <string name="dream_name">Overhead</string>
+    <string name="settings_title">Overhead</string>
+    <string name="loading_map">Carregando o mapa… %1$s%%</string>
+    <string name="map_failed">Mapa indisponível – nova tentativa em %1$s</string>
+    <string name="waiting_data">Aguardando dados de voo…</string>
+    <string name="no_data">Sem dados de voo – nova tentativa em %1$s</string>
+    <string name="in_seconds">%1$s s</string>
+    <string name="in_minutes">%1$s min</string>
+    <plurals name="planes_in_air">
+        <item quantity="one">%1$d avião no ar</item>
+        <item quantity="many">%1$d aviões no ar</item>
+        <item quantity="other">%1$d aviões no ar</item>
+    </plurals>
+    <string name="level">nivelado</string>
+    <string name="unit_fpm">pés/min</string>
+    <string name="unit_ms">m/s</string>
+    <string name="style_radar">Radar noturno</string>
+    <string name="style_minimal">Minimalista claro</string>
+    <string name="style_dusk">Minimalista escuro</string>
+    <string name="style_retro">CRT retrô</string>
+    <string name="style_chart">Carta aeronáutica</string>
+    <string name="style_aurora">Aurora</string>
+    <string name="units_aviation">Aviação (ft, kt)</string>
+    <string name="units_metric">Métrico (m, km/h)</string>
+    <string name="setting_style">Estilo: %1$s</string>
+    <string name="setting_radius">Raio: %1$d km (do centro às bordas esquerda e direita)</string>
+    <string name="setting_units">Unidades: %1$s</string>
+    <string name="setting_hud">Cantos do HUD: %1$s</string>
+    <string name="hud_rotate">Os quatro, em sequência</string>
+    <string name="hud_diagonal">Superior direito e inferior esquerdo</string>
+    <string name="setting_centre_mark">Marca central: %1$s</string>
+    <string name="centre_mark_auto">Somente em um aeroporto</string>
+    <string name="centre_mark_on">Ativada</string>
+    <string name="centre_mark_off">Desativada</string>
+    <string name="setting_trail">Rastros: %1$s</string>
+    <string name="trail_short">Curtos (cerca de 90 s)</string>
+    <string name="trail_seconds">%1$d s</string>
+    <string name="trail_km">%1$d km</string>
+    <string name="trail_full">Trajeto completo</string>
+    <string name="setting_clock_size">Texto do relógio: %1$d%%</string>
+    <string name="setting_card_size">Texto do cartão: %1$d%%</string>
+    <string name="setting_label_size">Rótulos dos aviões: %1$d%%</string>
+    <string name="setting_runway_info">Pista em uso: %1$s</string>
+    <string name="runway_info_on">Ativado (%1$s)</string>
+    <string name="runway_info_off">Desativado</string>
+    <string name="runway_airport_auto">aeroporto mais próximo</string>
+    <string name="runway_landing">pousos</string>
+    <string name="runway_taking_off">decolagens</string>
+    <string name="runway_both">pista</string>
+    <string name="runway_ago">há %1$s min</string>
+    <string name="centre_heading">Centro do mapa (graus decimais)</string>
+    <string name="lat_hint">Latitude, ex.: -23.4356</string>
+    <string name="lon_hint">Longitude, ex.: -46.4731</string>
+    <string name="save_centre">Salvar centro</string>
+    <string name="centre_saved">Centro salvo.</string>
+    <string name="centre_invalid">A latitude vai de -85 a 85 e a longitude de -180 a 180, com ponto como separador decimal.</string>
+    <string name="preview">Pré-visualização</string>
+    <string name="settings_info">O momento em que a proteção de tela inicia é definido nas configurações da própria TV (Proteção de tela ou Economia de energia) ou com o setup.sh. Os dados de voo vêm do adsb.fi a cada 4 segundos, o mapa do OpenFreeMap (© OpenMapTiles, © OpenStreetMap) e as rotas do hexdb.io, somente enquanto o Overhead está na tela.</string>
+    <string name="setting_busy_places">Lugares movimentados quando o céu está vazio: %1$s</string>
+    <string name="busy_places_on">Ativado</string>
+    <string name="busy_places_off">Desativado</string>
+    <string-array name="busy_places">
+        <item>Londres</item>
+        <item>Frankfurt</item>
+        <item>Dubai</item>
+        <item>Tóquio</item>
+        <item>Sydney</item>
+        <item>Los Angeles</item>
+    </string-array>
+</resources>

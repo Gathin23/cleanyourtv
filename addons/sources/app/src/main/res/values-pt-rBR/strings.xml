@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fontes</string>
+    <string name="state_nothing">nada conectado</string>
+    <string name="state_standby">conectado, em espera</string>
+    <string name="state_connected">conectado</string>
+    <string name="live_tv">TV ao vivo</string>
+    <string name="live_tv_detail">O sintonizador de antena ou cabo da TV.</string>
+    <string name="no_sources">Nenhuma fonte</string>
+    <string name="no_sources_detail">Esta TV não informa entradas HDMI nem de sintonizador.</string>
+    <string name="cant_open">Esta TV não tem um app que abra essa fonte.</string>
+    <plurals name="devices_connected">
+        <item quantity="one">%1$d dispositivo conectado.</item>
+        <item quantity="many">%1$d dispositivos conectados.</item>
+        <item quantity="other">%1$d dispositivos conectados.</item>
+    </plurals>
+</resources>

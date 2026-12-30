@@ -148,6 +148,11 @@ final class TvPreviewRepository {
         }
         Map<String, String> appLabels = resolveAppLabels(context.getPackageManager(), packages);
 
+        PreviewLogic.untitled = context.getString(R.string.untitled);
+        PreviewLogic.episode = context.getString(R.string.episode_short);
+        PreviewLogic.season = context.getString(R.string.season_short);
+        PreviewLogic.seasonEpisode = context.getString(R.string.season_episode);
+        PreviewLogic.channelNumber = context.getString(R.string.channel_number);
         List<ChannelRow> rows = PreviewLogic.groupAndFilter(channels, programs, appLabels);
         if (rows.isEmpty()) {
             return new LoadResult(Status.EMPTY, Collections.emptyList());

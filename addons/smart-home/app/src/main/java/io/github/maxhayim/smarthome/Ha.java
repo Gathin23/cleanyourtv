@@ -56,18 +56,19 @@ final class Ha {
         }
 
         /** What the row shows on the right. */
-        String value() {
-            if (!available()) return "Unavailable";
+        String value(Words w) {
+            if (!available()) return w.get(R.string.value_unavailable);
             switch (kind) {
                 case WEATHER:
                     return Double.isNaN(current) ? capital(state) : number(current) + "°";
                 case PRICE:
                     return price(state) + (unit.isEmpty() ? "" : " " + unit);
                 case SCENE:
-                    return "Run";
+                    return w.get(R.string.value_run);
                 case TOGGLE:
                     boolean on = "on".equals(state);
-                    return on && brightness >= 0 ? "On · " + brightness + " %" : on ? "On" : "Off";
+                    return on && brightness >= 0 ? w.get(R.string.value_on_brightness, brightness)
+                            : w.get(on ? R.string.value_on : R.string.value_off);
                 case CLIMATE:
                     String now = Double.isNaN(current) ? "" : number(current) + unit;
                     String set = Double.isNaN(target) ? "" : number(target) + unit;
@@ -79,9 +80,10 @@ final class Ha {
                         return state;
                     }
                 case OPENING:
-                    return "on".equals(state) ? "Open" : "Closed";
+                    return w.get("on".equals(state) ? R.string.value_open : R.string.value_closed);
                 case LOCK:
-                    return "locked".equals(state) ? "Locked" : "unlocked".equals(state) ? "Unlocked" : capital(state);
+                    return "locked".equals(state) ? w.get(R.string.value_locked)
+                            : "unlocked".equals(state) ? w.get(R.string.value_unlocked) : capital(state);
                 default:
                     return state;
             }
@@ -367,14 +369,14 @@ final class Ha {
         return new Call("/api/services/" + domain + "/" + service, body);
     }
 
-    static String section(Kind k) {
+    static String section(Words w, Kind k) {
         switch (k) {
-            case SCENE: return "Scenes";
-            case TOGGLE: return "Lights and switches";
-            case CLIMATE: return "Climate";
-            case SENSOR: return "Sensors";
-            case OPENING: return "Doors and windows";
-            default: return "Locks";
+            case SCENE: return w.get(R.string.section_scenes);
+            case TOGGLE: return w.get(R.string.section_lights);
+            case CLIMATE: return w.get(R.string.section_climate);
+            case SENSOR: return w.get(R.string.section_sensors);
+            case OPENING: return w.get(R.string.section_openings);
+            default: return w.get(R.string.section_locks);
         }
     }
 
@@ -393,11 +395,11 @@ final class Ha {
     }
 
     /** What a failed request means for the person in front of the TV. */
-    static String problem(int code) {
-        if (code == 401 || code == 403) return "Home Assistant refused the access token.";
-        if (code == 404) return "That address answers, but it isn't Home Assistant's API.";
-        if (code <= 0) return "Can't reach Home Assistant at that address.";
-        return "Home Assistant answered with error " + code + ".";
+    static String problem(Words w, int code) {
+        if (code == 401 || code == 403) return w.get(R.string.problem_token);
+        if (code == 404) return w.get(R.string.problem_not_api);
+        if (code <= 0) return w.get(R.string.problem_unreachable);
+        return w.get(R.string.problem_code, code);
     }
 
     static String number(double v) {

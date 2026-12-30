@@ -92,6 +92,7 @@ public final class SettingsActivity extends Activity {
             ZoneId zone = ZoneId.systemDefault();
             List<Row> rows = new ArrayList<>();
             long updated = 0;
+            Words.load(this);
             for (Calendar c : repo.calendars()) {
                 Row r = new Row();
                 r.calendar = c;
@@ -99,18 +100,20 @@ public final class SettingsActivity extends Activity {
                 if (s != null) updated = Math.max(updated, s.lastSuccessMs);
                 if (s != null && s.error != null) {
                     r.failed = true;
-                    r.meta = s.lastSuccessMs > 0 ? getString(R.string.failed, Ago.text(now, s.lastSuccessMs), s.error)
-                            : getString(R.string.failed_never, s.error);
+                    r.meta = s.lastSuccessMs > 0
+                            ? getString(R.string.failed, Words.ago(this, now, s.lastSuccessMs), Words.error(this, s.error))
+                            : getString(R.string.failed_never, Words.error(this, s.error));
                 } else {
                     Schedule.Turn t = repo.next(c, now, zone);
-                    r.meta = c.sport.label() + " · " + (t == null ? Repository.NOTHING
-                            : Repository.when(t, zone) + " · " + t.topLine);
+                    r.meta = Words.sport(this, c.sport) + " · " + (t == null ? getString(R.string.nothing_next)
+                            : Words.when(t, zone) + " · " + t.topLine);
                 }
                 rows.add(r);
             }
             int turn = repo.turnSeconds();
-            String footerText = getString(R.string.footer, Ago.text(now, updated),
-                    getResources().getQuantityString(R.plurals.calendars, rows.size(), rows.size()));
+            String footerText = getString(R.string.footer, Words.ago(this, now, updated),
+                    rows.isEmpty() ? getString(R.string.no_calendars)
+                            : getResources().getQuantityString(R.plurals.calendars, rows.size(), rows.size()));
             main.post(() -> show(rows, turn, footerText));
         });
     }

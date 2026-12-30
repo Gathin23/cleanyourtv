@@ -302,7 +302,7 @@ final class OverlayCard implements CardView {
         t.setSpan(new ForegroundColorSpan(0xFFFFFFFF), 0, t.length(), 0);
         if (!m.detail.isEmpty()) t.append("  ").append(m.detail);
         info.setText(t);
-        java.util.Map<Integer, String> parts = CardText.parts(config.dismissKey, config.snoozeKey, config.snoozeMinutes,
+        java.util.Map<Integer, String> parts = CardText.parts(context::getString, config.dismissKey, config.snoozeKey, config.snoozeMinutes,
                 config.fullscreen ? config.fullscreenKey : null);
         String text = String.join(" · ", parts.values());
         if (!text.equals(footerText)) {
@@ -372,7 +372,8 @@ final class OverlayCard implements CardView {
             } catch (IOException | RuntimeException e) {
                 if (!snapshotLogged) Log.w(ConfigStore.TAG, "frigate error: snapshot " + camera + ": " + e.getMessage());
                 snapshotLogged = true;
-                String why = CardText.noPicture(source.newCertificate(), e.getMessage());
+                String why = CardText.noPicture(context::getString, source.newCertificate(),
+                        UiError.text(context::getString, e));
                 main.post(() -> {
                     // A frame from a moment ago beats a message; only an empty picture says why it is empty.
                     if (root != null && id.equals(reviewId) && image.getDrawable() == null) showProblem(why);

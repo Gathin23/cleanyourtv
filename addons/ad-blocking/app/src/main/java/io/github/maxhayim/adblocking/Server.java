@@ -8,14 +8,21 @@ import org.json.JSONException;
  * API isn't there. Blocking: call it off the main thread.
  */
 final class Server {
-    /** Stats, or the problem to show. */
+    /** Stats, or the problem to show: a string resource, and the HTTP code it may mention. */
     static final class Result {
         final Blocker.Stats stats;
-        final String problem;
+        /** 0 when there is none. */
+        final int problem;
+        final int code;
 
-        Result(Blocker.Stats stats, String problem) {
+        Result(Blocker.Stats stats, int problem) {
+            this(stats, problem, 0);
+        }
+
+        Result(Blocker.Stats stats, int problem, int code) {
             this.stats = stats;
             this.problem = problem;
+            this.code = code;
         }
     }
 
@@ -45,9 +52,9 @@ final class Server {
         Http.Reply status = Http.request("GET", c.url + "/control/status", null, auth);
         if (!status.ok()) return fail(status.code);
         try {
-            return new Result(Blocker.adguard(stats.body, status.body), null);
+            return new Result(Blocker.adguard(stats.body, status.body), 0);
         } catch (JSONException e) {
-            return new Result(null, "That address answers, but not as AdGuard Home.");
+            return new Result(null, R.string.not_adguard);
         }
     }
 
@@ -72,9 +79,9 @@ final class Server {
             if (!summary.ok()) return fail(summary.code);
             Http.Reply blocking = Http.request("GET", c.url + "/api/dns/blocking", null, header);
             if (!blocking.ok()) return fail(blocking.code);
-            return new Result(Blocker.pihole6(summary.body, blocking.body), null);
+            return new Result(Blocker.pihole6(summary.body, blocking.body), 0);
         } catch (JSONException e) {
-            return new Result(null, "That address answers, but not as Pi-hole.");
+            return new Result(null, R.string.not_pihole);
         } finally {
             if (header != null) Http.request("DELETE", c.url + "/api/auth", null, header);
         }
@@ -88,13 +95,13 @@ final class Server {
         Http.Reply r = Http.request("GET", c.url + Blocker.pihole5Summary(c.password), null, null);
         if (!r.ok()) return fail(r.code);
         try {
-            return new Result(Blocker.pihole5(r.body), null);
+            return new Result(Blocker.pihole5(r.body), 0);
         } catch (JSONException e) {
-            return new Result(null, "Pi-hole refused the API token (Settings, API in Pi-hole's web page).");
+            return new Result(null, R.string.refused_token);
         }
     }
 
     private Result fail(int code) {
-        return new Result(null, Blocker.problem(code, c.kind));
+        return new Result(null, Blocker.problem(code, c.kind), code);
     }
 }

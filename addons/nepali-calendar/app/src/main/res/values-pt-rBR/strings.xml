@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Calendário nepalês</string>
+    <string name="previous">Mês anterior</string>
+    <string name="today">Hoje</string>
+    <string name="next">Próximo mês</string>
+    <string name="screensaver">Proteção de tela</string>
+    <string name="screensaver_missing">Configurações da proteção de tela indisponíveis nesta TV.</string>
+    <string name="out_of_range">O calendário nepalês abrange os anos de %1$d a %2$d (BS). Verifique a data da TV.</string>
+    <string-array name="national_days">
+        <item>Feliz Ano-Novo!</item>
+        <item>Loktantra Diwas</item>
+        <item>Dia da República</item>
+        <item>Dia da Constituição</item>
+        <item>Prithvi Jayanti</item>
+        <item>Maghe Sankranti</item>
+        <item>Dia dos Mártires</item>
+        <item>Dia da Democracia</item>
+    </string-array>
+</resources>

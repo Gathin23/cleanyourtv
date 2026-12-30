@@ -18,8 +18,8 @@ public class ResetActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        page = new Page(this, "Restore Defaults", false);
-        page.subtitle.setText("Nothing here touches the TV's own settings: only this module's.");
+        page = new Page(this, getString(R.string.restore_defaults), false);
+        page.subtitle.setText(R.string.reset_subtitle);
         build(0);
     }
 
@@ -34,26 +34,26 @@ public class ResetActivity extends Activity {
         page.rows.removeAllViews();
         Look l = Prefs.load(this);
         int pictures = Images.list(this).size();
-        page.add("Turn Off the Welcome Screen", "Keeps your picture and text for later.", () -> {
+        page.add(getString(R.string.turn_off), getString(R.string.turn_off_detail), () -> {
             Look x = Prefs.load(this);
             x.mode = Look.Mode.OFF;
             Prefs.save(this, x);
-            done("The welcome screen is off.", 0);
-        }).setValue(l.mode == Look.Mode.OFF ? "Off" : "");
-        page.add("Restore Defaults", "Every setting back as it was installed: text, colour, time, scaling, nickname.",
+            done(R.string.turned_off, 0);
+        }).setValue(l.mode == Look.Mode.OFF ? getString(R.string.mode_off) : "");
+        page.add(getString(R.string.restore_defaults), getString(R.string.restore_all_detail),
                 () -> twice(1, () -> {
                     Prefs.clear(this);
-                    done("Settings are back to their defaults.", 1);
-                })).setValue(armed == 1 ? "OK again" : "");
-        page.add("Delete Pictures", pictures == 0 ? "No pictures on the TV." : "Removes the " + pictures
-                        + (pictures == 1 ? " picture" : " pictures") + " in this module's folder.",
+                    done(R.string.restored, 1);
+                })).setValue(armed == 1 ? getString(R.string.ok_again) : "");
+        page.add(getString(R.string.delete_pictures), pictures == 0 ? getString(R.string.no_pictures)
+                        : getResources().getQuantityString(R.plurals.delete_pictures_detail, pictures, pictures),
                 pictures == 0 ? null : () -> twice(2, () -> {
                     boolean ok = Images.deleteAll(this);
                     Look x = Prefs.load(this);
                     x.image = "";
                     Prefs.save(this, x);
-                    done(ok ? "Pictures deleted." : "Some pictures couldn't be deleted.", 2);
-                })).setValue(armed == 2 ? "OK again" : "");
+                    done(ok ? R.string.pictures_deleted : R.string.pictures_not_deleted, 2);
+                })).setValue(armed == 2 ? getString(R.string.ok_again) : "");
         page.focus(focus);
     }
 
@@ -73,7 +73,7 @@ public class ResetActivity extends Activity {
         action.run();
     }
 
-    private void done(String message, int focus) {
+    private void done(int message, int focus) {
         page.subtitle.setText(message);
         build(focus);
     }

@@ -32,6 +32,7 @@ final class OrreryScene extends Scene {
     private static final int[] COLOUR = {0xFFB5A08A, 0xFFE8CF9A, 0xFF4E8FC7, 0xFFC8603A, 0xFFD9B48A, 0xFFE0C98E, 0xFF9FD3D6, 0xFF5B7FD0};
     private static final String[] NAME = {"Mercury", "Venus", "Earth", "Mars", "Jupiter", "Saturn", "Uranus", "Neptune"};
     private static final String[] NAME_DE = {"Merkur", "Venus", "Erde", "Mars", "Jupiter", "Saturn", "Uranus", "Neptun"};
+    private static final String[] NAME_PT = {"Mercúrio", "Vênus", "Terra", "Marte", "Júpiter", "Saturno", "Urano", "Netuno"};
     private static final int BRASS = 0xFFC79B52, BRIGHT = 0xFFF3D592, DARK = 0xFF5A3D1B;
 
     private final double lat, lon;
@@ -68,7 +69,7 @@ final class OrreryScene extends Scene {
         }
         lat = Math.toRadians(at[0]);
         lon = at[1];
-        place = "Vienna".equals(name) ? local("Vienna", "Wien") : name;
+        place = "Vienna".equals(name) ? local("Vienna", "Wien", "Viena") : name;
 
         int n = 0, l = 0;
         for (String s : Stars.SKY) {
@@ -87,7 +88,7 @@ final class OrreryScene extends Scene {
         n = l = 0;
         for (int i = 0; i < Stars.SKY.length; i++) {
             String[] f = Stars.SKY[i].split("\\|", -1);
-            figure[i] = local(f[0], f[1]);
+            figure[i] = local(f[0], f[1], Stars.portuguese(f[0]));
             if (!f[2].isEmpty()) for (String q : f[2].split(" ")) line[l++] = new int[] {n + q.charAt(0) - '0', n + q.charAt(1) - '0'};
             for (String q : f[3].split(",")) {
                 String[] v = q.split(" ", 4);
@@ -311,7 +312,7 @@ final class OrreryScene extends Scene {
             c.drawCircle(mx, my, 5, fill(0xFFE6E2D6));
         }
         if (i == Kepler.SATURN) ringHalf(c, x, by, r, 0);
-        text(c, local(NAME[i], NAME_DE[i]), x, by - r - 14, 21, alpha(0xFFE9D9B4, .35f + .55f * k), Paint.Align.CENTER, "sans-serif", .05f);
+        text(c, local(NAME[i], NAME_DE[i], NAME_PT[i]), x, by - r - 14, 21, alpha(0xFFE9D9B4, .35f + .55f * k), Paint.Align.CENTER, "sans-serif", .05f);
     }
 
     private void ringHalf(Canvas c, float x, float y, float r, float from) {
@@ -332,8 +333,9 @@ final class OrreryScene extends Scene {
         double a = phase / (2 * Math.PI) * 8;
         String[] en = {"New Moon", "Waxing crescent", "First quarter", "Waxing gibbous", "Full Moon", "Waning gibbous", "Last quarter", "Waning crescent"};
         String[] de = {"Neumond", "Zunehmende Sichel", "Erstes Viertel", "Zunehmender Mond", "Vollmond", "Abnehmender Mond", "Letztes Viertel", "Abnehmende Sichel"};
+        String[] pt = {"Lua nova", "Crescente", "Quarto crescente", "Gibosa crescente", "Lua cheia", "Gibosa minguante", "Quarto minguante", "Minguante"};
         int i = (int) Math.floorMod(Math.round(a), 8L);
-        text(c, local(en[i], de[i]), x, y + 112, 24, 0xFFB9A581, Paint.Align.CENTER, "serif", .03f);
+        text(c, local(en[i], de[i], pt[i]), x, y + 112, 24, 0xFFB9A581, Paint.Align.CENTER, "serif", .03f);
     }
 
     /** The Moon at a phase from 0 (new) through pi (full); north up, as seen from the northern half of the Earth. */
@@ -474,7 +476,7 @@ final class OrreryScene extends Scene {
             float r = i == Kepler.VENUS ? 8 : i == Kepler.JUPITER ? 7 : 5;
             c.drawCircle(outX, outY, r * 3.4f, fill(alpha(COLOUR[i], .16f)));
             c.drawCircle(outX, outY, r, fill(mix(COLOUR[i], 0xFFFFFFFF, .4f)));
-            text(c, local(NAME[i], NAME_DE[i]), outX + r + 12, outY + 8, 23, 0xFFFFE2A8, Paint.Align.LEFT, "sans-serif-medium", .03f);
+            text(c, local(NAME[i], NAME_DE[i], NAME_PT[i]), outX + r + 12, outY + 8, 23, 0xFFFFE2A8, Paint.Align.LEFT, "sans-serif-medium", .03f);
         }
         double[] q = Kepler.equatorial(Kepler.moon(d)), h = Kepler.horizon(q[0], q[1], lst, lat);
         if (project(h[0], h[1], centre)) {
@@ -483,13 +485,13 @@ final class OrreryScene extends Scene {
             moon(c, outX, outY, 28, Kepler.phase(d), 0xFFF5F0DE, 0xFF1C2A47);
         }
         put(c, hills, 0, 830);
-        String[] way = local("N NE E SE S SW W NW", "N NO O SO S SW W NW").split(" ");
+        String[] way = local("N NE E SE S SW W NW", "N NO O SO S SW W NW", "N NE L SE S SO O NO").split(" ");
         for (int i = 0; i < 8; i++) {
             if (project(i * Math.PI / 4, 0, centre) && outX > 60 && outX < W - 60) text(c, way[i], outX, 990, i % 2 == 0 ? 34 : 24, 0xFF8CA6CF, Paint.Align.CENTER, "serif", .05f);
         }
         text(c, time(now), 120, 1040, 58, 0xFFE8EEFB, Paint.Align.LEFT, "sans-serif-light", .01f);
-        String title = local("The sky", "Der Himmel") + (place.isEmpty() ? "" : local(" over ", " über ") + place)
-                + (later ? local(" tonight at ", " heute um ") + time(when) : local(" now", " jetzt"));
+        String title = local("The sky", "Der Himmel", "O céu") + (place.isEmpty() ? "" : local(" over ", " über ", " sobre ") + place)
+                + (later ? local(" tonight at ", " heute um ", " hoje à noite, às ") + time(when) : local(" now", " jetzt", " agora"));
         text(c, title, 1800, 1036, 27, 0xFF9DB3D8, Paint.Align.RIGHT, "serif", .03f);
     }
 

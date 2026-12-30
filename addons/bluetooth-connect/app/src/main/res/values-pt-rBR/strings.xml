@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Conectar Bluetooth</string>
+    <string name="need_permission">Falta a permissão Dispositivos por perto: rode o install.sh uma vez ou permita nas configurações do app.</string>
+    <string name="bluetooth_off">O Bluetooth está desativado. Ative-o nas configurações da TV.</string>
+    <string name="working">Aguarde…</string>
+    <string name="connected">Conectado</string>
+    <string name="not_connected">Não conectado</string>
+    <string name="disconnect">Desconectar</string>
+    <string name="connect">Conectar</string>
+    <string name="no_speakers">Nenhum alto-falante pareado. Pareie um antes nas configurações de Bluetooth da TV.</string>
+    <string name="hint">OK conecta ou desconecta um alto-falante.</string>
+    <string name="refused">O Android recusou. Use as configurações de Bluetooth da TV: %1$s</string>
+</resources>

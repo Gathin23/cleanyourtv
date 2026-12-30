@@ -9,28 +9,36 @@ import java.util.List;
  */
 final class Compat {
     enum Status {
-        WORKS("Works", "Works without root"),
-        DEPENDS("Not here", "Depends on the TV"),
-        LAUNCHER("Needs launcher", "Needs the home app's help"),
-        SYSTEM("Needs system", "Needs root or a system app"),
-        NO("Not possible", "Only the maker's firmware");
+        WORKS(R.string.status_works, R.string.status_works_heading),
+        DEPENDS(R.string.status_depends, R.string.status_depends_heading),
+        LAUNCHER(R.string.status_launcher, R.string.status_launcher_heading),
+        SYSTEM(R.string.status_system, R.string.status_system_heading),
+        NO(R.string.status_no, R.string.status_no_heading);
 
-        final String label, heading;
+        /** String resources. */
+        final int label, heading;
 
-        Status(String label, String heading) {
+        Status(int label, int heading) {
             this.label = label;
             this.heading = heading;
         }
     }
 
     static final class Item {
-        final String name, detail;
+        /** String resources; {@code detail} may take {@code arg}. */
+        final int name, detail;
         final Status status;
+        final String arg;
 
-        Item(String name, Status status, String detail) {
+        Item(int name, Status status, int detail) {
+            this(name, status, detail, "");
+        }
+
+        Item(int name, Status status, int detail, String arg) {
             this.name = name;
             this.status = status;
             this.detail = detail;
+            this.arg = arg;
         }
     }
 
@@ -45,26 +53,18 @@ final class Compat {
 
     static List<Item> items(Facts f) {
         List<Item> out = new ArrayList<>();
-        out.add(new Item("Welcome screen and preview", Status.WORKS,
-                "Your picture, colour and text, full screen, closed with Back or OK. No root, no permissions."));
-        out.add(new Item("Pictures from a computer", Status.WORKS,
-                "push-image.sh copies them into this module's own folder over ADB."));
-        out.add(new Item("Pictures from the TV's file picker", f.picker ? Status.WORKS : Status.DEPENDS,
-                f.picker ? "This TV has a file picker." : "This TV has none (Android TV often ships only a stub)."));
-        out.add(new Item("Opening by itself after boot", Status.LAUNCHER, f.sdk >= 29
-                ? "Android " + release(f.sdk) + " doesn't let an app open a screen from the background at boot. It needs the home app to open it."
-                : "This module doesn't open itself at boot. It needs the home app to open it."));
-        out.add(new Item("Opening from a remote button", Status.LAUNCHER,
-                "Map a button to .Welcome in the launcher's app_keys, once the launcher supports activity targets."));
-        out.add(new Item("Renaming the TV", f.nameSettings ? Status.WORKS : Status.SYSTEM, f.nameSettings
-                ? "Apps can't set the name themselves; Device Name opens the TV's own setting for it."
-                : "Apps can't set it, and this TV has no settings screen for it."));
-        out.add(new Item("Boot animation", Status.SYSTEM, (f.bootAnimationFound
-                ? "This TV's animation lives on a read-only system partition. "
-                : "")
-                + "Replacing it needs root or a firmware change; this module never touches it."));
-        out.add(new Item("Maker's boot logo", Status.NO,
-                "Shown by the bootloader before Android starts. Only the maker's firmware changes it."));
+        out.add(new Item(R.string.compat_welcome, Status.WORKS, R.string.compat_welcome_detail));
+        out.add(new Item(R.string.compat_computer, Status.WORKS, R.string.compat_computer_detail));
+        out.add(new Item(R.string.compat_picker, f.picker ? Status.WORKS : Status.DEPENDS,
+                f.picker ? R.string.compat_picker_yes : R.string.compat_picker_no));
+        out.add(new Item(R.string.compat_boot_open, Status.LAUNCHER, f.sdk >= 29
+                ? R.string.compat_boot_open_blocked : R.string.compat_boot_open_detail, release(f.sdk)));
+        out.add(new Item(R.string.compat_button, Status.LAUNCHER, R.string.compat_button_detail));
+        out.add(new Item(R.string.compat_rename, f.nameSettings ? Status.WORKS : Status.SYSTEM,
+                f.nameSettings ? R.string.compat_rename_yes : R.string.compat_rename_no));
+        out.add(new Item(R.string.compat_animation, Status.SYSTEM,
+                f.bootAnimationFound ? R.string.compat_animation_found : R.string.compat_animation_detail));
+        out.add(new Item(R.string.compat_logo, Status.NO, R.string.compat_logo_detail));
         // Grouped by status, in the order above within each group.
         out.sort((a, b) -> a.status.ordinal() - b.status.ordinal());
         return out;

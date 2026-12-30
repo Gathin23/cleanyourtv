@@ -17,7 +17,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         page = new Page(this, getString(R.string.app_name), false);
-        page.subtitle.setText("Your own welcome screen. It never changes the maker's boot logo; see Compatibility.");
+        page.subtitle.setText(R.string.subtitle_main);
     }
 
     @Override
@@ -30,43 +30,43 @@ public class MainActivity extends Activity {
         page.rows.removeAllViews();
         Look l = Prefs.load(this);
 
-        page.add("Welcome Screen", "Custom: your picture, colour and text. Black: a plain black screen. Off: nothing.",
+        page.add(getString(R.string.welcome_screen), getString(R.string.welcome_screen_detail),
                 () -> change(x -> x.mode = Look.next(Look.Mode.values(), x.mode)))
-                .setValue(cap(l.mode.name()));
-        page.add("Preview", "Full screen, as it will look. Back or OK closes it.",
+                .setValue(getString(Look.MODE_NAMES[l.mode.ordinal()]));
+        page.add(getString(R.string.preview), getString(R.string.preview_detail),
                 () -> startActivity(new Intent(this, WelcomeActivity.class).putExtra(WelcomeActivity.EXTRA_PREVIEW, true)));
 
-        page.heading("Look");
-        page.add("Custom Image", "A picture from this TV's file picker or from a computer, scaled and placed.",
+        page.heading(getString(R.string.look));
+        page.add(getString(R.string.custom_image), getString(R.string.custom_image_detail),
                 () -> startActivity(new Intent(this, ImageActivity.class)))
-                .setValue(l.image.isEmpty() ? "None" : l.image);
-        page.add("Welcome Text", "A line of your own, up to " + Look.MAX_TEXT + " characters.",
-                () -> page.ask("Welcome text", l.text, Look.MAX_TEXT, s -> change(x -> x.text = Look.clean(s, Look.MAX_TEXT))))
-                .setValue(l.text.isEmpty() ? "None" : l.text);
-        page.add("Text Position", "Where the text sits on the screen.",
+                .setValue(l.image.isEmpty() ? getString(R.string.no_image) : l.image);
+        page.add(getString(R.string.welcome_text), getString(R.string.welcome_text_detail, Look.MAX_TEXT),
+                () -> page.ask(getString(R.string.welcome_text_dialog), l.text, Look.MAX_TEXT, s -> change(x -> x.text = Look.clean(s, Look.MAX_TEXT))))
+                .setValue(l.text.isEmpty() ? getString(R.string.none) : l.text);
+        page.add(getString(R.string.text_position), getString(R.string.text_position_detail),
                 () -> change(x -> x.place = Look.next(Look.Place.values(), x.place)))
-                .setValue(cap(l.place.name()));
-        page.add("Background Color", "Behind the picture, or the whole screen without one.",
+                .setValue(getString(Look.PLACE_NAMES[l.place.ordinal()]));
+        page.add(getString(R.string.background_color), getString(R.string.background_color_detail),
                 () -> change(x -> x.color = (x.color + 1) % Look.COLORS.length))
-                .setValue(Look.COLOR_NAMES[l.color]);
-        page.add("Display Duration", "How long it stays up, unless Back or OK closes it sooner.",
+                .setValue(getString(Look.COLOR_NAMES[l.color]));
+        page.add(getString(R.string.duration), getString(R.string.duration_detail),
                 () -> change(x -> x.seconds = Look.nextDuration(x.seconds)))
-                .setValue(Look.durationName(l.seconds));
+                .setValue(getString(Look.durationName(l.seconds), l.seconds));
 
-        page.heading("Names");
+        page.heading(getString(R.string.names));
         String system = Settings.Global.getString(getContentResolver(), Settings.Global.DEVICE_NAME);
-        page.add("Device Name", "The TV's real name, as phones and casting see it. OK opens the TV's own setting.",
+        page.add(getString(R.string.device_name), getString(R.string.device_name_detail),
                 this::openDeviceName)
-                .setValue(system == null ? "Unknown" : system);
-        page.add("Nickname", "Shown under the welcome text, in this module only. It doesn't rename the TV.",
-                () -> page.ask("Nickname (this module only)", l.nickname, Look.MAX_NICKNAME,
+                .setValue(system == null ? getString(R.string.unknown) : system);
+        page.add(getString(R.string.nickname), getString(R.string.nickname_detail),
+                () -> page.ask(getString(R.string.nickname_dialog), l.nickname, Look.MAX_NICKNAME,
                         s -> change(x -> x.nickname = Look.clean(s, Look.MAX_NICKNAME))))
-                .setValue(l.nickname.isEmpty() ? "None" : l.nickname);
+                .setValue(l.nickname.isEmpty() ? getString(R.string.none) : l.nickname);
 
-        page.heading("More");
-        page.add("Compatibility", "What works on this TV without root, and what doesn't.",
+        page.heading(getString(R.string.more));
+        page.add(getString(R.string.compatibility), getString(R.string.compatibility_detail),
                 () -> startActivity(new Intent(this, CompatActivity.class)));
-        page.add("Restore Defaults", "Turn the welcome screen off, or clear every custom setting.",
+        page.add(getString(R.string.restore_defaults), getString(R.string.restore_defaults_detail),
                 () -> startActivity(new Intent(this, ResetActivity.class)));
         page.focus(focus);
     }
@@ -91,10 +91,6 @@ public class MainActivity extends Activity {
                 // The next, more general screen.
             }
         }
-        page.subtitle.setText("This TV has no settings screen for its name.");
-    }
-
-    static String cap(String s) {
-        return s.charAt(0) + s.substring(1).toLowerCase(java.util.Locale.ROOT);
+        page.subtitle.setText(R.string.no_name_settings);
     }
 }

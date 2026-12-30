@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Fotos impressas</string>
+    <string name="date_format">EEEE  d \'de\' MMMM</string>
+    <string name="empty_title">Nenhuma foto ainda</string>
+    <string name="empty_body">Copie fotos para esta pasta na TV com photos.sh ou adb push:</string>
+</resources>

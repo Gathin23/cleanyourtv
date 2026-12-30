@@ -107,7 +107,7 @@ public class StartupBrandingTest {
         assertEquals(0, Look.nextDuration(30));
         assertEquals(3, Look.nextDuration(0));
         assertEquals(3, Look.nextDuration(42));
-        assertEquals("Until Back or OK", Look.durationName(0));
+        assertEquals(R.string.duration_until, Look.durationName(0));
     }
 
     @Test
@@ -169,19 +169,22 @@ public class StartupBrandingTest {
         for (Compat.Item i : items) {
             assertTrue("grouped by status", i.status.ordinal() >= last.ordinal());
             last = i.status;
-            if (i.name.equals("Opening by itself after boot")) {
+            if (i.name == R.string.compat_boot_open) {
                 assertEquals(Compat.Status.LAUNCHER, i.status);
-                assertTrue(i.detail.contains("Android 14"));
+                assertEquals(R.string.compat_boot_open_blocked, i.detail);
+                assertEquals("14", i.arg);
             }
-            if (i.name.equals("Maker's boot logo")) assertEquals(Compat.Status.NO, i.status);
-            if (i.name.equals("Boot animation")) assertEquals(Compat.Status.SYSTEM, i.status);
-            if (i.name.equals("Renaming the TV")) assertEquals(Compat.Status.SYSTEM, i.status);
-            if (i.name.equals("Pictures from the TV's file picker")) assertEquals(Compat.Status.DEPENDS, i.status);
+            if (i.name == R.string.compat_logo) assertEquals(Compat.Status.NO, i.status);
+            if (i.name == R.string.compat_animation) assertEquals(Compat.Status.SYSTEM, i.status);
+            if (i.name == R.string.compat_rename) assertEquals(Compat.Status.SYSTEM, i.status);
+            if (i.name == R.string.compat_picker) assertEquals(Compat.Status.DEPENDS, i.status);
         }
         f.picker = true;
         f.nameSettings = true;
         for (Compat.Item i : Compat.items(f)) {
-            if (i.name.equals("Renaming the TV") || i.name.startsWith("Pictures")) assertEquals(i.name, Compat.Status.WORKS, i.status);
+            if (i.name == R.string.compat_rename || i.name == R.string.compat_computer || i.name == R.string.compat_picker) {
+                assertEquals(Compat.Status.WORKS, i.status);
+            }
         }
         assertEquals("12L", Compat.release(32));
         assertEquals("API 40", Compat.release(40));

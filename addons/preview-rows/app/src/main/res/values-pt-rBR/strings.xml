@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prévias dos aplicativos</string>
+    <string name="loading">Lendo os canais de pré-visualização…</string>
+    <string name="refresh">Atualizar</string>
+    <string name="allow_permission">Conceder permissão</string>
+    <string name="open_settings">Informações do app</string>
+    <string name="permission_needed_title">É necessária a permissão de programação da TV</string>
+    <string name="permission_needed_body">Permita READ_TV_LISTINGS para ler os canais de pré-visualização publicados pelos apps desta TV.\n\nVocê também pode concedê-la via ADB:\nadb shell pm grant io.github.jain05vaibhav.previewrows android.permission.READ_TV_LISTINGS</string>
+    <string name="permission_denied_status">Permissão negada: conceda READ_TV_LISTINGS para exibir as fileiras de pré-visualizações.</string>
+    <string name="empty_title">Nenhuma fileira de pré-visualizações encontrada</string>
+    <string name="empty_body">Os apps desta TV não retornaram nenhum programa de pré-visualização pesquisável. Alguns apps não publicam canais de pré-visualização ou publicam apenas fileiras não pesquisáveis.</string>
+    <string name="error_status">Não foi possível ler os canais de pré-visualização nesta TV.</string>
+    <string name="cant_open">Não foi possível abrir esse item.</string>
+    <plurals name="summary_counts">
+        <item quantity="one">Canais: %1$d · Itens: %2$d · OK Abrir</item>
+        <item quantity="many">Canais: %1$d · Itens: %2$d · OK Abrir</item>
+        <item quantity="other">Canais: %1$d · Itens: %2$d · OK Abrir</item>
+    </plurals>
+    <string name="untitled">Sem título</string>
+    <string name="episode_short">Ep. %1$s</string>
+    <string name="season_short">Temporada %1$s</string>
+    <string name="season_episode">T%1$s · E%2$s</string>
+    <string name="channel_number">Canal %1$d</string>
+</resources>

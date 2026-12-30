@@ -51,13 +51,13 @@ public class ReceiversTest {
     public void nameClash() {
         assertTrue(Receivers.clashes("HMAM TV 1", "hmam tv 1"));
         assertFalse("a non-breaking space is a different name", Receivers.clashes("HMAM TV 1", "HMAM TV 1"));
-        assertTrue(Receivers.advice(new Receivers.Mine(Receivers.State.AUDIO_ONLY, "TV"), true, "TV").contains("same as"));
+        assertEquals(R.string.advice_same_name, Receivers.advice(new Receivers.Mine(Receivers.State.AUDIO_ONLY, "TV"), true, "TV"));
     }
 
     @Test
     public void adviceWhenMissing() {
         Receivers.Mine none = new Receivers.Mine(Receivers.State.NOT_FOUND, null);
-        assertTrue(Receivers.advice(none, true, "TV").contains("Open AirPlay Server"));
-        assertTrue(Receivers.advice(none, false, "TV").contains("adds one"));
+        assertEquals(R.string.advice_not_seen, Receivers.advice(none, true, "TV"));
+        assertEquals(R.string.advice_no_receiver, Receivers.advice(none, false, "TV"));
     }
 }

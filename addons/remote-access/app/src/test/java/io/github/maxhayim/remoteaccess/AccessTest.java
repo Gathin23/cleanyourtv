@@ -25,9 +25,9 @@ public class AccessTest {
 
     @Test
     public void adbWording() {
-        assertEquals("On, port 5555", Access.adbValue(Access.Adb.NETWORK, false, 5555));
-        assertEquals("Wireless debugging", Access.adbValue(Access.Adb.NETWORK, true, -1));
-        assertEquals("Off", Access.adbValue(Access.Adb.OFF, false, -1));
+        assertEquals("On, port 5555", Access.adbValue(TestWords.EN, Access.Adb.NETWORK, false, 5555));
+        assertEquals("Wireless debugging", Access.adbValue(TestWords.EN, Access.Adb.NETWORK, true, -1));
+        assertEquals("Off", Access.adbValue(TestWords.EN, Access.Adb.OFF, false, -1));
     }
 
     @Test
@@ -50,9 +50,9 @@ public class AccessTest {
 
     @Test
     public void tailscaleWording() {
-        assertEquals("Not installed", Access.tailscale(false, null));
-        assertEquals("Installed, not connected", Access.tailscale(true, null));
-        assertEquals("Connected, 100.64.0.1", Access.tailscale(true, "100.64.0.1"));
+        assertEquals("Not installed", Access.tailscale(TestWords.EN, false, null));
+        assertEquals("Installed, not connected", Access.tailscale(TestWords.EN, true, null));
+        assertEquals("Connected, 100.64.0.1", Access.tailscale(TestWords.EN, true, "100.64.0.1"));
     }
 
     @Test

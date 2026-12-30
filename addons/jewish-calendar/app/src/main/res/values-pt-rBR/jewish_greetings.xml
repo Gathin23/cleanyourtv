@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="jewish_greetings">
+        <item>Feliz Ano-Novo Judaico!</item>
+        <item>Gmar Tov!</item>
+        <item>Feliz Chanucá!</item>
+        <item>Feliz Purim!</item>
+        <item>Boas festas!</item>
+        <item>Shabat Shalom!</item>
+    </string-array>
+</resources>

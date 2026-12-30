@@ -25,12 +25,13 @@ public class PreviewActivity extends Activity {
         if (key == KeyEvent.KEYCODE_DPAD_RIGHT) {
             if (event.getRepeatCount() == 0) {
                 view.skip();
-                if (!Sound.on(this)) say(Scene.local("The sound is off. Press OK to switch it on.", "Der Ton ist aus. Mit OK einschalten."));
+                if (!Sound.on(this)) say(Scene.local("The sound is off. Press OK to switch it on.", "Der Ton ist aus. Mit OK einschalten.",
+                        "O som está desligado. Pressione OK para ligar."));
             }
             return true;
         }
         if (event.getRepeatCount() == 0 && (key == KeyEvent.KEYCODE_DPAD_CENTER || key == KeyEvent.KEYCODE_ENTER)) {
-            say(Sound.toggle(this) ? Scene.local("Sound on, from 8:00 to 22:00", "Ton an, von 8:00 bis 22:00") : Scene.local("Sound off", "Ton aus"));
+            say(Sound.toggle(this) ? Scene.local("Sound on, from 8:00 to 22:00", "Ton an, von 8:00 bis 22:00", "Som ligado, das 8:00 às 22:00") : Scene.local("Sound off", "Ton aus", "Som desligado"));
             return true;
         }
         return super.onKeyDown(key, event);

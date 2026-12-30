@@ -24,7 +24,7 @@ final class Prefs {
     }
 
     static Look load(Context c) {
-        return Look.load(store(c));
+        return Look.load(store(c), c.getString(R.string.default_text));
     }
 
     static void save(Context c, Look l) {

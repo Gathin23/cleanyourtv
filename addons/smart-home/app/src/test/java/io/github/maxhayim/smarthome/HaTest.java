@@ -59,7 +59,7 @@ public class HaTest {
                 + "{\"entity_id\":\"scene.gone\",\"state\":\"unavailable\",\"attributes\":{}}]");
         Ha.Entity never = find(all, "scene.never");
         assertTrue(never.available());
-        assertEquals("Run", never.value());
+        assertEquals("Run", never.value(TestWords.EN));
         assertTrue(Ha.press(never) != null);
         assertNull(Ha.press(find(all, "scene.gone")));
     }
@@ -67,17 +67,17 @@ public class HaTest {
     @Test
     public void values() throws Exception {
         List<Ha.Entity> all = Ha.parse(STATES);
-        assertEquals("On · 60 %", find(all, "light.living_room").value());
-        assertEquals("Off", find(all, "light.hall").value());
-        assertEquals("21.4° → 22°", find(all, "climate.nursery").value());
-        assertEquals("21.4°C", find(all, "sensor.nursery_temperature").value());
-        assertEquals("48 %", find(all, "sensor.nursery_humidity").value());
-        assertEquals("Closed", find(all, "binary_sensor.front_door").value());
-        assertEquals("Locked", find(all, "lock.front_door").value());
-        assertEquals("Unavailable", find(all, "light.garage").value());
-        assertEquals("Run", find(all, "scene.good_night").value());
-        assertEquals("21.3°", find(all, "weather.home").value());
-        assertEquals("1.689 €/L", find(all, "sensor.station_e10").value());
+        assertEquals("On · 60 %", find(all, "light.living_room").value(TestWords.EN));
+        assertEquals("Off", find(all, "light.hall").value(TestWords.EN));
+        assertEquals("21.4° → 22°", find(all, "climate.nursery").value(TestWords.EN));
+        assertEquals("21.4°C", find(all, "sensor.nursery_temperature").value(TestWords.EN));
+        assertEquals("48 %", find(all, "sensor.nursery_humidity").value(TestWords.EN));
+        assertEquals("Closed", find(all, "binary_sensor.front_door").value(TestWords.EN));
+        assertEquals("Locked", find(all, "lock.front_door").value(TestWords.EN));
+        assertEquals("Unavailable", find(all, "light.garage").value(TestWords.EN));
+        assertEquals("Run", find(all, "scene.good_night").value(TestWords.EN));
+        assertEquals("21.3°", find(all, "weather.home").value(TestWords.EN));
+        assertEquals("1.689 €/L", find(all, "sensor.station_e10").value(TestWords.EN));
         assertEquals("2.10", Ha.price("2.1"));
         assertEquals("2.00", Ha.price("2"));
         assertEquals("unknown", Ha.price("unknown"));
@@ -240,8 +240,8 @@ public class HaTest {
 
     @Test
     public void problems() {
-        assertTrue(Ha.problem(401).contains("token"));
-        assertTrue(Ha.problem(0).contains("Can't reach"));
-        assertTrue(Ha.problem(404).contains("isn't"));
+        assertTrue(Ha.problem(TestWords.EN, 401).contains("token"));
+        assertTrue(Ha.problem(TestWords.EN, 0).contains("Can't reach"));
+        assertTrue(Ha.problem(TestWords.EN, 404).contains("isn't"));
     }
 }

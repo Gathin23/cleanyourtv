@@ -64,11 +64,12 @@ public class MainActivity extends Activity {
         page.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(page);
 
-        adbRow = add(rows, new Row(this, "Network debugging (ADB)", null, this::adbPressed));
-        addressRow = add(rows, new Row(this, "This TV's address", "On your home network.", null));
-        tailscaleRow = add(rows, new Row(this, "Tailscale", "Reach the TV from outside your home, privately.",
+        adbRow = add(rows, new Row(this, getString(R.string.adb_row), null, this::adbPressed));
+        addressRow = add(rows, new Row(this, getString(R.string.address_row), getString(R.string.address_desc), null));
+        tailscaleRow = add(rows, new Row(this, "Tailscale", getString(R.string.tailscale_desc),
                 this::openTailscale));
-        add(rows, new Row(this, "Developer options", "Where network debugging is switched on again.",
+        add(rows, new Row(this, getString(R.string.developer_options),
+                getString(R.string.developer_options_desc),
                 () -> open(new Intent(Settings.ACTION_APPLICATION_DEVELOPMENT_SETTINGS))));
         adbRow.requestFocus();
     }
@@ -96,22 +97,21 @@ public class MainActivity extends Activity {
         boolean wireless = global("adb_wifi_enabled") == 1;
         int port = Access.tcpPort(prop("service.adb.tcp.port"), prop("persist.adb.tcp.port"));
         Access.Adb adb = Access.adb(enabled, wireless, port);
-        adbRow.setValue(armed ? "OK again: off" : Access.adbValue(adb, wireless, port));
+        adbRow.setValue(armed ? getString(R.string.ok_again_off) : Access.adbValue(this::getString, adb, wireless, port));
         if (adb == Access.Adb.OFF) {
-            adbRow.setDetail("Nobody can control this TV over the network.");
+            adbRow.setDetail(getString(R.string.adb_off_desc));
         } else if (!canWrite()) {
-            adbRow.setDetail("Switch it off in Developer options (OK opens them). install.sh lets this button do it.");
+            adbRow.setDetail(getString(R.string.adb_no_permission_desc));
         } else {
-            adbRow.setDetail("Anyone allowed on your network can control this TV. OK twice switches it off.");
+            adbRow.setDetail(getString(R.string.adb_on_desc));
         }
 
         String[] found = addresses();
-        addressRow.setValue(found[0] != null ? found[0] : "No network");
+        addressRow.setValue(found[0] != null ? found[0] : getString(R.string.no_network));
         boolean installed = installed(TAILSCALE);
-        tailscaleRow.setValue(Access.tailscale(installed, found[1]));
+        tailscaleRow.setValue(Access.tailscale(this::getString, installed, found[1]));
 
-        if (adb == Access.Adb.NETWORK) status.setText("Network debugging is on. Switch it off when you're done.");
-        else status.setText("Network debugging is off.");
+        status.setText(adb == Access.Adb.NETWORK ? R.string.status_adb_on : R.string.status_adb_off);
     }
 
     private void adbPressed() {
