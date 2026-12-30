@@ -672,6 +672,31 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   it Home only if the stock launcher was on when the list was applied (#1714).
   Report another one rather than reading it as a firmware quirk: the wrong-handler case needs
   a source change, not a setting.
+- **Live TV from the Inputs menu leaves the broadcast sound playing on Home, or crashes Sony's tuner
+  service**, seen on a Sony BRAVIA 4K GB (Brazil, `BRAVIA_ATV2_BR`, Android TV 9, build
+  `PTT1.190515.001.S54`,
+  [#5382](https://github.com/Gathin23/cleanyourtv/issues/5382)). With `live_tv_package` set to
+  `com.sony.dtv.tvx` and `live_tv_input_id` empty, the Live TV row sends the tuner's passthrough
+  channel URI (`vnd.android.cursor.item/channel`). Sony's tuner service
+  (`com.sony.dtv.tvinput.tuner:remoteTunerInputService`) queries that URI as a channel and
+  `TvProvider` rejects it, so the service crashes with `java.lang.UnsupportedOperationException: query
+  not permmitted on content://android.media.tv/passthrough/com.sony.dtv.tvinput.tuner%2F.BrzTunerInputService%2FHW0`
+  in `com.sony.dtv.tvinput.util.Utils.getChannelObjFromUri` (`Utils.java:146`). The reporter
+  reproduced the crash by sending the same intent over adb; he has no log of the original incident,
+  so the link to it is inferred, and the black HDMI 2 picture he saw may have been the PC asleep.
+  Naming the tuner's own input id makes the row open its channel collection instead, and with this in
+  a theme's `config.json` Live TV > Home > Live TV > HDMI 2 worked from the Inputs menu, with no crash
+  and the tuner session released on Home (the owner confirmed it):
+  ```json
+  {
+    "live_tv_package": "com.sony.dtv.tvx",
+    "live_tv_input_id": "com.sony.dtv.tvinput.tuner/.BrzTunerInputService/HW0"
+  }
+  ```
+  `BrzTunerInputService` looks specific to Brazil, and no other region was tried; the tuner's own
+  input id is the one the `dumpsys tv_input` command above prints. The launcher still takes the
+  passthrough URI for a Sony Live TV row while `live_tv_input_id` is empty, so this is a workaround
+  and not a fix.
 - **`adb exec-out screencap -p` gives a broken PNG** on some MediaTek sets (Xiaomi, and Amazon's
   own Fire TV smart TVs): the binary prints `Init wrapper sys mutex successful` on stdout first.
   Save on the TV and pull the file instead: `screencap -p /data/local/tmp/s.png`, or cut
