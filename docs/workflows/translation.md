@@ -19,6 +19,13 @@
      (`values-iw`).
    - `fonts.xml`: point `font_body`, `font_regular` and the other `font_*` at the system families when the
      bundled Outfit has no glyphs for the language's letters (`values-vi`, #833).
+   - `preview_actions.xml`: Translate `home_previews` for the Recommendations menu and row headings.
+     Current folders (`values-ar`, `values-ast`, `values-b+es+419`, `values-b+sr+Latn`, `values-bn`,
+     `values-ca`, `values-cs`, `values-da`, `values-de`, `values-el`, `values-es`, `values-fi`,
+     `values-fr`, `values-hu`, `values-in`, `values-it`, `values-iw`, `values-ja`, `values-ko`,
+     `values-nb`, `values-nl`, `values-pl`, `values-pt`, `values-pt-rPT`, `values-ru`, `values-sk`,
+     `values-sl`, `values-sv`, `values-th`, `values-tr`, `values-uk`, `values-uz`, `values-vi`,
+     `values-zh-rCN`, `values-zh-rTW`).
    - `lunar.xml`: the lunar date format, the leap-month wording and the stem and branch names, for a
      language that names them itself (`values-zh-rCN`, `values-zh-rTW`, `values-vi`, `values-ko`). Keep
      `lunar_stems` at ten items and `lunar_branches` at twelve: `Lunar.java` indexes both by position,
