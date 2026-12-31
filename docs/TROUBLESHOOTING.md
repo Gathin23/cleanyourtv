@@ -49,8 +49,17 @@ Things that bit us or contributors, so they don't bite you. Commands use `tools/
   on a box that reads `UKG3.250826.001.V816.0.11.0.UZFAABX` too, with a 1 June 2026 security patch; seven
   taps on Build number did nothing there, and after opening Developer options through a Play Store app
   that opens hidden activities (as the next bullet describes) switching USB debugging on restarted the box.
-  That build string is therefore not a guarantee: the switch is worth trying after an update, and a box
-  that still restarts on it has no way in.
+  That owner later reported the box was counterfeit: his dealer took it back, and after he opened it the
+  board carried an unlabelled SoC, a SanDisk eMMC/RAM chip and a Realtek Wi-Fi/Bluetooth chip where a
+  genuine set has its Amlogic board. Nothing on screen had said so — the box read as Google certified, its
+  serial number checked out on Xiaomi's website, and AIDA64 matched its build strings. A third owner who
+  compared two boxes in December 2026 saw the other side of that: his first box (build
+  `UKG3.250107.001.V816.0.25.6.13.1.UZFAABX`) also ignored the seven taps, read "Device not certified" under
+  Play Store > Settings > About > Play Protect certification, refused the system update, failed to install
+  five Play apps including AIDA64 and DRM Info, weighed 86 g against 89.3 g for the replacement, and ran
+  much slower; he returned it without confirming its chipset. So the build string is not a guarantee and
+  neither is the restart: the switch is worth trying after an update, and a box that still restarts on it
+  has no way in — but check what the box is before spending time on its firmware.
 - **Developer options is hidden, or Build number asks for a password**, seen on an ISP box (FPT Play
   650, Android TV 14): tapping Build seven times opens a password prompt instead of unlocking the menu.
   Often only the way in is locked, not the screen itself: TvSettings still has
