@@ -1,0 +1,60 @@
+# Vivax 4K Smart TV (KTC ODM; MediaTek, device zhongshan, product KTC_VIVAX_4K_EU_21V2), Europe, Android TV 11 (SDK 30), build RTM7.230903.053
+# Same zhongshan board as examples/siragon-58da7000 (Android TV 11, build RTM3.211215.203), on a newer firmware line.
+# Stock launcher: com.google.android.tvlauncher (not the Google TV launcherx). Live TV: com.mediatek.wwtv.tvcenter.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/vivax-4k-ktc-zhongshan/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/vivax-4k-ktc-zhongshan/debloat.txt com.google.android.tvlauncher
+# Everything is DISABLED for user 0, never uninstalled. Comment out any line you want to keep.
+# Then the launcher: launcher/build-and-install.sh takes Home and disables the stock launcher (last line below).
+#
+# Status: applied 2026-12-31 in three batches with a screenshot after each, then the launcher, then one reboot:
+# every package below stayed disabled, Home came up on the new launcher, Wi-Fi came back on its own. Not yet
+# lived with for several days. Checked: D-pad from every edge, the launcher's Inputs menu (HDMI 1 switched and
+# Home came back with no picture left over), and on the real remote Home, Input/Source, the YouTube button and
+# Back. Not checked: casting, Bluetooth pairing, the antenna tuner, a firmware update (no OTA package on this build).
+#
+# Kept on purpose: YouTube, Chromecast built-in (com.google.android.apps.mediashell), the phone-remote service
+# (com.google.android.tv.remote.service), Play Store and Play Services, Gboard, Dolby audio,
+# com.mediatek.autopair (remote pairing), com.mediatek.tvinput / com.mediatek.tv.service / wwtv.tvcenter (Live TV
+# and inputs), com.mediatek.wwtv.mediaplayer (USB player), com.mediatek.android.leanbacklauncher.partnercustomizer
+# (not tried). Not touched: com.ktc.serialport, com.ktc.tv.factory, ktc.factorymenu.ui, mediatek.factorymenu.ui
+# (factory tools, never started). The injected Input key opens com.mediatek.wwtv.tvcenter's InputsPanelActivity
+# with fusion.android.tv.demo disabled, and the real Input button works too, although the demo declares
+# com.mstar.android.intent.action.TV_INPUT_BUTTON.
+# setupwraith: kept. It does not claim HOME on this build (the HOME candidates after the handover were the new
+# launcher and com.android.tv.settings/.system.FallbackHome only), and it owned one of the saved Wi-Fi networks
+# (dumpsys wifi | grep -o 'cname=[^ ]*'), which disabling it would delete.
+#
+# ADB: Developer options > USB debugging alone opened port 5555 (no Wireless debugging on this build).
+# Switched off again after the session, with the authorisations revoked; after a restart
+# tools/adb-closed.py <tv ip> reported 5555 closed.
+
+# Google ads, recommendations and telemetry
+com.google.android.tvrecommendations             # sponsored rows on the stock home
+com.google.android.feedback                      # crash and feedback telemetry
+com.google.android.partnersetup                  # partner preload installer
+android.autoinstalls.config.ktc.pai              # KTC preload installer
+
+# Preloads and utilities this set does not use
+com.google.android.play.games                    # Play Games
+fusion.android.tv.demo                           # vendor store demo (see the Input note above)
+com.google.android.backdrop                      # Google ambient screensaver (the new launcher has its own clock)
+com.google.android.syncadapters.calendar         # calendar sync
+com.android.printspooler                         # no printing on a TV
+com.android.wallpaperbackup                      # wallpaper backup service
+
+# Voice assistant: this set has both off (the owner does not use voice search); uncomment to do the same.
+# Both stayed disabled across the reboot on this build.
+# com.google.android.katniss                     # Google Assistant / voice search, the remote's mic button
+# com.google.android.tv.assistant                # Assistant settings and services
+
+# Off before this session (by the owner or the firmware), so not sent by this list; uncomment the ones you don't use.
+# com.netflix.ninja                              # Netflix
+# com.amazon.amazonvideo.livingroom              # Prime Video
+# com.google.android.youtube.tvmusic             # YouTube Music
+# com.google.android.videos                      # Play Movies & TV
+# com.google.android.marvin.talkback             # TalkBack screen reader
+# com.electronic.manual                          # e-manual
+
+# Home handover (last: install the new launcher and check Home before disabling this one)
+com.google.android.tvlauncher                    # stock Android TV launcher
