@@ -93,6 +93,8 @@ with open(os.environ['FAKE_ADB_LOG'], 'a') as f:
 if os.environ.get('FAKE_ADB_FAIL'):
     print('transport unavailable', file=sys.stderr)
     sys.exit(1)
+if os.environ.get('FAKE_ADB_READS_STDIN'):
+    sys.stdin.read()  # the real `adb shell` forwards it to the TV
 operation = args[2]
 if operation == 'get-state':
     print(os.environ.get('FAKE_ADB_STATE', 'device'))
@@ -145,6 +147,17 @@ elif operation == 'pull':
             ["-s", "192.0.2.8:37123", "get-state"],
             ["-s", "192.0.2.8:37123", "shell", "-T", "-x", command],
         ])
+
+    def test_a_shell_command_leaves_the_callers_stdin_to_the_caller(self):
+        # addons/photo-screensaver/sync.sh runs tv.py inside `while read ... done <<< "$ON_TV"`.
+        rest_of_the_list = "second.jpg\nthird.jpg\n"
+        script = ("import sys; from test_native_adb import load_tv; "
+                  "load_tv().connect().shell('rm -f first.jpg'); sys.stdout.write(sys.stdin.read())")
+        with mock.patch.dict(os.environ, {"FAKE_ADB_READS_STDIN": "1"}):
+            caller = subprocess.run([sys.executable, "-c", script], cwd=ROOT / "tests",
+                                    input=rest_of_the_list, capture_output=True, text=True)
+        self.assertEqual(caller.returncode, 0, caller.stderr)
+        self.assertEqual(caller.stdout, rest_of_the_list, "adb shell read the caller's list")
 
     def test_binary_pull_push_and_reboot_stay_on_the_same_transport(self):
         remote = self.dir / "remote bytes"

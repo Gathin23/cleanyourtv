@@ -352,7 +352,8 @@ class NativeAdbDevice:
         limit = self.timeout if timeout is None else float(timeout)
         try:
             # Android shell text is UTF-8, including when the host uses a Windows code page.
-            result = subprocess.run([self.binary, "-s", self.serial, *args],
+            # `adb shell` forwards the caller's stdin to the TV, so a `while read` loop around tv.py lost its list.
+            result = subprocess.run([self.binary, "-s", self.serial, *args], stdin=subprocess.DEVNULL,
                                     capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=limit)
         except subprocess.TimeoutExpired as e:
             raise NativeAdbError(f"Google ADB {args[0]} on {self.serial} timed out after {limit:g}s.") from e
