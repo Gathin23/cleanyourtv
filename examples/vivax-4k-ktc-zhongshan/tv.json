@@ -1,0 +1,6 @@
+{
+  "tv": "Vivax 4K Smart TV (KTC, MediaTek, zhongshan, KTC_VIVAX_4K_EU_21V2)",
+  "os": "Android TV 11",
+  "brand": "Vivax",
+  "notes": "Same `zhongshan` board as [Síragon 58DA7000](siragon-58da7000/), newer RTM7 firmware: Google sponsored rows, feedback and partner/KTC preload installers, Play Games, vendor demo, ambient screensaver, calendar sync and stock `com.google.android.tvlauncher` disabled; voice assistant and the owner's streaming apps commented out; Chromecast, the phone remote and setupwraith kept; reboot-checked"
+}
