@@ -349,6 +349,29 @@
 #   counting (335 s before, 587 s after), so this unit does not reboot on wake like the 43C641 in #3533.
 #   Standby took the TV off the network until it woke, as on the 43P735 above, so ADB is unreachable there.
 #
+# TCL 43P745, New Zealand, 2026-12-31: same G03_4K_GB / AR09 / V8-R51MT05-LF1V620 build and client
+# (TCL-AU-RTD51M-S1) as the Australian unit above, security patch 2024-03-05, 32-bit userspace (zygote32), on Wi-Fi,
+# ro.adb.secure=1. Applied groups 1-3 minus com.tcl.gallery, group 4 minus Netflix, Prime Video, the USB player and
+# the game bar, group 5 minus Chromecast, then group 6, launcher/build-and-install.sh, the screensaver switch to
+# ClockDream and group 7, with a check of Home, Wi-Fi and the inputs after each batch. Rebooted afterwards: every
+# package stayed disabled, the TV booted to the new Home (FallbackHome, then the launcher; no Live TV, no
+# RecoveryActivity), Wi-Fi stayed up, and the tuner, AV and HDMI 1-3 stayed in `dumpsys tv_input`. The firmware
+# updater was kept. Tested the same day, not yet lived with for days. Differences on this unit:
+# - setupwraith owned the network in use, not an unused one. Forgetting and re-joining it moved it to
+#   com.android.tv.settings, and disabling setupwraith then kept Wi-Fi.
+# - gtvpai was disabled by tools/disable.sh here, not skipped.
+# - No Bluetooth remote among the input devices: the buttons arrive on /dev/input/event0 ("mtkinp"). Scancodes from
+#   `getevent -t`, decimal, and keycodes from `logcat -s TclPhoneWindowManager`: Netflix 758 (4062), YouTube 569
+#   (4065), Prime Video 752 (4099), TCL Channel 456 (4020), Guard 748 (4140), Media 485 (4057), gear 561 (4077),
+#   bookmark 395 (4090). Netflix, YouTube, Prime Video, the gear and the bookmark did nothing with launcherx off.
+# - HOME_KEY_SERVICE=1 with 4077 in settings_key_keycodes and "4062:com.netflix.ninja",
+#   "4065:com.google.android.youtube.tv" and "4099:com.amazon.amazonvideo.livingroom" in app_keys brought them back,
+#   from Home and from inside another app (real remote). 4020, 4140 and 4057 in app_keys gave TCL Channel, Guard and
+#   Media an app of the owner's choice the same way. The bookmark was left unmapped.
+# - `input keyevent` with these keycodes opened nothing over Settings, while the real buttons worked there: test
+#   with the remote.
+# - "consume_volume_keys": true with the key helper bound: one tap is one step and a held button ramps (real remote).
+#
 # TCL 43P735, second unit, 2026-11-15 (#3949): BeyondTV4, software V8-R51MT05-LF1V620.021315, build RP1A.200622.001,
 # security patch 2024-03-05, on Ethernet. A light run: only com.tcl.bi and com.tcl.overseasappshow were disabled, and
 # both stayed disabled after a reboot. launcherx, setupwraith, the updater, the inputs and the remote services were kept;
