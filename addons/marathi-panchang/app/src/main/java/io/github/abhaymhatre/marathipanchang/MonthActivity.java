@@ -18,12 +18,14 @@ import android.widget.TextView;
 import java.time.LocalDate;
 
 /**
- * The whole month at a glance, a tithi and nakshatra in every cell. OK on a day returns it to the
- * card; Channel Up/Down and the buttons page by month. The day screen stays the place to pick a
- * city or region.
+ * The whole month at a glance, a tithi and nakshatra in every cell. OK on a day opens it on
+ * the Warli screen; Channel Up/Down and the buttons page by month.
  */
 public final class MonthActivity extends Activity {
     static final String EXTRA_CITY = "city", EXTRA_DATE = "date";
+
+    private static final int TEXT = 0xfffff6e6, DIM = 0xffcfa98f, SOFT = 0xffffe9cf, ACCENT = 0xffffd08a,
+            BACKGROUND = 0xff5a2413;
 
     private City city;
     private final Region region = Marathi.REGION;
@@ -40,13 +42,13 @@ public final class MonthActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setGravity(Gravity.CENTER);
         root.setPadding(dp(28), dp(16), dp(28), dp(16));
-        root.setBackgroundColor(PanchangPanel.BACKGROUND);
+        root.setBackgroundColor(BACKGROUND);
 
-        era = text(16, PanchangPanel.ACCENT);
+        era = text(16, ACCENT);
         era.setSingleLine(true);
-        title = text(30, PanchangPanel.TEXT);
+        title = text(30, TEXT);
         title.setSingleLine(true);
-        range = text(14, PanchangPanel.DIM);
+        range = text(14, DIM);
         range.setSingleLine(true);
         root.addView(era);
         root.addView(title);
@@ -56,7 +58,7 @@ public final class MonthActivity extends Activity {
         weekdays.setGravity(Gravity.CENTER);
         weekdays.setPadding(0, dp(10), 0, dp(2));
         for (int i = 0; i < 7; i++) {
-            TextView day = text(13, PanchangPanel.DIM);
+            TextView day = text(13, DIM);
             day.setText(Marathi.WEEKDAY_SHORT[i]);
             weekdays.addView(day, new LinearLayout.LayoutParams(0, LayoutParams.WRAP_CONTENT, 1));
         }
@@ -69,7 +71,7 @@ public final class MonthActivity extends Activity {
         root.addView(grid, new LinearLayout.LayoutParams(
                 LayoutParams.MATCH_PARENT, 0, 1f));
 
-        status = text(15, PanchangPanel.SOFT);
+        status = text(15, SOFT);
         status.setSingleLine(true);
         status.setEllipsize(TextUtils.TruncateAt.END);
         status.setPadding(0, dp(8), 0, 0);
@@ -131,11 +133,11 @@ public final class MonthActivity extends Activity {
         box.setOnClickListener(v -> open(cell.date));
         box.setOnFocusChangeListener((v, focused) -> { if (focused) showStatus(cell.date, plan); });
 
-        TextView number = cellText(19, PanchangPanel.TEXT);
+        TextView number = cellText(19, TEXT);
         number.setText(region.digits(cell.date.getDayOfMonth()));
-        TextView tithi = cellText(10, cell.marked() ? PanchangPanel.ACCENT : PanchangPanel.SOFT);
+        TextView tithi = cellText(10, cell.marked() ? ACCENT : SOFT);
         tithi.setText(Marathi.tithiLabel(cell.tithi));
-        TextView nakshatra = cellText(10, PanchangPanel.DIM);
+        TextView nakshatra = cellText(10, DIM);
         nakshatra.setText(Marathi.NAKSHATRA[cell.nakshatra - 1]);
         box.addView(number);
         box.addView(tithi);
@@ -176,7 +178,7 @@ public final class MonthActivity extends Activity {
     private TextView cellText(int size, int normal) {
         TextView text = text(size, normal);
         text.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
-                new int[]{PanchangPanel.BACKGROUND, normal}));
+                new int[]{BACKGROUND, normal}));
         text.setDuplicateParentStateEnabled(true);
         text.setSingleLine(true);
         return text;
@@ -184,7 +186,7 @@ public final class MonthActivity extends Activity {
 
     private StateListDrawable cellBackground() {
         StateListDrawable background = new StateListDrawable();
-        background.addState(new int[]{android.R.attr.state_focused}, shape(PanchangPanel.ACCENT));
+        background.addState(new int[]{android.R.attr.state_focused}, shape(ACCENT));
         background.addState(new int[0], shape(0x1affffff));
         return background;
     }
@@ -197,11 +199,11 @@ public final class MonthActivity extends Activity {
         button.setMinWidth(0);
         button.setMinimumWidth(0);
         StateListDrawable background = new StateListDrawable();
-        background.addState(new int[]{android.R.attr.state_focused}, shape(PanchangPanel.ACCENT));
+        background.addState(new int[]{android.R.attr.state_focused}, shape(ACCENT));
         background.addState(new int[0], shape(0x33ffffff));
         button.setBackground(background);
         button.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
-                new int[]{PanchangPanel.BACKGROUND, PanchangPanel.TEXT}));
+                new int[]{BACKGROUND, TEXT}));
         button.setPadding(dp(16), dp(8), dp(16), dp(8));
         LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                 LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);

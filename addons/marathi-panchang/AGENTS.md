@@ -39,7 +39,7 @@ person, so it can be put back:
 settings get secure screensaver_components
 ```
 
-Ask which city to use as well. The app starts with Mumbai; the City button on its own screen changes it.
+Ask which city to use as well. The app starts with Mumbai; OK, then शहर, on its own screen changes it.
 
 ## What is where
 

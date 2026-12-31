@@ -12,6 +12,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.format.DateFormat;
 import android.view.View;
+import java.time.LocalDate;
 import java.time.ZonedDateTime;
 
 /** The Warli village: terracotta by day with the Sun on its path, dark by night with the Moon. */
@@ -22,11 +23,14 @@ final class WarliView extends View {
     private final Paint ink = new Paint(Paint.ANTI_ALIAS_FLAG), letters = new Paint(Paint.ANTI_ALIAS_FLAG),
             backdrop = new Paint();
     private final Path path = new Path();
-    private final City city;
     private final ZonedDateTime fixed;
     private final Typeface font;
     private final Holidays holidays;
     private Scene scene;
+    private City city;
+    /** The day on screen, counted from today. */
+    private int day;
+    private boolean hint;
     private Canvas canvas;
     private int chalk, gold, ground, driftX, driftY;
     private final Runnable tick = new Runnable() {
@@ -52,6 +56,15 @@ final class WarliView extends View {
         update();
     }
 
+    /** The line that says which keys do what, for the app only. */
+    void showHint() { hint = true; }
+
+    City city() { return city; }
+    void setCity(City chosen) { city = chosen; update(); }
+    int day() { return day; }
+    LocalDate date() { return LocalDate.now(city.zone).plusDays(day); }
+    void showDay(int fromToday) { day = fromToday; update(); }
+
     void start() {
         handler.removeCallbacks(tick);
         tick.run();
@@ -62,7 +75,7 @@ final class WarliView extends View {
     }
 
     private void update() {
-        ZonedDateTime now = fixed == null ? ZonedDateTime.now(city.zone) : fixed;
+        ZonedDateTime now = fixed == null ? ZonedDateTime.now(city.zone).plusDays(day) : fixed;
         scene = Scene.at(now, city, holidays, DateFormat.is24HourFormat(getContext()));
         // A few pixels of drift, so no line stays on the same spot of the panel for hours.
         int step = now.getMinute() % 8;
@@ -87,7 +100,11 @@ final class WarliView extends View {
                 new float[]{0, .7f, 1}, Shader.TileMode.CLAMP));
         canvas.drawRect(-2000, -2000, 3280, 2720, backdrop);
         border();
+        // The Sun and Moon rise and set behind the ground, clear of the times below it.
+        canvas.save();
+        canvas.clipRect(-2000, -2000, 3280, GROUND - 1);
         sky();
+        canvas.restore();
         village();
         words();
         canvas.restore();
@@ -296,6 +313,7 @@ final class WarliView extends View {
         text(scene.time, 1236, 157, 78, TEXT, 1, Paint.Align.RIGHT);
         text(scene.left, 36, 700, 27, gold, 1, Paint.Align.LEFT);
         text(scene.right, 1244, 700, 27, gold, 1, Paint.Align.RIGHT);
+        if (hint) text(getContext().getString(R.string.hint), 640, 698, 20, TEXT, .7f, center);
 
         if (scene.big != null) {
             fitted(scene.big, 640, 445, 50, 620, gold);

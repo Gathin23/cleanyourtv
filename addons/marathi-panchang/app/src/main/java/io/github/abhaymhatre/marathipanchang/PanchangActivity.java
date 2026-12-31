@@ -3,139 +3,125 @@ package io.github.abhaymhatre.marathipanchang;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.ActivityNotFoundException;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
-import android.graphics.drawable.GradientDrawable;
-import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.provider.Settings;
-import android.view.Gravity;
 import android.view.KeyEvent;
-import android.widget.Button;
-import android.widget.LinearLayout;
 import android.widget.Toast;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
 
-/** A standalone module card; it never writes the launcher's configuration. */
+/** The Warli screen as an app: Left and Right change the day, OK opens the menu. */
 public final class PanchangActivity extends Activity {
     static final String PREFS = "panchang";
     static final String KEY_CITY = "city";
     private static final int REQUEST_MONTH = 1;
-    private PanchangPanel panel;
+    /** With the screensaver over this screen, Back would land here first: close, so it lands on Home. */
+    private final BroadcastReceiver dreaming = new BroadcastReceiver() {
+        @Override public void onReceive(Context context, Intent intent) { finishAndRemoveTask(); }
+    };
+    private WarliView view;
+    private boolean preview;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
-        String preview = getIntent().getStringExtra("preview");
-        if (preview != null) {
+        registerReceiver(dreaming, new IntentFilter(Intent.ACTION_DREAMING_STARTED));
+        String moment = getIntent().getStringExtra("preview");
+        if (moment != null) {
             City city = Marathi.defaultCity();
-            try { setContentView(new WarliView(this, city, java.time.LocalDateTime.parse(preview).atZone(city.zone))); return; }
-            catch (java.time.format.DateTimeParseException ignored) { /* Open normally. */ }
+            try {
+                view = new WarliView(this, city, LocalDateTime.parse(moment).atZone(city.zone));
+                preview = true;
+            } catch (DateTimeParseException ignored) { /* Open normally. */ }
         }
-        panel = new PanchangPanel(this, false);
-        SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
-        panel.setCity(City.cityNamed(prefs.getString(KEY_CITY, Marathi.defaultCity().name)));
+        if (view == null) {
+            view = new WarliView(this, City.cityNamed(prefs().getString(KEY_CITY, Marathi.defaultCity().name)), null);
+            view.showHint();
+        }
+        setContentView(view);
+    }
 
-        LinearLayout actions = new LinearLayout(this);
-        actions.setGravity(Gravity.CENTER);
-        actions.setPadding(0, panel.dp(16), 0, 0);
-        button(actions, R.string.previous).setOnClickListener(v -> panel.showDay(-1));
-        Button today = button(actions, R.string.today);
-        today.setOnClickListener(v -> panel.showDay(0));
-        button(actions, R.string.next).setOnClickListener(v -> panel.showDay(1));
-        button(actions, R.string.month).setOnClickListener(v -> openMonth());
-        button(actions, R.string.city).setOnClickListener(v -> chooseCity());
-        // Google TV has no screensaver picker for other apps' dreams: offer the button only where one exists.
+    private SharedPreferences prefs() { return getSharedPreferences(PREFS, MODE_PRIVATE); }
+
+    private void openMenu() {
+        // Google TV has no screensaver picker for other apps' dreams: offer it only where one exists.
         Intent dreams = new Intent(Settings.ACTION_DREAM_SETTINGS);
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        labels.add(getString(R.string.today));
+        actions.add(() -> view.showDay(0));
+        labels.add(getString(R.string.month));
+        actions.add(this::openMonth);
+        labels.add(getString(R.string.city));
+        actions.add(this::chooseCity);
         if (dreams.resolveActivity(getPackageManager()) != null) {
-            button(actions, R.string.screensaver).setOnClickListener(v -> {
+            labels.add(getString(R.string.screensaver));
+            actions.add(() -> {
                 try { startActivity(dreams); }
                 catch (ActivityNotFoundException | SecurityException e) {
                     Toast.makeText(this, R.string.screensaver_missing, Toast.LENGTH_LONG).show();
                 }
             });
         }
-        panel.addActions(actions);
-        setContentView(panel);
-        today.requestFocus();
+        new AlertDialog.Builder(this)
+                .setItems(labels.toArray(new String[0]), (dialog, which) -> actions.get(which).run())
+                .show();
     }
 
     private void openMonth() {
         startActivityForResult(new Intent(this, MonthActivity.class)
-                .putExtra(MonthActivity.EXTRA_CITY, panel.city().name)
-                .putExtra(MonthActivity.EXTRA_DATE, panel.date().toString()), REQUEST_MONTH);
+                .putExtra(MonthActivity.EXTRA_CITY, view.city().name)
+                .putExtra(MonthActivity.EXTRA_DATE, view.date().toString()), REQUEST_MONTH);
     }
 
     @Override protected void onActivityResult(int request, int result, Intent data) {
         super.onActivityResult(request, result, data);
         if (request == REQUEST_MONTH && result == RESULT_OK && data != null) {
-            panel.show(LocalDate.parse(data.getStringExtra(MonthActivity.EXTRA_DATE)));
+            LocalDate day = LocalDate.parse(data.getStringExtra(MonthActivity.EXTRA_DATE));
+            view.showDay((int) ChronoUnit.DAYS.between(LocalDate.now(view.city().zone), day));
         }
     }
 
     private void chooseCity() {
-        int current = City.indexOf(panel.city().name);
         new AlertDialog.Builder(this)
                 .setTitle(R.string.city)
-                .setSingleChoiceItems(Marathi.CITY, current, (dialog, which) -> {
-                    panel.setCity(City.ALL[which]);
-                    save();
+                .setSingleChoiceItems(Marathi.CITY, City.indexOf(view.city().name), (dialog, which) -> {
+                    view.setCity(City.ALL[which]);
+                    prefs().edit().putString(KEY_CITY, City.ALL[which].name).apply();
                     dialog.dismiss();
                 })
                 .show();
     }
 
-    private void save() {
-        getSharedPreferences(PREFS, MODE_PRIVATE).edit()
-                .putString(KEY_CITY, panel.city().name)
-                .apply();
-    }
-
-    private Button button(LinearLayout parent, int label) {
-        Button button = new Button(this);
-        button.setText(label);
-        button.setAllCaps(false);
-        button.setSingleLine(true);
-        button.setMinWidth(0);
-        button.setMinimumWidth(0);
-        // The stock button barely changes when focused; on a TV the focus has to be plain to see.
-        StateListDrawable background = new StateListDrawable();
-        background.addState(new int[]{android.R.attr.state_focused}, shape(PanchangPanel.ACCENT));
-        background.addState(new int[0], shape(0x33ffffff));
-        button.setBackground(background);
-        button.setTextColor(new ColorStateList(new int[][]{{android.R.attr.state_focused}, {}},
-                new int[]{PanchangPanel.BACKGROUND, PanchangPanel.TEXT}));
-        button.setPadding(panel.dp(16), panel.dp(8), panel.dp(16), panel.dp(8));
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        params.setMargins(panel.dp(4), 0, panel.dp(4), 0);
-        button.setLayoutParams(params);
-        parent.addView(button);
-        return button;
-    }
-
-    private GradientDrawable shape(int color) {
-        GradientDrawable shape = new GradientDrawable();
-        shape.setColor(color);
-        shape.setCornerRadius(panel.dp(6));
-        return shape;
-    }
-
-    /** Channel and media keys page the day from anywhere on the screen. */
     @Override public boolean onKeyDown(int code, KeyEvent event) {
-        if (panel == null) return super.onKeyDown(code, event);
+        if (preview) return super.onKeyDown(code, event);
         switch (code) {
-            case KeyEvent.KEYCODE_CHANNEL_UP: case KeyEvent.KEYCODE_PAGE_UP: case KeyEvent.KEYCODE_MEDIA_REWIND:
-                panel.showDay(-1);
+            case KeyEvent.KEYCODE_DPAD_LEFT: case KeyEvent.KEYCODE_CHANNEL_DOWN:
+            case KeyEvent.KEYCODE_PAGE_UP: case KeyEvent.KEYCODE_MEDIA_REWIND:
+                view.showDay(view.day() - 1);
                 return true;
-            case KeyEvent.KEYCODE_CHANNEL_DOWN: case KeyEvent.KEYCODE_PAGE_DOWN: case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
-                panel.showDay(1);
+            case KeyEvent.KEYCODE_DPAD_RIGHT: case KeyEvent.KEYCODE_CHANNEL_UP:
+            case KeyEvent.KEYCODE_PAGE_DOWN: case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
+                view.showDay(view.day() + 1);
+                return true;
+            case KeyEvent.KEYCODE_DPAD_CENTER: case KeyEvent.KEYCODE_ENTER:
+            case KeyEvent.KEYCODE_NUMPAD_ENTER: case KeyEvent.KEYCODE_MENU:
+                if (event.getRepeatCount() == 0) openMenu();
                 return true;
             default:
                 return super.onKeyDown(code, event);
         }
     }
 
-    @Override protected void onResume() { super.onResume(); if (panel != null) panel.start(); }
-    @Override protected void onPause() { if (panel != null) panel.stop(); super.onPause(); }
+    @Override protected void onResume() { super.onResume(); view.start(); }
+    @Override protected void onPause() { view.stop(); super.onPause(); }
+    @Override protected void onDestroy() { unregisterReceiver(dreaming); super.onDestroy(); }
 }

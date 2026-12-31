@@ -10,7 +10,8 @@ Shalivahan Shaka year, date and time in Marathi, and counts down to the festival
 - **Sankashti and Ekadashi:** every one to the end of 2031, with Mumbai's moonrise on Sankashti.
 - **A week's notice:** the festivals you pick are announced from 7 days before, up to four at once.
 - **Bank holidays:** marked "बँक सुट्टी", from Maharashtra's official list for 2027.
-- **A card for Home:** opens the day's panchang in Marathi, a month grid, and a choice of 44 cities.
+- **A card for Home:** opens the same Warli screen. Left and Right change the day; OK opens a menu with
+  today, a month grid, a choice of 44 cities and the TV's screensaver setting where it has one.
 
 Everything is worked out or stored on the TV, so it needs no network.
 
@@ -41,7 +42,7 @@ JDK 17 and Android SDK 34, in this folder:
 ## Install
 
 Install the APK with the repository's tools, as [the add-ons page](../README.md) describes. To use the
-screensaver, open the app and press **स्क्रीनसेव्हर**. Where the TV has no screensaver setting, use ADB.
+screensaver, open the app, press OK and choose **स्क्रीनसेव्हर**. Where the TV has no screensaver setting, use ADB.
 Note the first command's answer, which is the screensaver to go back to:
 
 ```sh

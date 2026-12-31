@@ -8,19 +8,8 @@
     <string name="city">शहर</string>
     <string name="screensaver">स्क्रीनसेव्हर</string>
     <string name="screensaver_missing">या टीव्हीवर स्क्रीनसेव्हरची सेटिंग उपलब्ध नाही.</string>
-    <string name="tithi">तिथी</string>
-    <string name="nakshatra">नक्षत्र</string>
-    <string name="yoga">योग</string>
-    <string name="karana">करण</string>
-    <string name="till">%1$s पर्यंत</string>
-    <string name="rahu_kala">राहू काळ</string>
-    <string name="yamaganda">यमगंड</string>
-    <string name="gulika">गुलिक काळ</string>
-    <string name="abhijit">अभिजित</string>
-    <string name="range">%1$s – %2$s</string>
-    <string name="no_sun">या ठिकाणी आज सूर्योदय किंवा सूर्यास्त नाही.</string>
-    <string name="sun_times">सूर्योदय %1$s · सूर्यास्त %2$s</string>
     <string name="month_range">%1$s – %2$s</string>
     <string name="month_day">%1$s · %2$s · %3$s</string>
     <string name="heading">शालिवाहन शके %1$s</string>
+    <string name="hint">डावे-उजवे: दिवस  ·  OK: मेनू</string>
 </resources>
