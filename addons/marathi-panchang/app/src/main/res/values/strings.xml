@@ -1,0 +1,15 @@
+<resources>
+    <string name="app_name" translatable="false">मराठी पंचांग</string>
+    <string name="previous">मागील</string>
+    <string name="today">आज</string>
+    <string name="next">पुढील</string>
+    <string name="month">महिना</string>
+    <string name="day">दिवस</string>
+    <string name="city">शहर</string>
+    <string name="screensaver">स्क्रीनसेव्हर</string>
+    <string name="screensaver_missing">या टीव्हीवर स्क्रीनसेव्हरची सेटिंग उपलब्ध नाही.</string>
+    <string name="month_range">%1$s – %2$s</string>
+    <string name="month_day">%1$s · %2$s · %3$s</string>
+    <string name="heading">शालिवाहन शके %1$s</string>
+    <string name="hint">डावे-उजवे: दिवस  ·  OK: मेनू</string>
+</resources>

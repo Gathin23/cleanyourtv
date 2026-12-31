@@ -1,0 +1,4 @@
+/.gradle/
+/local.properties
+/**/build/
+/holidays/picks.json
