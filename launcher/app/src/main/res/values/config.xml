@@ -571,6 +571,11 @@
          home_idle_clock_minutes). Back keeps working as usual inside apps and Settings; only Home's own Back
          press changes. Off by default (Back does nothing on Home); a theme can set "back_opens_clock": true. -->
     <bool name="back_opens_clock">false</bool>
+    <!-- Home coming to the front takes audio focus for a moment, so an app that kept playing behind it stops
+         (JioHotstar's sound went on over Home after a power-on). It stops any app that respects audio focus, music
+         too, and only once per return to Home: an app that starts playing after that is not stopped. Off by
+         default; a theme can set "stop_background_audio": true. -->
+    <bool name="stop_background_audio">false</bool>
     <!-- The clock screensaver (Home idle clock and the system screensaver) over Home's wallpaper instead of black with
          a coloured glow. The clock still moves every minute. Can also be set with "clock_wallpaper" in a theme. -->
     <bool name="clock_wallpaper">false</bool>

@@ -29,6 +29,9 @@ import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
@@ -126,6 +129,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private long idleClockMs;
     /** Back on Home opens ClockActivity (config.xml, back_opens_clock). */
     private boolean backOpensClock;
+    /** Home in front stops an app still playing behind it (config.xml, stop_background_audio). */
+    private boolean stopBackgroundAudio;
     private final Runnable showIdleClock = () -> startActivity(new Intent(this, ClockActivity.class));
     private String liveTvAction;
     private String liveTvInputId;
@@ -512,6 +517,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         homeIgnoreChannelKeys = cfg.homeIgnoreChannelKeys;
         idleClockMs = cfg.homeIdleClockMinutes * MINUTE_MS;
         backOpensClock = cfg.backOpensClock;
+        stopBackgroundAudio = cfg.stopBackgroundAudio;
         bootToLiveTv = cfg.bootToLiveTv;
         bootInputId = LaunchActions.inputId(cfg.launchActions.get(cfg.liveTvPackage));
         openOnStartChoice = cfg.openOnStartChoice;
@@ -1134,9 +1140,29 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         tileRefresh.onStart();
     }
 
+    /**
+     * stop_background_audio: takes audio focus once and gives it straight back, so an app left playing behind Home
+     * stops. AUDIOFOCUS_GAIN, not a TRANSIENT one: the loss is permanent, so that app does not start again when the
+     * focus is given back.
+     */
+    private void stopBackgroundAudio() {
+        AudioManager audio = getSystemService(AudioManager.class);
+        if (audio == null) return;
+        AudioFocusRequest request = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                .setAudioAttributes(new AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MOVIE)
+                        .build())
+                .setOnAudioFocusChangeListener(change -> { })
+                .build();
+        audio.requestAudioFocus(request);
+        audio.abandonAudioFocusRequest(request);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        if (stopBackgroundAudio) stopBackgroundAudio();
         resumed = true;
         inFront = true;
         // A festival that started or ended while Home was in the background: rebuild with or without it.
