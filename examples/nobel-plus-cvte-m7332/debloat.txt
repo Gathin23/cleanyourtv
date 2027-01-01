@@ -31,11 +31,12 @@
 #
 # Tested on one set for one session, not a several-day soak.
 #
-# Second unit: Nordmende SMART TV, Android 9, same firmware build, board TP.SK706S.PC822.
-# Stock launcher: com.cvte.tv.launcher.space. Do not disable it: a JVC TV with the same board got stuck on the boot
-# animation after it was disabled (#741).
-# Status: applied 2027-01-01, same-day test. After two reboots the packages were still disabled, the new launcher
-# opened as Home and Wi-Fi reconnected.
+# Second unit: Nordmende SMART TV, same build string (board TP.SK706S.PC822), stock launcher
+# com.cvte.tv.launcher.space (+ .skin) instead of .drift; it stays ENABLED here too.
+# Status: applied 2027-01-01, tested the same day only. Five of the six packages below (com.cvte.tv.remotedebug is
+# not installed on this set). Rebooted twice: all five still disabled, Wi-Fi back on its own, and after the second
+# reboot the reference launcher came up as Home. com.mediatek.TimeMeasurementAgent is a persistent app: it is
+# still running after each reboot although it reads as disabled. Details in README.md.
 
 # CVTE ads, cleaner, retail demo and telemetry
 com.cvte.tv.pictorial                       # screensaver that plays ads
