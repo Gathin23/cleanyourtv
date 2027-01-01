@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="שלט">
+<meta name="theme-color" content="#070A1C">
+<title>שלט לטלוויזיה</title>
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<link rel="manifest" href="/manifest.json">
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<svg class="sprite" aria-hidden="true">
+<symbol id="power" viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></symbol>
+<symbol id="down" viewBox="0 0 24 24"><path d="M5 9l7 7 7-7"/></symbol>
+<symbol id="left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M5 5v14l9-7zM17 5v14M21 5v14"/></symbol>
+<symbol id="volup" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 12h5M19.5 9.500v5"/></symbol>
+<symbol id="voldown" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 12h5"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17.500 9.500l5 5M22.500 9.500l-5 5"/></symbol>
+<symbol id="keyboard" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM7 10h.01M11 10h.01M15 10h.01M17.500 10h.01M8 14h8"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M7 17H3V5h18v12h-4M12 14l5 6H7z"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.400 1.400M17.600 17.600L19 19M5 19l1.400-1.400M17.600 6.400L19 5"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="del" viewBox="0 0 24 24"><path d="M9 5h12v14H9l-6-7zM12 9.500l5 5M17 9.500l-5 5"/></symbol>
+</svg>
+
+<main id="remote" hidden>
+  <header>
+    <h1>הטלוויזיה</h1>
+    <button class="icon" data-key="power" aria-label="כיבוי הטלוויזיה"><svg><use href="#power"/></svg></button>
+  </header>
+
+  <div class="selector" role="radiogroup" aria-label="מקור התמונה">
+    <button role="radio" aria-checked="true" data-source="0">בית</button>
+    <button role="radio" aria-checked="false" data-source="1"><bdi>HDMI 1</bdi></button>
+    <button role="radio" aria-checked="false" data-source="2"><bdi>HDMI 2</bdi></button>
+    <button role="radio" aria-checked="false" data-source="3"><bdi>HDMI 3</bdi></button>
+  </div>
+
+  <div class="pad" dir="ltr">
+    <svg class="waves" id="waves" viewBox="0 0 280 280" aria-hidden="true">
+      <path class="w1" d="M0 142C70 84 142 108 280 60V280H0Z"/>
+      <path class="w2" d="M0 202C84 130 178 142 280 130V280H0Z"/>
+      <path class="w3" d="M0 244C72 178 154 226 280 220V280H0Z"/>
+    </svg>
+    <button class="d-up" data-key="up" data-repeat aria-label="למעלה"><svg><use href="#up"/></svg></button>
+    <button class="d-left" data-key="left" data-repeat aria-label="שמאלה"><svg><use href="#left"/></svg></button>
+    <button class="d-ok" data-key="ok">אישור</button>
+    <button class="d-right" data-key="right" data-repeat aria-label="ימינה"><svg><use href="#right"/></svg></button>
+    <button class="d-down" data-key="down" data-repeat aria-label="למטה"><svg><use href="#down"/></svg></button>
+  </div>
+
+  <div class="row three">
+    <button data-key="back"><svg><use href="#back"/></svg>חזרה</button>
+    <button data-key="play" aria-label="ניגון או השהיה"><svg><use href="#play"/></svg></button>
+    <button data-key="home"><svg><use href="#home"/></svg>בית</button>
+  </div>
+  <div class="row three">
+    <button data-key="volup" data-repeat aria-label="הגברת הקול"><svg><use href="#volup"/></svg></button>
+    <button data-key="mute" aria-label="השתקה"><svg><use href="#mute"/></svg></button>
+    <button data-key="voldown" data-repeat aria-label="החלשת הקול"><svg><use href="#voldown"/></svg></button>
+  </div>
+
+  <div class="bright" id="brightBox">
+    <label for="bright"><svg><use href="#sun"/></svg>בהירות המסך</label>
+    <output id="brightOut" for="bright"></output>
+    <input id="bright" type="range" min="5" max="100" step="1" value="80">
+  </div>
+
+  <div class="row two">
+    <button id="openType"><svg><use href="#keyboard"/></svg>הקלדה</button>
+    <button id="openShare"><svg><use href="#share"/></svg>שיתוף מסך</button>
+  </div>
+  <p class="note" id="note" aria-live="polite"></p>
+</main>
+
+<section id="pair" class="page" hidden>
+  <h1>חיבור לטלוויזיה</h1>
+  <p>פותחים בטלוויזיה את "שלט בטלפון" ומקלידים כאן את הקוד שמופיע על המסך.</p>
+  <form id="pairForm">
+    <label for="code">קוד בן 6 ספרות</label>
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="7" dir="ltr" aria-describedby="pairErr">
+    <p class="err" id="pairErr" aria-live="polite"></p>
+    <button class="main">חיבור הטלפון</button>
+  </form>
+</section>
+
+<section id="install" class="page" hidden>
+  <h1>הוספת השלט למסך הבית</h1>
+  <ol>
+    <li>לוחצים על כפתור השיתוף של Safari.</li>
+    <li>בוחרים "הוספה למסך הבית".</li>
+    <li>פותחים את השלט מהאייקון החדש.</li>
+  </ol>
+  <button id="stay">המשך בדפדפן</button>
+</section>
+
+<section id="offline" class="page" hidden>
+  <h1>אין חיבור לטלוויזיה</h1>
+  <p>צריך שהטלוויזיה תהיה דלוקה, ושהטלפון יהיה מחובר לאותה רשת Wi-Fi.</p>
+  <button class="main" id="retry">ניסיון נוסף</button>
+</section>
+
+<dialog id="type" aria-labelledby="typeH">
+  <header><h2 id="typeH">הקלדה בטלוויזיה</h2>
+  <button class="icon" data-close aria-label="סגירה"><svg><use href="#close"/></svg></button></header>
+  <textarea id="text" rows="2" dir="auto" placeholder="הטקסט מופיע בטלוויזיה תוך כדי כתיבה" aria-label="טקסט לטלוויזיה" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go"></textarea>
+  <p class="hint" id="typeNote" aria-live="polite"></p>
+  <div class="row two">
+    <button id="tDel" data-hold><svg><use href="#del"/></svg>מחיקה</button>
+    <button id="tEnter" class="main">אישור</button>
+  </div>
+</dialog>
+
+<dialog id="share-sheet" aria-labelledby="shareH">
+  <header><h2 id="shareH">שיתוף מסך</h2>
+  <button class="icon" data-close aria-label="סגירה"><svg><use href="#close"/></svg></button></header>
+  <p class="status" id="shareNote" aria-live="polite"></p>
+  <ol>
+    <li>פותחים את מרכז הבקרה: החלקה מהפינה הימנית העליונה.</li>
+    <li>לוחצים על "שיקוף מסך" ובוחרים <bdi id="tvName"></bdi>.</li>
+    <li id="pinStep">מקלידים את הקוד שמופיע בטלוויזיה.</li>
+  </ol>
+  <button id="shareToggle" class="main">הפעלת השיתוף</button>
+</dialog>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">שלט בטלפון</string>
+    <string name="pair_title">חיבור הטלפון</string>
+    <string name="pair_steps">פותחים את השלט בטלפון ומקלידים את הקוד הזה</string>
+    <string name="pair_locked">הוקלדו יותר מדי קודים שגויים. סוגרים את המסך ופותחים שוב כדי לקבל קוד חדש.</string>
+    <string name="pair_no_cert">מריצים את install.sh במחשב כדי לסיים את ההתקנה.</string>
+    <string name="pair_done">הטלפון מחובר</string>
+    <string name="paired_count">טלפונים מחוברים: %1$d</string>
+    <string name="forget_all">ניתוק כל הטלפונים</string>
+    <string name="notification">השלט בטלפון פועל</string>
+</resources>

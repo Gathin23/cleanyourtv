@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Phone Remote</string>
+    <string name="pair_title">Connect your phone</string>
+    <string name="pair_steps">Open the remote on your phone and enter this code</string>
+    <string name="pair_locked">Too many wrong codes. Close this screen and open it again for a new one.</string>
+    <string name="pair_no_cert">Run install.sh on your computer to finish setting up.</string>
+    <string name="pair_done">Phone connected</string>
+    <string name="paired_count">Connected phones: %1$d</string>
+    <string name="forget_all">Disconnect all phones</string>
+    <string name="notification">Phone remote is on</string>
+</resources>
