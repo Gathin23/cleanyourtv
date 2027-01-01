@@ -109,6 +109,22 @@ The launcher's own page has these rows, top to bottom:
 - **Choose default home** opens Android's home picker, and **TV system settings** the TV's own settings
   page.
 
+The launcher's page also carries the **Photos & screensaver** and **Clock** rows (top to bottom):
+
+- **Screensaver images** and **Home screen images** set, separately, where each surface's pictures come
+  from: your own photos, a built-in art set, or online images (Unsplash).
+- **Start screensaver now** begins it immediately; **Screensaver start** is the idle delay before it
+  begins on its own; **TV sleep after** turns the screen off after a while.
+- **Home background** shows photos behind the app grid, with **Home background dim** to keep icons readable.
+- **Photo interval**, **Photo order** (shuffle or in order), **Display mode** (Fit, Fill or Ken Burns),
+  **Zoom depth** and **Motion speed** (for Ken Burns), the **Transition** between photos, and
+  **Photo brightness**.
+- **Remote arrows** choose whether the arrows skip photos or wake the TV.
+- The screensaver clock: **Show clock**, **Clock position**, **Corner swap**, **Clock size**,
+  **Seconds** and **Date line**.
+- **Reset Photos &amp; Clock** clears just these photo and clock choices; **Reset all to theme defaults**
+  clears every on-TV choice.
+
 **Change the default home:** Launcher settings and the optional Default-home tile
 (`show_home_settings_shortcut`) open Android's home picker. Choose the original launcher to stop using
 CleanYourTV as Home, or CleanYourTV to return. The original launcher must be enabled; if the install
