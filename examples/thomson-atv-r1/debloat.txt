@@ -55,7 +55,7 @@ com.apps.clear                                 # "TV Booster" cleaner
 com.apps.esticker                              # ShowService demo sticker overlay
 com.apps.function.gdpr                         # SCBC data-consent agent
 com.apps.networkspeed                          # speed-test preload
-com.apps.puresound                             # "sound effect" app: SYSTEM_ALERT_WINDOW + install-referrer hooks
+# com.apps.puresound                           # KEPT: draws the volume bar and mute icon overlay on Acer ATV R1 (same SCBC R1 PTT1.210114.001 build, #5402); SystemUI broadcasts com.apps.puresound.createWindowManagerView to it
 com.apps.timeclock                             # WorldClock preload
 com.apps.wifihotspot                           # stick as a Wi-Fi hotspot
 
