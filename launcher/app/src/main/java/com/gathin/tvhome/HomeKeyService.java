@@ -2,6 +2,7 @@ package com.gathin.tvhome;
 
 import android.accessibilityservice.AccessibilityService;
 import android.accessibilityservice.AccessibilityServiceInfo;
+import android.app.ActivityManager;
 import android.content.ActivityNotFoundException;
 import android.content.BroadcastReceiver;
 import android.content.ComponentName;
@@ -87,6 +88,10 @@ public class HomeKeyService extends AccessibilityService {
     private long powerOnUntil;
     /** home_long_press_home: this service takes every Home press, held ones included. */
     private boolean homeLongPressHome;
+    /** No key is filtered here, so Home is brought forward instead of started: see bringHomeForward. */
+    private boolean forwardHome;
+    /** The Home intent still to deliver once bringHomeForward has this launcher in front; null when none is. */
+    private Intent homeAfterForward;
     /** app_keys "front:" entries; the package in front goes to RemoteKeys.frontPackage, for both helpers. */
     private Map<Integer, String> frontAppKeys = Collections.emptyMap();
     private Map<Integer, String> frontAppScancodes = Collections.emptyMap();
@@ -211,6 +216,8 @@ public class HomeKeyService extends AccessibilityService {
         appKeys = RemoteKeys.parseAppKeys(config.appKeys);
         appScancodes = RemoteKeys.parseAppScancodes(config.appKeys);
         RemoteKeys.applyKeyFilter(this, config.keyFilter);
+        forwardHome = forwardsHome(Build.VERSION.SDK_INT, config.keyFilter, config.stockHomeRedirect);
+        homeAfterForward = null;
         homeLongPressHome = config.homeLongPressHome;
         frontAppKeys = RemoteKeys.parseFrontAppKeys(config.appKeys);
         frontAppScancodes = RemoteKeys.parseFrontAppScancodes(config.appKeys);
@@ -379,6 +386,12 @@ public class HomeKeyService extends AccessibilityService {
         if (stockHome.isEmpty() || pkg == null || cls == null) return;
         long now = SystemClock.elapsedRealtime();
         String window = pkg.toString();
+        if (homeAfterForward != null && getPackageName().equals(window)) {
+            // This launcher is in front now, and Android never holds back a start from the app in front.
+            Intent home = homeAfterForward;
+            homeAfterForward = null;
+            startActivity(home);
+        }
         if (stockHome.contains(cls.toString()) || isStockHomeAlias(pkg, cls)) {
             // Google TV shows voice search results in launcherx's HomeActivity, reached through the Assistant and
             // launcherx's own LauncherDeepLink; sending that back here lost the results. Such a window stays.
@@ -406,7 +419,10 @@ public class HomeKeyService extends AccessibilityService {
             otherWindowSinceRedirect = true;
             // Only another app's screen cancels a pending redirect. Panels closing do not: TV Settings sends a
             // window event for its last pane about 100 ms after the stock home is already up.
-            if (!stockHomePackage.equals(window) && isActivity(pkg, cls)) handler.removeCallbacks(stockHomeBack);
+            if (!stockHomePackage.equals(window) && isActivity(pkg, cls)) {
+                handler.removeCallbacks(stockHomeBack);
+                homeAfterForward = null;
+            }
         }
     }
 
@@ -672,8 +688,38 @@ public class HomeKeyService extends AccessibilityService {
     private void openHome() {
         Intent open = stockHomeStays() ? new Intent(this, MainActivity.class)
                 : new Intent(Intent.ACTION_MAIN).setPackage(getPackageName());
-        startActivity(open.addCategory(Intent.CATEGORY_HOME)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED));
+        open.addCategory(Intent.CATEGORY_HOME)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        if (forwardHome && !MainActivity.inFront && bringHomeForward()) {
+            homeAfterForward = open;
+            return;
+        }
+        startActivity(open);
+    }
+
+    /** With key_filter off the Home key goes to Android, which then holds back every activity start of an app for
+     *  5 s. Bringing an app's own task forward is not held back on Android 9 and older: AppTaskImpl.moveToFront
+     *  clears the caller's identity first, so the check sees the system. It needs no permission and no setting on
+     *  the TV. The Home intent follows from onAccessibilityEvent, to go back to the first tile and to close
+     *  Launcher settings. False without a task yet (the first Home after a boot, which nothing holds back). */
+    private boolean bringHomeForward() {
+        String home = MainActivity.class.getName();
+        for (ActivityManager.AppTask task : getSystemService(ActivityManager.class).getAppTasks()) {
+            try {
+                ComponentName root = task.getTaskInfo().baseIntent.getComponent();
+                if (root == null || !home.equals(root.getClassName())) continue;
+                task.moveToFront();
+                return true;
+            } catch (IllegalArgumentException gone) {
+                // The task ended between the list and here.
+            }
+        }
+        return false;
+    }
+
+    /** bringHomeForward is only for a stock_home_redirect that filters no keys, and Android 10 limits it anew. */
+    static boolean forwardsHome(int sdk, boolean keyFilter, String stockHomeRedirect) {
+        return sdk < Build.VERSION_CODES.Q && !keyFilter && !stockHomeRedirect.isEmpty();
     }
 
     /** stock_home_redirect while Android's Home is still the stock launcher (launcherx on Google TV outranks this

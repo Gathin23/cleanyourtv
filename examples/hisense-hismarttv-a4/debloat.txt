@@ -44,6 +44,15 @@
 # com.hisense.app.logreport is PERSISTENT: disabled for user 0, its process still starts at boot. The
 # smartsense process also sends an app-launch report each time an app opens, and stays enabled (see Keep).
 # At 13 % free storage smartsense shows "Storage space is running out" after boot: that is the storage.
+#
+# Third unit (26 December 2026 to 1 January 2027): ro.hisense.product.model 43A52EXAT, product xiaoyushan-em,
+# the same PTMR.190127.037 with build 01.00.00.06, security patch 2021-02-05; 1.8 GB RAM, 1080p. Groups 1 and 2
+# applied in two batches (partnersetup left on) and still disabled after a restart. Groups 3 and 4 were not applied,
+# and backdrop is enabled. Not on this build: com.hisense.hibrowser, com.google.android.music.
+# com.hisense.uifac is installed but does not answer the HOME query here. Home was not handed over: tvlauncher stays
+# enabled with "stock_home_redirect" set to it and HomeKeyService on, as on the second unit, but with
+# "key_filter": false. A held Volume key then repeats, and the real Home button still brings the new launcher back
+# quickly from an app. A launcher built before January 2027 takes about 5 s there with "key_filter": false.
 
 # Group 1: telemetry
 com.hisense.app.logreport              # Hisense LogReportManagerService

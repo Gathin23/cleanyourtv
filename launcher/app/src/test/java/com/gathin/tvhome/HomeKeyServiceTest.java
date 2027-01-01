@@ -22,6 +22,15 @@ public class HomeKeyServiceTest {
         HomeKeyService.keyOnHome();
     }
 
+    // Everywhere else the helper must keep opening Home as before.
+    @Test public void homeIsBroughtForwardOnlyUnfilteredWithARedirectBeforeAndroid10() {
+        String stock = "com.google.android.tvlauncher";
+        assertTrue(HomeKeyService.forwardsHome(28, false, stock));
+        assertFalse(HomeKeyService.forwardsHome(28, true, stock));
+        assertFalse(HomeKeyService.forwardsHome(28, false, ""));
+        assertFalse(HomeKeyService.forwardsHome(29, false, stock));
+    }
+
     @Test public void aTapIsAShortPress() {
         assertTrue(HomeKeyService.isShortPress(1_000, 1_120, 400));
     }

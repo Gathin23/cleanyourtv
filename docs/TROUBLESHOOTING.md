@@ -2274,6 +2274,11 @@ A [Sony KD-55X9000H PA-firmware follow-up](devices/sony-kd-55x9000h.md#later-rem
 The same setup works on a Google TV Streamer (YouTube is a global key to launcherx there) and on a Philips Google
 TV TA5, with one more step on the Philips: see the next entry.
 
+It works on Android 9 too, where Android holds back an app's start for 5 s after a Home press: with `key_filter` false
+the helper brings this launcher's own task forward instead, which is not held back. On a Hisense HiSmartTV A4
+(`xiaoyushan`, build 01.00.00.06) with `com.google.android.tvlauncher` enabled and set as `stock_home_redirect`, held
+Volume repeats and Home comes back quickly from an app.
+
 A Xiaomi MiTV-MZTU0 (Google TV 14, #3360) had the YouTube button, Home, the Settings button and the ramp together
 with no key helper bound at all: launcherx enabled for the YouTube button but kept out of the background with
 two app-ops, Xiaomi's `com.xiaomi.tvqs.overseas.y24` enabled for the Settings button, and Google TV's home sent
