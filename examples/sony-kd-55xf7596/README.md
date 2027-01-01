@@ -106,6 +106,27 @@ the run, and the stock launcher was Home.
 - The owner pressed Home, Input, Settings/Action Menu and the mic on the real remote, and all of them work. HDMI
   picture was not checked on this unit. One session, not lived with for days.
 
+## Sixth unit (55-inch KD-55XF9005, EU, 2027-01-01)
+
+The same EU build and fingerprint again (`BRAVIA 4K GB ATV3`, device `BRAVIA_ATV3_4K`, product
+`BRAVIA_ATV3_4K_EU`, firmware `PTT1.190515.001.S54 672201`, kernel 4.9.125, security patch 2022-01-05), on a
+2018 55-inch KD-55XF9005. `getprop` carries no KD-55 name here either, so the retail model is the owner's.
+Set up from Windows 11 with the PowerShell scripts, and nothing was uninstalled.
+
+- `tools/disable.sh` in four batches, with Home and the crash log checked after each one. Every active line of
+  the list went except the whole "Off by choice" block - the Assistant and its voice parser, Media Player,
+  Music, the Japanese keyboard, YouTube Music, Play Movies, Play Games, Play Music, the ambient screensaver and
+  "Works with Alexa" - which this owner keeps. The stock `com.google.android.tvlauncher` went with
+  `launcher/build-and-install.sh`. No crashes.
+- Rebooted: every package stayed disabled and `com.gathin.tvhome` stayed Home. MemAvailable was about 190 MB
+  before the run and about 720 MB after the reboot, part of which is the reboot itself. The remote's buttons,
+  the dock apps and HDMI 1 (PlayStation 5) work, and no accessibility helper was needed for the Home button.
+  Lived with for one day, not weeks.
+- Opening Sony's Screen mirroring app (`screnmirroring.com`) starts Wi-Fi Direct and drops the normal Wi-Fi
+  connection, which cuts ADB as well. The list does not cause it; stay out of that app while working over ADB.
+- A dark gradient wallpaper showed clear banding; `wallpaper_true_color: true` fixed it, and this 2 GB set
+  handled it fine.
+
 ## Kept on purpose
 
 Chromecast, screen mirroring, DLNA, the phone remote, Sony IP control (`webapi.core`, `remoteaccess`) and

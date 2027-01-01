@@ -65,6 +65,20 @@
 # disabled, mFocusedApp was com.gathin.tvhome and Wi-Fi reconnected on its own. MemAvailable was about 660 MB
 # before the run and about 965 MB after the reboot. The owner pressed Home, Input, Settings/Action Menu and the
 # mic on the real remote: all work. HDMI picture was not checked. One session, not lived with for days.
+# Sixth unit, 2027-01-01: a 55-inch KD-55XF9005 (EU, 2018; getprop says "BRAVIA 4K GB ATV3" again and
+# carries no KD-55 name, so the retail model is the owner's), same fingerprint and build, kernel 4.9.125,
+# security patch 2022-01-05. Set up from Windows 11 with the PowerShell scripts; nothing was uninstalled.
+# Applied with tools/disable.sh in four batches, Home checked after each: every active line of this list
+# except the whole "Off by choice" block (katniss, speech.pumpkin, smartmediaapp, osat.music,
+# smarthomesettings, inputmethod.japanese, youtube.tvmusic, backdrop, videos, play.games, music), which the
+# owner keeps, plus com.google.android.tvlauncher, which launcher/build-and-install.sh disabled for the Home
+# switch. No crashes. Rebooted: every package stayed disabled and com.gathin.tvhome stayed Home; MemAvailable
+# was about 190 MB before the run and about 720 MB after the reboot, part of which is the reboot itself. The
+# remote's buttons, the dock apps and HDMI 1 (PlayStation 5) work, and no accessibility helper was needed for
+# Home. Lived with for one day, not weeks.
+# - Opening Sony's Screen mirroring app (screnmirroring.com) starts Wi-Fi Direct and drops the normal Wi-Fi
+#   connection, which cuts ADB too; this list does not cause it. Stay out of that app while working over ADB.
+# - A dark gradient wallpaper showed clear banding; wallpaper_true_color: true fixed it.
 # Notes from this firmware:
 # - Android 9 has no topResumedActivity line: check apps and inputs with
 #   `dumpsys activity activities | grep mResumedActivity`, and the input with
