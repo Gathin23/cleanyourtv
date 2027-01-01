@@ -30,6 +30,17 @@ if (-not $TvHost) { throw 'pass -TvHost <tv ip> or set $env:TV_HOST' }
 $env:TV_HOST = $TvHost
 Set-Location $PSScriptRoot
 
+# Timestamped progress lines: a first build can sit for minutes while Gradle downloads its distribution
+# and dependencies, so each step says when it starts and how long the previous one took (#4860).
+$script:StartedAt = Get-Date
+$script:LastPhaseAt = $script:StartedAt
+function Say([string]$Message) {
+    $now = Get-Date
+    $span = $now - $script:LastPhaseAt
+    $script:LastPhaseAt = $now
+    Write-Host ("[{0:HH:mm:ss}] {1} ({2}s)" -f $now, $Message, [int]$span.TotalSeconds)
+}
+
 $py = '..\tools\venv\Scripts\python.exe'
 # No venv yet: say how to make one, as build-and-install.sh does, instead of building first and then failing
 # on "python.exe is not recognized" (#1142, #3187).
@@ -39,6 +50,7 @@ if (-not (Test-Path $py)) { throw 'run: py -3 -m venv tools\venv; tools\venv\Scr
 $minSdk = Select-String -Path 'app\build.gradle' -Pattern '^\s*minSdk\s+(\d{1,3})\s*$' -ErrorAction SilentlyContinue |
     Select-Object -First 1 | ForEach-Object { [int]$_.Matches[0].Groups[1].Value }
 $ErrorActionPreference = 'Continue'
+Say 'Checking the TV'
 $tvSdk = "$(@(& $py -I ..\tools\tv.py 'getprop ro.build.version.sdk' 2>$null) -join '')" -replace '[^0-9]', ''
 $ErrorActionPreference = 'Stop'
 if ($minSdk -and $tvSdk -and [int]$tvSdk -lt $minSdk) {
@@ -78,10 +90,24 @@ if ($env:SKIP_BUILD -ne '1') {
 
     # -BootListing: the do-nothing BootListing receiver built enabled (Hisense Launch Management, #3304).
     $env:ORG_GRADLE_PROJECT_bootListing = if ($BootListing) { 'true' } else { 'false' }
+    # The Gradle wrapper downloads its distribution on the first build (~136 MB) and then the dependencies.
+    # Say so before Gradle runs, or the silent wait looks like a hang (#4860).
+    $gradleDist = Select-String -Path 'gradle\wrapper\gradle-wrapper.properties' -Pattern 'distributionUrl=.*/([^/]+)\.zip' -ErrorAction SilentlyContinue |
+        Select-Object -First 1 | ForEach-Object { $_.Matches[0].Groups[1].Value }
+    $gradleHome = if ($env:GRADLE_USER_HOME) { $env:GRADLE_USER_HOME } elseif ($env:USERPROFILE) { Join-Path $env:USERPROFILE '.gradle' } else { Join-Path $env:HOME '.gradle' }
+    if ($gradleDist) {
+        $distDir = Join-Path $gradleHome ('wrapper\dists\' + $gradleDist)
+        $cached = (Test-Path -LiteralPath $distDir) -and [bool](Get-ChildItem -LiteralPath $distDir -ErrorAction SilentlyContinue)
+        if (-not $cached) {
+            $version = $gradleDist -replace '^gradle-', '' -replace '-bin$', ''
+            Say "First build: downloading Gradle $version (~136 MB) and dependencies; this can take several minutes"
+        }
+    }
+    Say 'Building the launcher APK'
     if ($LauncherApplicationId) {
-        .\gradlew.bat assembleRelease -q --console=plain "-PlauncherApplicationId=$appId"
+        .\gradlew.bat assembleRelease --console=plain "-PlauncherApplicationId=$appId"
     } else {
-        .\gradlew.bat assembleRelease -q --console=plain
+        .\gradlew.bat assembleRelease --console=plain
     }
     if ($LASTEXITCODE -ne 0) { throw 'Gradle build failed' }
 } elseif (-not (Test-Path 'app\build\outputs\apk\release\app-release.apk')) {
@@ -98,6 +124,7 @@ $knownStock = @('com.google.android.tvlauncher', 'com.google.android.apps.tv.lau
 # check after the install accepts it (#4070). The none picked below when Home is already ours does not.
 $keepStockHome = $StockLauncher -eq 'none'
 if (-not $StockLauncher) {
+    Say 'Checking which launcher owns Home'
     $homePkg = & $py -I ..\tools\tv.py 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME' | Select-Object -Last 1
     if ($LASTEXITCODE -ne 0 -or -not $homePkg) { throw 'could not ask the TV which launcher owns Home; check -TvHost and the debugging prompt, or pass -StockLauncher <package>' }
     $homePkg = "$homePkg".Trim().Split('/')[0]
@@ -148,8 +175,10 @@ if ($StockLauncher -eq 'com.google.android.apps.tv.launcherx') {
 $disableStock = if ($StockLauncher -eq 'none') { 'echo stock launcher left alone' } else { "pm disable-user --user 0 $StockLauncher" }
 
 $apk = 'app\build\outputs\apk\release\app-release.apk'
+Say 'Pushing the APK to the TV'
 & $py -I ..\tools\b64push.py $apk /data/local/tmp/tvhome.apk
 if ($LASTEXITCODE -ne 0) { throw 'APK upload failed' }
+Say 'Installing the APK'
 $out = & $py -I ..\tools\tv.py 'pm install -r /data/local/tmp/tvhome.apk; rm -f /data/local/tmp/tvhome.apk'
 Write-Host $out
 if ("$out" -match 'INSTALL_FAILED_OLDER_SDK') {
@@ -170,9 +199,11 @@ if ($LASTEXITCODE -ne 0 -or "$out" -notmatch 'Success') { throw 'pm install fail
 # launcher the home process until a restart, and Android then blocks the stock launcher's button launches (#1274).
 $startCmd = if ($StockLauncher -eq 'none') { "am start -W -n $appId/${appClassPrefix}MainActivity" }
             else { "am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $appId/${appClassPrefix}MainActivity" }
+Say 'Starting the launcher'
 $start = (& $py -I ..\tools\tv.py $startCmd) -join "`n"
 Write-Host $start
 if ($LASTEXITCODE -ne 0 -or $start -notmatch 'Status: ok' -or $start -match '(?m)^Error') { throw "the new launcher did not start (see above); $StockLauncher was left enabled" }
+if ($StockLauncher -eq 'none') { Say 'Compiling the launcher' } else { Say 'Disabling the stock launcher' }
 @(
     "pm grant $appId android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted",
     "cmd package compile -m speed -f $appId",
@@ -186,6 +217,7 @@ if ($LASTEXITCODE -ne 0) { Write-Warning "tv.py --batch failed (exit code $LASTE
 # launcher is a HOME candidate whenever it is installed, so the chooser check below cannot tell a
 # switch that took from one that did not on its own (#4068). It prints "Success" when the preference
 # took; anything else means it did not.
+Say 'Setting Home'
 $setHomeOut = (& $py -I ..\tools\tv.py "cmd package set-home-activity --user 0 $appId/${appClassPrefix}MainActivity" 2>$null) -join "`n"
 $setHomeOk = ($LASTEXITCODE -eq 0 -and $setHomeOut -match 'Success')
 
@@ -230,6 +262,7 @@ function Undo-Handover {
 }
 # Order matters, see build-and-install.sh: start the new launcher, disable the stock one, set the
 # preference last, then check where Home ended up and put the stock launcher back if it is not ours.
+Say 'Checking Home'
 $homeNow = Get-HomeNow
 # A second launcher (e.g. Projectivy) can keep claiming Home, so resolve-activity answers with the
 # chooser ("android") even though set-home-activity took. Keep the handover only when set-home-activity
@@ -263,6 +296,7 @@ function Enable-Service([string]$Name) {
         & $py -I ..\tools\tv.py --batch
     if ($LASTEXITCODE -ne 0) { throw "could not enable $Name (tv.py exit code $LASTEXITCODE); Home is already the new launcher" }
 }
+if ($InputKeyService -or $HomeKeyService) { Say 'Enabling the key services' }
 if ($InputKeyService) { Enable-Service 'InputKeyService' }
 if ($HomeKeyService) { Enable-Service 'HomeKeyService' }
 # The grant follows the switch on every install: pm install -r keeps a grant, so a run without the switch takes it
@@ -280,8 +314,11 @@ if ($RestoreKeyServices) {
     $mark = 'secure-settings-revoked'
     $hint = 'the launcher may still hold it; run again with -RestoreKeyServices to keep it on purpose'
 }
+Say 'Finishing the install'
 $out = ($step | & $py -I ..\tools\tv.py --batch) -join "`n"
 Write-Host $out
 # Only a line that is the marker and nothing else counts: tv.py --batch echoes the step, which contains it too.
 if (($out -split '\r?\n') -cnotcontains $mark) { throw "WRITE_SECURE_SETTINGS is not in the state this install asked for ($mark missing): $hint. The launcher is installed and is Home. Check by hand: tools\tv.py 'dumpsys package $appId'" }
+$totalSeconds = [int](((Get-Date) - $script:StartedAt).TotalSeconds)
+Write-Host ("[{0:HH:mm:ss}] Done in {1}s" -f (Get-Date), $totalSeconds)
 Write-Host 'Installed. Press Home on the remote to see it.'
