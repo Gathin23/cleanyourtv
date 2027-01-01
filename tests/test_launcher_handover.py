@@ -204,6 +204,34 @@ class HandoverTest(unittest.TestCase):
         self.assertLessEqual(len(files), 1)
         return files[0].read_text() if files else None
 
+    def copy_wrapper_properties(self):
+        wrapper = self.launcher / "gradle" / "wrapper"
+        wrapper.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(ROOT / "launcher" / "gradle" / "wrapper" / "gradle-wrapper.properties", wrapper)
+
+    def test_phase_lines_are_timestamped_with_elapsed_seconds(self):
+        result, state = self.handover()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stdout, r"(?m)^\[\d\d:\d\d:\d\d\] Checking the TV \(\d+s\)$")
+        self.assertRegex(result.stdout, r"(?m)^\[\d\d:\d\d:\d\d\] Building the launcher APK \(\d+s\)$")
+        self.assertRegex(result.stdout, r"(?m)^\[\d\d:\d\d:\d\d\] Starting the launcher \(\d+s\)$")
+        self.assertRegex(result.stdout, r"(?m)^\[\d\d:\d\d:\d\d\] Done in \d+s$")
+
+    def test_first_build_notice_when_the_gradle_distribution_is_not_cached(self):
+        self.copy_wrapper_properties()
+        result, state = self.handover(env_extra={"GRADLE_USER_HOME": str(self.home / ".gradle")})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("First build: downloading Gradle 8.9 (~136 MB) and dependencies", result.stdout)
+
+    def test_no_first_build_notice_when_the_gradle_distribution_is_cached(self):
+        self.copy_wrapper_properties()
+        cached = self.home / ".gradle" / "wrapper" / "dists" / "gradle-8.9-bin" / "abc123"
+        cached.mkdir(parents=True)
+        (cached / "gradle-8.9").write_text("")
+        result, state = self.handover(env_extra={"GRADLE_USER_HOME": str(self.home / ".gradle")})
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("First build:", result.stdout)
+
     def test_success_hands_home_over(self):
         result, state = self.handover()
         self.assertEqual(result.returncode, 0, result.stderr)

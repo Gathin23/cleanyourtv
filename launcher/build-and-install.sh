@@ -1,6 +1,15 @@
 #!/usr/bin/env bash
 # Build the launcher APK and install it on the TV as the default home screen.
 set -euo pipefail
+# Timestamped progress lines: a first build can sit for minutes while Gradle downloads its distribution
+# and dependencies, so each step says when it starts and how long the previous one took (#4860).
+START_SECONDS=$SECONDS
+LAST_SECONDS=$SECONDS
+say() {
+  local since=$((SECONDS - LAST_SECONDS))
+  LAST_SECONDS=$SECONDS
+  printf '[%s] %s (%ss)\n' "$(date +%H:%M:%S)" "$*" "$since"
+}
 cd "$(dirname "$0")"
 : "${TV_HOST:?set TV_HOST to the TV IP address, e.g. TV_HOST=192.168.1.50 $0}"
 TOOLS="$(cd ../tools && (pwd -W 2>/dev/null || pwd))"   # absolute (Windows form on Git Bash, for Windows Python), so the venv's Python doesn't warn about "../" in its prefix
@@ -13,6 +22,7 @@ export MSYS_NO_PATHCONV=1
 # spent a minute building and b64push has pushed the APK to the TV (#576). Ask the TV first. The
 # number comes from the build file, so it follows the launcher instead of a hard-coded copy here.
 MIN_SDK=$(sed -n 's/^[[:space:]]*minSdk[[:space:]][[:space:]]*\([0-9]\{1,3\}\)[[:space:]]*$/\1/p' app/build.gradle 2>/dev/null | head -n 1 || true)
+say "Checking the TV"
 TV_SDK=$("$PY" -I "$TOOLS/tv.py" 'getprop ro.build.version.sdk' 2>/dev/null | tr -dc '0-9' || true)
 if [ -n "$MIN_SDK" ] && [ -n "$TV_SDK" ] && [ "$TV_SDK" -lt "$MIN_SDK" ]; then
   echo "ERROR: this TV runs SDK $TV_SDK and the launcher is built with minSdk $MIN_SDK (app/build.gradle)," >&2
@@ -91,10 +101,18 @@ export PATH="$JAVA_HOME/bin:$PATH"
 # (Android 11) that is what lets the remote's helpers bind after a restart (#3304). Off, the receiver is built disabled.
 # Gradle reads the property from the environment, so the build lines below stay as they are.
 if [ "${BOOT_LISTING:-0}" = 1 ]; then export ORG_GRADLE_PROJECT_bootListing=true; else export ORG_GRADLE_PROJECT_bootListing=false; fi
+# The Gradle wrapper downloads its distribution on the first build (~136 MB) and then the dependencies.
+# Say so before Gradle runs, or the silent wait looks like a hang (#4860).
+GRADLE_DIST=$(sed -n 's|.*/\([^/]*\)\.zip$|\1|p' gradle/wrapper/gradle-wrapper.properties 2>/dev/null | head -n 1 || true)
+if [ -n "$GRADLE_DIST" ] && [ -z "$(ls -A "${GRADLE_USER_HOME:-$HOME/.gradle}/wrapper/dists/$GRADLE_DIST" 2>/dev/null || true)" ]; then
+  GRADLE_VERSION=$(printf '%s' "$GRADLE_DIST" | sed -E 's/^gradle-//; s/-bin$//')
+  say "First build: downloading Gradle $GRADLE_VERSION (~136 MB) and dependencies; this can take several minutes"
+fi
+say "Building the launcher APK"
 if [ -n "$LAUNCHER_APPLICATION_ID" ]; then
-  ./gradlew assembleRelease -q --console=plain -PlauncherApplicationId="$APP_ID"
+  ./gradlew assembleRelease --console=plain -PlauncherApplicationId="$APP_ID"
 else
-  ./gradlew assembleRelease -q --console=plain
+  ./gradlew assembleRelease --console=plain
 fi
 elif [ ! -f app/build/outputs/apk/release/app-release.apk ]; then
   echo "ERROR: SKIP_BUILD=1 but there is no app/build/outputs/apk/release/app-release.apk; build it first (tools/docker-build.sh)." >&2
@@ -113,6 +131,7 @@ KNOWN_STOCK_LAUNCHERS="com.google.android.tvlauncher com.google.android.apps.tv.
 # check after the install accepts it (#4070). The none picked below when Home is already ours does not.
 if [ "${STOCK_LAUNCHER:-}" = none ]; then KEEP_STOCK_HOME=1; else KEEP_STOCK_HOME=0; fi
 if [ -z "${STOCK_LAUNCHER:-}" ]; then
+  say "Checking which launcher owns Home"
   HOME_PKG=$("$PY" -I ../tools/tv.py 'cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME' \
     | tail -n 1 | tr -d '\r' | cut -d/ -f1) || {
     echo "ERROR: could not ask the TV which launcher owns Home. Check TV_HOST and the debugging prompt on the TV," >&2
@@ -183,9 +202,11 @@ HOME_QUERY='cmd package resolve-activity --brief -a android.intent.action.MAIN -
 if [ "$STOCK_LAUNCHER" = none ]; then DISABLE_STOCK="echo stock launcher left alone"
 else DISABLE_STOCK="pm disable-user --user 0 $STOCK_LAUNCHER"; fi
 APK=app/build/outputs/apk/release/app-release.apk
+say "Pushing the APK to the TV"
 "$PY" -I ../tools/b64push.py "$APK" /data/local/tmp/tvhome.apk
 # Install on its own: in the batch below a failed install (e.g. "not enough space" on a full /data)
 # would not stop the stock launcher from being disabled.
+say "Installing the APK"
 OUT=$("$PY" -I ../tools/tv.py 'pm install -r /data/local/tmp/tvhome.apk; rm -f /data/local/tmp/tvhome.apk')
 echo "$OUT"
 case "$OUT" in
@@ -216,6 +237,7 @@ if [ "$STOCK_LAUNCHER" = none ]; then
 else
   START_CMD="am start -W -a android.intent.action.MAIN -c android.intent.category.HOME -n $APP_ID/${APP_CLASS_PREFIX}MainActivity"
 fi
+say "Starting the launcher"
 START_OUT=$("$PY" -I ../tools/tv.py "$START_CMD")
 echo "$START_OUT"
 # Both halves matter: some builds answer "Status: ok" for a task that was merely brought to the
@@ -224,6 +246,7 @@ if ! printf '%s' "$START_OUT" | grep -qF 'Status: ok' || printf '%s' "$START_OUT
   echo "ERROR: the new launcher did not start (see above); $STOCK_LAUNCHER was left enabled." >&2
   exit 1
 fi
+if [ "$STOCK_LAUNCHER" = none ]; then say "Compiling the launcher"; else say "Disabling the stock launcher"; fi
 printf '%s\n' \
   "pm grant $APP_ID android.permission.ACCESS_FINE_LOCATION 2>/dev/null; echo location-granted" \
   "cmd package compile -m speed -f $APP_ID" \
@@ -234,6 +257,7 @@ printf '%s\n' \
 # is installed, so the chooser check below cannot tell a successful switch from a failed one on its
 # own (#4068). `cmd package set-home-activity` prints "Success" when the preference took; anything
 # else (a SecurityException, "Failure", an empty answer from a dropped link) means it did not.
+say "Setting Home"
 SET_HOME_OUT=$("$PY" -I ../tools/tv.py "cmd package set-home-activity --user 0 $APP_ID/${APP_CLASS_PREFIX}MainActivity" 2>/dev/null || true)
 case "$SET_HOME_OUT" in
   *Success*) SET_HOME_OK=yes ;;
@@ -279,6 +303,7 @@ rollback_home() {
 # on Google TV 14 the next candidate is the setup wizard's RecoveryActivity, which crash-loops
 # system_server (see examples/xiaomi-tv-a-pro-2026). So check where Home ended up, and put the
 # stock launcher back if it is not ours.
+say "Checking Home"
 HOME_NOW=$(query_home)
 # A second launcher (e.g. Projectivy at HOME priority 0) can keep claiming Home, so with no user
 # default resolve-activity answers with Android's chooser ("android") even though set-home-activity
@@ -340,6 +365,7 @@ enable_service() {   # appends to enabled_accessibility_services without droppin
   full=$APP_ID/$APP_CLASS_PKG.$1
   "$PY" -I ../tools/tv.py "cmd appops set $APP_ID AUTO_START allow 2>/dev/null; cmd appops set $APP_ID APP_AUTO_START allow 2>/dev/null; appops write-settings 2>/dev/null; s=\$(settings get secure enabled_accessibility_services); case \":\$s:\" in *:$svc:*|*:$full:*) settings put secure enabled_accessibility_services ''; settings put secure accessibility_enabled 0; sleep 1; settings put secure enabled_accessibility_services \"\$s\" ;; :null:|::) settings put secure enabled_accessibility_services $svc ;; *) settings put secure enabled_accessibility_services \"\$s:$svc\" ;; esac; settings put secure accessibility_enabled 1; echo $1 enabled"
 }
+if [ "${INPUT_KEY_SERVICE:-0}" = 1 ] || [ "${HOME_KEY_SERVICE:-0}" = 1 ]; then say "Enabling the key services"; fi
 if [ "${INPUT_KEY_SERVICE:-0}" = 1 ]; then enable_service InputKeyService; fi
 if [ "${HOME_KEY_SERVICE:-0}" = 1 ]; then enable_service HomeKeyService; fi
 # The grant follows the switch on every install: pm install -r keeps a grant, so a run without the switch takes it
@@ -361,6 +387,7 @@ else
   HINT="the launcher may still hold it; run again with RESTORE_KEY_SERVICES=1 to keep it on purpose"
 fi
 # A tv.py that cannot reach the TV fails here too, and gets the same message instead of stopping the script bare.
+say "Finishing the install"
 OUT=$("$PY" -I ../tools/tv.py "$STEP") || OUT=""
 echo "$OUT"
 # Only a line that is the marker and nothing else counts: the step's own text contains it too.
@@ -373,4 +400,5 @@ if [ "$ACK_FOUND" != 1 ]; then
   echo "The launcher is installed and is Home. Check by hand: tools/tv.py 'dumpsys package $APP_ID' | grep $SECURE" >&2
   exit 1
 fi
+printf '[%s] Done in %ss\n' "$(date +%H:%M:%S)" "$((SECONDS - START_SECONDS))"
 echo "Installed. Press Home on the remote to see it."

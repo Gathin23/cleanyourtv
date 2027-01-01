@@ -47,12 +47,12 @@ class OptInTest(unittest.TestCase):
         self.assertIn("-PlauncherApplicationId", PS1_CODE)
 
     def test_the_default_build_is_unchanged(self):
-        """No override: the Gradle line has to be what it was before this switch existed."""
+        """No override: the Gradle line is the plain one, with no -PlauncherApplicationId."""
         for body, task in ((SH_CODE, "assembleRelease"), (PS1_CODE, "assembleRelease")):
             plain = [line for line in body.splitlines()
                      if task in line and "PlauncherApplicationId" not in line]
             self.assertTrue(plain, "the plain build line is still there")
-            self.assertTrue(any(line.strip().endswith("assembleRelease -q --console=plain")
+            self.assertTrue(any(line.strip().endswith("assembleRelease --console=plain")
                                 for line in plain), plain)
 
     def test_the_default_is_read_from_gradle_not_copied(self):
