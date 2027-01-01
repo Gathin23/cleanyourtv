@@ -42,8 +42,8 @@ launcher, because the launcher's Home activity is not direct-boot-aware.
 
 On the tested set the power-on half was fixed by a local build (a direct-boot-aware
 Home activity that waits on a black screen for `ACTION_USER_UNLOCKED` before reading its settings), then choosing
-the launcher with **Always** in Android's home picker once. That is a change to the Home path, tracked in #1448
-and #1201 rather than carried here. The firmware's missing App info page is #1202.
+the launcher with **Always** in Android's home picker once. That is a change to the Home path, tracked in #1201
+rather than carried here. The firmware's missing App info page is #1202.
 
 `config.json` in this folder makes the **Inputs** pill open the TV's own source picker (DTV, ATV, AV, HDMI 1-3):
 the HDMI ports are not registered with TvInputManager, only an IPTV app's input is. It also hides System Tracing
