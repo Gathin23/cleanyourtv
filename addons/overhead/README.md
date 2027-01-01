@@ -24,6 +24,7 @@ settings, Back goes back to Home.
 
 | Setting | Default | `setup.sh` | On the TV |
 |---|---|---|---|
+| Centre map using TV location | `off` | TV only | OK to enable or disable |
 | Centre of the map, decimal degrees | 51.4700, -0.4543 (London Heathrow, as an example) | `LAT=` `LON=` | two text fields |
 | Radius: from the centre to the left and right edge | 20 km | `RADIUS_KM=` 5 to 125 | 5, 10, 15, 20, 30, 40, 60, 80, 125 km |
 | Style | `radar` | `STYLE=` `radar`, `minimal`, `dusk` (dark minimal), `retro`, `chart`, `aurora` | OK steps through them; Left and Right on the card |
@@ -61,6 +62,7 @@ label_size=100
 runway_info=off
 runway_airport=auto
 busy_places=off
+auto_location=off
 ```
 
 A missing key or a value out of range gives that key's default; `lat` and `lon` only count together.
@@ -125,6 +127,18 @@ TV_HOST=192.168.1.50 addons/overhead/build-and-install.sh
 ```powershell
 powershell -ExecutionPolicy Bypass -File addons\overhead\build-and-install.ps1 -TvHost 192.168.1.50
 ```
+
+## Centre the map on the TV
+
+Open Overhead, press OK and select **Centre map using TV location**. Confirm and grant approximate
+location if you want the map to follow the TV when you move it. Android location services must be on.
+Switch the setting off to return to the coordinates you entered. The setup scripts preserve this choice.
+
+Each time the card or screensaver appears, Overhead checks Android’s last approximate position.
+If it is missing or more than ten minutes old, Overhead waits up to five seconds for one new fix. If permission is denied, the TV
+has no compatible provider or no usable fix arrives, the map uses your saved coordinates.
+Overhead rounds a fix to two decimal places before fetching flights and tiles. It never writes the fix
+to your settings. Map tiles for the area are cached as usual.
 
 ## Set the place and make it the screensaver
 
@@ -245,7 +259,9 @@ closes, they stop. Made for TVs with 1 GB of RAM.
 That is all. What goes out: the map's centre and radius to adsb.fi (that is the question it answers; with `busy_places=on` also those of the busy places), tile requests
 to OpenFreeMap (which reveal the area), and the callsign of the plane on the card to adsbdb.com and hexdb.io, each with the user
 agent `cleanyourtv-overhead/1.0`; each service sees the TV's IP address, as with any visit. No account, no key, no
-telemetry, no ads, no background service, no location permission: the place is the one you typed. Settings and the
+telemetry, no ads, no background service. Optional `ACCESS_COARSE_LOCATION` lets Android supply the map centre while
+Overhead is visible. This shares the approximate area with adsb.fi and OpenFreeMap as described above.
+Overhead makes no IP geolocation request. Settings and the
 caches stay in the app's own storage (backups are off). The provider that `setup.sh` writes through requires
 `WRITE_SECURE_SETTINGS`, which the ADB shell has and apps don't, so no other app can change the settings.
 

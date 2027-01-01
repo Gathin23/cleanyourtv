@@ -100,9 +100,10 @@ public class ConfigTest {
         c.runwayInfo = "on";
         c.runwayAirport = "LHBP";
         c.busyPlaces = "on";
+        c.autoLocation = true;
         String text = c.text();
         assertEquals("lat=-12.345679\nlon=100.0000\nradius_km=60\nstyle=chart\nunits=metric\nhud=diagonal\ncentre_mark=off\n"
-                + "trail=120s\nclock_size=150\ncard_size=200\nlabel_size=115\nrunway_info=on\nrunway_airport=LHBP\nbusy_places=on\n", text);
+                + "trail=120s\nclock_size=150\ncard_size=200\nlabel_size=115\nrunway_info=on\nrunway_airport=LHBP\nbusy_places=on\nauto_location=on\n", text);
         Config back = Config.parse(text);
         assertEquals(-12.345679, back.lat, 0);
         assertEquals(100, back.lon, 0);
@@ -118,9 +119,12 @@ public class ConfigTest {
         assertEquals("on", back.runwayInfo);
         assertEquals("LHBP", back.runwayAirport);
         assertEquals("on", back.busyPlaces);
+        assertTrue(new Config(back).autoLocation);
+        assertFalse(Config.parse("auto_location=yes").autoLocation);
+        assertFalse(Config.parse("lat=10\nlon=20").autoLocation);
         assertEquals(text, new Config(back).text());
         assertEquals("lat=51.4700\nlon=-0.4543\nradius_km=20\nstyle=radar\nunits=aviation\nhud=rotate\ncentre_mark=auto\n"
-                + "trail=short\nclock_size=100\ncard_size=100\nlabel_size=100\nrunway_info=off\nrunway_airport=auto\nbusy_places=off\n",
+                + "trail=short\nclock_size=100\ncard_size=100\nlabel_size=100\nrunway_info=off\nrunway_airport=auto\nbusy_places=off\nauto_location=off\n",
                 new Config().text());
     }
 

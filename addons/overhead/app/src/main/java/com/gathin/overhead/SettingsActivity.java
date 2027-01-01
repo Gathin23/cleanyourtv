@@ -1,6 +1,8 @@
 package com.gathin.overhead;
 
+import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.InputType;
@@ -22,10 +24,11 @@ import java.io.File;
  */
 public class SettingsActivity extends Activity {
 
+    private static final int ASK_LOCATION = 1;
     private File dir;
     private Button styleButton, radiusButton, unitsButton, hudButton, centreMarkButton, trailButton;
     private Button clockSizeButton, cardSizeButton, labelSizeButton, runwayInfoButton;
-    private Button busyPlacesButton;
+    private Button busyPlacesButton, locationButton;
     private EditText lat, lon;
 
     @Override
@@ -55,6 +58,8 @@ public class SettingsActivity extends Activity {
         // Which airport (runway_airport) is set with setup.sh only; auto takes the one nearest the centre.
         runwayInfoButton = button(list, v -> change(c -> c.runwayInfo = Config.nextRunwayInfo(c.runwayInfo)));
         busyPlacesButton = button(list, v -> change(c -> c.busyPlaces = Config.nextBusyPlaces(c.busyPlaces)));
+
+        locationButton = button(list, v -> toggleLocation());
 
         TextView heading = new TextView(this);
         heading.setText(R.string.centre_heading);
@@ -126,10 +131,35 @@ public class SettingsActivity extends Activity {
                 : getString(R.string.runway_info_off)));
         busyPlacesButton.setText(getString(R.string.setting_busy_places,
                 getString(c.busyPlacesOn() ? R.string.busy_places_on : R.string.busy_places_off)));
+        locationButton.setText(getString(R.string.setting_auto_location, getString(
+                c.autoLocation && TvLocation.permitted(this) ? R.string.centre_mark_on : R.string.centre_mark_off)));
         if (!lat.hasFocus() && !lon.hasFocus()) {
             lat.setText(Config.degrees(c.lat));
             lon.setText(Config.degrees(c.lon));
         }
+    }
+
+    private void toggleLocation() {
+        if (Config.load(dir).autoLocation && TvLocation.permitted(this)) {
+            change(c -> c.autoLocation = false);
+            return;
+        }
+        new AlertDialog.Builder(this)
+                .setMessage(R.string.location_explanation)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (dialog, which) -> {
+                    if (TvLocation.permitted(this)) change(c -> c.autoLocation = true);
+                    else requestPermissions(new String[]{Manifest.permission.ACCESS_COARSE_LOCATION}, ASK_LOCATION);
+                }).show();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode != ASK_LOCATION) return;
+        boolean granted = TvLocation.permitted(this);
+        change(c -> c.autoLocation = granted);
+        if (!granted) Toast.makeText(this, R.string.location_denied, Toast.LENGTH_LONG).show();
     }
 
     private void saveCentre() {

@@ -52,6 +52,9 @@
     <string name="runway_taking_off">start</string>
     <string name="runway_both">pas</string>
     <string name="runway_ago">%1$s min temu</string>
+    <string name="setting_auto_location">Automatyczny środek mapy według lokalizacji telewizora: %1$s</string>
+    <string name="location_explanation">Gdy Overhead jest na ekranie, serwisy adsb.fi i OpenFreeMap otrzymują przybliżoną lokalizację telewizora, aby wyświetlać loty i mapy. Jeśli Android nie może ustalić lokalizacji, Overhead używa zapisanych współrzędnych.</string>
+    <string name="location_denied">Brak zgody na dostęp do lokalizacji. Używane są zapisane współrzędne.</string>
     <string name="centre_heading">Środek mapy (stopnie dziesiętne)</string>
     <string name="lat_hint">Szerokość geograficzna, np. 51.4700</string>
     <string name="lon_hint">Długość geograficzna, np. -0.4543</string>

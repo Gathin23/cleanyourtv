@@ -50,6 +50,9 @@
     <string name="runway_taking_off">taking off</string>
     <string name="runway_both">runway</string>
     <string name="runway_ago">%1$s min ago</string>
+    <string name="setting_auto_location">Centre map using TV location: %1$s</string>
+    <string name="location_explanation">While Overhead is on screen, adsb.fi and OpenFreeMap will receive the approximate area of your TV to show flights and maps. If Android cannot locate the TV, Overhead uses your saved coordinates.</string>
+    <string name="location_denied">Location permission denied. Using saved coordinates.</string>
     <string name="centre_heading">Centre of the map (decimal degrees)</string>
     <string name="lat_hint">Latitude, e.g. 51.4700</string>
     <string name="lon_hint">Longitude, e.g. -0.4543</string>

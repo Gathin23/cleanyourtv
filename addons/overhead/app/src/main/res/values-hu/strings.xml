@@ -50,6 +50,9 @@
     <string name="runway_taking_off">felszállás</string>
     <string name="runway_both">pálya</string>
     <string name="runway_ago">%1$s perce</string>
+    <string name="setting_auto_location">Középre igazítás a TV helye alapján: %1$s</string>
+    <string name="location_explanation">Amíg az Overhead a képernyőn látható, az adsb.fi és az OpenFreeMap megkapja a TV hozzávetőleges helyét a járatok és a térkép megjelenítéséhez. Ha az Android nem tudja meghatározni a TV helyét, az Overhead a mentett koordinátákat használja.</string>
+    <string name="location_denied">Nincs helymeghatározási engedély. A mentett koordináták lesznek érvényesek.</string>
     <string name="centre_heading">A térkép középpontja (tizedes fok)</string>
     <string name="lat_hint">Szélesség, pl. 51.4700</string>
     <string name="lon_hint">Hosszúság, pl. -0.4543</string>
