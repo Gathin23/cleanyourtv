@@ -86,7 +86,7 @@ TV_HOST=<tv ip> tools/theme.sh examples/xvision-50xyu765
   ("LauncherSpace4" or "Home"). Pick **Home**, then **Always**, on the real remote: an injected OK on the chooser was
   taken by CVTE's key handling and switched to live TV instead. After that both intents resolve to the new launcher,
   and the choice survived reinstalls and reboots.
-- **Power-on.** The new Home is not direct-boot-aware, so the set still boots to the stock launcher (#1201, #1448).
+- **Power-on.** The new Home is not direct-boot-aware, so the set still boots to the stock launcher (#1201).
   `stock_home_redirect` with `HOME_KEY_SERVICE=1` sends it on: the stock home shows for a few seconds, then the new
   launcher comes up, on every reboot tested.
 - **`key_filter` off.** With the Home helper filtering keys, held Volume Up stepped once per press instead of
