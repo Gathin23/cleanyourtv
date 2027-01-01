@@ -30,6 +30,12 @@
 #   (com.google.android.gms) was already disabled when the set was first read and is left alone.
 #
 # Tested on one set for one session, not a several-day soak.
+#
+# Second unit: Nordmende SMART TV, Android 9, same firmware build, board TP.SK706S.PC822.
+# Stock launcher: com.cvte.tv.launcher.space. Do not disable it: a JVC TV with the same board got stuck on the boot
+# animation after it was disabled (#741).
+# Status: applied 2027-01-01, same-day test. After two reboots the packages were still disabled, the new launcher
+# opened as Home and Wi-Fi reconnected.
 
 # CVTE ads, cleaner, retail demo and telemetry
 com.cvte.tv.pictorial                       # screensaver that plays ads
