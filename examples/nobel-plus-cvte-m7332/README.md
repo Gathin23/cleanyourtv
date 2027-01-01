@@ -53,3 +53,20 @@ firmware-update packages stay commented out (each owner's choice). Apply and und
 TV_HOST=<tv ip> tools/disable.sh examples/nobel-plus-cvte-m7332/debloat.txt
 TV_HOST=<tv ip> tools/restore.sh examples/nobel-plus-cvte-m7332/debloat.txt
 ```
+
+## Second unit: Nordmende SMART TV
+
+Same build string as above, on board `TP.SK706S.PC822` (`ro.cvte.boardname`). `getprop` does not give the retail name
+here either, and `ro.product.model` is `SMART TV`. Applied on 2027-01-01 and tested the same day only.
+
+- **Stock launcher:** `com.cvte.tv.launcher.space`, not `.drift`. It stays enabled. In `config.json`, set
+  `stock_home_redirect` to `com.cvte.tv.launcher.space` before pushing it.
+- **The list:** five of the six packages were on this set; `com.cvte.tv.remotedebug` is not installed. After two reboots
+  all five still read as disabled. `com.mediatek.TimeMeasurementAgent` is a persistent app, and its process is running
+  again after each reboot anyway.
+- **Home:** after the second reboot `stock_home_redirect` brought up the reference launcher without a key press. The
+  Settings and Inputs buttons open the vendor settings and CVTE's source picker.
+- **Reboot:** after the first `tools/tv.py --reboot` the set stayed dark and off the network until it was switched on with
+  the remote.
+- **`com.cvte.tvservice` crashes at boot:** six native crashes in its own plugin within about 20 seconds, then it stays
+  down. The crash records from the boot before the list was applied show the same six, so the list is not the cause.
