@@ -1,0 +1,74 @@
+# Philips 55OLED810/12, Philips Google TV TA5 (TPV / MediaTek), PH1M_WW_9972
+# Google TV 14 (API 34), firmware UKN2.241117.001 build 3000518, security patch 2026-01-05
+# Wired Ethernet, nothing on USB, an LG soundbar on HDMI 2 eARC.
+#
+# Same board, build line and OLED810 family as examples/philips-77oled810 (a 77OLED810/12 on build 3000428), and
+# the same PH1M_WW_9972 board as examples/philips-55oled820 and examples/philips-google-tv-ta1. A second unit
+# there because this 55" set runs a newer build (3000518) and keeps the stock launcher instead of replacing it:
+# launcherx and setupwraith stay on for Chromecast and the gear key, and the new launcher owns Home through
+# stock_home_redirect. The org.droidtv DO NOT DISABLE block in examples/philips-50pus8517 applies; nothing from
+# it is disabled below.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/philips-77oled810/debloat-55oled810.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/philips-77oled810/debloat-55oled810.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.google.android.apps.tv.launcherx - kept on this unit (with setupwraith) for Chromecast and
+#                 the gear key; the launcher was installed with STOCK_LAUNCHER=none HOME_KEY_SERVICE=1
+# Home claimants: launcherx (priority 2), setupwraith .RecoveryActivity (1), tv.settings FallbackHome (-1000)
+# Live TV app:    org.droidtv.playtv (live_tv_package)
+#
+# Status: applied in three batches via tools/disable.sh, then the launcher from launcher/. Cold-rebooted once:
+# all of these stayed disabled, Home opened cleanly on the new launcher with no Google TV flash, and HomeKeyService
+# stayed bound. MemAvailable rose from 698 MB to 1,172 MB (about 2.79 GB total). USB debugging was switched off,
+# authorizations revoked and the TV rebooted: tools/adb-closed.py <tv ip> reported 5555 closed.
+#
+# Redirect setup from this unit (same board as the sets in examples/philips-google-tv-ta1/README.md):
+# - Launcher installed with STOCK_LAUNCHER=none HOME_KEY_SERVICE=1, and in launcher/app/src/main/res/values/config.xml
+#   stock_home_redirect set to com.google.android.apps.tv.launcherx, key_filter, home_long_press_home,
+#   gamepad_passthrough and volume_pauses_filter true, live_tv_package org.droidtv.playtv. launcherx comes up for
+#   a moment at boot and hands over to this launcher; setupwraith stays enabled so casting keeps working.
+# - With launcherx enabled again for the redirect, org.droidtv.GlobalKey hands the app buttons to it and Android
+#   blocks them as background starts until it may draw over apps, so this owner granted it that permission:
+#     adb shell appops set com.google.android.apps.tv.launcherx SYSTEM_ALERT_WINDOW allow
+#   (docs/TROUBLESHOOTING.md, "App buttons stopped working after launcherx was re-enabled for the redirect").
+# - The owner later set power_on_home_always true too, so a power-on lands on this launcher instead of the last
+#   source: Philips resumes the last input. Hidden from the Inputs menu with input_sources: HW6 (Component) and
+#   HW8 (Composite).
+#
+# Kept on purpose: the stock launcher com.google.android.apps.tv.launcherx and setupwraith (casting and the gear
+# key), the firmware updater, org.droidtv.playtv, org.droidtv.matter and org.droidtv.ipcontrol, and the owner's
+# other streaming apps. Prime Video and TalkBack are off on this set by the owner's choice and left as comments
+# below so they are not disabled for everyone.
+
+# Batch 1: TP Vision and Google telemetry, Samba TV ACR, and the ad APIs. Disable candeebug and gel together.
+org.droidtv.candeebug                     # "DAC" analytics uploader
+org.droidtv.gel                           # metrics collector in candeebug's process
+org.droidtv.tv.frameworklogger            # hands reboot reasons and firmware-install records to the Philips logger
+tv.samba.ssm                              # Samba TV ACR (identifies what is on screen)
+com.google.android.feedback               # Market Feedback Agent
+com.android.tv.feedbackconsent            # feedback consent collector (runs in the system UID)
+com.android.adservices.api                # Privacy Sandbox ad APIs
+com.android.ondevicepersonalization.services  # on-device ad personalisation
+com.android.federatedcompute.services     # federated learning for personalisation
+
+# Batch 2: promos, first-setup leftovers and unused calendar sync
+com.tpv.nftgallery                        # "NFT Collection" art gallery app
+com.google.android.partnersetup           # partner referrer / attribution
+com.google.android.onetimeinitializer     # runs once at first setup
+com.google.android.syncadapters.calendar  # synced a Google calendar every day; no calendar app is installed
+
+# Batch 3: Philips extras this owner does not use. Check each against your own setup.
+org.droidtv.amazonalexa                   # Alexa bridge
+com.phorus.playfi.tv                      # Play-Fi app
+com.phorus.playfi.softap                  # Play-Fi soft access point helper
+org.droidtv.control4app                   # Control4 smart-home integration (four packages)
+org.droidtv.control4adapterservice
+org.droidtv.control4sddp
+org.droidtv.control4UcService
+org.droidtv.astrahdplus                   # HD+ German satellite operator app; keep it if you subscribe
+org.droidtv.m7opapp                       # M7 satellite operator promo; keep it if you use one of those operators
+
+# Owner's choice: off on this set, left as comments so they are not disabled for everyone.
+# com.google.android.marvin.talkback      # TalkBack screen reader: off on this set; keep it if anyone needs it
+# com.amazon.amazonvideo.livingroom       # Prime Video: off on this set
