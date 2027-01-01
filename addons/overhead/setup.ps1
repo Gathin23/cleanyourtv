@@ -103,11 +103,11 @@ if ($given) {
     # Merge with what the TV has: keep every key that was not passed.
     $current = @{}
     foreach ($line in @(Tv "content read --uri $uri/settings.txt 2>/dev/null; true")) {
-        if ($line -match '^(lat|lon|radius_km|style|units|hud|centre_mark|trail|clock_size|card_size|label_size|runway_info|runway_airport|busy_places)=([A-Za-z0-9.+-]+)') { $current[$Matches[1]] = $Matches[2] }
+        if ($line -match '^(lat|lon|radius_km|style|units|hud|centre_mark|trail|clock_size|card_size|label_size|runway_info|runway_airport|busy_places|auto_location)=([A-Za-z0-9.+-]+)') { $current[$Matches[1]] = $Matches[2] }
     }
     $new = [ordered]@{ lat = $Lat; lon = $Lon; radius_km = $RadiusKm; style = $Style; units = $Units; hud = $Hud; centre_mark = $CentreMark
         trail = $Trail; clock_size = $ClockSize; card_size = $CardSize; label_size = $LabelSize
-        runway_info = $RunwayInfo; runway_airport = $RunwayAirport; busy_places = $BusyPlaces }
+        runway_info = $RunwayInfo; runway_airport = $RunwayAirport; busy_places = $BusyPlaces; auto_location = $null }
     $text = ''
     foreach ($key in @($new.Keys)) {
         $v = if ($new[$key]) { $new[$key] } else { $current[$key] }

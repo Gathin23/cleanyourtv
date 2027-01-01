@@ -111,12 +111,13 @@ if [ -n "$LAT$LON$RADIUS_KM$STYLE$UNITS$HUD$CENTRE_MARK$TRAIL$CLOCK_SIZE$CARD_SI
   CURRENT="$(tv "content read --uri $URI/settings.txt 2>/dev/null; true" | tr -d '\r' || true)"
   get() { printf '%s\n' "$CURRENT" | sed -n "s/^$1=//p" | tail -n 1 | tr -cd 'A-Za-z0-9.+-'; }
   NEW=""
-  for KEY in lat lon radius_km style units hud centre_mark trail clock_size card_size label_size runway_info runway_airport busy_places; do
+  for KEY in lat lon radius_km style units hud centre_mark trail clock_size card_size label_size runway_info runway_airport busy_places auto_location; do
     case "$KEY" in
       lat) V="$LAT" ;; lon) V="$LON" ;; radius_km) V="$RADIUS_KM" ;; style) V="$STYLE" ;; units) V="$UNITS" ;; hud) V="$HUD" ;; centre_mark) V="$CENTRE_MARK" ;;
       trail) V="$TRAIL" ;; clock_size) V="$CLOCK_SIZE" ;; card_size) V="$CARD_SIZE" ;; label_size) V="$LABEL_SIZE" ;;
       runway_info) V="$RUNWAY_INFO" ;; runway_airport) V="$RUNWAY_AIRPORT" ;;
       busy_places) V="$BUSY_PLACES" ;;
+      auto_location) V="" ;;  # Only the TV can ask for permission.
     esac
     [ -n "$V" ] || V="$(get "$KEY")"
     [ -z "$V" ] || NEW="$NEW$KEY=$V\\n"

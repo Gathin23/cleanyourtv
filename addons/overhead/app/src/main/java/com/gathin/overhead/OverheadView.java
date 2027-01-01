@@ -58,6 +58,8 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     private Styles.Style style;
     private boolean attached, visible;
     private Session session;
+    private TvLocation lookup;
+    private Frame home;
     private Bitmap mapBitmap;
     /** busy_places (null when off): which map to show, and the next one while it loads out of sight. */
     private Roamer roamer;
@@ -234,20 +236,36 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     /** Starts or stops the session and the frame loop to match whether we are on screen. */
     private void update() {
         boolean on = attached && visible && sizeW > 0 && sizeH > 0;
-        if (on && session == null) {
-            session = newSession(Roamer.HOME);
-            session.start(style, false);
-            showFrame(session.frame);
-            roamer = config.busyPlacesOn()
-                    ? new Roamer(Places.AT.length, (int) (burnClock() / Roamer.VISIT_S)) : null;
-            lastFrameNs = 0;
-            Choreographer.getInstance().postFrameCallback(this);
-        } else if (!on) {
+        if (!on) {
             stopSession();
+        } else if (session == null && lookup == null) {
+            if (config.autoLocation && TvLocation.permitted(getContext())) {
+                lookup = new TvLocation(getContext(), this::startSession);
+                lookup.start();
+            } else {
+                startSession(null);
+            }
         }
     }
 
+    private void startSession(double[] centre) {
+        lookup = null;
+        double lat = centre == null ? config.lat : centre[0];
+        double lon = centre == null ? config.lon : centre[1];
+        home = new Frame(lat, lon, config.radiusKm, sizeW, sizeH);
+        session = newSession(Roamer.HOME);
+        session.start(style, false);
+        showFrame(session.frame);
+        roamer = config.busyPlacesOn()
+                ? new Roamer(Places.AT.length, (int) (burnClock() / Roamer.VISIT_S)) : null;
+        lastFrameNs = 0;
+        Choreographer.getInstance().postFrameCallback(this);
+    }
+
     private void stopSession() {
+        if (lookup != null) lookup.cancel();
+        lookup = null;
+        home = null;
         Choreographer.getInstance().removeFrameCallback(this);
         if (session != null) session.stop();
         session = null;
@@ -264,18 +282,14 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
         routeFor = null;
     }
 
-    private Frame homeFrame() {
-        return new Frame(config.lat, config.lon, config.radiusKm, sizeW, sizeH);
-    }
-
     /** The session for the chosen centre or a busy place; the runway line belongs to the centre only. */
     private Session newSession(int place) {
         if (place == Roamer.HOME) {
-            return new Session(getContext(), homeFrame(), config.trail,
+            return new Session(getContext(), home, config.trail,
                     config.runwayInfoOn() ? config.runwayAirport : null, this, null);
         }
         Frame frame = new Frame(Places.AT[place][0], Places.AT[place][1], Places.RADIUS_KM, sizeW, sizeH);
-        return new Session(getContext(), frame, config.trail, null, this, homeFrame());
+        return new Session(getContext(), frame, config.trail, null, this, home);
     }
 
     private void showFrame(Frame frame) {

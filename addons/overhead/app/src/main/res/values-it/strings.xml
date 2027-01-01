@@ -51,6 +51,9 @@
     <string name="runway_taking_off">in decollo</string>
     <string name="runway_both">pista</string>
     <string name="runway_ago">%1$s min fa</string>
+    <string name="setting_auto_location">Centro automatico in base alla posizione della TV: %1$s</string>
+    <string name="location_explanation">Quando Overhead è sullo schermo, adsb.fi e OpenFreeMap ricevono la zona approssimativa della TV per mostrare voli e mappe. Se Android non riesce a localizzare la TV, Overhead usa le coordinate salvate.</string>
+    <string name="location_denied">Autorizzazione alla posizione negata. Verranno usate le coordinate salvate.</string>
     <string name="centre_heading">Centro della mappa (gradi decimali)</string>
     <string name="lat_hint">Latitudine, ad es. 51.4700</string>
     <string name="lon_hint">Longitudine, ad es. -0.4543</string>

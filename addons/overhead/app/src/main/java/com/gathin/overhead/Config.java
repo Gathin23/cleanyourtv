@@ -28,6 +28,7 @@ import java.util.Locale;
  * runway_info=off
  * runway_airport=auto
  * busy_places=off
+ * auto_location=off
  * </pre>
  *
  * setup.sh writes it through FilesProvider, SettingsActivity on the TV. A missing file, a missing key or a value out
@@ -79,6 +80,7 @@ final class Config {
     int labelSize = SIZES[0];
     String runwayInfo = RUNWAY_INFOS[0];
     String runwayAirport = AUTO_AIRPORT;
+    boolean autoLocation;
     String busyPlaces = BUSY_PLACES[0];
 
     Config() {}
@@ -98,6 +100,7 @@ final class Config {
         runwayInfo = other.runwayInfo;
         runwayAirport = other.runwayAirport;
         busyPlaces = other.busyPlaces;
+        autoLocation = other.autoLocation;
     }
 
     boolean metric() {
@@ -167,6 +170,7 @@ final class Config {
                     if (a != null) c.runwayAirport = a;
                     break;
                 }
+                case "auto_location": c.autoLocation = "on".equals(value); break;
                 case "busy_places": {
                     String b = value.toLowerCase(Locale.ROOT);
                     if (index(BUSY_PLACES, b) >= 0) c.busyPlaces = BUSY_PLACES[index(BUSY_PLACES, b)];
@@ -271,7 +275,8 @@ final class Config {
                 + "label_size=" + labelSize + "\n"
                 + "runway_info=" + runwayInfo + "\n"
                 + "runway_airport=" + runwayAirport + "\n"
-                + "busy_places=" + busyPlaces + "\n";
+                + "busy_places=" + busyPlaces + "\n"
+                + "auto_location=" + (autoLocation ? "on" : "off") + "\n";
     }
 
     /** Degrees with at most 6 decimals (about 10 cm), at least 4, never in exponent form. */
