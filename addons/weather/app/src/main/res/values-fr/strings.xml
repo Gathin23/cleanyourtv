@@ -12,6 +12,24 @@
     <string name="aqi_line">Qualité de l\'air %1$d · %2$s</string>
     <string name="updated">Mis à jour à %1$s · Open-Meteo</string>
     <string name="change_city">Changer de ville</string>
+    <string name="weather_settings">Paramètres météo</string>
+    <string name="settings_done">Terminé</string>
+    <string name="setting_units">Unités de température</string>
+    <string name="unit_c">Celsius (°C)</string>
+    <string name="unit_f">Fahrenheit (°F)</string>
+    <string name="setting_both_units">Afficher les deux unités</string>
+    <string name="setting_days">Durée des prévisions</string>
+    <plurals name="day_count">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <string name="setting_humidity">Afficher l\'humidité</string>
+    <string name="setting_wind">Afficher le vent</string>
+    <string name="setting_reset">Réinitialiser les paramètres météo</string>
+    <string name="setting_value">%1$s · %2$s</string>
+    <string name="option_on">Activé</string>
+    <string name="option_off">Désactivé</string>
     <string name="loading">Chargement de la météo…</string>
     <string name="offline">Open-Meteo est injoignable. Vérifiez la connexion Internet de la TV ; nouvel essai dans 5 minutes.</string>
 
