@@ -320,10 +320,30 @@ the Input, YouTube and gear buttons all still work.
 **Quick Panel.** The App library lists `com.tcl.suspension` as "Quick Panel". It is the package the header keeps for the
 Input menu, so do not disable it because of its name.
 
+### The Live TV button and the programme guide
+
+Checked on 2027-01-01 with launcher 3.8. With launcherx off, two things did nothing on this set: the button under Home on
+the remote, and the Guide icon in Live TV's channel info bar. The button arrives as `4001`. `com.tcl.tv`'s
+`GlobalKeyService` takes it (`startEpg: isAmatiFlavor: true` in the log) and sends `KEYCODE_GUIDE`, which nothing answers:
+most likely the stock home did, though launcherx was not turned back on to prove it.
+
+TCL's own guide is still there, and the same button can open both, with `HOME_KEY_SERVICE=1`:
+
+```json
+"app_keys": ["4001:com.tcl.tv", "front:4001:guide:com.tcl.tv"]
+```
+
+The owner checked it with the real remote: the button opens Live TV from anywhere, and pressed again in Live TV it opens
+the guide (`com.tcl.tv/.epg.EpgProActivity`), with now and next for the Greek terrestrial channels. The
+[55P7K](../tcl-55p7k/README.md) uses the same two entries.
+
+`com.tcl.tv.action.EPG_FVP` opens a different guide (`.fvpepg.home.EpgActivity`, Freeview Play), which came up empty in
+Greece. The icon in the info bar stays dead. OK on a channel opens the channel list with what is on now.
+
 ### Test limits
 
 - One set, one firmware. October was one session and one reboot; December was one more session, with no reboot in it.
-- HDMI inputs, the tuner, channel scanning, AirPlay, the Netflix/Prime/app buttons and the microphone button were
+- HDMI inputs, channel scanning, AirPlay, the Prime Video and other app buttons and the microphone button were
   not tested after the list. Live TV and YouTube were opened, not watched for long.
 - Standby/wake, a cold boot from mains, and a firmware update are untested.
 - The volume repeat was measured with both helpers bound only. No bisect, and no `key_filter` false run. With
