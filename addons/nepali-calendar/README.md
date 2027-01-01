@@ -30,7 +30,7 @@ the day's name. Dashain, Tihar, Holi, Teej and the other lunar festivals move ev
 shown; neither are tithis or government-announced holidays. This is a date calendar, not a patro for
 rituals.
 
-English and Nepali UI strings are included; the BS date is always shown in both scripts.
+English, Nepali and Italian UI strings are included; the BS date is always shown in both scripts.
 
 ## Optional screensaver
 
