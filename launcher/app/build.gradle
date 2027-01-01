@@ -2,6 +2,14 @@ plugins {
     id 'com.android.application'
 }
 
+def unsplashKey = ""
+def lpFile = rootProject.file('local.properties')
+if (lpFile.exists()) {
+    def lp = new Properties()
+    lpFile.withInputStream { lp.load(it) }
+    unsplashKey = lp.getProperty('unsplash.accessKey', '')
+}
+
 android {
     namespace 'com.gathin.tvhome'
     compileSdk 34
@@ -15,6 +23,7 @@ android {
         targetSdk 34
         versionCode 17
         versionName '3.8'
+        buildConfigField "String", "UNSPLASH_ACCESS_KEY", "\"${unsplashKey}\""
         // BOOT_LISTING=1 (build-and-install): builds BootListing enabled, for Hisense's Launch Management (#3304).
         manifestPlaceholders = [
             bootListing: providers.gradleProperty('bootListing').getOrElse('false'),
@@ -24,6 +33,10 @@ android {
             // Default: the applicationId (system default, a no-op); override with :home for MFTP0.
             launcherProcessName: providers.gradleProperty('launcherProcessName').getOrElse(providers.gradleProperty('launcherApplicationId').getOrElse('com.gathin.tvhome')),
         ]
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     buildTypes {

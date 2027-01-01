@@ -160,4 +160,146 @@
     <string name="clock_format_system">System</string>
     <string name="clock_format_12">12-hour</string>
     <string name="clock_format_24">24-hour</string>
+
+    <!-- ===== On-TV settings menu: sections, help text and the new photo/clock controls ===== -->
+    <string name="section_layout">LAYOUT</string>
+    <string name="section_photos">PHOTOS &amp; SCREENSAVER</string>
+    <string name="section_clock">CLOCK</string>
+    <string name="section_effects">EFFECTS</string>
+    <string name="section_startup">STARTUP</string>
+    <string name="section_system">SYSTEM &amp; RESET</string>
+
+    <string name="columns_help">How many app icons fit across each row. Fewer columns means larger icons. Default 5.</string>
+    <string name="rows_below_dock_help">Extra rows of apps shown beneath the dock. Default 0.</string>
+    <string name="dock_opacity_help">How solid the band behind the dock apps is. Lower lets more background show through. Default 100%.</string>
+    <string name="animations_help">Motion on icons and screen changes. Off can feel snappier on a slower TV. Default On.</string>
+    <string name="screensaver_now_label">Start screensaver now</string>
+    <string name="screensaver_now_help">Start the photo screensaver straight away instead of waiting. Press any key to come back.</string>
+    <string name="wallpaper_all">All photos (rotate)</string>
+    <string name="wallpaper_help">Use all your photos in rotation (the default), a plain background (None), or pin one photo. There is one photo set.</string>
+    <string name="clock_format_help">Show the time as 12-hour or 24-hour, or follow the TV\'s setting. Default System.</string>
+
+    <string name="home_bg_state">Home background: %1$s</string>
+    <string name="home_bg_help">Show your photos faintly behind the app grid. Off uses a plain colour. The screensaver photos are not affected. Default On.</string>
+    <string name="home_bg_dim_label">Home background dim</string>
+    <string name="home_bg_dim_state">Home background dim: %1$s</string>
+    <string name="home_bg_dim_help">How dark the photo behind the apps is, so icons stay readable. Higher is darker. Default 88%.</string>
+
+    <string name="start_delay_label">Screensaver start</string>
+    <string name="start_delay_state">Screensaver start: %1$s</string>
+    <string name="start_delay_help">How long the home screen sits untouched before the photo screensaver begins. Default 3 min.</string>
+
+    <string name="photo_interval_label">Photo interval</string>
+    <string name="photo_interval_state">Photo interval: %1$s</string>
+    <string name="photo_interval_help">How long each photo stays before the next one. Default 5 min.</string>
+
+    <string name="photo_order_label">Photo order</string>
+    <string name="photo_order_state">Photo order: %1$s</string>
+    <string name="photo_order_help">Shuffle mixes the photos up; In order plays them by file name. Default Shuffle.</string>
+    <string name="order_shuffle">Shuffle</string>
+    <string name="order_sorted">In order</string>
+
+    <string name="source_screensaver_label">Screensaver images</string>
+    <string name="source_screensaver_state">Screensaver images: %1$s</string>
+    <string name="source_screensaver_help">Where the screensaver\'s photos come from: your own photos, a built-in art set, or curated online images (Unsplash). Default your photos.</string>
+    <string name="source_home_label">Home screen images</string>
+    <string name="source_home_state">Home screen images: %1$s</string>
+    <string name="source_home_help">Where the home-screen background comes from: your own photos, a built-in art set, or curated online images (Unsplash). Default your photos.</string>
+    <string name="src_my_photos">My photos</string>
+    <string name="src_builtin">Built-in art</string>
+    <string name="src_unsplash">Online (Unsplash)</string>
+    <string name="unsplash_fetching">Fetching photos from Unsplash…</string>
+    <string name="display_mode_label">Display mode</string>
+    <string name="display_mode_state">Display mode: %1$s</string>
+    <string name="display_mode_help">Fit: whole photo with black bars. Fill: covers the screen, faces kept in view, no motion. Ken Burns: fills and slowly pans and zooms around the faces. Default Fit.</string>
+    <string name="mode_fit">Fit (whole photo)</string>
+    <string name="mode_fill">Fill (face-aware)</string>
+    <string name="mode_kenburns">Ken Burns (pan &amp; zoom)</string>
+
+    <string name="zoom_depth_label">Zoom depth</string>
+    <string name="zoom_depth_state">Zoom depth: %1$s</string>
+    <string name="zoom_depth_help">How far Ken Burns zooms in. Applies to Ken Burns. Default Medium.</string>
+    <string name="depth_subtle">Subtle</string>
+    <string name="depth_medium">Medium</string>
+    <string name="depth_strong">Strong</string>
+
+    <string name="motion_speed_label">Motion speed</string>
+    <string name="motion_speed_state">Motion speed: %1$s</string>
+    <string name="motion_speed_help">How far the photo drifts as it pans (the pace follows your photo interval). Applies to Ken Burns. Default Medium.</string>
+
+    <string name="tv_sleep_label">TV sleep after</string>
+    <string name="tv_sleep_state">TV sleep after: %1$s</string>
+    <string name="tv_sleep_help">How long the screensaver shows before the TV screen turns off. \"Never\" keeps it on.</string>
+    <string name="tv_sleep_never">Never</string>
+    <string name="tv_sleep_no_perm">Couldn\'t set TV sleep — the launcher needs the system-settings permission. Rebuild with the grant step and try again.</string>
+    <string name="tv_sleep_saved">TV sleep updated</string>
+    <string name="speed_slow">Slow</string>
+    <string name="speed_medium">Medium</string>
+    <string name="speed_fast">Fast</string>
+
+    <string name="transition_label">Transition</string>
+    <string name="transition_state">Transition: %1$s</string>
+    <string name="transition_help">How one photo changes to the next. Default Crossfade.</string>
+    <string name="trans_none">None (cut)</string>
+    <string name="trans_crossfade">Crossfade</string>
+    <string name="trans_fadeblack">Fade through black</string>
+    <string name="trans_slide">Slide</string>
+
+    <string name="photo_brightness_label">Photo brightness</string>
+    <string name="photo_brightness_state">Photo brightness: %1$s</string>
+    <string name="photo_brightness_help">How bright the screensaver photos appear. Default Normal.</string>
+    <string name="bright_bright">Bright</string>
+    <string name="bright_normal">Normal</string>
+    <string name="bright_dim">Dim</string>
+    <string name="bright_dark">Dark</string>
+
+    <string name="remote_skip_state">Remote arrows: %1$s</string>
+    <string name="remote_skip_help">What the left/right arrows do during the screensaver. Skip photos means OK or Back wakes the TV instead. Default Wake TV.</string>
+    <string name="remote_wake">Wake TV</string>
+    <string name="remote_skip_photos">Skip photos</string>
+
+    <string name="clock_show_state">Show clock: %1$s</string>
+    <string name="clock_show_help">Show the clock and date in the screensaver. Off plays just the photos. Default On.</string>
+
+    <string name="clock_position_label">Clock position</string>
+    <string name="clock_position_state">Clock position: %1$s</string>
+    <string name="clock_position_help">Where the clock sits. Alternate swaps corners now and then to avoid burn-in. Default Alternate.</string>
+    <string name="pos_left">Bottom left</string>
+    <string name="pos_right">Bottom right</string>
+    <string name="pos_alternate">Alternate corners</string>
+
+    <string name="clock_swap_label">Corner swap</string>
+    <string name="clock_swap_state">Corner swap: %1$s</string>
+    <string name="clock_swap_help">How often the clock swaps corners when set to Alternate. Default 10 s.</string>
+
+    <string name="clock_size_label">Clock size</string>
+    <string name="clock_size_state">Clock size: %1$s</string>
+    <string name="clock_size_help">Size of the screensaver clock. Default Medium.</string>
+    <string name="size_small">Small</string>
+    <string name="size_medium">Medium</string>
+    <string name="size_large">Large</string>
+
+    <string name="clock_seconds_state">Seconds: %1$s</string>
+    <string name="clock_seconds_help">Show seconds on the screensaver clock. Default Off.</string>
+
+    <string name="clock_date_label">Date line</string>
+    <string name="clock_date_state">Date line: %1$s</string>
+    <string name="clock_date_help">What the date under the clock shows. Default full date with year.</string>
+    <string name="date_off">Off</string>
+    <string name="date_weekday_day">Weekday + day</string>
+    <string name="date_day_month">Day + month</string>
+    <string name="date_weekday_day_month">Weekday, day, month</string>
+    <string name="date_full">Full (with year)</string>
+
+    <string name="reset_all">Reset all to theme defaults</string>
+    <string name="reset_all_hint">Clears every on-TV choice and uses the current theme. Pushing or resetting a theme also clears your on-TV choices.</string>
+    <string name="reset_section">Reset Photos &amp; Clock</string>
+    <string name="reset_section_hint">Clears only the Photos &amp; Screensaver and Clock choices on this screen. Your layout and other settings stay.</string>
+    <string name="reset_done">Reset to defaults</string>
+
+    <string name="unit_min">%1$d min</string>
+    <string name="unit_sec">%1$d s</string>
+    <string name="percent_value">%1$d%%</string>
+
+    <string name="screensaver_remote_hint">OK to wake   ◀ ▶ skip photos</string>
 </resources>

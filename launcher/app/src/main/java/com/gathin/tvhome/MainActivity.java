@@ -482,6 +482,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         density = getResources().getDisplayMetrics().density;
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
+        BuiltinWallpapers.ensure(this);
+        UnsplashWallpapers.ensure(this);
         // Shared storage not up yet (early boot): wait for the theme folder, then rebuild with its wallpapers.
         if (!Config.themeFolderReady(this)) handler.postDelayed(themeFolderCheck, 2000);
         homeAppKeys = RemoteKeys.parseAppKeys(cfg.appKeys);
@@ -870,13 +872,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             ((TextView) btnSettings).setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_home_settings_pill, 0, 0, 0);
         }
         boolean buttonPanel = cfg.settingsButtonPanel;
-        btnSettings.setOnClickListener(v -> {
-            if (launcherSettingsButton) startActivityForResult(
-                    new Intent(this, LauncherSettingsActivity.class), LAUNCHER_SETTINGS_REQUEST);
-            // settings_button_panel: the on-screen button opens the same quick panel as settings_key_panel's keys.
-            else if (buttonPanel) open(new Intent(this, QuickSettingsActivity.class));
-            else open(systemIntent(Settings.ACTION_SETTINGS));
-        });
+        // Swapped: a tap opens the launcher menu; a long-press opens the TV's system settings (see the long-press listener below).
+        btnSettings.setOnClickListener(v -> showSettingsMenu());
         btnReorder = findViewById(R.id.btnReorder);
         btnReorder.setOnClickListener(v -> toggleReorder());
         btnReorder.setVisibility(cfg.reorderButton ? View.VISIBLE : View.GONE);
@@ -932,7 +929,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             makeIconOnly(btnVpn);
         }
         btnSettings.setOnLongClickListener(v -> {
-            showSettingsMenu();
+            open(systemIntent(Settings.ACTION_SETTINGS));
             return true;
         });
 

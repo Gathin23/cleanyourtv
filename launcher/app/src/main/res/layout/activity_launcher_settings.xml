@@ -21,17 +21,22 @@
             android:textColor="#FFFFFFFF"
             android:textSize="34sp" />
 
+        <!-- ===================== LAYOUT ===================== -->
+        <TextView
+            style="@style/SettingsSection"
+            android:text="@string/section_layout" />
+
         <TextView
             android:id="@+id/reorderChoice"
             style="@style/SettingsRow"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="14dp"
             android:text="@string/reorder"
             android:visibility="gone" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="18dp"
             android:text="@string/columns_label"
             android:textColor="#FFFFFFFF"
             android:textSize="20sp" />
@@ -47,6 +52,8 @@
             <TextView android:id="@+id/columns6" style="@style/SettingsColumnChoice" android:text="6" />
             <TextView android:id="@+id/columns7" style="@style/SettingsColumnChoice" android:text="7" />
         </LinearLayout>
+
+        <TextView style="@style/SettingsHelp" android:text="@string/columns_help" />
 
         <TextView
             android:layout_width="match_parent"
@@ -68,6 +75,8 @@
             <TextView android:id="@+id/rows3" style="@style/SettingsColumnChoice" android:text="3" />
         </LinearLayout>
 
+        <TextView style="@style/SettingsHelp" android:text="@string/rows_below_dock_help" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -88,6 +97,73 @@
             <TextView android:id="@+id/dock30" style="@style/SettingsColumnChoice" android:text="30%" />
         </LinearLayout>
 
+        <TextView style="@style/SettingsHelp" android:text="@string/dock_opacity_help" />
+
+        <!-- ===================== PHOTOS & SCREENSAVER ===================== -->
+        <TextView
+            style="@style/SettingsSection"
+            android:text="@string/section_photos" />
+
+        <TextView android:id="@+id/screensaverSourceChoice" style="@style/SettingsRow" android:layout_marginTop="14dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/source_screensaver_help" />
+
+        <TextView android:id="@+id/homeSourceChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/source_home_help" />
+
+        <TextView
+            android:id="@+id/startNowChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="14dp"
+            android:text="@string/screensaver_now_label" />
+        <TextView style="@style/SettingsHelp" android:text="@string/screensaver_now_help" />
+
+        <TextView android:id="@+id/wallpaperChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/wallpaper_help" />
+
+        <TextView android:id="@+id/homeBgChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/home_bg_help" />
+
+        <TextView android:id="@+id/homeBgDimChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/home_bg_dim_help" />
+
+        <TextView android:id="@+id/startDelayChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/start_delay_help" />
+
+        <TextView android:id="@+id/tvSleepChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/tv_sleep_help" />
+
+        <TextView android:id="@+id/photoIntervalChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/photo_interval_help" />
+
+        <TextView android:id="@+id/photoOrderChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/photo_order_help" />
+
+        <TextView android:id="@+id/displayModeChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/display_mode_help" />
+
+        <TextView android:id="@+id/zoomDepthChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/zoom_depth_help" />
+
+        <TextView android:id="@+id/motionSpeedChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/motion_speed_help" />
+
+        <TextView android:id="@+id/transitionChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/transition_help" />
+
+        <TextView android:id="@+id/photoBrightnessChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/photo_brightness_help" />
+
+        <TextView android:id="@+id/remoteSkipChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/remote_skip_help" />
+
+        <!-- ===================== CLOCK ===================== -->
+        <TextView
+            style="@style/SettingsSection"
+            android:text="@string/section_clock" />
+
+        <TextView android:id="@+id/clockShowChoice" style="@style/SettingsRow" android:layout_marginTop="14dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/clock_show_help" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -107,62 +183,72 @@
             <TextView android:id="@+id/clock24" style="@style/SettingsColumnChoice" android:text="@string/clock_format_24" />
         </LinearLayout>
 
-        <TextView
-            android:id="@+id/wallpaperChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="28dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/clock_format_help" />
 
-        <TextView
-            android:id="@+id/animationsChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="28dp" />
+        <TextView android:id="@+id/clockPositionChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/clock_position_help" />
 
-        <TextView
-            android:id="@+id/advancedChoice"
-            style="@style/SettingsRow"
-            android:layout_marginTop="10dp" />
+        <TextView android:id="@+id/clockSwapChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/clock_swap_help" />
 
+        <TextView android:id="@+id/clockSizeChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/clock_size_help" />
+
+        <TextView android:id="@+id/clockSecondsChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/clock_seconds_help" />
+
+        <TextView android:id="@+id/clockDateChoice" style="@style/SettingsRow" android:layout_marginTop="18dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/clock_date_help" />
+
+        <!-- ===================== EFFECTS ===================== -->
         <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/advanced_effects_warning"
-            android:textColor="#FFACB8C1"
-            android:textSize="14sp" />
+            style="@style/SettingsSection"
+            android:text="@string/section_effects" />
+
+        <TextView android:id="@+id/animationsChoice" style="@style/SettingsRow" android:layout_marginTop="14dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/animations_help" />
+
+        <TextView android:id="@+id/advancedChoice" style="@style/SettingsRow" android:layout_marginTop="14dp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/advanced_effects_warning" />
+
+        <!-- ===================== STARTUP ===================== -->
+        <TextView
+            android:id="@+id/startupSection"
+            style="@style/SettingsSection"
+            android:text="@string/section_startup"
+            android:visibility="gone" />
 
         <TextView
             android:id="@+id/openOnStartChoice"
             style="@style/SettingsRow"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="14dp"
             android:visibility="gone" />
+
+        <!-- ===================== SYSTEM & RESET ===================== -->
+        <TextView
+            style="@style/SettingsSection"
+            android:text="@string/section_system" />
+
+        <TextView
+            android:id="@+id/resetSectionChoice"
+            style="@style/SettingsRow"
+            android:layout_marginTop="14dp"
+            android:text="@string/reset_section" />
+        <TextView style="@style/SettingsHelp" android:text="@string/reset_section_hint" />
 
         <TextView
             android:id="@+id/followThemeChoice"
             style="@style/SettingsRow"
             android:layout_marginTop="18dp"
-            android:text="@string/follow_theme" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
-            android:text="@string/follow_theme_hint"
-            android:textColor="#FFACB8C1"
-            android:textSize="14sp" />
+            android:text="@string/reset_all" />
+        <TextView style="@style/SettingsHelp" android:text="@string/reset_all_hint" />
 
         <TextView
             android:id="@+id/defaultHomeChoice"
             style="@style/SettingsRow"
-            android:layout_marginTop="28dp"
+            android:layout_marginTop="18dp"
             android:text="@string/home_settings" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="7dp"
-            android:text="@string/home_settings_help"
-            android:textColor="#FFACB8C1"
-            android:textSize="14sp" />
+        <TextView style="@style/SettingsHelp" android:text="@string/home_settings_help" />
 
         <TextView
             android:id="@+id/tvSettingsChoice"

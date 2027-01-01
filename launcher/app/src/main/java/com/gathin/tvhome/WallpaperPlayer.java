@@ -5,6 +5,7 @@ import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
+import android.graphics.Matrix;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.Log;
@@ -52,6 +53,8 @@ final class WallpaperPlayer {
     private boolean closed;
     private boolean loading;
     private String displayed = "";
+    /** The face centre (normalised) of the picture being shown, computed in decode(); null when no face was found. */
+    private float[] pendingFace;
     /** wallpaper_captions: the shown picture's name from wallpapers/captions.txt; null when off or there are none. */
     private final TextView caption;
     private final Map<String, String> names;
@@ -88,7 +91,9 @@ final class WallpaperPlayer {
         width = metrics.widthPixels;
         height = metrics.heightPixels;
         image = new ImageView(context);
-        image.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        // MATRIX, not CENTER_CROP: the crop is biased toward detected faces (see applyCoverMatrix) so a
+        // portrait's faces are not cut off; it falls back to a centred cover crop when no face is found.
+        image.setScaleType(ImageView.ScaleType.MATRIX);
         image.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
         names = config.wallpaperCaptions && config.wallpaperEnabled && !files.isEmpty()
                 ? WallpaperCaptions.read(files.get(0).getParentFile()) : Collections.emptyMap();
@@ -293,7 +298,30 @@ final class WallpaperPlayer {
         // The wallpaper covers the whole root; avoid drawing the fallback colour under it.
         root.setBackground(null);
         image.setImageBitmap(bitmap);
+        applyCoverMatrix(bitmap);
         if (old != null && old != bitmap) image.postDelayed(old::recycle, 500);
+    }
+
+    /**
+     * Covers the screen (no bars) with the crop shifted to keep the picture's faces in view — the face centre is
+     * pulled toward the middle of the screen, clamped so the image still fully covers it. Falls back to a centred
+     * cover crop when no face was found (pendingFace null).
+     */
+    private void applyCoverMatrix(Bitmap bitmap) {
+        float vw = width, vh = height, iw = bitmap.getWidth(), ih = bitmap.getHeight();
+        if (vw <= 0 || vh <= 0 || iw <= 0 || ih <= 0) return;
+        float cover = Math.max(vw / iw, vh / ih);
+        float sw = iw * cover, sh = ih * cover;
+        float fx = pendingFace != null ? pendingFace[0] : 0.5f;
+        float fy = pendingFace != null ? pendingFace[1] : 0.5f;
+        float tx = vw * 0.5f - fx * sw;
+        float ty = vh * 0.5f - fy * sh;
+        tx = Math.min(0f, Math.max(vw - sw, tx));
+        ty = Math.min(0f, Math.max(vh - sh, ty));
+        Matrix m = new Matrix();
+        m.setScale(cover, cover);
+        m.postTranslate(tx, ty);
+        image.setImageMatrix(m);
     }
 
     private Bitmap decode(File file) {
@@ -333,6 +361,7 @@ final class WallpaperPlayer {
                     decoded = mutable;
                 }
             }
+            pendingFace = FaceCrop.center(decoded);   // on the bright, undimmed image
             if (dimColor != 0) new Canvas(decoded).drawColor(dimColor);
             // One copy in GPU memory instead of a software bitmap plus its texture; the decode stays off the UI
             // thread for rotations, and Home's return no longer uploads 4-8 MB to the GPU.
