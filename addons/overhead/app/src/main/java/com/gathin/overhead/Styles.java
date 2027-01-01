@@ -14,7 +14,7 @@ final class Styles {
         final String id;
         int bg;
         int icon = ICON_PLANE;
-        boolean light, upper, outlineWater, rings, scan, compass, aurora, wideTrail;
+        boolean light, upper, outlineWater, rings, scan, compass, aurora, wideTrail, dottedTrail;
         /** Text size factor: retro and aurora have bigger type. */
         float big = 1;
         /** 0: no grid. */
@@ -120,6 +120,7 @@ final class Styles {
         Style minimal = new Style("minimal");
         minimal.bg = c("#f3f1ec");
         minimal.light = true;
+        minimal.dottedTrail = true;
         minimal.fill(Layer.URBAN, c("#ebe8e1"));
         minimal.fill(Layer.INDUSTRIAL, c("#e6e2d9"));
         minimal.fill(Layer.WOOD, c("#e2e6da"));
@@ -147,9 +148,8 @@ final class Styles {
         minimal.alt = new int[] {c("#1d1d1d")};
         fonts(minimal, sans, sansMedium, sansLight);
 
-        // The dark minimal: the same flat drawing and fonts, muted slate and low contrast, no glow. light = false, so
-        // trails are solid fading lines and the card has a faint outline; nothing on the map passes about 35% luminance.
         Style dusk = new Style("dusk");
+        dusk.dottedTrail = true;
         dusk.bg = c("#24272c");
         dusk.fill(Layer.URBAN, c("#2a2d33"));
         dusk.fill(Layer.INDUSTRIAL, c("#2c2e33"));
