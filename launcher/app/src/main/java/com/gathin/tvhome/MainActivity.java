@@ -2714,9 +2714,17 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     }
 
     @Override public void onLibraryUp() {
-        if (adapter.appCount() == 0) { firstTopButton().requestFocus(); return; }
+        // In one row Up leaves for the top bar, the same as Up on a tile there.
+        if (adapter.appCount() == 0 || singleRow) { firstTopButton().requestFocus(); return; }
         int lastRow = ((adapter.appCount() - 1) / COLUMNS) * COLUMNS;
         focusTile(Math.min(lastRow + lastFocused % COLUMNS, adapter.appCount() - 1));
+    }
+
+    @Override public void onLibrarySideways(int keyCode) {
+        // In one row the pill is the row's end: the backward key returns to the last tile.
+        if (!singleRow || adapter.appCount() == 0) return;
+        boolean forward = rtlAppGrid ? keyCode == KeyEvent.KEYCODE_DPAD_LEFT : keyCode == KeyEvent.KEYCODE_DPAD_RIGHT;
+        if (!forward) focusTile(adapter.appCount() - 1);
     }
 
     private void focusLibrary() {
