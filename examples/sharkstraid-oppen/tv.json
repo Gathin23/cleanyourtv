@@ -1,0 +1,6 @@
+{
+  "tv": "SharksTraid TV stick (reports as Google/oppen, Amlogic oranth, 3.5 GB)",
+  "os": "Android TV 11",
+  "brand": "SharksTraid",
+  "notes": "Amlogic (oranth) stick whose firmware reports Google/oppen; the vendor PackageParser refuses any APK declaring HOME (`pm install` fails -116), so debloat only and the stock `com.google.android.tvlauncher` kept; vendor auto-installer, vendor store, oranth telemetry and setup wizard, CleanMaster and the factory test app off with Google's recommendation/partner helpers and the standard safe set; 41 packages disabled; Assistant, casting receivers and the OTA updaters kept by the owner; free RAM about 395 MB to 1176 MB; not reboot-checked"
+}

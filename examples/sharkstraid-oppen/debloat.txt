@@ -1,0 +1,87 @@
+# SharksTraid TV stick (reports as Google/oppen, Amlogic oranth, 3.5 GB), Android TV 11 (SDK 30),
+# build RD2A.211001.002 eng.byg.20260204.174803 (userdebug), 26 GB /data.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/sharkstraid-oppen/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/sharkstraid-oppen/debloat.txt
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# The identity is spoofed: ro.product.model, ro.product.device and ro.product.manufacturer all read
+# Google/oppen, while the board is an Amlogic (oranth vendor) stick on a userdebug build.
+#
+# LAUNCHER: no launcher can be installed on this firmware. `pm install -r` of com.gathin.tvhome
+# fails at the prepare stage with
+#   Failure [-116: Failed to prepare for install.]
+# and logcat shows a vendor hook in PackageParser refusing any APK that declares
+# android.intent.category.HOME:
+#   D/wuhaiqiaing: PackageParser>isLauncherApp:com.gathin.tvhome
+#   D/wuhaiqiaing: PackageParser>isLauncherApp>category isandroid.intent.category.HOME
+#   D/wuhaiqiang: com.gathin.tvhomeis launcher, return true
+# Apps without the HOME category install normally on the same build (F-Droid installed in the same
+# session), so the block is anti-launcher rather than a broken installer. Debloat only, then: the
+# stock launcher com.google.android.tvlauncher stays (kept, the last line is commented out), and
+# nothing here uses root, a remount or a system-app install.
+#
+# ADB: the stick closes its port on every reboot and Wireless debugging turns itself off, so switch
+# network debugging back on in Developer options after a boot and switch it off again when you are
+# done; tools/adb-closed.py <tv ip> reports whether 5555 is closed. ro.adb.secure is empty on this
+# build, so an open 5555 port answers anyone on the network with no prompt: never leave it on.
+#
+# From @KostyanPivosyan's run in #5146, all 41 packages below via pm disable-user --user 0, one call
+# per package. He checked Home, Wi-Fi, YouTube and the rest of his own apps working afterwards, and
+# free RAM went from about 395 MB to about 1176 MB. No reboot check of these packages is in the
+# report - the reboots he described were the launcher's - so reboot once with the list applied and
+# record what held.
+#
+# Kept on purpose by that owner: com.google.android.katniss (Assistant), com.google.android.backdrop,
+# com.droidlogic.mediacenter, com.droidlogic.miracast (casting receivers),
+# com.google.android.tv.remote.service, com.oranth.upgradeapplication and com.droidlogic.updater
+# (OTA). The stock launcher com.google.android.tvlauncher is kept as well, see LAUNCHER above.
+
+# vendor auto-installer, store, telemetry and junk
+ru.installer.sharkstraid            # SharksTraid's own auto-installer
+com.cmcm.cleanmaster.tv             # Cheetah Mobile CleanMaster TV
+com.oranth.deviceinforeport         # vendor telemetry
+com.oranth.setupwizard              # first-boot wizard, no longer needed
+org.sharksstore.fdroid              # vendor "store"
+com.cskj.factorytest                # factory test app
+com.google.android.tvrecommendations
+com.google.android.partnersetup
+com.google.android.onetimeinitializer
+
+# standard safe set
+com.android.printspooler
+com.google.android.syncadapters.calendar
+com.android.providers.calendar      # the content provider, not the app
+com.android.providers.contacts
+com.google.android.syncadapters.contacts
+com.android.dreams.basic            # screensaver
+com.android.wallpaperbackup
+com.android.gallery3d
+com.android.camera2
+com.android.music
+com.android.musicfx
+com.android.htmlviewer
+com.android.backupconfirm
+com.android.localtransport
+com.android.sharedstoragebackup
+com.google.android.backuptransport
+com.android.se                     # secure element service
+com.android.bluetoothmidiservice
+com.android.hotspot2.osulogin
+com.android.pacprocessor
+com.android.proxyhandler
+com.android.statementservice
+com.android.vpndialogs
+com.android.certinstaller
+com.android.companiondevicemanager
+com.android.settings.intelligence
+com.android.dynsystem
+com.android.cts.ctsshim
+com.android.cts.priv.ctsshim
+com.android.providers.userdictionary
+com.android.soundpicker
+com.android.chrome
+
+# Stock launcher: com.google.android.tvlauncher, kept enabled: no HOME-declaring APK installs on
+# this firmware, so nothing could replace it (see LAUNCHER above).
+# com.google.android.tvlauncher
