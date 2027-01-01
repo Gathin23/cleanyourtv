@@ -53,4 +53,24 @@
         <item name="android:layout_marginEnd">10dp</item>
         <item name="android:gravity">center</item>
     </style>
+
+    <!-- Section heading between groups of settings (LAYOUT, PHOTOS & SCREENSAVER, CLOCK, …). -->
+    <style name="SettingsSection">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">34dp</item>
+        <item name="android:textColor">#FF7A8893</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:letterSpacing">0.18</item>
+        <item name="android:fontFamily">@string/font_medium</item>
+    </style>
+
+    <!-- The grey one-line explanation shown under a setting row. -->
+    <style name="SettingsHelp">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">7dp</item>
+        <item name="android:textColor">#FFACB8C1</item>
+        <item name="android:textSize">14sp</item>
+    </style>
 </resources>

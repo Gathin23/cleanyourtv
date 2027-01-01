@@ -359,6 +359,55 @@ with `wallpaper_true_color` (see [themes/README.md](themes/README.md)), so keep 
 
 </details>
 
+<a id="screensaver-photo-sources"></a>
+<details>
+<summary><b>Screensaver &amp; wallpaper: sources, display and motion (set on the TV)</b></summary>
+
+Beyond a theme's `wallpapers/` folder, **Launcher settings &rarr; Photos &amp; screensaver** lets you choose,
+on the TV with no rebuild, where the pictures come from and how they move. The screensaver (Home left idle) and
+the Home-screen background are set **independently**.
+
+**Image source** &mdash; chosen separately for *Screensaver images* and *Home screen images*:
+
+| Source | What it shows |
+|---|---|
+| **My photos** | Your own `wallpapers/` collection (as above), or a single pinned picture. |
+| **Built-in art** | Abstract gradient/aurora colour fields generated on the TV itself &mdash; no photos, no network. Handy when the screen is shared. |
+| **Online (Unsplash)** | A rotating, curated mix of landscape photography from Unsplash. Needs a free key (below); falls back to *My photos* until one is set. |
+
+**Display &amp; motion** (screensaver):
+
+| Setting | Options |
+|---|---|
+| **Display mode** | *Fit* (whole photo, black bars), *Fill* (cover, faces kept in view, no motion), *Ken Burns* (fills and slowly pans/zooms around the faces). Built-in art always uses a static fill. |
+| **Transition** | None (cut), Crossfade, Fade through black, Slide. |
+| **Interval** | 10 seconds up to 30 minutes. |
+| **Ken Burns** | Zoom depth and motion speed. |
+| **Other** | Photo brightness, TV-sleep timeout, clock size/position, and arrow-key skip between photos. |
+
+These on-TV settings give the **screensaver** what the theme-level wallpaper cannot: real crossfades (and other
+transitions) and intervals down to 10 seconds. Faces are kept in frame using Android's on-device face detector,
+with no network.
+
+### Unsplash setup (optional)
+
+The Unsplash source needs a free **Access Key**, kept out of the repo and compiled in at build time:
+
+1. Create an app at [unsplash.com/oauth/applications](https://unsplash.com/oauth/applications) and copy its
+   **Access Key** (the long one, not the secret).
+2. Add one line to `launcher/local.properties` (git-ignored, never committed):
+
+   ```properties
+   unsplash.accessKey=YOUR_ACCESS_KEY
+   ```
+
+3. Rebuild and install. With no key, the Unsplash option simply falls back to your photos.
+
+It pulls a fresh mix of categories about once a day, caches ~24 images on the TV, and pings each photo's Unsplash
+download endpoint as the API guidelines ask. Landscape orientation only.
+
+</details>
+
 ## Restoring your TV
 
 Keep the list you applied. One line puts the TV back the way it was:

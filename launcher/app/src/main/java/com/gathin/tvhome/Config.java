@@ -260,6 +260,11 @@ final class Config {
     final int cinematicScrim;
     /** A rotating collection's groups by time of day, as file names (config.xml, wallpaper_moods); empty rotates through all of it. */
     final Map<String, Set<String>> wallpaperMoods;
+    /** The screensaver's own photo pool and moods (screensaver_source); resolved in load() after construction. */
+    List<File> screensaverWallpapers = Collections.emptyList();
+    Map<String, Set<String>> screensaverMoods = Collections.emptyMap();
+    /** The screensaver source is synthetic art (built-in) rather than photos: no Ken Burns pan/zoom. */
+    boolean screensaverSynthetic;
     /** Shape of the glow behind the focused app (config.xml, glow_style): {@link #GLOW_RADIAL} or {@link #GLOW_HORIZON}. */
     final String glowStyle;
     /** The focus highlight's look (config.xml, glass_style): {@link #GLASS_DEFAULT}, {@link #GLASS_RIM} or {@link #GLASS_HALO}. */
@@ -751,12 +756,60 @@ final class Config {
             wallpaper = chosen.isEmpty() ? null : chosen.get(0);
             wallpaperEnabled = !chosen.isEmpty();
         }
+        // --- On-TV overrides written by the Settings menu (LauncherSettingsActivity), same pattern as the rows above. ---
+        // Home background behind the app grid: off leaves the solid colour. The screensaver keeps its photos because
+        // it reads the wallpaper list (cfg.wallpapers), not this flag, so only WallpaperPlayer is switched off.
+        if (choices.contains("home_bg") && !choices.getBoolean("home_bg", true)) {
+            wallpaperEnabled = false;
+        }
+        if (choices.contains("wallpaper_dim"))
+            wallpaperDim = Math.max(0, Math.min(90, choices.getInt("wallpaper_dim", wallpaperDim)));
+        if (choices.contains("wallpaper_rotation_minutes"))
+            rotationMinutes = Math.max(0, Math.min(1440, choices.getInt("wallpaper_rotation_minutes", rotationMinutes)));
+        // The on-TV photo interval is stored in seconds (the screensaver reads it directly); the home
+        // wallpaper rotates at minute granularity, so round a sub-minute interval up to one minute.
+        if (choices.contains("photo_interval_seconds")) {
+            int sec = choices.getInt("photo_interval_seconds", 0);
+            if (sec > 0) rotationMinutes = Math.max(1, (sec + 59) / 60);
+        }
+        if (choices.contains("wallpaper_order")) {
+            String onTvOrder = choices.getString("wallpaper_order", wallpaperOrder);
+            if (WallpaperRotation.validOrder(onTvOrder)) wallpaperOrder = onTvOrder;
+        }
+        if (choices.contains("home_idle_clock_minutes"))
+            idleClockMinutes = Math.max(0, Math.min(1440, choices.getInt("home_idle_clock_minutes", idleClockMinutes)));
+        if (choices.contains("clock_wallpaper_dim"))
+            clockWallpaperDim = Math.max(0, Math.min(90, choices.getInt("clock_wallpaper_dim", clockWallpaperDim)));
         // A festive skin comes only from a theme; config.xml has no festival. seasonal_skin names one the same way
         // but launchers before it ignore the key, so a theme can carry it without older ones showing the diya skin.
+        // --- Content sources (on-TV): home screen and screensaver can each draw from a different pool. ---
+        // my_photos = the wallpapers/ collection resolved above; builtin = generated art; unsplash = a downloaded cache.
+        String homeSource = choices.getString("home_source", "my_photos");
+        String ssSource = choices.getString("screensaver_source", "my_photos");
+        List<File> builtinPool = dir == null ? Collections.emptyList()
+                : WallpaperRotation.images(new File(dir, "builtin"));
+        List<File> unsplashPool = dir == null ? Collections.emptyList()
+                : WallpaperRotation.images(new File(dir, "unsplash"));
+        List<File> myPhotos = new ArrayList<>(wallpapers);
+        List<File> ssPool = sourcePool(ssSource, myPhotos, builtinPool, unsplashPool);
+        boolean ssSynthetic = ssPool == builtinPool;
+        Map<String, Set<String>> ssMoods = "my_photos".equals(ssSource) ? wallpaperMoods : Collections.emptyMap();
+        if (!"my_photos".equals(homeSource)) {
+            List<File> homePool = sourcePool(homeSource, myPhotos, builtinPool, unsplashPool);
+            if (homePool != myPhotos) {
+                wallpapers = new ArrayList<>(homePool);
+                wallpaper = homePool.isEmpty() ? null : homePool.get(0);
+                if (!(choices.contains("home_bg") && !choices.getBoolean("home_bg", true)))
+                    wallpaperEnabled = !homePool.isEmpty();
+                wallpaperMoods = Collections.emptyMap();
+                if (rotationMinutes <= 0) rotationMinutes = 10;
+            }
+        }
+
         Festival festival = json == null ? Festival.NONE : Festival.parse(festivalName(json),
                 string(json, "festival_until", ""), string(json, "greeting", ""), string(json, "accent_color", ""));
 
-        return new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
+        Config cfg = new Config(dock, fillDock, hidden, libraryApps, libraryExcludedApps, liveTv, liveTvAction, liveTvInputId, packageMap(launchActions), packageMap(appLabels),
                 packageMap(appBanners), panelService, panelAction, panelExtra, coocaaSources, inputAction, inputSources, inputUriScheme, Math.max(1, columns),
                 Math.max(0, rowsBelow), animations, advancedEffects, shamsi, greetingName, moduleCards, reducedMotion, bootToLiveTv,
                 openOnStartChoice, dockTitle, dockRow, topMenu, launcherSettingsButton, reorderButton, showNetworkPill, showInputsPill,
@@ -772,6 +825,10 @@ final class Config {
                 dateBelowClock, vpnPill, locale, powerOnHomeAlways, inputsConnectedOnly, inputsCecStateOnly,
                 Math.max(0, Math.min(600, openOnStartNetworkWait)), openOnStartOnWake, iconOnlyVpn, clockFormat, backOpensClock, glowSnap,
                 settingsKeyClearTask, powerMenuViaSettings, settingsButtonPanel);
+        cfg.screensaverWallpapers = ssPool;
+        cfg.screensaverMoods = ssMoods;
+        cfg.screensaverSynthetic = ssSynthetic;
+        return cfg;
     }
 
     /**
@@ -779,6 +836,13 @@ final class Config {
      * "sessions": [{"name": "FP1", "start": "2026-10-23T17:30:00Z"}, ...]}, ...]}. A race or session that does
      * not parse is left out on its own; the rest of the calendar still counts.
      */
+    /** The image folder for a content source, falling back to the user's own photos when the chosen pool is empty. */
+    private static List<File> sourcePool(String source, List<File> myPhotos, List<File> builtin, List<File> unsplash) {
+        if ("builtin".equals(source) && !builtin.isEmpty()) return builtin;
+        if ("unsplash".equals(source) && !unsplash.isEmpty()) return unsplash;
+        return myPhotos;
+    }
+
     private static List<RaceWeekend.Race> raceCalendar(JSONObject json) {
         List<RaceWeekend.Race> races = new ArrayList<>();
         JSONArray list = json.optJSONArray("race_calendar");
