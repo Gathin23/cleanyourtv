@@ -262,6 +262,49 @@
 #  - No key service enabled: the owner reports that Home, Input, settings, the app buttons and the mic button
 #    all work with the real remote, and HDMI 4 and Live TV open from the launcher's Inputs menu.
 
+# Eleventh unit, EU M variant, the same build as the eighth: XR-65X94J, product BRAVIA_VH2_M_EU, Android 12/API 31,
+# build BRAVIA_VH2_M_EU-user 12 STT2.230505.001.S158 682461, ro.adb.secure=1, on Wi-Fi only with nothing in the
+# USB ports. Applied on 29 November 2026 in small batches with a screenshot between them, then this repo's
+# launcher with a copy of the cinematic theme. Looked at again on 1 January 2027 (the S176 entry below).
+# One restart was taken after the main batches and before the extras below: `pm list packages -d` was identical
+# before and after it, Home stayed on the new launcher and Wi-Fi came back by itself. The extras went in after that
+# restart and the TV was not restarted again that evening. ADB was closed with the "ADB debugging" toggle
+# (`settings put global adb_enabled 0` on the last run) and `tools/adb-closed.py <tv ip>` reported port 5555
+# closed, once after a restart and once without one. What this unit adds:
+#
+#  - Firmware update to S176: on 1 January 2027, 33 days later, the set reported STT2.230505.001.S176 682491
+#    (security patch 2026-10-01) and had been restarted since the extras. Of the 62 packages disabled on
+#    29 November, factory-disabled ones included, 61 were still disabled, the extras among them, Home was still
+#    the new launcher and Wi-Fi was up. The one back on is the Apple TV app, which the household put
+#    back and keeps. The date of the update was not noted.
+#  - Factory-disabled here: b2b.vendorprotocol, b2b.softap, youview.poa, de.hdplus.tvapp.androidtv and the
+#    my5/itv/ard/all4/iplayer/sounds launchers. Shipped enabled: promos, sonyselect, seeds.iot,
+#    seeds.iot.remotestart and the Apple TV app. Unlike the eighth unit, `pm disable-user` on seeds.iot was
+#    accepted here, with no SecurityException. google.android.videos is not installed on this unit.
+#  - Disabled from the list: the tracker, telemetry (sonybugreportsys and idd.agent too: this set has no USB
+#    Ethernet adapter, #3608), demo, preloaded and promo groups, the whole Asia-Pacific agent group, osat.music,
+#    sonypicturescore, and from the commented groups hotelmode, rs232csupport, accessibility.tutorial, gestureapp,
+#    the three DLNA packages, ecodashboard and smartmediaapp (the owner does not use Sony's Media Player).
+#    Kept by the owner: Assistant, Chromecast built-in, AirPlay, HbbTV and firmware updates.
+#  - qterics.da.product, autoinstalls and lastaccess disabled without TVINPUT_ALLOW; launcherxcustomizer too.
+#  - Home: with setupwraith still enabled, disabling launcherx made Home resolve to setupwraith's
+#    .RecoveryActivity and build-and-install.sh put launcherx back. setupwraith first, then launcherx and
+#    launcherxcustomizer, left Home on the new launcher, which still held after the restart.
+#  - Wi-Fi: setupwraith owned every saved network, two networks of the owner's. The owner did not need the second one,
+#    so it was forgotten from the shell; the main one was forgotten and joined again in Settings, after which
+#    `dumpsys wifi | grep -o 'cname=[^ ]*'` listed com.android.tv.settings. setupwraith then disabled without an
+#    override and the TV stayed on Wi-Fi with ADB answering. Forgetting a network takes ADB with it for about
+#    half a minute, and the TV can be unreachable for a few seconds after it rejoins.
+#  - No key service enabled: the owner reports that the remote works as it did before. The Help button does
+#    nothing with customersupport off (docs/devices/sony-bravia-4k-vh2-remote-keys.md).
+#  - Disabled on top of the list (the commented "eleventh unit" group at the end, and the camera lines of the
+#    "tenth unit" group): the b2b settings apps that run in their own UID or in the system UID, the BRAVIA CAM
+#    packages (this set has no camera: /dev/video* does not exist), calibrationmonitor and timers. Wi-Fi and Home were checked after the b2b group
+#    and after the camera group. Held back on purpose, because HbbTV runs on the same web-app platform and
+#    nothing here could test it: b2b.noderuntime*, b2b.frameworkextension and b2b.webappruntimedrm.
+#  - Not touched because they share a UID with something kept or with the network packages: homekit (with the
+#    AirPlay app), ondservice, preinappfiltering and sktvfb (android.uid.system, as sonybugreportsys in #3608).
+
 # ACR viewing tracker
 tv.samba.ssm                                   # Samba TV fingerprints what's on screen
 tv.samba.ssm.ui
@@ -344,6 +387,20 @@ com.google.android.videos                      # Google TV Movies & TV
 # com.sony.dtv.sensingcamera.fwupdate
 # com.sony.dtv.sensingcamera.settings
 # com.sony.dtv.notificationcenter              # "BRAVIA notifications" inbox
+
+# Eleventh unit (XR-65X94J, EU M): off there as well, still off 33 days later on S176. Uncomment the ones you
+# don't use. That set also has the three BRAVIA CAM lines of the "tenth unit" group above off.
+# com.sony.dtv.calibrationmonitor              # "Calman for BRAVIA" tile, picture calibration
+# com.sony.dtv.timers                          # sleep timer of the quick settings menu: it stops working
+# com.sony.dtv.sensingfusionservice            # BRAVIA CAM; this set has no camera
+# com.sony.dtv.b2b.adminpassword
+# com.sony.dtv.b2b.ipcontrolsettings           # IP control of the set over the network
+# com.sony.dtv.b2b.importexport                # runs in android.uid.system
+# com.sony.dtv.b2b.prosettings                 # runs in android.uid.system
+# com.sony.dtv.b2b.deviceadminsettings         # runs in android.uid.system
+# Left on there, because HbbTV may use them and the red button was not tested:
+# com.sony.dtv.b2b.frameworkextension
+# com.sony.dtv.b2b.webappruntimedrm
 
 # Google TV setup wizard: claims HOME and takes over once the stock launcher is disabled
 # On the A80L (VH22) with it off, com.sony.dtv.sonysystemservice asks for its provider every 500 ms and logcat
