@@ -262,7 +262,7 @@
 #  - No key service enabled: the owner reports that Home, Input, settings, the app buttons and the mic button
 #    all work with the real remote, and HDMI 4 and Live TV open from the launcher's Inputs menu.
 
-# Eleventh unit, EU M variant, the same build as the eighth: product BRAVIA_VH2_M_EU, Android 12/API 31,
+# Eleventh unit, EU M variant, the same build as the eighth: XR-65X94J, product BRAVIA_VH2_M_EU, Android 12/API 31,
 # build BRAVIA_VH2_M_EU-user 12 STT2.230505.001.S158 682461, ro.adb.secure=1, on Wi-Fi only with nothing in the
 # USB ports. Applied on 29 November 2026 in small batches with a screenshot between them, then this repo's
 # launcher with a copy of the cinematic theme. Looked at again on 1 January 2027 (the S176 entry below).
@@ -388,8 +388,8 @@ com.google.android.videos                      # Google TV Movies & TV
 # com.sony.dtv.sensingcamera.settings
 # com.sony.dtv.notificationcenter              # "BRAVIA notifications" inbox
 
-# Eleventh unit (BRAVIA_VH2_M_EU): off there as well, still off 33 days later on S176. Uncomment the ones you don't
-# use. That set also has the three BRAVIA CAM lines of the "tenth unit" group above off.
+# Eleventh unit (XR-65X94J, EU M): off there as well, still off 33 days later on S176. Uncomment the ones you
+# don't use. That set also has the three BRAVIA CAM lines of the "tenth unit" group above off.
 # com.sony.dtv.calibrationmonitor              # "Calman for BRAVIA" tile, picture calibration
 # com.sony.dtv.timers                          # sleep timer of the quick settings menu: it stops working
 # com.sony.dtv.sensingfusionservice            # BRAVIA CAM; this set has no camera
