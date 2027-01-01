@@ -586,10 +586,8 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
     }
 
     /**
-     * The trail in chunks of 12 points (the short trail) or of 1/24 of a longer one, fading towards the tail as
-     * {@link Trail#fade} says. Lines (drawLines) rather than paths, so nothing is rasterised again every frame; the
-     * light style's dotted trail is dots every 8 px; the glow is a wide faint line under the line, which also works
-     * where API 26 can't blur paths.
+     * Fade each chunk with {@link Trail#fade}. Minimal and Dusk draw dots every 8 px
+     * so dense traffic does not require stroking every short segment.
      */
     private void drawTrail(Canvas c, Styles.Style s, Track tr, double mono) {
         Trail trail = tr.trail;
@@ -603,7 +601,7 @@ final class OverheadView extends View implements Choreographer.FrameCallback, Se
             int end = Math.min(n - 1, i + chunk);
             float a = (float) (tr.alpha * (s.light ? .45 : .6) * trail.fade(i, end, n, chunk, head));
             int count = 0;
-            if (s.light) {
+            if (s.dottedTrail) {
                 // dash [2, 6] with round caps: a dot every 8 px, the first 1 px in
                 float along = 1 * u, gap = 8 * u;
                 for (int j = i; j < end; j++) {
