@@ -1,0 +1,61 @@
+{
+  "background_color": "#0B1020",
+  "wallpaper": true,
+  "wallpaper_true_color": true,
+  "wallpaper_rotation_minutes": 20,
+  "wallpaper_order": "shuffle",
+  "wallpaper_captions": false,
+  "wallpaper_moods": {
+    "morning": [
+      "01-wien-morning.jpg",
+      "02-niederoesterreich-morning.jpg",
+      "03-oberoesterreich-morning.jpg",
+      "04-salzburg-morning.jpg",
+      "05-tirol-morning.jpg",
+      "06-vorarlberg-morning.jpg",
+      "07-kaernten-morning.jpg",
+      "08-steiermark-morning.jpg",
+      "09-burgenland-morning.jpg",
+      "10-semmering-morning.jpg",
+      "11-grossglockner-morning.jpg"
+    ],
+    "evening": [
+      "01-wien-evening.jpg",
+      "02-niederoesterreich-evening.jpg",
+      "03-oberoesterreich-evening.jpg",
+      "04-salzburg-evening.jpg",
+      "05-tirol-evening.jpg",
+      "06-vorarlberg-evening.jpg",
+      "07-kaernten-evening.jpg",
+      "08-steiermark-evening.jpg",
+      "09-burgenland-evening.jpg",
+      "10-semmering-evening.jpg",
+      "11-grossglockner-evening.jpg"
+    ],
+    "night": [
+      "01-wien-night.jpg",
+      "02-niederoesterreich-night.jpg",
+      "03-oberoesterreich-night.jpg",
+      "04-salzburg-night.jpg",
+      "05-tirol-night.jpg",
+      "06-vorarlberg-night.jpg",
+      "07-kaernten-night.jpg",
+      "08-steiermark-night.jpg",
+      "09-burgenland-night.jpg",
+      "10-semmering-night.jpg",
+      "11-grossglockner-night.jpg"
+    ]
+  },
+  "rows_below_dock": 0,
+  "dock_title": false,
+  "dock_glass": true,
+  "dock_opacity": 50,
+  "dock_even_padding": true,
+  "ambient_glow": false,
+  "app_glow": false,
+  "icon_only_buttons": true,
+  "icon_only_inputs": true,
+  "home_idle_clock_minutes": 5,
+  "clock_wallpaper": true,
+  "clock_wallpaper_dim": 20
+}
