@@ -196,7 +196,9 @@ if (-not (Test-Path -LiteralPath $config)) {
     [Console]::Error.WriteLine("no config.json in $Theme. Nothing was sent to the TV.")
     exit 2
 }
-try { $themeJson = Get-Content -LiteralPath $config -Raw | ConvertFrom-Json }
+# -Encoding: without it Windows PowerShell 5.1 reads UTF-8 in the ANSI code page, as in disable.ps1, and on Chinese,
+# Japanese or Korean Windows a good config.json can lose a closing quote there.
+try { $themeJson = Get-Content -LiteralPath $config -Raw -Encoding UTF8 | ConvertFrom-Json }
 catch {
     [Console]::Error.WriteLine("$config is not valid JSON, so there is no theme to push (themes/README.md says what the file holds). Nothing was sent to the TV.")
     exit 2

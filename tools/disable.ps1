@@ -43,7 +43,9 @@ foreach ($name in $overrideCost.Keys) {
     Remove-Item -Path "Env:$name" -ErrorAction SilentlyContinue
 }
 
-$pkgs = Get-Content -LiteralPath $List | ForEach-Object { ($_ -replace '#.*$', '').Trim() } | Where-Object { $_ } | ForEach-Object { ($_ -split '\s+')[0] }
+# -Encoding: Windows PowerShell 5.1 reads a file without a byte-order mark in the ANSI code page, and the Chinese,
+# Japanese and Korean ones can take the line break after a UTF-8 comment, and the next package, into the comment.
+$pkgs = Get-Content -LiteralPath $List -Encoding UTF8 | ForEach-Object { ($_ -replace '#.*$', '').Trim() } | Where-Object { $_ } | ForEach-Object { ($_ -split '\s+')[0] }
 # Lists come from contributors and each name is pasted into a shell command on the TV (#165).
 $bad = @($pkgs | Where-Object { $_ -notmatch '^[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z0-9_]+)+$' })
 if ($bad.Count -gt 0) {
