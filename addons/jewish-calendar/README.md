@@ -36,8 +36,9 @@ Sukkot/Shemini Atzeret/Simchat Torah, Hanukkah, Purim/Shushan Purim, Pesach and 
 Diaspora use the same greeting wording, with their respective observed dates. These are calendar-based
 messages, not a complete personal observance schedule.
 
-Hebrew and English UI strings are included. Other locales use English controls and Android ICU's localized
-Hebrew-calendar month names. RTL follows the system locale. Hebrew years omit the thousands prefix;
+Hebrew, English and Italian UI strings are included; the Italian folder leaves the holiday greetings to
+the English array. Other locales use English controls and Android ICU's localized Hebrew-calendar month
+names. RTL follows the system locale. Hebrew years omit the thousands prefix;
 day 5 and Adar I/II markers remain intact. Dates keep the proper Hebrew gershayim character, with its
 excess font padding trimmed visually.
 

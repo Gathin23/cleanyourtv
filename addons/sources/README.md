@@ -7,7 +7,7 @@ brightness, and OK switches to one. Live TV comes last. For the [Clean Your TV](
 declares a [module card](../../docs/modules.md): once you answer **Show card** its tile reads "Devices" with a
 green glow. On any other Android TV home it is an ordinary app. (The launcher keeps the name of its own Inputs
 menu for itself, in English and in the TV's language. That is "Sources" in French, so the card is called Devices.)
-The screen is in English and French.
+The screen is in English, French and Italian.
 
 ![Sources on a TV](screenshot.jpg)
 

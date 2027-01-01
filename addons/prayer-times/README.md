@@ -21,7 +21,8 @@ countdown to it, plus today's Gregorian and Hijri dates. Each prayer has its Ara
   It dismisses automatically after 10 seconds or immediately on any remote button press.
 - It reads Aladhan when the page opens and again after midnight. The countdown updates every minute.
   Offline, the last times stay on screen.
-- 24-hour times, localized prayer names and strings for English, Indonesian (`values-in`), and Arabic (`values-ar`).
+- 24-hour times, localized prayer names and strings for English, Indonesian (`values-in`), Arabic
+  (`values-ar`) and Italian (`values-it`).
 
 ## Permissions
 
