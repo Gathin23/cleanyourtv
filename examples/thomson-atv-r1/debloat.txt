@@ -55,7 +55,9 @@ com.apps.clear                                 # "TV Booster" cleaner
 com.apps.esticker                              # ShowService demo sticker overlay
 com.apps.function.gdpr                         # SCBC data-consent agent
 com.apps.networkspeed                          # speed-test preload
-com.apps.puresound                             # "sound effect" app: SYSTEM_ALERT_WINDOW + install-referrer hooks
+# com.apps.puresound                           # DO NOT DISABLE: owns the system volume bar and mute icon overlay
+                                               # (WindowManagerService, started from BOOT_COMPLETED). Disabling it
+                                               # silences those overlays while audio still works (#5402).
 com.apps.timeclock                             # WorldClock preload
 com.apps.wifihotspot                           # stick as a Wi-Fi hotspot
 
