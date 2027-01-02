@@ -4,7 +4,7 @@ The pages print `tools/venv/bin/python -I tools/trace.py home --runs 5 --out tra
 reader who has just cloned the repository types `python3 tools/trace.py home` instead - the shape the
 file's own usage block shows. That second run died at `import tv`, whose top-level imports are
 
-    tools/tv.py:42: from adb_shell.adb_device import AdbDeviceTcp
+    tools/tv.py: from adb_shell.adb_device import AdbDeviceTcp
     ModuleNotFoundError: No module named 'adb_shell'
 
 a traceback with exit 1 (the code a run that recorded nothing returns), naming neither
