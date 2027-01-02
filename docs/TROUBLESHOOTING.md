@@ -3213,6 +3213,30 @@ tools/tv.py 'dumpsys accessibility'
 tools/tv.py 'settings get secure enabled_accessibility_services'
 ```
 
+## The Philips Quick Settings panel ignores OK while a key helper is bound
+
+**Seen on:** a Philips 65PML9109/98 (`TA5`, Google TV, Android 14,
+[#5084](https://github.com/Gathin23/cleanyourtv/issues/5084)), first reported on CleanYourTV 3.3. The panel the
+remote's Settings button opens (`org.droidtv.philipstvdrawer/.QuickAppsAndSettingsActivity`) draws and the
+arrows move the highlight between Picture Style and Sound Style, but OK opens nothing. OK works in the
+launcher, in apps and in the TV's own Settings.
+
+The owner then toggled the helper on their own launcher, built from this repo's `stock_home_redirect` code,
+with its `HomeButtonService` the only enabled accessibility service and key filtering off (`dumpsys input`
+showed `InputFilterEnabled: false`): with the service bound OK opened nothing, with it disabled for 30 seconds
+OK opened the item in the same panel, and with it bound again, panel reopened, OK opened nothing again. The
+remote's OK is keyCode 23, scanCode 353, and injecting `DPAD_CENTER` (23) or `ENTER` (66) over ADB with the
+panel focused did not open the item either, so the bound service is the common factor rather than the input
+filter or a key the launcher maps: the same family as [the Back button in overlays](#the-back-button-stops-responding-in-overlays-or-the-remote-lags-while-a-third-party-launchers-accessibility-service-is-bound)
+and [the Bluetooth Pair screen](#the-bluetooth-pair-screen-ignores-ok-while-a-key-helper-is-bound). The owner
+also heard the same complaint from Philips owners running Projectivy Launcher, Button Mapper and
+tvQuickActions Pro, which points at the panel rather than at one launcher.
+
+Whether a full build of main still shows it is untested, and the first report was on 3.3. Until then, switch
+the helper off while using that panel and back on afterwards: read
+`settings get secure enabled_accessibility_services` first so the value can be written back with
+`settings put`.
+
 ## Streaming apps take 10–20 seconds to open from a cold start (`cmd package compile -m speed`)
 
 **Seen on:** a Philips 55PUS9435/12 (`TPM191E`, MediaTek MT5887, Android TV 12, `STT2.230526.001`, 2.5 GB RAM).
