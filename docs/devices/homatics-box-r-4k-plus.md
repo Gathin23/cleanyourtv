@@ -4,7 +4,10 @@ Observed on one Box R 4K Plus, reported by Android as SEI Robotics, product `SEI
 device `YYJ`, Android TV 14 / SDK 34, build `UKG3.250803.001.8963`. These are observations
 from one setup session, not a several-day tested debloat list. The related
 [Nokia 8010 profile](../../examples/nokia-streaming-box-8010/debloat.txt) uses the same
-YYJ platform, but its package choices are not a substitute for checking this box.
+YYJ platform, but its package choices are not a substitute for checking this box. A list from
+another unit on the same build is [`examples/homatics-box-r-4k-plus/`](../../examples/homatics-box-r-4k-plus/debloat.txt):
+it was reboot-checked once, not yet lived with for days, and the list applied in this report
+remains local.
 
 ## Connection
 
