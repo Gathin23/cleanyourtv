@@ -2,6 +2,8 @@
 
 Tested on **Xiaomi TV A Pro 32-inch** (model `MiTV-AXFU0`, codename `arctictale`, board `t6d`, Amlogic `AMLT950D5`, ~1.5 GB physical RAM / ~970 MB usable by Android OS), running **Google TV on Android 14** (SDK 34, build `UKG3.241124.001.V816.0.9.0.UXFAATV`).
 
+The tested list for this model is [`examples/xiaomi-mitv-axfu0/`](../../examples/xiaomi-mitv-axfu0/debloat.txt).
+
 ---
 
 ## 1. Hardware & System Details

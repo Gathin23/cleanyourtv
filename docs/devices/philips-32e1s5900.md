@@ -2,6 +2,7 @@
 
 China-market 32-inch Android TV, sold in China as 飞利浦 32E1S5900. Same board family as the
 [50PUF7099/T3](philips-50puf7099-t3.md) already listed, with a much smaller software image.
+The tested list for this model is [`examples/philips-32e1s5900/`](../../examples/philips-32e1s5900/debloat.txt).
 
 | | |
 |---|---|
