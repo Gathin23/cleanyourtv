@@ -1,0 +1,52 @@
+# TCL 65T7K (China), Android 11 (SDK 30), software V8-T653T11-LF1V751, build 2026100921.
+# Applied by the owner of that set (issue #5440) with the Windows twin tools\disable.ps1 from
+# bd19f08, in four small batches of the 13 packages below. All 13 were enabled before the
+# first batch; checked after two reboots, the disabled list still matched these 13 exactly.
+# Stock Home (com.tcl.cyberui/.MainActivity) and TCL Settings (com.tcl.settings/.ui.MainActivity)
+# opened, and HDMI 1 opened in com.tcl.tv with no source connected, so HDMI playback was not
+# tested. Network traffic and cold-start ad suppression were not measured.
+#
+# Apply:   TV_HOST=<tv ip> tools/disable.sh examples/tcl-65t7k-cn/debloat.txt
+# Undo:    TV_HOST=<tv ip> tools/restore.sh examples/tcl-65t7k-cn/debloat.txt com.tcl.cyberui
+#
+# Everything is DISABLED, not uninstalled. Comment out any line you want to keep.
+#
+# Stock launcher: com.tcl.cyberui (MainActivity) - the only HOME handler on this set, so keep
+# it. The unmodified launcher in this repo (3.8, bd19f08) was built on that unit and its APK
+# passed `apksigner verify`, but the install was refused with
+# INSTALL_FAILED_VERIFICATION_FAILURE on both paths tried: a plain `adb install -r` of the
+# debug build, and the release build through
+# launcher/build-and-install.ps1 -StockLauncher none (SKIP_BUILD=1), which stopped before
+# switching Home. The package was absent afterwards and Home still returned to com.tcl.cyberui.
+# This folder is debloat only: the owner changed neither verification settings nor any
+# alternative install method. The stock launcher still shows video recommendations, and
+# long-pressing OK on the all-video card (全网影视) offered Move and Delete - not tested further.
+#
+# Live TV app: com.tcl.tv - kept; it owns DTV and HDMI playback and the remote's source key.
+#
+# Kept on purpose: com.tcl.settings (the set's own Settings - the generic
+# android.settings.SETTINGS intent does not resolve on this build, so start the explicit
+# component com.tcl.settings/.ui.MainActivity), the package installer, input services, the
+# voice assistant, casting and the firmware updater.
+#
+# The education, karaoke, WeChat and video-call apps below are optional choices of that owner;
+# disabling the push client (com.tcl.c2dm.client) may affect notifications.
+
+# TCL analytics, logging and reporting
+com.tcl.profilemanager                  # audience / profile reporting
+com.tcl.logkit                          # log collection and upload
+com.tcl.xian.StartandroidService        # background reporting service
+com.tcl.recognize.service               # screen recognition (ACR)
+com.tcl.c2dm.client                     # TCL push channel; may affect notifications
+com.tcl.atomic.servicecenter            # home-screen recommendation cards (plugin host)
+com.tcl.playskill                       # "tips" promo app
+
+# Boot ad downloader
+com.tcl.bootadservice                   # downloads the boot advertisement
+
+# Preloads and first-boot installs
+android.autoinstalls.config.tcl.device  # first-boot auto-install of preloaded apps
+com.tcl.ffeducation                     # education preload
+com.tcl.ffkaraoke                       # karaoke preload
+com.tcl.weixin                          # TV WeChat
+com.tcl.videocall                       # video call
