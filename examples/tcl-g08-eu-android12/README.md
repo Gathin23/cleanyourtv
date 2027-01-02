@@ -163,7 +163,7 @@ disabled package stayed disabled, and Home and Wi-Fi came back each time. One da
 
   The YouTube scancode matches the third unit's. `HomeKeyService` is bound alone (`InputKeyService` not
   needed for these), and `app_keys` is read by `HomeKeyService` too (it handles scancode entries first,
-  HomeKeyService.java line 263). `APP_AUTO_START` was set to `allow` with `appops write-settings`, as on
+  `HomeKeyService.java:297`). `APP_AUTO_START` was set to `allow` with `appops write-settings`, as on
   the C7K-UK unit, so the helper re-binds after a restart.
 
   **The gear button on this remote sends scancode 233 (`KEY_FORWARDMAIL`), not keycode 83
