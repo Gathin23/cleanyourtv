@@ -5,22 +5,22 @@ U+0020. Python's str.strip() also removes U+00A0 and other Unicode spaces, so a 
 read as trimmed to the validator while the readers kept the padding:
 
     // Config.moods(JSONObject)
-    String name = names.optString(i, "").trim();          // Config.java:888
+    String name = names.optString(i, "").trim();  // Config.java
     if (ThemeFiles.collectionImage(name)) group.add(name);
 
     // Config.packageMap()
-    String pkg = entry.substring(0, eq).trim(), value = entry.substring(eq + 1).trim();   // Config.java:951
+    String pkg = entry.substring(0, eq).trim(), value = entry.substring(eq + 1).trim();  // Config.java
 
     // InputSources.mapped()
-    String value = mapping.substring(equals + 1).trim();  // InputSources.java:18
+    String value = mapping.substring(equals + 1).trim();  // InputSources.java
     try { return Integer.parseInt(value); } catch (NumberFormatException ignored) { return null; }
 
     // RemoteKeys.parseAppKeys()
-    String key = parts[0].trim();                         // RemoteKeys.java:75
+    String key = parts[0].trim();  // RemoteKeys.java
 
     // MainActivity.openSourcePanel()
     i.putExtra(extra.substring(0, eq).trim(),
-            Integer.parseInt(extra.substring(eq + 1).trim()));   // MainActivity.java:3398-3399
+            Integer.parseInt(extra.substring(eq + 1).trim()));  // MainActivity.java
 
 so `{"morning": ["01.jpg\u00a0"]}` reached Config.moods() as a name whose picture ThemeFiles.collectionImage()
 refuses (its Pattern cannot match the no-break space), `com.netflix.ninja\u00a0=Netflix` was looked up as a
