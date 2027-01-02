@@ -1,0 +1,6 @@
+{
+  "tv": "TCL 65T7K (China)",
+  "os": "Android TV 11",
+  "brand": "TCL",
+  "notes": "13 packages: TCL analytics/profile reporting, boot-ad downloader, push channel, home-screen promo cards, education/karaoke/WeChat/video-call preloads; launcher install refused with INSTALL_FAILED_VERIFICATION_FAILURE (adb install and launcher/build-and-install.ps1 both), so debloat only with `com.tcl.cyberui` kept; reboot-checked twice"
+}
